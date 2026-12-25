@@ -992,9 +992,11 @@ public final class PreviewDialog {
                     rest = text.getCurrentTextColor();
                     text.setTag(com.archos.mediacenter.video.R.id.supernova_rest_colour, rest);
                 }
-                boolean value = text.getTag() instanceof String && ((String)text.getTag()).startsWith("preview-value:");
+                // A quieter value (Tags) stays quieter; Filters' white ones are black there, as the row's name is.
+                boolean quiet = (Integer)rest == SupernovaStyle.TEXT_SECONDARY && text.getTag() instanceof String &&
+                                ((String)text.getTag()).startsWith("preview-value:");
                 text.setTextColor(!focused ? (Integer)rest
-                                  : value ? SupernovaStyle.TEXT_SECONDARY_ON_FOCUS : SupernovaStyle.FOCUS_TEXT);
+                                  : quiet ? SupernovaStyle.TEXT_SECONDARY_ON_FOCUS : SupernovaStyle.FOCUS_TEXT);
             } else if (child instanceof ImageView && keepsColour(child)) {
                 continue;
             } else if (child instanceof ImageView) {

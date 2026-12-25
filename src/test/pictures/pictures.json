@@ -39,16 +39,16 @@
    {
     "state": "Customise Home",
     "picture": "0158-home-05-customise-home",
-    "sha256": "ec9114492b21ca640c2093572d795693aca6b144e5f65529cfce1d8a8aac6d4a",
-    "approved": "23 Dec 2026",
-    "why": "0.161, #104 Trakt list row: Add a Trakt list under the rows"
+    "sha256": "95e09eb1e42d8f92ea41f4d9e3316f64daa6efd57f167d93766f97e37e6e98d3",
+    "approved": "25 Dec 2026",
+    "why": "0.161.2, #279: headings beside their own rows"
    },
    {
     "state": "Customise Home: moving a row",
     "picture": "0158-home-05b-customise-home-moving",
-    "sha256": "984ee228f2635a892c56bf750ca58a1eb8a25e77a22f168c23b99904742cd732",
-    "approved": "23 Dec 2026",
-    "why": "0.161, #104 Trakt list row: Add a Trakt list under the rows"
+    "sha256": "cdb3abca106e807cc1c8eef8c1575eac735cef0b684757eb54c4a22cb78992f3",
+    "approved": "25 Dec 2026",
+    "why": "0.161.2, #279: headings beside their own rows"
    },
    {
     "state": "Add a row",
@@ -60,9 +60,9 @@
    {
     "state": "The icon picker",
     "picture": "0158-home-07-icon-picker",
-    "sha256": "cd94b00b1cfb339eda231b90c6bfd479fec5f6cc0cd1ef00a5d1b5f01fc1471b",
-    "approved": "23 Dec 2026",
-    "why": "0.161, #105 users and tags: the new icon picker"
+    "sha256": "2b457e9a680094f099cf6af31c735f16e9cc2d63a3df6ed41b25a914ffd61042",
+    "approved": "25 Dec 2026",
+    "why": "0.161.2, #279: headings beside their own rows"
    },
    {
     "state": "Rows with artwork, one card focused",
@@ -111,9 +111,9 @@
    {
     "state": "Filters: Genres",
     "picture": "0158-lib-06-filters-genres",
-    "sha256": "5186eafbed303d4e01460d1aa1afe21f6e4336e16e6dd0905eef15eb5ceb288a",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "e61d0c9128464bd719e0ef7fdfd05e44daa2e0c1d373c880c723bd172d528977",
+    "approved": "25 Dec 2026",
+    "why": "0.161.2, #279: headings beside their own rows"
    },
    {
     "state": "Filters: Year",
@@ -129,16 +129,16 @@
       "why": "\"Last 5 years\" counts back from this year"
      }
     ],
-    "sha256": "a05b7c4b58867a90a490218ef838c6667e7578366704be317674081393b76b72",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "5c36984426c4868013809cb65a1c1dead8b09521db1ae5bc3a203bbbd68675b0",
+    "approved": "25 Dec 2026",
+    "why": "0.161.2, #279: headings beside their own rows"
    },
    {
     "state": "Sort",
     "picture": "0158-lib-08-sort-menu",
-    "sha256": "65951fa3303747193474f03f79faec77327c3721624a16f1176a25efd0772355",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "79977af8df6b4c3715873a77b24edd8279e4c631787bf513e8971b1a8a2c5dc0",
+    "approved": "25 Dec 2026",
+    "why": "0.161.2, #279: headings beside their own rows"
    },
    {
     "state": "Sorted by size",
@@ -157,23 +157,23 @@
    {
     "state": "Columns",
     "picture": "0158-lib-11-columns-menu",
-    "sha256": "8626c8448388f9099fa3d60c333cb78089f5d041f0d7b06ea37830a4a6742316",
-    "approved": "23 Dec 2026",
-    "why": "0.161, #105 users and tags: Select on the toolbar"
+    "sha256": "d8ce74965bc193eb2cb41b002604d169a5833aa75322cc2c1484f586c11e0c32",
+    "approved": "25 Dec 2026",
+    "why": "0.161.2, #279: headings beside their own rows"
    },
    {
     "state": "Columns: moving one",
     "picture": "0158-lib-12-columns-moving",
-    "sha256": "0696d2cd84d448b493b25e24a83b77173fb1c2cbc8ca87d34f2131767c5f0ed6",
-    "approved": "23 Dec 2026",
-    "why": "0.161, #105 users and tags: Select on the toolbar"
+    "sha256": "ce4cecd4fabadb8104934160922f21eb081064e2b1a4ec60a8c89b508602347e",
+    "approved": "25 Dec 2026",
+    "why": "0.161.2, #279: headings beside their own rows"
    },
    {
     "state": "A film's long-press menu",
     "picture": "0158-lib-14-movie-long-press",
-    "sha256": "2ac526cc7160c7822562e9529dddf19683e6ece08238f2675c4eb1b91bfc7d70",
-    "approved": "23 Dec 2026",
-    "why": "0.161, #105 users and tags: Tags and Select titles in the menu"
+    "sha256": "167c28156dc06287a843abbc6d92802ba7a9832cffbe4b587ebc8011c06268d9",
+    "approved": "25 Dec 2026",
+    "why": "0.161.2, #278 and #279: Tags on one line, headings beside their own rows"
    },
    {
     "state": "TV Shows",
@@ -185,9 +185,9 @@
    {
     "state": "A show's long-press menu",
     "picture": "0158-lib-21-tv-long-press",
-    "sha256": "d600f27e541be8ffde6ad820ee3d09c3c6d6b98e74a72585b4aa667cea4d7058",
-    "approved": "23 Dec 2026",
-    "why": "0.161, #105 users and tags: Tags and Select titles in the menu"
+    "sha256": "2e03e1e0715e37cb588e5b6ab56d1f1526fef78b97f54347ed09421d58e169a9",
+    "approved": "25 Dec 2026",
+    "why": "0.161.2, #278 and #279: Tags on one line, headings beside their own rows"
    },
    {
     "state": "Movies with nothing in it",
@@ -199,30 +199,30 @@
    {
     "state": "Delete: one file",
     "picture": "0158c-delete-01-one-file",
-    "sha256": "c13f732cfdc98887f57758a5a29346b4d85cbefefbe03af7a7b54e44452f0945",
-    "approved": "24 Dec 2026",
-    "why": "R398: the warning as approved in details-v3/tv/21"
+    "sha256": "eb8a946fd0a24154c7b80e7b3577df36302b28def5a417669badcbc83cd93fc1",
+    "approved": "25 Dec 2026",
+    "why": "0.161.2, #279: headings beside their own rows"
    },
    {
     "state": "Delete: Delete focused",
     "picture": "0158c-delete-02-delete-focused",
-    "sha256": "580a86ff617852dbdc00714eb4432daa3f1dfbaa7b7b9a743c0486423425b9eb",
-    "approved": "24 Dec 2026",
-    "why": "R398: the warning as approved in details-v3/tv/21"
+    "sha256": "2910f543dba43f290b9f5fde8da7d9d477be1419ffa8fdd182f7a56d95e7b2bf",
+    "approved": "25 Dec 2026",
+    "why": "0.161.2, #279: headings beside their own rows"
    },
    {
     "state": "Delete: several versions",
     "picture": "0158c-delete-03-versions",
-    "sha256": "5d3abcb773012043ca925308334a0ec8de3287110febe6a547818123f2c0c39a",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "2addead7c8d750f61b2c08e0ea16f95c2eeb3896a53e324c4650cac144225daf",
+    "approved": "25 Dec 2026",
+    "why": "0.161.2, #279: headings beside their own rows"
    },
    {
     "state": "Delete: a show's episodes",
     "picture": "0158c-delete-04-show-episodes",
-    "sha256": "0e388a6fd7a63c78118166f5ee10e26bf99b1052decb6ae1ce994ddaec1cb96d",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "461831c6e5d3d69cd3b4cc98ab329f9e23b6634f44dc39d8943576501077d7ae",
+    "approved": "25 Dec 2026",
+    "why": "0.161.2, #279: headings beside their own rows"
    },
    {
     "state": "Your own page",
@@ -234,16 +234,16 @@
    {
     "state": "Customise page",
     "picture": "r262-customise-page-under-its-button",
-    "sha256": "03050520486bc0d059141d51e22b2594fb33db876280f302f781c7126b940bdc",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "b2d308e44abbc4717d5b2fb2ec19174048ffef5b1502f276079864b17d658f6c",
+    "approved": "25 Dec 2026",
+    "why": "0.161.2, #279: headings beside their own rows"
    },
    {
     "state": "Customise page: Delete this page",
     "picture": "r255-delete-this-page",
-    "sha256": "0223aa1ea7d17b8a41639eba2fda9366e9fd57f1f4fac3938ac36c7f0dbe6262",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "eb8712eaaf0759ce7839ba84ff0f695b83e6fdb5cd97a89d850acb21daf69bd5",
+    "approved": "25 Dec 2026",
+    "why": "0.161.2, #279: headings beside their own rows"
    }
   ],
   "DETAILS": [
@@ -306,9 +306,9 @@
    {
     "state": "The More menu",
     "picture": "01572-details-01-more-menu",
-    "sha256": "0757a4d73be7a268c89808802624feb7a314e37efc9a5906c688c1de8e8c76be",
-    "approved": "24 Dec 2026",
-    "why": "R373: Resume says how much is left"
+    "sha256": "86434ffa2435270937844a09106c4b9238e842ac15005174c48b4bc501629dff",
+    "approved": "25 Dec 2026",
+    "why": "0.161.2, #278 and #279: Tags on one line, headings beside their own rows"
    },
    {
     "state": "The full description",
@@ -334,9 +334,9 @@
    {
     "state": "Subtitles",
     "picture": "01572-details-05-subtitles-panel",
-    "sha256": "9f02371d632379151475dd043dc4bf0a63d5f95811f6a47803dffc30ba7fcc18",
-    "approved": "24 Dec 2026",
-    "why": "R373: Resume says how much is left"
+    "sha256": "14fc076c45068390ba75b8a2184335ab0c7cff9440fc0bd6dce9eac8357a3a71",
+    "approved": "25 Dec 2026",
+    "why": "0.161.2, #279: headings beside their own rows"
    },
    {
     "state": "An episode, spoilers hidden",
@@ -434,9 +434,9 @@
    {
     "state": "A result's long-press menu",
     "picture": "0158c-search-07-long-press-menu",
-    "sha256": "45a900c8faeaed39ae8127c3d04662a50e85024f8da7cd29738584aae39eaeb0",
-    "approved": "23 Dec 2026",
-    "why": "0.161, #105 users and tags: Tags and Select titles in the menu"
+    "sha256": "a903ec377282aa5712d9ab44e618d42b37fef6b1b45cdd360000239b2e6f0330",
+    "approved": "25 Dec 2026",
+    "why": "0.161.2, #278 and #279: Tags on one line, headings beside their own rows"
    },
    {
     "state": "Nothing found",
@@ -485,9 +485,9 @@
    {
     "state": "A file's menu",
     "picture": "01572-files-06-file-menu",
-    "sha256": "5f9ed884b4d58f055822fb960c5d174faeabb121a67a2c8362430f5a3ad7bf30",
-    "approved": "23 Dec 2026",
-    "why": "0.161, #105 users and tags: Tags and Select titles in the menu"
+    "sha256": "75f196cfae662aee742ce9040761d163b1da14c31f4139cf20a032ec060f8234",
+    "approved": "25 Dec 2026",
+    "why": "0.161.2, #278 and #279: Tags on one line, headings beside their own rows"
    },
    {
     "state": "A folder's menu",
@@ -790,9 +790,9 @@
    {
     "state": "A short track list",
     "picture": "p122-track-list-sized",
-    "sha256": "2a6fa8a9a598f0ffdd8700229883bdb7a1ecd70eaa2c19b4f9d8cdc8364e8ff6",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "2c433ab1643fa140eabc5026a5010240cef2066d09463f1e4375afe1dd276fa5",
+    "approved": "25 Dec 2026",
+    "why": "0.161.2, #279: headings beside their own rows"
    },
    {
     "state": "Preparing playback",
@@ -811,30 +811,30 @@
    {
     "state": "Playback Settings: Audio",
     "picture": "playback-audio-tab",
-    "sha256": "c8fec0f66e86802b2856981315c04ff036dfc486b5606cebfd3030b80f686f52",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "3d1c11133e40b4a74ba9a076223a807882a00f44e6f577161069ac803b137f83",
+    "approved": "25 Dec 2026",
+    "why": "0.161.2, #279: headings beside their own rows"
    },
    {
     "state": "Playback Settings: Subtitles",
     "picture": "playback-subtitles-tab",
-    "sha256": "7564f459f73aea2dbb9f008e2f5a98b6253d85c870f21713074d0fb894f9bb1a",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "fa7a14abed0b556af0a381bb237b30432d6b0355a255ad5c48859b4e3e9f7b72",
+    "approved": "25 Dec 2026",
+    "why": "0.161.2, #279: headings beside their own rows"
    },
    {
     "state": "Playback Settings: Playback",
     "picture": "playback-playback-tab",
-    "sha256": "50297251c7fa26b603e7dfb83fa16b3feb925f10389df7e37d6e7b67a1bfe6d3",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "4e7a307db10eabaedc21be4cbb7dcbcaf97b98a4e63b10895bdec641f2d6c681",
+    "approved": "25 Dec 2026",
+    "why": "0.161.2, #279: headings beside their own rows"
    },
    {
     "state": "The subtitle track list",
     "picture": "playback-subtitle-track-list",
-    "sha256": "65e65817f4b1df6403687113c1fd9ac00b5a605f0f12036db9d3d8cad7d00180",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "39fa196e02018a2a671b919975b0e36b5d5c5368f61b872a4a0ae63c4ef9b4f3",
+    "approved": "25 Dec 2026",
+    "why": "0.161.2, #279: headings beside their own rows"
    },
    {
     "state": "Download subtitles",
@@ -1000,9 +1000,9 @@
    {
     "state": "Restore: choose a backup",
     "picture": "s5-restore-list",
-    "sha256": "673b70ed2e85e5883ae878913831ec22d82cc361866a3099de8d0cf859c48b27",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: names the usual backups folder, not the test's own random one"
+    "sha256": "b242c9ae6d99d472a79c729718c56e74aa8511f05ade8791ec645d08bf5d3099",
+    "approved": "25 Dec 2026",
+    "why": "0.161.2, #279: headings beside their own rows"
    },
    {
     "state": "The screensaver",
@@ -1037,9 +1037,9 @@
    {
     "state": "Add your videos: folders",
     "picture": "onboarding-03-folders",
-    "sha256": "f2c9283902b9534f6b41fd8e537c10eceb6917831ede3a358e76d749737550e4",
-    "approved": "23 Dec 2026",
-    "why": "#103 onboarding, beside its mock-up"
+    "sha256": "6aa8f3350260ced17fabb6585de14ecdc4dc9844830c289725506d2e7797a426",
+    "approved": "25 Dec 2026",
+    "why": "0.161.2, #279: headings beside their own rows"
    },
    {
     "state": "Languages",
@@ -1160,37 +1160,37 @@
    {
     "state": "Customise Home: Add a Trakt list",
     "picture": "trakt-01-customise-home",
-    "sha256": "54b32982a6675023f2be751b0cae3b76faa5156d6cdd16b38673daf002270724",
-    "approved": "23 Dec 2026",
-    "why": "#104 Trakt list row, beside its mock-up"
+    "sha256": "74185890a217e9f51f6b13611b3eb9322cf726de1c4314463fbf679d20c4c637",
+    "approved": "25 Dec 2026",
+    "why": "0.161.2, #279: headings beside their own rows"
    },
    {
     "state": "Add a Trakt list",
     "picture": "trakt-02-add-a-trakt-list",
-    "sha256": "e553531f7f435e2e050cc037b57f4377a82e4c5dfefa2e4e0e640aee4ed45884",
-    "approved": "23 Dec 2026",
-    "why": "#104 Trakt list row, beside its mock-up"
+    "sha256": "ab9bfc25349dc62a8dd521c6c6c1d2cdc3340d464d14c9a68eea2c28d10edd26",
+    "approved": "25 Dec 2026",
+    "why": "0.161.2, #274, #276 and #279: plain list icons, On your services as a row, headings beside their own rows"
    },
    {
     "state": "Typing",
     "picture": "trakt-03-typing",
-    "sha256": "05686f9eee5f517c2c9fa26f7a1cf33e9e043516cae36b26e2ab13715247f381",
-    "approved": "23 Dec 2026",
-    "why": "#104 Trakt list row, beside its mock-up"
+    "sha256": "b308cbd46f0845862786b01a5e6fd5ea48900d2c4fb031528701f7db48d1e284",
+    "approved": "25 Dec 2026",
+    "why": "0.161.2, #274, #276 and #279: plain list icons, On your services as a row, headings beside their own rows"
    },
    {
     "state": "Sign in here",
     "picture": "trakt-03b-sign-in-here",
-    "sha256": "91ee3cf362aaf1eba4d5103949ea11950f029077ce03a2bf7dcb347a322310e3",
-    "approved": "23 Dec 2026",
-    "why": "#104 Trakt list row, beside its mock-up"
+    "sha256": "2bd2153ff03cf758ee904fc94eb626332f3e4d40c0a9c21409bd8f2efee43841",
+    "approved": "25 Dec 2026",
+    "why": "0.161.2, #274, #276 and #279: plain list icons, On your services as a row, headings beside their own rows"
    },
    {
     "state": "A list chosen",
     "picture": "trakt-04-list-chosen",
-    "sha256": "6808b45d6068c75ca30933257ab2456ded839ca1c4fbfe92c72d461db05b93a5",
-    "approved": "23 Dec 2026",
-    "why": "#104 Trakt list row, beside its mock-up"
+    "sha256": "769705b3a8c0d67e5d0a5bb982f247cd44ca8fb4fc6434cb2efaded00a41eb2b",
+    "approved": "25 Dec 2026",
+    "why": "0.161.2, #274, #276 and #279: plain list icons, On your services as a row, headings beside their own rows"
    },
    {
     "state": "The row on Home",
@@ -1202,9 +1202,9 @@
    {
     "state": "Edit the row",
     "picture": "trakt-06-edit-row",
-    "sha256": "1185cf239629c96976a4cfa9ec0d38730ee712a61bcdf5e18752fbaf287540b6",
-    "approved": "23 Dec 2026",
-    "why": "#104 Trakt list row, beside its mock-up"
+    "sha256": "fe7faab77f9fe187bfe6135c77ebb768eb2e9ba700c251bc22d31c23f8135cb9",
+    "approved": "25 Dec 2026",
+    "why": "0.161.2, #274, #276 and #279: plain list icons, On your services as a row, headings beside their own rows"
    }
   ],
   "TRANSFERS": [
@@ -1247,9 +1247,9 @@
       "why": "when the copy finished"
      }
     ],
-    "sha256": "e1429563b264597216bea16d28375c3668b238fc58945ed4eee1d267a41377f9",
-    "approved": "23 Dec 2026",
-    "why": "#106 Media Transfers, beside its mock-up"
+    "sha256": "14e31bdde3d0dbdfe36322629b3dcffc3023639840726f7b645f909c98ba8824",
+    "approved": "25 Dec 2026",
+    "why": "0.161.2, #280: Clear finished copies after"
    },
    {
     "state": "Needs your OK",
@@ -1275,9 +1275,9 @@
    {
     "state": "Details: Bring new episodes",
     "picture": "transfers-07-details-more",
-    "sha256": "3cb264ecdde56e640c42ab08e634b740e70bdb08fcf7b1de776fc8cfb04385a8",
-    "approved": "24 Dec 2026",
-    "why": "R364: a show opens on Episodes, as its sheet says"
+    "sha256": "30bf48e55e0caa721f71b25b379b45c7d2329e3284a9cfa0b447294e9d4a72e9",
+    "approved": "25 Dec 2026",
+    "why": "0.161.2, #278 and #279: Tags on one line, headings beside their own rows"
    }
   ],
   "USERS_TAGS": [
@@ -1291,16 +1291,16 @@
    {
     "state": "The default user",
     "picture": "people-02-default-user",
-    "sha256": "90aeaa672ec425c2be7ff2a338c6468669da54d52ae87d2559dc77c25a1bbbe8",
-    "approved": "23 Dec 2026",
-    "why": "#105 users and tags, beside its mock-up"
+    "sha256": "c06571888bdb625a1500b99b89b5eb122be290f5fc23b9242dc84e76888fd475",
+    "approved": "25 Dec 2026",
+    "why": "0.161.2, #279: headings beside their own rows"
    },
    {
     "state": "Edit a user",
     "picture": "people-03-edit-a-user",
-    "sha256": "c8beb7b96d1f0f511f3ffb83e89d9bbee01be0775d7058088a5c77df8bdff6ec",
-    "approved": "23 Dec 2026",
-    "why": "#105 users and tags, beside its mock-up"
+    "sha256": "d74385a4cb09548ac96b1c5be6288ce907cbe7c28c641ef7059864b035e147b4",
+    "approved": "25 Dec 2026",
+    "why": "0.161.2, #279: headings beside their own rows"
    },
    {
     "state": "Guest cleared",
@@ -1312,37 +1312,37 @@
    {
     "state": "Delete a user",
     "picture": "people-04-delete-a-user",
-    "sha256": "7de5d829831d6f7e13cf2ed497b736d80d748a95fec8e98e8390148f43414ddd",
-    "approved": "23 Dec 2026",
-    "why": "#105 users and tags, beside its mock-up"
+    "sha256": "c26ff015980a94eabae91e22757c2565b0ce63ca657a30e04b7acfc9aa11bd01",
+    "approved": "25 Dec 2026",
+    "why": "0.161.2, #279: headings beside their own rows"
    },
    {
     "state": "Tags on a long press",
     "picture": "people-05-long-press",
-    "sha256": "4ce2a7a7eab0bb0d35ee60a1b8be2731f4946118a64246d9ba0fa70248d748b5",
-    "approved": "23 Dec 2026",
-    "why": "#105 users and tags, beside its mock-up"
+    "sha256": "ec84b644c7a7bf6494eb3640004e81d5c25248844987d269002677d0ae2aa2f0",
+    "approved": "25 Dec 2026",
+    "why": "0.161.2, #278 and #279: Tags on one line, headings beside their own rows"
    },
    {
     "state": "The Tags list",
     "picture": "people-06-tags-list",
-    "sha256": "188e6cc1c3aa3469ce17d982cb9fc7bbb58585cec8c6cd533f4ae18ea2a5b825",
-    "approved": "23 Dec 2026",
-    "why": "#105 users and tags, beside its mock-up"
+    "sha256": "9ce4cca03100336e3742c06adc9025e0887b1c583d48fe6e75a6fec308c62a21",
+    "approved": "25 Dec 2026",
+    "why": "0.161.2, #279: headings beside their own rows"
    },
    {
     "state": "New tag",
     "picture": "people-07-new-tag",
-    "sha256": "881282611e06a31383c401af704a51c2b9f6d68fbd8f3730e6c93aeb75533935",
-    "approved": "23 Dec 2026",
-    "why": "#105 users and tags, beside its mock-up"
+    "sha256": "b53e8ac70f356cf02421f00071b1caccef4728f21a7f07f7a456f983430a513f",
+    "approved": "25 Dec 2026",
+    "why": "0.161.2, #279: headings beside their own rows"
    },
    {
     "state": "Filters",
     "picture": "people-09-filters",
-    "sha256": "b373d69ca657d7eaef7e0982969b2a28e290219527b1b1fd5afb6a82e7bbc60e",
-    "approved": "23 Dec 2026",
-    "why": "#105 users and tags, beside its mock-up"
+    "sha256": "a01214e593020896dd768875d3a2c6db65981684371e119a75c6cd404d198e46",
+    "approved": "25 Dec 2026",
+    "why": "0.161.2, #279: headings beside their own rows"
    },
    {
     "state": "Everything hidden",
@@ -1389,9 +1389,9 @@
    {
     "state": "Edit a tag",
     "picture": "people-15-edit-a-tag",
-    "sha256": "92f7755cd2abe2c017e71eb0799a85fe28dabbc392a1489d073d6f00e59f885d",
-    "approved": "23 Dec 2026",
-    "why": "#105 users and tags, beside its mock-up"
+    "sha256": "3d2cb9897150ab1fd0a4746c90591eba04893c738f4bb5adb89861fee418ea60",
+    "approved": "25 Dec 2026",
+    "why": "0.161.2, #279: headings beside their own rows"
    },
    {
     "state": "A tag's row on Home",
@@ -1410,16 +1410,16 @@
    {
     "state": "The icon picker",
     "picture": "people-17-icon-picker",
-    "sha256": "8ccb8647337a1aec74a909ae5c13295b2badfa4ca3fea48f2b4ecd4e7d4826d3",
-    "approved": "23 Dec 2026",
-    "why": "#105 users and tags, beside its mock-up"
+    "sha256": "d1e2f701a0b6156044904ee8f311e2c6f2de682d4efce2419b25fa2155b3d56a",
+    "approved": "25 Dec 2026",
+    "why": "0.161.2, #279: headings beside their own rows"
    },
    {
     "state": "Edit users and tags",
     "picture": "people-23-edit-users-and-tags",
-    "sha256": "73e95a3b85e574684785672252ef3296f2a9b786259ffcdc07012e1b5626f492",
-    "approved": "23 Dec 2026",
-    "why": "#105 users and tags, beside its mock-up"
+    "sha256": "be6e3bd772a03c3b02680c22b2b082414ad3743da158fa187954e7e5ee285807",
+    "approved": "25 Dec 2026",
+    "why": "0.161.2, #279: headings beside their own rows"
    },
    {
     "state": "Edit a group",
