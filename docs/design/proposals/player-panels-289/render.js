@@ -49,15 +49,16 @@ const f1 = PILL + video + bright + cap(140, 150, 'Today') + cap(1110, 150, 'Prop
   pop(140, 200, 722, audio(false)) + light(pop(1110, 200, 722, audio(false)));
 
 // 2: Audio track list with a title, equal space round the one track; lighter shadow.
-const list = lhead('note', 'Audio track') + mr({ ic: '', t: `<span style="display:flex;align-items:center;gap:18px">` +
-  `${flag('uk', 40)}<b>English</b>${pills('Dolby Digital Plus', '5.1')}</span>`, tick: true, f: true });
+const frow = (inner, f, v = '', sub = '') => `<div class="mr${f ? ' f' : ''}"><span class="ic" style="width:40px">` +
+  `${flag('uk', 40)}</span><span class="tx"><span style="display:flex;align-items:center;gap:16px">${inner}</span>` +
+  `${sub ? `<span class="s">${sub}</span>` : ''}</span>${v ? `<span class="v">${v}</span>` : ''}</div>`;
+const list = lhead('note', 'Audio track') +
+  frow(`<b>English</b>${pills('Dolby Digital Plus', '5.1')}`, true, sv('check', 28, 2.2));
 const f2 = PILL + video + title + clock() + ctrl() + light(pop(1146, 100, 722, audio(true), 'back')) +
   light(pop(1146, 196, 722, list, '', '14px 14px 14px'));
 
 // 3: Download subtitles over the panel's place, its width, with a title; panel between clock and cog.
-const res = (t, chip, sub, f) => mr({ ic: '', f, chev: false, t: `<span style="display:flex;align-items:center;gap:16px">` +
-  `${flag('uk', 40)}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${t}</span>` +
-  `${chip ? pills(chip) : ''}</span>`, s: sub, v: sv('down', 28) });
+const res = (t, chip, sub, f) => frow(`<span>${t}</span>${chip ? pills(chip) : ''}`, f, sv('down', 28), sub);
 const dl = lhead('down', 'Download subtitles') + mr({ ic: 'sub', t: 'Language', step: 'English' }) +
   res('Northwind · S2 E4', 'Best match', 'northwind.s02e04.1080p.web', true) + res('Northwind · S2 E4') +
   res('Northwind · S2 E4') + res('Northwind · S2 E4', 'SDH') + res('Northwind · S2 E4', 'SDH');

@@ -352,7 +352,8 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
 - **Lists opened from a panel have a title (owner, 25 Dec 2026, #291; replaces "no title" of 13 Nov below):** a centred
   heading with the row's own icon and name and a line either side, like the panel's own section headings (owner, 25
   Dec, later) (e.g. "Audio track", "Download subtitles"), soft `#C9D3E6`; the list's
-  rows have equal space above and below. Mock-up `player-panels-289/02`, `03`.
+  rows have equal space above and below. A language's flag stands in the icon column, on its own, like a row's
+  icon (owner, 25 Dec). Mock-up `player-panels-289/02`, `03`.
 - **Settings the device can't do are hidden, not greyed (owner, 25 Dec 2026, #296):** e.g. Spatial audio on a TV
   without it. A setting that only waits for another one (Background opacity while Background is off) stays greyed.
 - **A panel keeps clear of the button that opened it** (owner, 18–19 Dec 2026, R247/R262): at least 24 px, so the

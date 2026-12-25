@@ -413,7 +413,7 @@ run). Holds the walkthrough's bugs first, then:
 - **Studio / Network logos centred and evened out** (owner, 25 Dec, screenshots 004427, 004449; #281): each logo centred
   in one box, fitted by width or height, the fallback icon in the same box, a steady gap before the name. **Approved 25 Dec.**
 - **Player, from the walkthrough (25 Dec):** #289 Download subtitles in the panel's place and width (approved) · #290
-  lighter shadow over video (mock-up `player-panels-289/01` with the owner) · #291 list titles and equal padding
+  the shadow drawn soft as designed, not a solid slab (owner: keep the design) · #291 list titles and equal padding
   (approved) · #292 Chapters/Episodes tabs sometimes missing · #293 chapter pictures · #294 logo on Preparing
   playback · #295 Episodes strip · #296 hide settings the device can't do (approved) · #297 panel clear of clock and cog · #298 panel turns see-through behind a list.
 - **The audit's loose ends** (owner, 25 Dec; `docs/0.160/DEEP_AUDIT.md` › Loose ends): Network options shows the newer SFTP
