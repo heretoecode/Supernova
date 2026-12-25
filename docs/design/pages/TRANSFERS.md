@@ -64,3 +64,6 @@ copy on a drive that isn't there now is cleared away once the drive is back.
 - **Switching on Remove the network copy, with copies already done:** ask once "Also remove the network copies of the
   n videos already copied and checked?" **Yes · No, just new copies** (owner, 25 Dec). Only copies that are complete,
   checked and matched qualify, as for new ones; the question says how many and from which connection.
+- **Finished copies (owner, 25 Dec; #280):** a finished row's buttons are **Play · Details · Remove from list** (Undo
+  notice; the file stays). Under How copies run, a new stepper **Clear finished copies after**: 1 day · 7 days ·
+  30 days · Never (default 7 days), second line "The copied files stay"; older finished rows drop off by themselves.

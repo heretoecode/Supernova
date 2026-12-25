@@ -405,6 +405,10 @@ run). Holds the walkthrough's bugs first, then:
 - **Long-press menus: the Tags row on one line** (owner, 25 Dec, screenshots 002527, 002538; #278): it is about 107 px
   tall against 73 px for the others. "Tags" left, its value right in the quieter style, then ›. **Approved 25 Dec**
   (mock-up `docs/design/proposals/tags-row-278/278-tags-row.png`, picture 2; tags cut short with … as picture 3).
+- **Menus: group headings closer to their own items** (#279): about twice the gap above as below, in every menu and
+  side panel (one shared heading piece).
+- **Transfers: finished copies** (owner, 25 Dec; #280): Remove from list on a finished row, and a setting "Clear finished
+  copies after" (1 day · 7 days · 30 days · Never; default 7 days) under How copies run. The files stay.
 - Each mock-up folder's changes once the owner gives that folder its go-ahead (DISCUSSION_HANDOVER.md, 23 Dec).
 
 ## Parked
