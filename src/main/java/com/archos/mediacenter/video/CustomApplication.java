@@ -935,7 +935,12 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
             com.archos.mediacenter.video.leanback.files.SelfRepair.CARE,
             com.archos.mediacenter.video.utils.OpenSubtitlesApiHelper.OS_PREFS_NAME, "scan-metadata-handoff",
             "preview_people", "series-track-choices",
-            com.archos.mediacenter.video.player.SeriesPlaybackChoices.FILE);
+            com.archos.mediacenter.video.player.SeriesPlaybackChoices.FILE,
+            // #286: these were still waited for by Home, Details and the library pages, up to 0.4 s each.
+            "supernova_trakt_rows", "files_connection_last_seen", "supernova-subtitle-discovery-v1",
+            "preview-extra-duration", "gb-certificates-v1", "preview_title_logos", "preview_discovery",
+            "opensubtitles_credentials", "player",
+            "supernova_person_photos", "supernova_tmdb_gone", "studio_logos");
         com.archos.mediacenter.video.leanback.PreviewUtilityBackground.prepare(mContext);
         // must be done after context is available
         log = LoggerFactory.getLogger(CustomApplication.class);

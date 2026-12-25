@@ -1214,6 +1214,21 @@ public final class PreviewPages extends FrameLayout {
         super.onDetachedFromWindow();
     }
 
+    /** Worker only: all that the hero and the rows ask about each title is in memory before the screen asks it. */
+    static Snapshot madeReady(Context app, Snapshot library) {
+        if (library == null)
+            return null;
+        SupernovaLibraryPolicy.configured(app);
+        HeroExclusions.count(app);
+        Snapshot view = UserViews.of(app, library);
+        for (Entry entry : view == null ? library.movies : view.movies)
+            if (entry.media instanceof Video) {
+                LibraryHealth.state(app, (Video)entry.media);
+                break;
+            }
+        return library;
+    }
+
     /** Nobody sees this page: its hero's two pictures for the slide go, 12 MB, made again at the next one. */
     void unseen() {
         heroChange.forget();

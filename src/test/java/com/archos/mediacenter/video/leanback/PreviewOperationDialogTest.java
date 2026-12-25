@@ -2,6 +2,7 @@ package com.archos.mediacenter.video.leanback;
 
 import android.app.*;
 import android.os.Looper;
+import com.archos.mediacenter.video.leanback.screensaver.Screensaver;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.After;
 import org.junit.Before;
@@ -72,5 +73,22 @@ public class PreviewOperationDialogTest {
         dialog.onBackPressed();
         Shadows.shadowOf(Looper.getMainLooper()).idle();
         assertFalse(dialog.isShowing());
+    }
+    /** #283: the box that ended the app on 24 Dec, closed with its button and with Back. */
+    @Test
+    public void theBoxWithoutAScreensaverChooserClosesEitherWay() {
+        Activity host = Robolectric.buildActivity(Activity.class).setup().get();
+        Shadows.shadowOf(RuntimeEnvironment.getApplication()).checkActivities(true);
+        for (boolean back : new boolean[] {false, true}) {
+            Screensaver.openAndroidSettings(host);
+            Dialog box = org.robolectric.shadows.ShadowDialog.getLatestDialog();
+            assertTrue(box.isShowing());
+            if (back)
+                box.onBackPressed();
+            else
+                box.getCurrentFocus().performClick();
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            assertFalse(box.isShowing());
+        }
     }
 }
