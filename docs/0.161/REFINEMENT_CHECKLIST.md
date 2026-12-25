@@ -91,6 +91,7 @@ left out (e.g. 0.161's deleting warnings, mended in 0.161.1). Ticks from the own
 - [x] – A ring while the film waits (R352): not seen, connection not slow; Still watching? doesn't come while you use the remote (0.161.1)
 - [x] ✓ "Watch without …?" when you start something a group is part-way through on your own (#105) — asks, with Wait · Watch now · We're both here (25 Dec)
 - [x] ✓ Hard-of-hearing subtitles follow Prefer / Avoid / Either (0.160.2) — Prefer put the SDH result as Best match (25 Dec); choosing between built-in tracks not tried
+- [x] ✓ Skipping set to Skip jumps past the intro by itself (25 Dec); Show button: #303
 - [x] – SFTP: play starts sooner (0.159.5) — the next diagnostics report shows Play to first picture for SFTP
 
 **New on this page (25 Dec):** #289 Download subtitles too wide · #290 shadow heavy over video (decision) · #291 Audio
