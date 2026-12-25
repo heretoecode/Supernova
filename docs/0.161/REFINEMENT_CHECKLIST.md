@@ -109,8 +109,10 @@ settings the device can't do (decision) · #297 panel over the clock and the cog
 ## Search
 - [x] ✓ Opening Search: people and genres already there, nothing pops in; every person in your library has a picture (25 Dec)
 - [ ] The microphone on every keyboard (0.159.4)
-- [ ] OK on a genre, person or recent search: remote on the results, and still there when services answer (#240, R406)
-- [ ] Finds everybody's titles and says whose (#105)
+- [x] ✓ OK on a genre, person or recent search: remote on the results, and still there when services answer (#240, R406) (25 Dec)
+- [x] ✓ Finds everybody's titles and says whose (#105) (25 Dec); the owner icon sits high (#308)
+
+**New on this page (25 Dec):** #308 owner icon · #309 half-cut rows · #310 streaming list moves up when few library matches · #311 also spotted (decision)
 
 ## Files
 - [ ] Leave on Transfers, press Home, come back: still on Transfers (0.161.1)
