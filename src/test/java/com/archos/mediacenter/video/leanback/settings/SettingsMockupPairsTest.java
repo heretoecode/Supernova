@@ -16,12 +16,14 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
 import com.archos.environment.ArchosUtils;
 import com.archos.mediacenter.video.CustomApplication;
+import com.archos.mediacenter.video.streaming.StreamingRepository;
 import com.archos.mediacenter.video.leanback.Marquee;
 import com.archos.mediacenter.video.leanback.PreviewAsyncFixtures;
 import com.archos.mediacenter.video.leanback.PreviewPagesTest;
 import com.archos.mediacenter.video.leanback.TopNavigationTest;
 import com.squareup.picasso.Picasso;
 import java.io.File;
+import java.util.List;
 import java.util.Locale;
 import org.junit.After;
 import org.junit.Before;
@@ -572,6 +574,33 @@ public class SettingsMockupPairsTest {
             assertSame("nothing opens", there, ShadowDialog.getLatestDialog());
             org.junit.Assert.assertEquals(on, kept.getBoolean("supernova_match_frame_rate", !on));
         }
+    }
+
+    /** #275: it listed all six services, with no logos. */
+    @Test
+    public void testStreamingLinksShowsTheChosenServicesWithTheirLogos() throws Exception {
+        String country = StreamingRepository.country(root.getContext());
+        StreamingRepository.prefs(root.getContext()).edit()
+            .putStringSet(StreamingRepository.PROVIDERS + country, new java.util.HashSet<>(List.of("9", "337")))
+            .putString("streaming_catalogue_" + country,
+                       "[{\"id\":8,\"name\":\"Netflix\"},{\"id\":9,\"name\":\"Amazon Prime Video\"},"
+                           + "{\"id\":337,\"name\":\"Disney Plus\"}]")
+            .commit();
+        PreviewSettings.testStreamingLinks(fragment);
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        View list = ShadowDialog.getLatestDialog().getWindow().getDecorView();
+        assertTrue(containsText(list, "Amazon Prime Video · The Boys"));
+        assertTrue(containsText(list, "Disney Plus · The Mandalorian"));
+        org.junit.Assert.assertFalse("not chosen", containsText(list, "Netflix"));
+        for (int row = 0; row < 2; row++) {
+            android.widget.ImageView logo = (android.widget.ImageView)((ViewGroup)list.findViewWithTag(row)).getChildAt(0);
+            assertNotNull(logo.getDrawable());
+            org.junit.Assert.assertEquals(true, logo.getTag(com.archos.mediacenter.video.R.id.supernova_keep_colour));
+        }
+        list.measure(View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.AT_MOST),
+                     View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.AT_MOST));
+        list.layout(0, 0, list.getMeasuredWidth(), list.getMeasuredHeight());
+        PreviewPagesTest.capture(list, "settings-streaming-links");
     }
 
     private Dialog opened;

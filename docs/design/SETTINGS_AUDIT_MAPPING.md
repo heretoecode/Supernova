@@ -36,7 +36,7 @@ All **165** source audit definition rows appear **exactly once** below. The new 
 | S015 | Advanced / Audio Compatibility | System & Maintenance | Audio compatibility | Disable audio stereo downmix | `disable_downmix` | CheckBoxPreference | toggle |
 | S016 | Advanced / Video Compatibility | System & Maintenance | Video compatibility | Parser synchronisation mode | `parser_sync_mode` | ListPreference | single-choice selector |
 | S017 | Advanced / Audio Compatibility | System & Maintenance | Audio compatibility | Force audio stereo downmix | `enable_downmix_androidtv` | CheckBoxPreference | toggle |
-| S018 | Video | Playback & Video | Video & Display | Enable automatic refresh rate switch | `enable_tv_refreshrate_switch_mode` | ListPreference | single-choice selector |
+| S018 | Video | Playback & Video | Video & Display | Enable automatic refresh rate switch | `supernova_match_frame_rate` | ListPreference | single-choice selector |
 | S019 | Video | Playback & Video | Video & Display | Dolby Vision mode | `dolby_vision_mode` | ListPreference | single-choice selector |
 | S020 | Audio | Audio & Subtitles | Audio output & tracks | Prefer original audio track | `prefer_original_audio_track` | CheckBoxPreference | toggle |
 | S021 | Audio | Audio & Subtitles | Audio output & tracks | Audio preferred language | `favAudioLang` | ListPreference | single-choice selector |
