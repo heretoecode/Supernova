@@ -411,3 +411,14 @@ end. Start from `claude/peaceful-gauss-hnrazz` at `1a7fe2630` (saved 25 Dec, `do
 5. Conformance, **sign 0.161.2**, release notes, What's New, walkthrough list, `main` forward, DEEP_AUDIT.md ledger.
 6. **Stop.** Check 4 (speed) parked; check 14 on hold. No new checks. The owner watches usage and may say "stop"
    earlier: then sign what is green and write the not-built list.
+
+## 0.161.3: the connection folders (#212, R378), owner 25 Dec 2026
+**No design work is needed: the design is finished and approved.** Approved by the owner on 4 Dec 2026 (P61). The page
+sheet `docs/design/pages/FILES.md` (the connection form, "Folders") says every element and action; the drawings are
+`docs/design/proposals/refine-0158-19/tv/05-connection-folders.png` (the form: a row per folder with Change · Remove
+on the focused row, then Add a folder; Test answers per folder), `06-folder-removed-undo.png` (Remove and its Undo
+notice) and `07-choose-a-folder.png` (Change and Add a folder open Choose a folder). Where the sheet is silent, follow
+RULES and list the judgement call. One job, then stop:
+1. Build it to the sheet, with its tests and renders beside drawings 05 to 07 (DONE_CHECKLIST).
+2. Conformance, sign 0.161.3, release notes, What's New, walkthrough lines, `main` forward, close #212.
+3. Stop. Nothing else is started.
