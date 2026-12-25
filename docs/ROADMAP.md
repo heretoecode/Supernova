@@ -417,6 +417,9 @@ run). Holds the walkthrough's bugs first, then:
   the chosen font; tests for R371 (Settings and Search in Fix match) and for Search after a title is marked or removed; a
   real 0.159.3 backup restored on the new code. Listed as "can't test here": R350 against the real TMDB, deleting on a
   real Windows share (R396).
+- **Later, after the owner's walkthrough and the mock-up folder review (owner, 25 Dec):** the audit's check 4 (speed),
+  with its one finding so far (Files › This Device opens in 425 ms, 650 ms with 10,000 films; limit 400). Check 14
+  (second opinion) stays on hold.
 - **Connection folders (#212):** no design work needed: FILES.md P61 and drawings `refine-0158-19/tv/05`–`07` (approved 4 Dec);
   brief notes in `BRIEF_FESTIVE_RUN.md` › 0.161.3 (held).
 - Each mock-up folder's changes once the owner gives that folder its go-ahead (DISCUSSION_HANDOVER.md, 23 Dec).
