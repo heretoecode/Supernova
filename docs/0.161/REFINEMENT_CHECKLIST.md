@@ -107,6 +107,7 @@ settings the device can't do (decision) · #297 panel over the clock and the cog
 #303 Skip button · #306 boost crackle · #307 Watch-without spacing. All approved (owner, 25 Dec).
 
 ## Search
+- [x] ✓ Opening Search: people and genres already there, nothing pops in; every person in your library has a picture (25 Dec)
 - [ ] The microphone on every keyboard (0.159.4)
 - [ ] OK on a genre, person or recent search: remote on the results, and still there when services answer (#240, R406)
 - [ ] Finds everybody's titles and says whose (#105)
