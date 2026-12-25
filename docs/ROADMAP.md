@@ -415,7 +415,7 @@ run). Holds the walkthrough's bugs first, then:
 - **Player, from the walkthrough (25 Dec):** #289 Download subtitles in the panel's place and width (approved) · #290
   lighter shadow over video (mock-up `player-panels-289/01` with the owner) · #291 list titles and equal padding
   (approved) · #292 Chapters/Episodes tabs sometimes missing · #293 chapter pictures · #294 logo on Preparing
-  playback · #295 Episodes strip · #296 hide settings the device can't do (approved) · #297 panel clear of clock and cog.
+  playback · #295 Episodes strip · #296 hide settings the device can't do (approved) · #297 panel clear of clock and cog · #298 panel turns see-through behind a list.
 - **The audit's loose ends** (owner, 25 Dec; `docs/0.160/DEEP_AUDIT.md` › Loose ends): Network options shows the newer SFTP
   and SMB methods as on before they were ever set (the library reads them as off); the subtitle sample in Settings shows
   the chosen font; tests for R371 (Settings and Search in Fix match) and for Search after a title is marked or removed; a
