@@ -3271,7 +3271,7 @@ public final class PreviewMoviePage extends ScrollView {
         String title = titleKey();
         if (title != null) {
             moreItem(labels, icons, commands, "— Library", null, null);
-            moreItem(labels, icons, commands, TagsList.row(getContext(), "For the whole show"), TagsList.ICON,
+            moreItem(labels, icons, commands, TagsList.ofTheShow(getContext()), TagsList.ICON,
                      TagsList.opener(getContext(), title));
         }
         if (!listed.isEmpty() && series != null) {

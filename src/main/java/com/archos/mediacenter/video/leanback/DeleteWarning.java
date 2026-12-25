@@ -205,7 +205,7 @@ final class DeleteWarning
         }
         if (!asked.earlier().isEmpty())
         {
-            panel.addView(spaced(SupernovaStyle.groupHeading(context, "Earlier Episodes", 12), 8));
+            panel.addView(SupernovaStyle.groupHeading(context, "Earlier Episodes", 12));
             panel.addView(alsoDelete());
             total = small("", 12);
             LinearLayout.LayoutParams under = new LinearLayout.LayoutParams(-1, -2);
@@ -285,7 +285,7 @@ final class DeleteWarning
 
     private void cleanUp(LinearLayout panel)
     {
-        panel.addView(spaced(SupernovaStyle.groupHeading(context, "Clean Up", 12), 8));
+        panel.addView(SupernovaStyle.groupHeading(context, "Clean Up", 12));
         panel.addView(switchRow("delete.cleanup.history", "history", "Also clear viewing history in Supernova",
                                 clearHistory, on -> clearHistory = on));
         if (asked.trakt())

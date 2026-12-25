@@ -392,7 +392,7 @@ final class TraktListWindow
             {
                 continue; // a trending list is often a popular one too: shown once
             }
-            lists.choice(tag, "trakt", list.name(), list.line(), chosen != null && chosen.id() == list.id(),
+            lists.choice(tag, "list", list.name(), list.line(), chosen != null && chosen.id() == list.id(),
                          () -> choose(list));
         }
     }

@@ -308,6 +308,8 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
   R204, replaces R189's "sentence case, white, on the left, with an icon, no lines"): **the heading's words centred,
   Title Case, the soft heading grey, with a thin line on each side of them**, as before R189 (commit 04f0260), so a
   group reads as a new section and never as one more item. One shared heading piece (`SupernovaStyle.groupHeading`).
+  **32 px above it, 12 px below (1080p; #279, owner, 25 Dec 2026)**, so it belongs to its own rows; a panel's first
+  heading keeps only the panel's own top padding.
 - **Icons in lists of values (R190, owner 14 Dec):** only where they tell items apart: Restore shows an automatic
   backup with the clock-arrow, your own with the save icon; the year list keeps Any year (∞) and Last 5 years (clock),
   and From and To each have their own (→| and |←; owner, 18 Dec 2026, R249); This year and decades have none.
