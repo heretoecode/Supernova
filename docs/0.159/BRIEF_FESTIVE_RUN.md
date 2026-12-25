@@ -311,7 +311,7 @@ hours, though faults were being found and fixed. So:
   range of commits; done in pieces (the audit's own changes, then each later build) it stays cheap and thorough.
   **Owner's bugs from 0.161.1 (25 Dec), into the next audit batch:** #277 (the Home hero shows the title as text
   while Details shows the logo; hit and miss). #275's link faults (Disney+ "no application can handle" then home; Netflix opens the wrong title; add
-  Prime's working form): the owner's diagnostics report will hold the addresses. Looks and wording the owner raised go to the next refinement build
+  Prime's working form): the owner's diagnostics report will hold the addresses. #282: a network called "about:blank" in the Studio / Network list. Looks and wording the owner raised go to the next refinement build
   (ROADMAP), not this run.
   3. **Sign in batches:** every 10 to 15 fixes, run conformance and sign a point release (0.161.2, 0.161.3 …) with
      its release notes and What's New entry, so finished work is banked and installable.

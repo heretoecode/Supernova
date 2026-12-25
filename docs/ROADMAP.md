@@ -409,6 +409,8 @@ run). Holds the walkthrough's bugs first, then:
   side panel (one shared heading piece). **Approved 25 Dec.**
 - **Transfers: finished copies** (owner, 25 Dec; #280): Remove from list on a finished row, and a setting "Clear finished
   copies after" (1 day · 7 days · 30 days · Never; default 7 days) under How copies run. The files stay. **Approved 25 Dec, no mock-up needed.**
+- **Studio / Network logos centred and evened out** (owner, 25 Dec, screenshots 004427, 004449; #281): each logo centred
+  in one box, fitted by width or height, the fallback icon in the same box, a steady gap before the name.
 - Each mock-up folder's changes once the owner gives that folder its go-ahead (DISCUSSION_HANDOVER.md, 23 Dec).
 
 ## Parked
