@@ -37,7 +37,7 @@ left out (e.g. 0.161's deleting warnings, mended in 0.161.1). Ticks from the own
 ## Home
 - [ ] Heroes the same as Details', down to the words; the facts line gives length, or seasons and episodes (0.159.4)
 - [ ] A hero whose logo comes late shows the logo, never the name first (#277)
-- [ ] The next and previous heroes are ready before you move; posters never hold the screen up (0.159.5)
+- [x] ✗ The next and previous heroes are ready before you move; posters never hold the screen up (0.159.5) — holding Right: blank cards, hero jumps (#299)
 - [ ] Continue Watching belongs to whoever is watching; a tag's row if given one (#105)
 - [x] Add a Trakt list works (25 Dec)
 - [ ] Add a Trakt list: plain list icons, one tick on the right, "On your services" an ordinary row, "Choose a list first" (#274, #276)
