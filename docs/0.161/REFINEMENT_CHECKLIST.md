@@ -27,7 +27,7 @@ left out (e.g. 0.161's deleting warnings, mended in 0.161.1). Ticks from the own
 - [ ] Netflix: the title that went wrong; send a report, it shows the number (#275)
 - [ ] Player, after a few episodes in a row: Still watching?, Stop playing at, Play mode, Remember for this show, Format
 - [ ] Audio track: switch tracks on a film with two (a commentary or a second language)
-- [ ] Next diagnostics report: Play to first picture for SFTP; the TV switched to the film's frame rate
+- [x] ✓ Next diagnostics report: the TV switched to 23.976 Hz on 10 of 11 plays (report 23:53) · – SFTP start time: the report can't tell SFTP apart yet (#312)
 - [ ] Setting up on a fresh install: leave for the day of the fresh install (#103)
 
 ## Do once
@@ -107,12 +107,13 @@ settings the device can't do (decision) · #297 panel over the clock and the cog
 #303 Skip button · #306 boost crackle · #307 Watch-without spacing. All approved (owner, 25 Dec).
 
 ## Search
+- [x] ✓ Results come up at once (25 Dec; ranking 230 ms in the report)
 - [x] ✓ Opening Search: people and genres already there, nothing pops in; every person in your library has a picture (25 Dec)
 - [ ] The microphone on every keyboard (0.159.4)
 - [x] ✓ OK on a genre, person or recent search: remote on the results, and still there when services answer (#240, R406) (25 Dec)
 - [x] ✓ Finds everybody's titles and says whose (#105) (25 Dec); the owner icon sits high (#308)
 
-**New on this page (25 Dec):** #308 owner icon · #309 half-cut rows · #310 streaming list moves up when few library matches · #311 also spotted (decision)
+**New on this page (25 Dec):** #308 owner icon · #309 half-cut rows · #310 streaming list moves up when few library matches · #311 also spotted (approved)
 
 ## Files
 - [ ] Leave on Transfers, press Home, come back: still on Transfers (0.161.1)
