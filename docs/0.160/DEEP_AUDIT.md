@@ -42,7 +42,7 @@ features get a delta audit: `git diff <last audited commit>..HEAD` with the same
 | Commit | Date | Areas | Checks finished |
 | --- | --- | --- | --- |
 | `3ece5c840` (the signed 0.161) | 22–24 Dec 2026 | All: Home, Details, Search, Player, Files, Settings, users and tags, Transfers, screensaver, onboarding, Trakt row, network statistics, home-screen rows, diagnostics, engine glue | 1, 2, 5, 6, 9, 10, 11, 12, 13, 16, 17, 18, 20, 21 |
-| `c95c8ab92` (0.161.2) | 25 Dec 2026 | The whole app on the emulator: every page, a huge library, an evening of use, the app ended at every page | 3, 7, 8, 15 (19 on 23 Dec) |
+| `d4c462fe3` (the signed 0.161.2) | 25 Dec 2026 | The whole app on the emulator: every page, a huge library, an evening of use, the app ended at every page | 3, 7, 8, 15 (19 on 23 Dec) |
 
 What 0.161.1 and 0.161.2 themselves changed has its own tests, but no second pair of eyes yet: it belongs to check 14 and
 to a delta row.

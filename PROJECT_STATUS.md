@@ -1,5 +1,15 @@
 # Supernova — project status
 
+**25 December 2026: 0.161.2 (code 1621) SIGNED** by run 51730680204 from conformance run 51723384715 (every test
+passed, lint and ratchets within their counts; artifact `supernova-0157-signed-qa`). The capped job
+(`docs/0.159/BRIEF_FESTIVE_RUN.md`): the owner's notes of 25 December on 0.161.1 (#272 to #288) and the audit's last 28
+fixes. Proof `docs/0.161/DONE_CHECKLIST.md`, judgement calls `docs/0.161/JUDGEMENT_CALLS_0161_2.md`, what to look at
+`docs/0.161/WALKTHROUGH_0161_2.md` (first: switch on Match the video's frame rate).
+**Not built:** Netflix's right title (#275: another source is the owner's decision); #212. #284 and #286 wait for the
+owner's next report.
+**Next:** nothing runs. The owner's page-by-page walkthrough, then a refinement build. 19 of the audit's 21 checks are
+finished; 4 (speed) is parked and 14 (second opinion) on hold (`docs/0.160/DEEP_AUDIT.md`).
+
 **24 December 2026: 0.161.1 (code 1620) SIGNED** by run 51683931280 from conformance run 51675327341 (every test
 passed, lint and ratchets within their counts; artifact `supernova-0157-signed-qa`). The deep audit's first fixes: 66
 faults in the app, the ones that could cost a file first, and three in the test run itself. An earlier signing try was
