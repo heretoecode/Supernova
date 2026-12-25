@@ -89,7 +89,7 @@ left out (e.g. 0.161's deleting warnings, mended in 0.161.1). Ticks from the own
 - [ ] Picture subtitles (Blu-ray / DVD): Vertical position and Size in Subtitle Appearance; out of the controls' way (0.159.6)
 - [x] ✗ The title block level with the clock; the logo there and on Preparing playback (0.159.4) — level and logo in the player ✓; Preparing playback showed text (#294)
 - [ ] A ring while the film waits (R352); Still watching? doesn't come while you use the remote (0.161.1)
-- [ ] "Watch without …?" when you start something a group is part-way through on your own (#105)
+- [x] ✓ "Watch without …?" when you start something a group is part-way through on your own (#105) — asks, with Wait · Watch now · We're both here (25 Dec)
 - [ ] Hard-of-hearing subtitles follow Prefer / Avoid / Either (0.160.2)
 - [ ] SFTP: play starts sooner (0.159.5)
 
