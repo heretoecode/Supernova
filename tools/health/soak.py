@@ -21,15 +21,21 @@ from remote import ask, focus, memory, press, settled, shell
 SETTLE = 3
 #: What may grow between the first settled rounds and the last ones before it is a finding.
 MAY_GROW = {"java_kb": 12_000, "native_kb": 20_000, "tasks": 6, "files": 12, "total_mb": 40, "folders_mb": 30}
+#: The diagnostics diary grows with use, by design (R171: four weeks of it), up to the app's own limit: on its own.
+DIARY = "files/supernova-diagnostics"
+DIARY_MOST_MB = 340
 
 
 def held():
     """What the app holds, in one flat line and in full."""
     use = remote.job("use", limit=60)
     weight = memory()
+    folders = use.get("folders", {})
+    diary = folders.get(DIARY, 0)
     flat = {"java_kb": use.get("java_kb", -1), "native_kb": use.get("native_kb", -1), "tasks": use.get("tasks", -1),
             "files": sum(use.get("open", {}).values()), "total_mb": weight.get("total", -1),
-            "folders_mb": round(sum(use.get("folders", {}).values()) / 1e6, 1), "views": weight.get("views", -1),
+            "folders_mb": round((sum(folders.values()) - diary) / 1e6, 1), "diary_mb": round(diary / 1e6, 1),
+            "views": weight.get("views", -1),
             "activities": weight.get("activities", -1)}
     return flat, use
 
@@ -104,6 +110,8 @@ def soak(out, hours, roots):
     more = grown(rounds)
     print("\nGrew from the first settled rounds to the last:", json.dumps(more), flush=True)
     over = {name: difference for name, difference in more.items() if difference > MAY_GROW[name]}
+    if rounds and rounds[-1]["diary_mb"] > DIARY_MOST_MB:
+        over["diary_mb"] = rounds[-1]["diary_mb"]
     print("Over what may grow:", over or "nothing", flush=True)
     if len(details) > SETTLE + 1:
         for line in names_that_grew(details[SETTLE], details[-1]):

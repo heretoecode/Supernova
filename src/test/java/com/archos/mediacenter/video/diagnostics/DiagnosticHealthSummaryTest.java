@@ -44,6 +44,18 @@ public class DiagnosticHealthSummaryTest
             "ok    Play to first picture, local: slowest 700 ms, average 700 ms over 1 starts (limit 3000 ms)"));
     }
 
+    /** #284: 15.4 % slow frames on a screen that draws nothing took one of the report's first places. */
+    @Test public void aScreenThatDrawsNothingIsNotJudgedByItsMovement() throws Exception
+    {
+        String text = DiagnosticHealthSummary.build(Arrays.asList(
+            new JSONObject().put("event", "ui_frame_summary").put("screen", "HomeScreenOpen").put("frames", 13)
+                .put("slow_frames", 2),
+            new JSONObject().put("event", "ui_frame_summary").put("screen", "MainActivityLeanback")
+                .put("frames", 1000).put("slow_frames", 30)));
+        assertTrue(text, text.contains("Slow frames on MainActivityLeanback: 3.0 %"));
+        assertTrue(text, !text.contains("HomeScreenOpen"));
+    }
+
     @Test public void onlyTheScreensThatMayNeverOpenCount()
     {
         assertTrue(DiagnosticTimings.legacy(

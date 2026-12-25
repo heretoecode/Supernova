@@ -27,6 +27,14 @@ BACKUPS = "/sdcard/Supernova"
 #: The pages that open in front of the main one.
 ONWARD = {"Settings": "SettingsActivity", "Search": "VideoSearchActivity", "Details": "VideoDetailsActivity",
           "The player": "PlayerActivity"}
+#: Details draws every tab for its first eight seconds, then hides the empty ones: standing on one of those before
+#: that, there is nothing to come back to.
+TABS_SETTLE = 10
+
+
+def came_back(name, before, after, page, page_now):
+    """Whether it is the same page again; the app's own word for its page is the main one's. Pure, for its test."""
+    return before[0] == after[0] and (name in ONWARD or page == page_now)
 
 
 class Cuts:
@@ -54,7 +62,7 @@ class Cuts:
         def details():
             self.walk.place("home")
             ask("open", words="Lighthouse")
-            time.sleep(3)
+            time.sleep(TABS_SETTLE)
             press("down", "right", pause=0.6)
 
         def player():
@@ -100,7 +108,7 @@ class Cuts:
                       **({"player": [play, remote.playing()]} if play else {}))
             if not came:
                 self.walk.problem(f"{how}: {name}", "it didn't come back with something under the remote")
-            elif before[0] != after[0] or page != now.get("page", ""):
+            elif not came_back(name, before, after, page, now.get("page", "")):
                 self.walk.problem(f"{how}: {name}", f"came back to {after} on {now.get('page', '')}")
             self.walk.started = remote.alive()
             remote.open_again()
