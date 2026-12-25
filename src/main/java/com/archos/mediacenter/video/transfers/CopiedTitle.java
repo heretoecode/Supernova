@@ -100,10 +100,54 @@ final class CopiedTitle
         }
     }
 
-    /** True when the copy now has the network file's match. */
-    static boolean carry(Context context, Transfer transfer, long copy)
+    /** The same film or episode in the library, both of them there. */
+    static boolean same(Context context, Transfer transfer)
     {
         long original = row(context, transfer.source);
+        long copy = row(context, transfer.file);
+        return original >= 0 && copy >= 0 && matched(context, original)
+            && identity(context, original).equals(identity(context, copy));
+    }
+
+    private static boolean matched(Context context, long id)
+    {
+        try (Cursor found = context.getContentResolver().query(VideoStore.Video.Media.EXTERNAL_CONTENT_URI,
+                 new String[] {VideoStore.Video.VideoColumns.ARCHOS_MEDIA_SCRAPER_ID},
+                 VideoStore.Video.VideoColumns._ID + "=?", new String[] {String.valueOf(id)}, null))
+        {
+            return found != null && found.moveToFirst() && found.getLong(0) > 0;
+        }
+    }
+
+    /** The network file was watched after the copy was: the copy goes on from there. */
+    static void catchUp(Context context, Transfer transfer)
+    {
+        long copy = row(context, transfer.file);
+        if (copy >= 0 && played(context, transfer.source) > played(context, transfer.file))
+        {
+            carry(context, transfer, copy);
+        }
+    }
+
+    private static long played(Context context, String path)
+    {
+        try (Cursor found = context.getContentResolver().query(VideoStore.Video.Media.EXTERNAL_CONTENT_URI,
+                 new String[] {VideoStore.Video.VideoColumns.ARCHOS_LAST_TIME_PLAYED},
+                 VideoStore.MediaColumns.DATA + "=?", new String[] {path}, null))
+        {
+            return found != null && found.moveToFirst() ? found.getLong(0) : 0;
+        }
+    }
+
+    /**
+     * True when the copy now has the match of the file it came from: the network file, or itself in the folder it
+     * was in before, where its owner may have watched some more of it since.
+     */
+    static boolean carry(Context context, Transfer transfer, long copy)
+    {
+        long here = transfer.before.isEmpty() ? -1 : row(context, transfer.before);
+        String from = here >= 0 ? transfer.before : transfer.source;
+        long original = here >= 0 ? here : row(context, from);
         if (original < 0)
         {
             return false;
@@ -137,19 +181,19 @@ final class CopiedTitle
             context.getContentResolver().update(VideoStore.Video.Media.EXTERNAL_CONTENT_URI, values,
                 VideoStore.Video.VideoColumns._ID + "=?", new String[] {String.valueOf(copy)});
         }
-        UserSwitch.copied(context, transfer.source, transfer.file);
+        UserSwitch.copied(context, from, transfer.file);
         boolean matched = match > 0 && (type == BaseTags.TV_SHOW || type == BaseTags.MOVIE);
-        return matched && match(context, transfer, match, type, copy);
+        return matched && match(context, transfer, from, match, type, copy);
     }
 
-    private static boolean match(Context context, Transfer transfer, long match, int type, long copy)
+    private static boolean match(Context context, Transfer transfer, String from, long match, int type, long copy)
     {
         MatchRepair.Matches matches = MatchRepair.matches(context);
-        Uri address = Uri.parse(transfer.source);
+        Uri address = from.startsWith("/") ? Uri.fromFile(new File(from)) : Uri.parse(from);
         Object kept = matches.snapshot(new MatchRepair.Title(-1, address, match, type, transfer.title));
         Uri file = Uri.fromFile(new File(transfer.file));
         return kept != null && matches.restore(new MatchRepair.Title(copy, file, -1, -1, null), kept)
-            && identity(context, copy).equals(identity(context, row(context, transfer.source)));
+            && identity(context, copy).equals(identity(context, row(context, from)));
     }
 
     /** What the title is at its information service: the same for both files, or the copy is not the same title. */

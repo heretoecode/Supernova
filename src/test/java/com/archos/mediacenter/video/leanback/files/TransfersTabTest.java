@@ -164,7 +164,7 @@ public class TransfersTabTest
                      Arrays.asList(FilesPage.TABS));
         assertEquals("the page has its sections in the drawn order",
                      Arrays.asList("dune", "five", "conclave", "six", "series 77", "salt", "tidelands", "keep", "watch",
-                                   "hours", "once", "movies", "shows", "remove"), tab().keys());
+                                   "hours", "once", "clear", "movies", "shows", "remove"), tab().keys());
         tab().rowOf("five").requestFocus();
         settle(2950);
         PreviewPagesTest.capture(page, "transfers-03-tab");
@@ -292,6 +292,108 @@ public class TransfersTabTest
         tab().rowOf("movies").requestFocus();
         press("movies", KeyEvent.KEYCODE_DPAD_CENTER);
         assertNotNull(ShadowDialog.getLatestDialog());
+    }
+
+    private static View question(String tag)
+    {
+        Dialog asked = ShadowDialog.getLatestDialog();
+        return asked == null || !asked.isShowing() ? null : asked.getWindow().getDecorView().findViewWithTag(tag);
+    }
+
+    private static void picture(View question, String name) throws Exception
+    {
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(1));
+        View box = question.getRootView();
+        box.forceLayout();
+        box.measure(View.MeasureSpec.makeMeasureSpec(980, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.AT_MOST));
+        box.layout(0, 0, box.getMeasuredWidth(), box.getMeasuredHeight());
+        PreviewPagesTest.capture(box, name);
+    }
+
+    /** #272: asked once, only while films are on their way there; Yes takes them along. */
+    @Test public void anotherFolderAsksWhetherTheCopiesUnderWayFollow() throws Exception
+    {
+        show();
+        java.io.File shows = queue.settings().folder(true);
+        java.io.File movies = queue.settings().folder(false);
+        TransferScenes.held(queue, "conclave").root = movies.getPath();
+        TransferScenes.held(queue, "dune").root = movies.getPath();
+        tab().chose(false, new java.io.File(movies.getParentFile(), "Films"));
+        View asked = question("transfers.send.on");
+        assertNotNull(asked);
+        assertEquals("Send the 2 copies in progress to the new folder too?", words(asked).get(0));
+        picture(asked, "transfers-08-send-on");
+        View yes = asked.findViewWithTag("send.on.yes");
+        assertTrue(yes.isFocused());
+        yes.performClick();
+        settle(1080);
+        assertEquals(movies.getParent() + "/Films", TransferScenes.held(queue, "conclave").root);
+        assertEquals("a finished one stays", "/storage/emulated/0/Movies", TransferScenes.held(queue, "salt").root);
+        for (String id : List.of("five", "six"))
+        {
+            TransferScenes.held(queue, id).root = shows.getPath();
+            TransferScenes.held(queue, id).state = Transfer.State.FINISHED;
+        }
+        tab().chose(true, new java.io.File(movies.getParentFile(), "Series"));
+        assertNull("nothing under way there: nothing to ask", question("transfers.send.on"));
+    }
+
+    /** #273: how many, from which connection; the answer that removes nothing has the focus. */
+    @Test public void removingTheNetworkCopyAsksAboutTheCopiesDone() throws Exception
+    {
+        Transfer salt = TransferScenes.held(queue, "salt");
+        java.io.File here = folder.newFile("salt.mkv");
+        java.nio.file.Files.write(here.toPath(), new byte[1000]);
+        salt.file = here.getPath();
+        salt.size = 1000;
+        TransferScenes.onItsConnection(queue, salt);
+        show();
+        tab().rowOf("remove").requestFocus();
+        press("remove", KeyEvent.KEYCODE_DPAD_CENTER);
+        for (int wait = 0; wait < 500 && question("transfers.also.remove") == null; wait++)
+        {
+            Thread.sleep(10);
+            settle(1080);
+        }
+        View asked = question("transfers.also.remove");
+        assertNotNull(asked);
+        assertEquals("Also remove the network copy of the video already copied and checked?", words(asked).get(0));
+        assertEquals("1 from Seedbox.", words(asked).get(1));
+        picture(asked, "transfers-09-also-remove");
+        View no = asked.findViewWithTag("also.remove.no");
+        assertTrue(no.isFocused());
+        no.performClick();
+        assertEquals(Transfer.State.FINISHED, salt.state);
+        press("remove", KeyEvent.KEYCODE_DPAD_CENTER);
+        press("remove", KeyEvent.KEYCODE_DPAD_CENTER);
+        for (int wait = 0; wait < 500 && question("transfers.also.remove") == null; wait++)
+        {
+            Thread.sleep(10);
+            settle(1080);
+        }
+        question("transfers.also.remove").findViewWithTag("also.remove.yes").performClick();
+        assertTrue("its network copy goes next", salt.clearing());
+    }
+
+    /** #280. */
+    @Test public void aFinishedCopyCanBeTakenOffTheList()
+    {
+        show();
+        tab().rowOf("salt").requestFocus();
+        List<String> salt = words(tab().rowOf("salt"));
+        assertEquals(Arrays.asList("Play", "Details", "Remove from list"), salt.subList(salt.size() - 3, salt.size()));
+        press("salt", KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_CENTER);
+        settle(1080);
+        assertNull(tab().rowOf("salt"));
+        assertTrue(words(notice()).toString(), words(notice()).contains("The copied file stays."));
+        notice().findViewWithTag("undo.notice.undo").performClick();
+        settle(1080);
+        assertNotNull(tab().rowOf("salt"));
+        tab().rowOf("clear").requestFocus();
+        assertEquals("7 days", tab().rowOf("clear").shownValue());
+        press("clear", KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_RIGHT);
+        assertEquals("Never", tab().rowOf("clear").shownValue());
     }
 
     @Test public void beforeTheFirstCopyThePageSaysHowToStartOne() throws Exception

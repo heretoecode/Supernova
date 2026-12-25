@@ -40,7 +40,7 @@ each. Nothing is ever locked away: Search always finds everything.
 ## Tag from anywhere (owner, 2 Dec)
 Wherever a title's details can be seen, it can be tagged. Every place opens **the same Tags list** (`06`, New tag
 `07`), stacked on the menu it came from; Back returns there. The row is **Tags**, in the menu's Library group, with
-the title's current users and tags as its second line ("Me · Classics"; "None yet" when untagged).
+the title's current users and tags at its right on the same line ("Me, Classics"; "None yet" when untagged).
 | Where | How |
 | --- | --- |
 | Home hero | More › This Title: Mark as watched · **Tags** · Exclude from hero |

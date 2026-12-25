@@ -106,7 +106,7 @@ final class NetworkFile implements Surroundings.Remote
         return found;
     }
 
-    private static boolean isSubtitle(String name)
+    static boolean isSubtitle(String name)
     {
         ArchosMediaFile.MediaFileType type = ArchosMediaFile.getFileType(name);
         return type != null && ArchosMediaFile.isSubtitleFileType(type.fileType);

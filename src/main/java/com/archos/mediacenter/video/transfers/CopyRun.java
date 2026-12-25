@@ -66,7 +66,7 @@ final class CopyRun extends Thread implements FileCopier.Gate
         {
             if (transfer.state == Transfer.State.MATCHING)
             {
-                match(new File(transfer.file));
+                match();
             }
             else
             {
@@ -237,6 +237,11 @@ final class CopyRun extends Thread implements FileCopier.Gate
         }
         if (result == FileCopier.Check.DIFFERENT)
         {
+            if (ownerSaid())
+            {
+                // It may lie elsewhere by now: whether it is whole is found out there.
+                return;
+            }
             copier.forget();
             boolean again = !transfer.copiedAgain;
             transfer.copiedAgain = true;
@@ -287,13 +292,27 @@ final class CopyRun extends Thread implements FileCopier.Gate
             transfer.why = companions ? Transfer.Why.NONE : Transfer.Why.CANNOT_WRITE;
         }
         become(Transfer.State.MATCHING);
-        match(named);
+        match();
     }
 
     /** The library lists the copy as the same title; then, if asked, the network copy goes. */
-    private void match(File named)
+    private void match()
     {
-        Surroundings.Listed listed = world.adopt(transfer, named);
+        File named = new CopyMove(queue, transfer, store, world, this).go();
+        if (named == null)
+        {
+            return;
+        }
+        // Finished before: it has its match, and what was watched of it since is its own.
+        boolean again = transfer.finished > 0;
+        boolean listedBefore = again && transfer.before.isEmpty();
+        Surroundings.Listed listed = listedBefore ? stillTheSame() : world.adopt(transfer, named);
+        if (!named.isFile() && again)
+        {
+            // Finished long ago, and its drive is out: nothing of it is touched.
+            finished(listed, false, false);
+            return;
+        }
         if (!named.isFile() && (world.drive(new File(transfer.root)) == null || Transfers.part(transfer).exists()))
         {
             // Its drive was pulled out, or a power cut took the new name away: nothing is finished yet.
@@ -311,20 +330,52 @@ final class CopyRun extends Thread implements FileCopier.Gate
         }
         boolean safe = listed == Surroundings.Listed.MATCHED && transfer.why == Transfer.Why.NONE
             && named.length() == transfer.size;
-        boolean toRemove = safe && asked != Transfers.Asked.CANCEL && queue.settings().removesSource();
-        boolean removed = toRemove && world.removeSource(transfer, named);
-        synchronized (queue)
+        boolean mayGo = !transfer.sourceRemoved && (!again || transfer.clearing) && transfer.goTo.isEmpty();
+        boolean toRemove = safe && mayGo && asked != Transfers.Asked.CANCEL && queue.settings().removesSource();
+        if (toRemove && again)
         {
-            transfer.state = Transfer.State.FINISHED;
-            transfer.why = Transfer.Why.NONE;
-            transfer.boosted = false;
-            transfer.finished = world.now();
-            transfer.sourceRemoved = removed;
-            transfer.sourceLeft = toRemove && !removed;
+            world.catchUp(transfer);
+        }
+        boolean removed = toRemove && world.removeSource(transfer, named);
+        if (!transfer.before.isEmpty() && listed != Surroundings.Listed.NOT_YET)
+        {
+            world.forget(new File(transfer.before));
+        }
+        if (!finished(listed, toRemove, removed))
+        {
+            return;
         }
         world.event("transfer_finished", "source", Transfers.kind(transfer), "mb", transfer.size >> 20, "listed",
                     listed.name().toLowerCase(Locale.ROOT), "source_removed", removed, "mb_a_second",
                     busyMs == 0 ? 0 : copied * 10 / 1049 / busyMs / 10.0, "mb_in_standby", mbInStandby());
+    }
+
+    private Surroundings.Listed stillTheSame()
+    {
+        return world.sameTitle(transfer) ? Surroundings.Listed.MATCHED : Surroundings.Listed.UNMATCHED;
+    }
+
+    /** False when it was sent on to another folder at that very moment: then that comes first. */
+    private boolean finished(Surroundings.Listed listed, boolean toRemove, boolean removed)
+    {
+        synchronized (queue)
+        {
+            transfer.sourceRemoved |= removed;
+            transfer.sourceLeft = toRemove ? !removed : transfer.sourceLeft;
+            transfer.before = listed == Surroundings.Listed.NOT_YET ? transfer.before : "";
+            transfer.why = Transfer.Why.NONE;
+            if (!transfer.goTo.isEmpty())
+            {
+                transfer.tries = 0;
+                transfer.nextTry = 0;
+                return false;
+            }
+            transfer.state = Transfer.State.FINISHED;
+            transfer.boosted = false;
+            transfer.clearing = false;
+            transfer.finished = transfer.finished > 0 ? transfer.finished : world.now();
+            return true;
+        }
     }
 
     private void become(Transfer.State state)

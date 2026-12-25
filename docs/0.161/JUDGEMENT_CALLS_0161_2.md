@@ -10,5 +10,9 @@ Things decided without asking, each with its reason, so they can be changed late
    been looked through, as its approved picture has it; with nothing to say there the row is one line, all level.
 4. **Two menu rows keep their second line (#278):** Copy to this device and Bring new episodes to this device, whose second
    line says where to, as the approved Transfers pictures have them. Tags is one line everywhere.
-5. **"For the whole show" beside Tags** in an episode's or season's menu always has its room; a title's own tags are cut
+5. **Yes moves only the copies asked about (#272).** Copies that were finished before the folder was changed stay where
+   they are, as the question says "copies in progress"; one that finishes between the question and the answer is moved.
+6. **No has the focus where files would be deleted (#273);** Yes has it where nothing is lost (#272).
+7. **At most 200 finished copies stay listed (#280),** also with Never; it was 20, fewer than one long season.
+8. **"For the whole show" beside Tags** in an episode's or season's menu always has its room; a title's own tags are cut
    short with "…" instead of making the menu wider.

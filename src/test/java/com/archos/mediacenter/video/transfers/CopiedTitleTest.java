@@ -142,9 +142,61 @@ public final class CopiedTitleTest
         assertEquals("60000", value(HERE + "home.mkv", VideoStore.Video.VideoColumns.BOOKMARK));
     }
 
+    /** #272: a copy moved to another folder brings what its owner watched of it, not what the network file had. */
+    @Test public void aMovedCopyGoesOnFromItself()
+    {
+        film(file(SHARE + "Salt.mkv"), 42);
+        long first = file(HERE + "Salt.mkv");
+        film(first, 42);
+        ContentValues seen = new ContentValues();
+        seen.put(VideoStore.Video.VideoColumns.BOOKMARK, 99_000);
+        context.getContentResolver().update(VideoStore.Video.Media.EXTERNAL_CONTENT_URI, seen, "_id=?",
+                                            new String[] {String.valueOf(first)});
+        long there = file("/storage/drive/Films/Salt.mkv");
+        Transfer moved = copy("Salt.mkv");
+        moved.before = HERE + "Salt.mkv";
+        moved.file = "/storage/drive/Films/Salt.mkv";
+        assertTrue(CopiedTitle.carry(context, moved, there));
+        assertEquals("42", value(moved.file, VideoStore.Video.VideoColumns.SCRAPER_M_ONLINE_ID));
+        assertEquals("99000", value(moved.file, VideoStore.Video.VideoColumns.BOOKMARK));
+    }
+
+    /** #273: only the very same title may cost the network file, and what was watched there later comes along. */
+    @Test public void theSameTitleIsLookedAtInTheLibrary()
+    {
+        long original = file(SHARE + "Salt.mkv");
+        long here = file(HERE + "Salt.mkv");
+        Transfer copy = copy("Salt.mkv");
+        assertFalse("neither has a match", CopiedTitle.same(context, copy));
+        film(original, 42);
+        assertFalse("only one has", CopiedTitle.same(context, copy));
+        film(here, 43);
+        assertFalse("another film by now", CopiedTitle.same(context, copy));
+        assertTrue(CopiedTitle.carry(context, copy, here));
+        assertTrue(CopiedTitle.same(context, copy));
+        played(here, 2_000, 70_000);
+        played(original, 1_000, 10_000);
+        CopiedTitle.catchUp(context, copy);
+        assertEquals("the copy was watched last", "70000",
+                     value(copy.file, VideoStore.Video.VideoColumns.BOOKMARK));
+        played(original, 3_000, 80_000);
+        CopiedTitle.catchUp(context, copy);
+        assertEquals("80000", value(copy.file, VideoStore.Video.VideoColumns.BOOKMARK));
+    }
+
+    private void played(long id, long when, int at)
+    {
+        ContentValues seen = new ContentValues();
+        seen.put(VideoStore.Video.VideoColumns.ARCHOS_LAST_TIME_PLAYED, when);
+        seen.put(VideoStore.Video.VideoColumns.BOOKMARK, at);
+        context.getContentResolver().update(VideoStore.Video.Media.EXTERNAL_CONTENT_URI, seen, "_id=?",
+                                            new String[] {String.valueOf(id)});
+    }
+
     @Test public void aNetworkFileTheLibraryDoesNotKnowIsNotCalledMatched()
     {
-        long here = file(HERE + "Salt.mkv");
-        assertFalse(CopiedTitle.carry(context, copy("Salt.mkv"), here));
+        // A name of its own: the library's database outlives a test.
+        long here = file(HERE + "Unlisted.mkv");
+        assertFalse(CopiedTitle.carry(context, copy("Unlisted.mkv"), here));
     }
 }

@@ -81,7 +81,8 @@ public final class PortableSettingsRegistry {
         // Files › Transfers: how copies run. Its folders are this device's own, and "Remove the network copy" deletes
         // files, so it is only ever switched on by hand.
         rules(Category.NETWORK, Type.CHOICE,
-            "supernova_copy_keep_free supernova_copy_while_watching supernova_copy_full_speed supernova_copies_at_once");
+            "supernova_copy_clear_after supernova_copy_keep_free supernova_copy_while_watching supernova_copy_full_speed "
+                + "supernova_copies_at_once");
         rules(Category.PLAYBACK, Type.BOOLEAN,
             "display_resume_box hide_controls_on_pause make_time_negative playback_speed allow_3rd_party_player reset_brightness_on_start supernova_track_viewing_history supernova_keep_search_history supernova_save_resume PREF_PRIVATE_MODE preview_featured_recent preview_featured_trending preview_featured_popular preview_featured_because");
         // R296: these were missing, or held as switches, so a backup left them out and a restore put them back to new.
@@ -134,6 +135,7 @@ public final class PortableSettingsRegistry {
         choices("supernova_screensaver_shows", "films|tv|both");
         choices("supernova_screensaver_every", "10|20|30");
         choices("supernova_copy_keep_free", "5|10|15|20");
+        choices("supernova_copy_clear_after", "1|7|30|0");
         choices("supernova_copy_while_watching", "pause|slow|carry_on");
         choices("supernova_copy_full_speed", "-1|22|23|0|1|2");
         choices("supernova_copies_at_once", "1|2|3");

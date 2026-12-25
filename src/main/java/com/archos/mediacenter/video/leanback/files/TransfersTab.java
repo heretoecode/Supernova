@@ -6,6 +6,7 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 
 import com.archos.mediacenter.video.data.BackgroundWork;
+import com.archos.mediacenter.video.leanback.PlayQuestion;
 import com.archos.mediacenter.video.leanback.SupernovaStyle;
 import com.archos.mediacenter.video.leanback.UndoNotice;
 import com.archos.mediacenter.video.leanback.details.SeriesCopies;
@@ -49,6 +50,7 @@ final class TransfersTab extends FrameLayout
     private static final String[] WHILE_WATCHING =
         {TransferRules.PAUSE, TransferRules.SLOW_DOWN, TransferRules.CARRY_ON};
 
+    private static final int QUESTION_DP = 490;
     private final Transfers queue;
     private final TransferSettings settings;
     private final Opens opens;
@@ -339,6 +341,7 @@ final class TransfersTab extends FrameLayout
             case FINISHED:
                 actions.add(new FileRows.Action("Play", "play", () -> opens.play(copy)));
                 actions.add(new FileRows.Action("Details", "details", () -> opens.details(copy)));
+                actions.add(new FileRows.Action("Remove from list", "cancel", () -> takeOff(copy)));
                 return actions;
             default:
                 if (copy.nextTry > System.currentTimeMillis())
@@ -389,6 +392,16 @@ final class TransfersTab extends FrameLayout
         }
     }
 
+    private void takeOff(Transfer copy)
+    {
+        Transfer gone = queue.takeOff(copy.id);
+        if (gone != null)
+        {
+            UndoNotice.started(getContext(), "check", copy.title + " removed from the list", "The copied file stays.",
+                               () -> queue.restore(gone));
+        }
+    }
+
     private void stopFollowing(FollowedSeries series)
     {
         FollowedSeries stopped = queue.stopFollowing(series.online);
@@ -413,6 +426,9 @@ final class TransfersTab extends FrameLayout
                 () -> String.valueOf(settings.fullSpeedFrom()));
         stepper("once", "layers", "Copies at once", "Scans always come first", TransferSettings.AT_ONCE,
                 new String[] {"1", "2", "3"}, () -> String.valueOf(settings.atOnce()));
+        stepper("clear", "ticked-list", "Clear finished copies after", "The copied files stay",
+                TransferSettings.CLEAR_AFTER, texts(TransferRules.CLEAR_AFTER),
+                () -> String.valueOf(settings.clearAfter()));
         heading("Where copies go", "folder");
         folder("movies", "film", "Movies", false);
         folder("shows", "tv", "TV Shows", true);
@@ -421,6 +437,7 @@ final class TransfersTab extends FrameLayout
         remove.switches(() -> {
             settings.removesSource(!settings.removesSource());
             settingsWords();
+            alsoRemove();
         });
         add(remove);
     }
@@ -466,12 +483,51 @@ final class TransfersTab extends FrameLayout
         add(row);
     }
 
-    private void chose(boolean episodes, File folder)
+    void chose(boolean episodes, File folder)
     {
+        File before = settings.folder(episodes);
+        List<String> underWay = queue.underWayTo(episodes, before);
         settings.folder(episodes, folder);
         settingsWords();
         measureDrives();
         queue.settingsChanged();
+        if (!underWay.isEmpty() && !before.equals(folder))
+        {
+            new PlayQuestion(getContext(), "transfers.send.on", TransferWords.sendOn(underWay.size()),
+                             "To " + FolderChooser.label(folder, opens.drives()) + ", instead of "
+                                 + FolderChooser.label(before, opens.drives()) + ".",
+                             "Nothing changes for the files they come from.")
+                .answer("send.on.yes", "Yes", "check", () -> queue.sendOn(underWay, folder))
+                .answer("send.on.no", "No, just new copies", "cancel", () -> { })
+                .show(QUESTION_DP);
+        }
+    }
+
+    /** Remove the network copy was switched on: once, whether that goes for what was copied before too (#273). */
+    private void alsoRemove()
+    {
+        if (!settings.removesSource())
+        {
+            return;
+        }
+        BackgroundWork.run(() -> {
+            List<Transfer> copies = queue.removable();
+            post(() -> askToRemove(copies));
+        });
+    }
+
+    private void askToRemove(List<Transfer> copies)
+    {
+        if (copies.isEmpty() || !settings.removesSource() || !isAttachedToWindow())
+        {
+            return;
+        }
+        new PlayQuestion(getContext(), "transfers.also.remove", TransferWords.alsoRemove(copies.size()),
+                         TransferWords.from(copies) + ".", "Each is checked against its copy once more before it goes.")
+            .answer("also.remove.yes", "Yes", "discard", () -> queue.removeSources(copies))
+            .answer("also.remove.no", "No, just new copies", "cancel", () -> { })
+            .focusOn(1)
+            .show(QUESTION_DP);
     }
 
     /** The values on the right, wherever they stand now. */
@@ -483,6 +539,7 @@ final class TransfersTab extends FrameLayout
         value("watch", row -> row.value(TransferWords.whileWatching(settings.whileWatching())));
         value("hours", row -> row.value(TransferWords.fullSpeed(settings.fullSpeedFrom())));
         value("once", row -> row.value(String.valueOf(settings.atOnce())));
+        value("clear", row -> row.value(TransferWords.clearAfter(settings.clearAfter())));
         value("movies", row -> row.value(FolderChooser.label(settings.folder(false), opens.drives())));
         value("shows", row -> row.value(FolderChooser.label(settings.folder(true), opens.drives())));
         value("remove", row -> row.on(settings.removesSource()));

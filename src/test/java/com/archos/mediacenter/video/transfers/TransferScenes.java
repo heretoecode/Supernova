@@ -120,6 +120,12 @@ public final class TransferScenes
         return null;
     }
 
+    /** Its network file is still there. */
+    public static void onItsConnection(Transfers queue, Transfer copy)
+    {
+        ReflectionHelpers.<FakeWorld>getField(queue, "world").put(copy.source, 1);
+    }
+
     public static void remove(Transfers queue, String id)
     {
         ReflectionHelpers.<List<Transfer>>getField(queue, "queue").remove(held(queue, id));
