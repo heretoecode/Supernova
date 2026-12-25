@@ -7,7 +7,6 @@ import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
 import android.app.Application;
-import android.content.ContentValues;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.KeyEvent;
@@ -25,7 +24,6 @@ import com.archos.mediacenter.video.leanback.scrapping.FixMatchActivity;
 import com.archos.mediacenter.video.leanback.search.VideoSearchActivity;
 import com.archos.mediacenter.video.leanback.settings.SettingsActivity;
 import com.archos.mediacenter.video.people.People;
-import com.archos.mediaprovider.video.VideoStore;
 
 import org.junit.After;
 import org.junit.Before;
@@ -199,9 +197,7 @@ public final class WhereWasITest
             RealLibrary.film("smb://nas/films/Film " + number + ".mkv", "Film " + number, number);
         }
         // Entered over several seconds on a busy machine, they would stand in another order: one moment for them all
-        ContentValues together = new ContentValues();
-        together.put(VideoStore.Video.VideoColumns.DATE_ADDED, System.currentTimeMillis() / 1000);
-        app.getContentResolver().update(VideoStore.Video.Media.EXTERNAL_CONTENT_URI, together, null, null);
+        RealLibrary.addedAt(System.currentTimeMillis() / 1000);
         // Android would say so; without it a read begun by the test before, half way through these, was good enough.
         LibraryChanges.changed();
         start();

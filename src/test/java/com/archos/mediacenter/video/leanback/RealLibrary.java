@@ -140,6 +140,15 @@ public final class RealLibrary
         return read(path);
     }
 
+    /** All of them came in at this moment. Only the library's own table takes that; the others refuse or ignore it. */
+    public static void addedAt(long seconds)
+    {
+        ContentValues added = new ContentValues();
+        added.put("date_added", seconds);
+        Uri library = Uri.parse("content://" + VideoStore.AUTHORITY + "/raw/files");
+        app().getContentResolver().update(library, added, null, null);
+    }
+
     /** As the library holds it now; null when it doesn't show it. */
     public static Video read(String path)
     {
