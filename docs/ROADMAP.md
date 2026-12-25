@@ -398,8 +398,8 @@ run). Holds the walkthrough's bugs first, then:
   copies that are complete, checked and matched qualify, as for new ones; the warning names how many and from where.
 - **Add a Trakt list: the "On your services" row** (owner, 25 Dec, screenshots 001016, 002046; #274): the label rides
   about 14 px (1080p) above its icon and the count sits apart on the right. One label and value row, all on one
-  line; "Choose a list first" before a list is chosen.
-- **Add a Trakt list: a list icon on every list, the tick only on the chosen one, on the right** (#276).
+  line; "Choose a list first" before a list is chosen. **Approved 25 Dec.**
+- **Add a Trakt list: a list icon on every list, the tick only on the chosen one, on the right** (#276). **Approved 25 Dec.**
 - **Settings › Diagnostics › Test streaming links** (owner, 25 Dec): list only the services the owner has chosen, each
   with its logo, as everywhere else (R154 tool, 0.158.26).
 - **Long-press menus: the Tags row on one line** (owner, 25 Dec, screenshots 002527, 002538; #278): it is about 107 px
