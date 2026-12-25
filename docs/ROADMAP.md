@@ -412,6 +412,10 @@ run). Holds the walkthrough's bugs first, then:
   copies after" (1 day · 7 days · 30 days · Never; default 7 days) under How copies run. The files stay. **Approved 25 Dec, no mock-up needed.**
 - **Studio / Network logos centred and evened out** (owner, 25 Dec, screenshots 004427, 004449; #281): each logo centred
   in one box, fitted by width or height, the fallback icon in the same box, a steady gap before the name. **Approved 25 Dec.**
+- **Player, from the walkthrough (25 Dec):** #289 Download subtitles in the panel's place and width (approved) · #290
+  lighter shadow over video (mock-up `player-panels-289/01` with the owner) · #291 list titles and equal padding
+  (approved) · #292 Chapters/Episodes tabs sometimes missing · #293 chapter pictures · #294 logo on Preparing
+  playback · #295 Episodes strip · #296 hide settings the device can't do (approved) · #297 panel clear of clock and cog.
 - **The audit's loose ends** (owner, 25 Dec; `docs/0.160/DEEP_AUDIT.md` › Loose ends): Network options shows the newer SFTP
   and SMB methods as on before they were ever set (the library reads them as off); the subtitle sample in Settings shows
   the chosen font; tests for R371 (Settings and Search in Fix match) and for Search after a title is marked or removed; a
