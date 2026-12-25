@@ -28,7 +28,7 @@ left out (e.g. 0.161's deleting warnings, mended in 0.161.1). Ticks from the own
 - [ ] Setting up on a fresh install: leave for the day of the fresh install (#103)
 
 ## Do once
-- [ ] Settings › Playback › Picture › Match the video's frame rate: on; no old list (#287)
+- [x] ✓ Settings › Playback › Picture › Match the video's frame rate: on; no old list (#287) — switched on; the screen blanks briefly, then plays (25 Dec); next report to confirm
 
 ## Top bar
 - [ ] The user icon left of Home: OK opens everyone, a tick on who's watching; switching changes Home (#105)
