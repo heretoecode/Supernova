@@ -1,9 +1,11 @@
 {
-  "request": 38,
-  "note": "the big library again, with what holds its memory; the app ended at every page",
+  "request": 39,
+  "note": "0.161.2: the evening walk, the big library after the memory fix, every page after the app ended, what grows",
   "checks": [
+    "walk",
     "big",
-    "cuts"
+    "cuts",
+    "soak"
   ],
   "gpus": [
     "swangle_indirect"
@@ -12,6 +14,6 @@
     5
   ],
   "old_run": 51247607020,
-  "hours": 4,
+  "hours": 0.8,
   "minutes": 60
 }
