@@ -85,13 +85,18 @@ left out (e.g. 0.161's deleting warnings, mended in 0.161.1). Ticks from the own
 - [ ] Deleting (on videos you can spare): only the show's own episodes listed; "Also delete" steps through earlier ones; a name with # ? * takes only itself; the last film's empty folder goes, never a library folder; your own poster.jpg stays after Fix match (0.161.1, #223–#232, #239)
 
 ## Player
-- [ ] Subtitles: finding, language and results are one list just below its row (0.159.4)
+- [x] ✗ Subtitles: finding, language and results are one list just below its row (0.159.4) — one list, but wider than the panel and out to its left (#289)
 - [ ] Picture subtitles (Blu-ray / DVD): Vertical position and Size in Subtitle Appearance; out of the controls' way (0.159.6)
-- [ ] The title block level with the clock; the logo there and on Preparing playback (0.159.4)
+- [x] ✗ The title block level with the clock; the logo there and on Preparing playback (0.159.4) — level and logo in the player ✓; Preparing playback showed text (#294)
 - [ ] A ring while the film waits (R352); Still watching? doesn't come while you use the remote (0.161.1)
 - [ ] "Watch without …?" when you start something a group is part-way through on your own (#105)
 - [ ] Hard-of-hearing subtitles follow Prefer / Avoid / Either (0.160.2)
 - [ ] SFTP: play starts sooner (0.159.5)
+
+**New on this page (25 Dec):** #289 Download subtitles too wide · #290 shadow heavy over video (decision) · #291 Audio
+track list off-centre, title (decision) · #292 Chapters/Episodes tabs sometimes missing · #293 chapter cards without
+pictures · #294 Preparing playback text not logo · #295 Episodes strip (no picture, mixed lines, cut card) · #296 hide
+settings the device can't do (decision) · #297 panel over the clock and the cog.
 
 ## Search
 - [ ] The microphone on every keyboard (0.159.4)
