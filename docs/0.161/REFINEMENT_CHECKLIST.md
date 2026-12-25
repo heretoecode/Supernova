@@ -86,12 +86,12 @@ left out (e.g. 0.161's deleting warnings, mended in 0.161.1). Ticks from the own
 
 ## Player
 - [x] ✗ Subtitles: finding, language and results are one list just below its row (0.159.4) — one list, but wider than the panel and out to its left (#289)
-- [ ] Picture subtitles (Blu-ray / DVD): Vertical position and Size in Subtitle Appearance; out of the controls' way (0.159.6)
+- [x] – Picture subtitles (Blu-ray / DVD): Vertical position and Size in Subtitle Appearance; out of the controls' way (0.159.6) — no Blu-ray or DVD copies to test
 - [x] ✗ The title block level with the clock; the logo there and on Preparing playback (0.159.4) — level and logo in the player ✓; Preparing playback showed text (#294)
-- [ ] A ring while the film waits (R352); Still watching? doesn't come while you use the remote (0.161.1)
+- [x] – A ring while the film waits (R352): not seen, connection not slow; Still watching? doesn't come while you use the remote (0.161.1)
 - [x] ✓ "Watch without …?" when you start something a group is part-way through on your own (#105) — asks, with Wait · Watch now · We're both here (25 Dec)
 - [ ] Hard-of-hearing subtitles follow Prefer / Avoid / Either (0.160.2)
-- [ ] SFTP: play starts sooner (0.159.5)
+- [x] – SFTP: play starts sooner (0.159.5) — the next diagnostics report shows Play to first picture for SFTP
 
 **New on this page (25 Dec):** #289 Download subtitles too wide · #290 shadow heavy over video (decision) · #291 Audio
 track list off-centre, title (decision) · #292 Chapters/Episodes tabs sometimes missing · #293 chapter cards without

@@ -349,8 +349,9 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
   pushed back as below, and the list sits on top of it, over the panel's own place, never off to its left: the
   screen never holds panels side by side. Everywhere a list opens from a side panel; it replaces R86's "beside the Filters menu". The 13 Nov wording below
   stands except "offset a little down and left".
-- **Lists opened from a panel have a title (owner, 25 Dec 2026, #291; replaces "no title" of 13 Nov below):** a small
-  heading line with the row's own icon and name (e.g. "Audio track", "Download subtitles"), soft `#C9D3E6`; the list's
+- **Lists opened from a panel have a title (owner, 25 Dec 2026, #291; replaces "no title" of 13 Nov below):** a centred
+  heading with the row's own icon and name and a line either side, like the panel's own section headings (owner, 25
+  Dec, later) (e.g. "Audio track", "Download subtitles"), soft `#C9D3E6`; the list's
   rows have equal space above and below. Mock-up `player-panels-289/02`, `03`.
 - **Settings the device can't do are hidden, not greyed (owner, 25 Dec 2026, #296):** e.g. Spatial audio on a TV
   without it. A setting that only waits for another one (Background opacity while Background is off) stays greyed.

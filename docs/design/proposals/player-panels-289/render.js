@@ -38,18 +38,20 @@ const light = (h) => h.replace('class="pop ', `style="${LIGHT}" class="pop `).re
   'class="pop $2" style="$1;');
 const cap = (x, y, t) => `<div class="a" style="left:${x}px;top:${y}px;font-size:30px;font-weight:500;` +
   `text-shadow:0 2px 6px #000">${t}</div>`;
-const lhead = (ic, t) => `<div style="display:flex;align-items:center;gap:18px;font-size:24px;color:#C9D3E6;` +
-  `padding:10px 22px 12px">${sv(ic, 26)}${t}</div>`;
+const lhead = (ic, t) => `<div class="gh" style="color:#C9D3E6;font-size:24px;padding:4px 10px 8px">` +
+  `<span style="display:flex;align-items:center;gap:12px">${sv(ic, 24)}${t}</span></div>`;
+// Pills at the app's measured size (about 30 px tall at 1080p).
+const PILL = '<style>.pill{height:30px;padding:0 12px;border-radius:15px;font-size:18px}</style>';
 
 // 1: shadow today (left) and proposed (right), same panel at rest.
 const bright = '<div class="a" style="left:0;right:0;top:120px;bottom:150px;background:linear-gradient(90deg,#8a6a48,#b08a60 50%,#8a6a48)"></div>';
-const f1 = video + bright + cap(140, 150, 'Today') + cap(1110, 150, 'Proposed') +
+const f1 = PILL + video + bright + cap(140, 150, 'Today') + cap(1110, 150, 'Proposed') +
   pop(140, 200, 722, audio(false)) + light(pop(1110, 200, 722, audio(false)));
 
 // 2: Audio track list with a title, equal space round the one track; lighter shadow.
 const list = lhead('note', 'Audio track') + mr({ ic: '', t: `<span style="display:flex;align-items:center;gap:18px">` +
   `${flag('uk', 40)}<b>English</b>${pills('Dolby Digital Plus', '5.1')}</span>`, tick: true, f: true });
-const f2 = video + title + clock() + ctrl() + light(pop(1146, 100, 722, audio(true), 'back')) +
+const f2 = PILL + video + title + clock() + ctrl() + light(pop(1146, 100, 722, audio(true), 'back')) +
   light(pop(1146, 196, 722, list, '', '14px 14px 14px'));
 
 // 3: Download subtitles over the panel's place, its width, with a title; panel between clock and cog.
@@ -59,7 +61,7 @@ const res = (t, chip, sub, f) => mr({ ic: '', f, chev: false, t: `<span style="d
 const dl = lhead('down', 'Download subtitles') + mr({ ic: 'sub', t: 'Language', step: 'English' }) +
   res('Northwind · S2 E4', 'Best match', 'northwind.s02e04.1080p.web', true) + res('Northwind · S2 E4') +
   res('Northwind · S2 E4') + res('Northwind · S2 E4', 'SDH') + res('Northwind · S2 E4', 'SDH');
-const f3 = video + title + clock() + ctrl() + light(pop(1146, 100, 722, subs(true), 'back')) +
+const f3 = PILL + video + title + clock() + ctrl() + light(pop(1146, 100, 722, subs(true), 'back')) +
   light(pop(1146, 250, 722, dl));
 render(__dirname, [{ name: '01-shadow-today-proposed', html: f1 }, { name: '02-audio-track-titled', html: f2 },
   { name: '03-download-subtitles-in-place', html: f3 }]);
