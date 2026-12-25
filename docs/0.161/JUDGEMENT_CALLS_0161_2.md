@@ -23,3 +23,7 @@ Things decided without asking, each with its reason, so they can be changed late
    the number, so the next one says which it is; the right one needs another source, which is the owner's decision.
 11. **A report saved by itself says when the trouble was (#285):** "saved by itself after a freeze at 23-37". The one of
    00:26 was for the freeze at 23:37; it had to wait for the hour since the last.
+12. **Signing now insists on `BackUpNowTest`** (makes a real backup) where it insisted on `BackupPresetsTest`: that one
+   went with the old Backup screen it tested, which nothing opened. The list is as long as it was.
+13. **The report no longer judges movement on the page behind the Shield's home-screen cards (#284):** it draws nothing, it
+   only opens Details or the player, so its 15.4 % were a handful of frames while the app started.
