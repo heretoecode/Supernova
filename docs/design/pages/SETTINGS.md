@@ -101,7 +101,9 @@ Signed in (`05c`), languages (`04`) and Font (`06`) as drawn.
   and network files, one setting).
 - **Skipping:** Look up skip times online (switch: TheIntroDB and IntroDB, when the file doesn't mark its parts) ·
   Intro · Recap · Preview · Outro · Credits, each **Off · Show button · Skip · Skip when binge-watching**.
-- **Picture:** Automatic refresh rate (Off · Match the video) · Dolby Vision (Automatic · Always · Off).
+- **Picture:** **Match the video's frame rate** (switch; help line "The TV changes to each film's frame rate, so camera pans
+  don't judder"; owner, 25 Dec, #287; replaces "Automatic refresh rate (Off · Match the video)", which still opened NOVA's
+  list) · Dolby Vision (Automatic · Always · Off).
 
 ## Audio (`02-audio`)
 - **Language:** Preferred audio language (› choice list, flags) · Prefer the original language (switch).
