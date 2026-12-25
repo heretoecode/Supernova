@@ -22,6 +22,8 @@ final class DiagnosticHealthSummary
     /** P48: Play to the first picture. */
     static final long FIRST_PICTURE_LIMIT_MS = 3000;
     static final double SLOW_FRAME_LIMIT_PERCENT = 2.0;
+    /** Screens that draw nothing of their own, only open another: no movement there to be smooth or not (#284). */
+    private static final java.util.Set<String> DRAWS_NOTHING = java.util.Set.of("HomeScreenOpen");
     static final long FOCUS_SLIP_LIMIT = 20;
 
     private DiagnosticHealthSummary()
@@ -209,7 +211,7 @@ final class DiagnosticHealthSummary
                       page.getValue().line(page.getKey()));
         for (Map.Entry<String, long[]> f : frames.entrySet())
         {
-            if (f.getValue()[0] <= 0)
+            if (f.getValue()[0] <= 0 || DRAWS_NOTHING.contains(f.getKey()))
                 continue;
             double percent = 100.0 * f.getValue()[1] / f.getValue()[0];
             lines.add(percent / SLOW_FRAME_LIMIT_PERCENT, "Movement is not smooth on " + f.getKey(),

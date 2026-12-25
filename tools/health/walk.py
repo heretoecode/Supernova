@@ -26,6 +26,8 @@ NAMES = {"home": "Home", "movies": "Movies", "tv": "TV Shows", "custom": "Your o
 CLOCK = ("event", "utc_ms", "elapsed_ms", "sequence", "pid", "process", "session", "app_session", "app_version",
          "severity", "trace", "trace_origin")
 WANDER = ["down", "right", "right", "down", "right", "left", "down", "down", "up"]
+#: What a page may weigh, as in the app's own report (#284).
+MOST_MB = 450
 
 
 class Walk:
@@ -230,7 +232,47 @@ class Walk:
         else:
             self.problem(where, "Back never left the player")
 
+    def evening(self, rounds=3):
+        """Home → Details → Movies → play and back, round after round (#284): what each stop weighs, in MB."""
+        for number in range(1, rounds + 1):
+            weights = {}
+
+            def weigh(where):
+                settled()
+                time.sleep(2)
+                weights[where] = memory().get("total", 0)
+
+            self.place("home")
+            press("down", "right", pause=0.8)
+            weigh("Home")
+            ask("open", words="Lighthouse")
+            time.sleep(3)
+            weigh("Details")
+            self.place("movies")
+            press("down", "down", "right", pause=0.8)
+            weigh("Movies")
+            ask("open", words="Orchard")
+            time.sleep(3)
+            press("ok", pause=3)
+            if focus().startswith("people.watch"):
+                press("ok", pause=3)
+            time.sleep(9)
+            if remote.front()[1] == "PlayerActivity":
+                weights["Playing"] = memory().get("total", 0)
+            else:
+                self.problem(f"Evening {number}", f"nothing played; {remote.front()} is in front")
+            for _ in range(6):
+                if remote.front()[1] != "PlayerActivity":
+                    break
+                press("back", pause=1.5)
+            self.place("home")
+            weigh("Home again")
+            print("evening", number, json.dumps(weights), flush=True)
+            for where in heavy(weights):
+                self.problem(f"Evening {number}", f"{where} weighs {weights[where]} MB (limit {MOST_MB})")
+
     def go(self):
+        self.evening()
         self.stop("Home")
         self.left("Home")
         for name in ("movies", "tv", "custom"):
@@ -244,6 +286,11 @@ class Walk:
             self.stop("Search", ["ok", "left", "ok", "down", "ok", "right", "right", "right", "right", "right", "right"])
             self.left("Search")
         self.tabbed("settings", SETTINGS_TABS)
+
+
+def heavy(weights):
+    """The stops over the limit the app's own report holds each page to. Pure, for its test."""
+    return [where for where, weight in weights.items() if weight > MOST_MB]
 
 
 def arrived(place, limit=5):

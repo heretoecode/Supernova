@@ -512,7 +512,16 @@ final class HealthSetUp
         if (inside == null)
             return;
         for (File folder : inside)
-            sizes.put(folder.getName(), size(folder));
+        {
+            File[] own = folder.getName().equals("files") ? folder.listFiles() : null;
+            if (own == null)
+            {
+                sizes.put(folder.getName(), size(folder));
+                continue;
+            }
+            for (File one : own)
+                sizes.put("files/" + one.getName(), size(one));
+        }
     }
 
     private static long size(File of)

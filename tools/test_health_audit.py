@@ -10,6 +10,7 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "health"))
+import cuts  # noqa: E402
 import explore  # noqa: E402
 import network  # noqa: E402
 import poor  # noqa: E402
@@ -42,6 +43,20 @@ class SoakTest(unittest.TestCase):
     def test_what_fills_the_diary(self):
         diary = "\n".join(['{"event": "key", "at": 1}'] * 3 + ['{"event": "frames", "drawn": "' + "9" * 4000 + '"}'])
         self.assertEqual([("frames", 1, 4), ("key", 3, 0)], soak.written(diary))
+
+
+class CutsTest(unittest.TestCase):
+    def test_a_page_in_front_is_told_by_itself_and_the_main_one_by_its_name(self):
+        details, main = ("VideoDetailsActivity", "a"), ("MainActivityLeanback", "a")
+        self.assertTrue(cuts.came_back("Details", details, details, "home", ""))
+        self.assertFalse(cuts.came_back("Details", details, main, "home", "home"))
+        self.assertTrue(cuts.came_back("Movies", main, main, "movies", "movies"))
+        self.assertFalse(cuts.came_back("Movies", main, main, "movies", "home"))
+
+
+class EveningTest(unittest.TestCase):
+    def test_only_what_is_over_the_reports_limit_is_named(self):
+        self.assertEqual(["Playing"], poor.walking.heavy({"Home": 262.0, "Playing": 450.4, "Movies": 450.0}))
 
 
 class PoorTest(unittest.TestCase):
