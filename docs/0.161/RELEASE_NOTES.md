@@ -1,6 +1,9 @@
 # Supernova 0.161 release notes
 
-## 0.161.1 (code 1620) — in development
+## 0.161.1 (code 1620) — signed 24 Dec 2026: the deep audit's first fixes
+
+Signed by run 51683931280 from conformance run 51675327341 (every test passed, lint and ratchets within their
+counts). The APK is that run's `supernova-0157-signed-qa` artifact.
 
 66 faults fixed, the ones that could cost you a file first. Proof in `DONE_CHECKLIST.md` › section 9; judgement calls in
 `JUDGEMENT_CALLS_0161_1.md`; what to look at in `WALKTHROUGH_0161_1.md`; what is left of the audit in

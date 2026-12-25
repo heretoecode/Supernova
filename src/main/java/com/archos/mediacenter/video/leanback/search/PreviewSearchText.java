@@ -1,11 +1,15 @@
 package com.archos.mediacenter.video.leanback.search;
+import android.net.Uri;
 import com.archos.mediacenter.video.metadata.ForgivingMatchSearch;
 import java.text.Normalizer;
 import java.util.Locale;
 import java.util.List;
+import java.util.Map;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.regex.Pattern;
 
 /** Bounded Unicode matching and ranking over actual indexed library fields. */
@@ -100,6 +104,50 @@ public final class PreviewSearchText
     }
 
     /**
+     * What the titles of one index have in common, made and kept once: every episode of a show has its name, its people
+     * and its genres, and there may be fifty thousand of them.
+     */
+    static final class Words
+    {
+        private final Map<String, String> texts = new HashMap<>();
+        private final Map<List<String>, List<String>> lists = new HashMap<>();
+        private final Map<List<String>, String[]> ready = new HashMap<>();
+        private final Map<String, String> folded = new HashMap<>();
+        private final Map<String, Uri> addresses = new HashMap<>();
+
+        String one(String text)
+        {
+            return first(texts, text, text);
+        }
+
+        List<String> list(List<String> values)
+        {
+            List<String> small = values.isEmpty() ? Collections.emptyList() : Arrays.asList(values.toArray(new String[0]));
+            return first(lists, small, small);
+        }
+
+        Uri address(String text)
+        {
+            return text.isEmpty() ? null : addresses.computeIfAbsent(text, Uri::parse);
+        }
+
+        String[] prepared(List<String> values)
+        {
+            String[] prepared = new String[values.size()];
+            for (int i = 0; i < prepared.length; i++)
+                prepared[i] = folded.computeIfAbsent(values.get(i) == null ? "" : values.get(i),
+                                                     PreviewSearchText::prepare);
+            return first(ready, Arrays.asList(prepared), prepared);
+        }
+
+        private static <K, V> V first(Map<K, V> kept, K same, V value)
+        {
+            V first = kept.putIfAbsent(same, value);
+            return first == null ? value : first;
+        }
+    }
+
+    /**
      * R11: one title's search fields, prepared once when the index is built. R151: a title matches only on its
      * titles (and original titles), a person, a genre or its year; never on the file name or on words split across
      * fields. A single letter matches only the start of a title's word.
@@ -119,19 +167,16 @@ public final class PreviewSearchText
 
         public Fields(List<String> titles, List<String> people, List<String> genres, int year)
         {
-            this.titles = prepareAll(titles);
-            this.people = prepareAll(people);
-            this.genreNames = named(genres);
-            this.genres = prepareAll(genreNames);
-            this.year = year > 0 ? String.valueOf(year) : "";
+            this(titles, people, genres, year, new Words());
         }
 
-        private static String[] prepareAll(List<String> values)
+        Fields(List<String> titles, List<String> people, List<String> genres, int year, Words words)
         {
-            String[] prepared = new String[values.size()];
-            for (int i = 0; i < prepared.length; i++)
-                prepared[i] = prepare(values.get(i));
-            return prepared;
+            this.titles = words.prepared(titles);
+            this.people = words.prepared(people);
+            this.genreNames = words.list(named(genres));
+            this.genres = words.prepared(genreNames);
+            this.year = year > 0 ? words.one(String.valueOf(year)) : "";
         }
 
         private static List<String> named(List<String> values)

@@ -179,7 +179,9 @@ public final class PreviewLibraryLoader extends CursorLoader {
         /** Whose progress it was read with; 0 when it wasn't read from a library (tests, the first moment). */
         public long viewer;
         /** When the reading began, in time since the TV started; 0 for the copy kept from the last run. */
-        public transient long readAt;
+        public transient volatile long readAt;
+        /** What it said when it was read ({@link LibraryMark}); 0 when it wasn't read from a library. */
+        transient long mark;
         private transient volatile Map<Long, Long> showOfFile;
 
         /** The catalogue's number for the show this file is an episode of; 0 if unknown. */
@@ -399,8 +401,11 @@ public final class PreviewLibraryLoader extends CursorLoader {
     static final LibraryReadQueue LIBRARY_READ = new LibraryReadQueue();
     /** R18: how many full library reads were made (diagnostics and the R18 test). */
     static final java.util.concurrent.atomic.AtomicInteger READS = new java.util.concurrent.atomic.AtomicInteger();
-    /** R18: a kept snapshot is reused for at most this long, even when no change was heard. */
-    static final long FRESH_MS = 180_000;
+    /**
+     * R18: a kept snapshot is reused for at most this long, even when no change was heard. Three minutes meant a whole
+     * read each time Supernova was left for a film and come back to (#286); every change is heard.
+     */
+    static final long FRESH_MS = 30 * 60_000;
     /** R269: a read waits for the change notices to go quiet, but never longer than the second figure. */
     private static final long SETTLE_MS = 400;
     private static final long SETTLE_MOST_MS = 3000;
@@ -423,6 +428,21 @@ public final class PreviewLibraryLoader extends CursorLoader {
                 return null;
             return value;
         }
+    }
+
+    /** The files of the library in memory by their number, while nothing has changed since it was read; else none. */
+    public static Map<Long, Video> currentVideos() {
+        Snapshot library;
+        synchronized (CACHE_LOCK) {
+            library = memoryCache();
+            if (library == null || !LibraryChanges.unchangedSince(freshVersion))
+                return Collections.emptyMap();
+        }
+        Map<Long, Video> videos = new HashMap<>();
+        for (Entry file : library.technical)
+            if (file.media instanceof Video)
+                videos.put(((Video)file.media).getId(), (Video)file.media);
+        return videos;
     }
 
     public static Snapshot memoryCache() {
@@ -904,9 +924,18 @@ public final class PreviewLibraryLoader extends CursorLoader {
             } else
                 loadWarning =
                     "Some library records could not be read. Library data was not changed. Please export diagnostics and retry.";
+            result.mark = LibraryMark.of(result);
+            boolean different;
             synchronized (CACHE_LOCK) {
                 if (generation != CACHE_GENERATION.get())
                     throw new android.os.OperationCanceledException("Library changed during loading");
+                // Nothing in it has changed: the one in memory stays, and no page holds an older copy of the same (#284)
+                Snapshot before = memoryCache();
+                different = rejected > 0 || before == null || before.mark != result.mark || before.viewer != viewer;
+                if (!different) {
+                    result = before;
+                    result.readAt = readAt;
+                }
                 if (rejected == 0) {
                     cachePrivate = PrivateMode.isActive();
                     cached = result;
@@ -914,20 +943,22 @@ public final class PreviewLibraryLoader extends CursorLoader {
                     freshGeneration = generation;
                     freshAt = SystemClock.elapsedRealtime();
                     LIBRARY_READ.succeeded(read);
-                    if (!cachePrivate)
+                    if (!cachePrivate && different)
                         LibraryCopy.keep(getContext());
                     // R207: Search's genres and people, with their pictures, made ready as Home's rows are.
                     if (!cachePrivate)
                         com.archos.mediacenter.video.leanback.search.SearchLandingCache.prepare(getContext());
+                    com.archos.mediacenter.video.leanback.search.SearchIndex.forgetOld();
                 }
                 snapshot = result;
             }
             MediaMatchReconciler.request(getContext());
             Diagnostics.event("indexed_library_counts", "operation_id",
                 operation, "visited", visited, "rejected", rejected, "movies", result.movies.size(), "shows",
-                result.shows.size(), "episodes", result.episodes.size());
+                result.shows.size(), "episodes", result.episodes.size(), "different", different);
             UserViews.afterRead(getContext(), result);
-            HomeScreen.libraryRead(getContext());
+            if (different)
+                HomeScreen.libraryRead(getContext());
             job.step("finish");
             // R269: the page has gone, but its read is kept above: the next page shows it instead of reading again.
             if (isLoadInBackgroundCanceled())

@@ -150,8 +150,7 @@ public final class CustomLibraryPage {
         return language.isEmpty() || LibraryLists.languageKey(language).equals(LibraryLists.languageKey(title));
     }
 
-    private boolean fromStudio(String title) {
-        Set<String> chosen = studios();
+    private static boolean fromStudio(String title, Set<String> chosen) {
         return chosen.isEmpty() || PreviewGenres.parse(title).stream().anyMatch(chosen::contains);
     }
 
@@ -174,9 +173,11 @@ public final class CustomLibraryPage {
             source.addAll(snapshot.movies);
         if (!type.equals("movies"))
             source.addAll(snapshot.shows);
+        // Read once, not again for each title: that froze a big library for a second (R437).
+        Set<String> studios = studios();
         for (Entry entry : source) {
             if (!ofGenres(entry.genres) || !inYears(entry.year()) || !inLanguage(entry.language)
-                || !fromStudio(entry.studio)
+                || !fromStudio(entry.studio, studios)
                 || !collection.isEmpty() && !collection.equals(entry.collection))
                 continue;
             boolean seen = entry.media instanceof Video ? ((Video) entry.media).isWatched()

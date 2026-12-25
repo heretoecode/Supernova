@@ -299,6 +299,9 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
   clock-arrow, your own the save icon; Years: Any year ∞, Recent clock, From →| and To |← (owner, 18 Dec, R249));
   plain values (decades) have none, never one icon repeated down a list.
 - **The current choice is a tick on the right.**
+- **Every menu row is one line (owner, 25 Dec 2026, #278; mock-up `tags-row-278`, picture 2):** a row that shows a
+  value (Tags) has it on the right in the quieter value style, then ›, cut short with … rather than widening the
+  menu or adding a second line; every row and its focus box are the same height.
 - **Only as wide as the longest item plus the standard padding** (24 px each side), never a fixed width.
 - **Group headings in menus and side panels** (More menu, long-press, Playback Settings, every one; owner, 17 Dec,
   R204, replaces R189's "sentence case, white, on the left, with an icon, no lines"): **the heading's words centred,

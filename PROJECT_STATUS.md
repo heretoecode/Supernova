@@ -1,5 +1,15 @@
 # Supernova — project status
 
+**24 December 2026: 0.161.1 (code 1620) SIGNED** by run 51683931280 from conformance run 51675327341 (every test
+passed, lint and ratchets within their counts; artifact `supernova-0157-signed-qa`). The deep audit's first fixes: 66
+faults in the app, the ones that could cost a file first, and three in the test run itself. An earlier signing try was
+refused, because the list of tests signing insists on still named a removed screen's; mended, with a check of its own.
+Proof `docs/0.161/DONE_CHECKLIST.md` › section 9, judgement calls `docs/0.161/JUDGEMENT_CALLS_0161_1.md`, what to look
+at `docs/0.161/WALKTHROUGH_0161_1.md`.
+**Next:** the audit is paused by the owner (24 Dec, late) until they say to carry on. 14 of its 21 checks are finished
+(`docs/0.160/DEEP_AUDIT.md`); check 14 is on hold. The fixes made since are on `claude/peaceful-gauss-hnrazz`, for
+**0.161.2**.
+
 **23 December 2026: 0.161 (code 1619) SIGNED** by run 51405579364 from conformance run 51394565167 (every test
 passed: 2,918 of the app's and 728 of the two libraries'; lint and ratchets within their counts; all 183 page pictures
 as approved; artifact `supernova-0157-signed-qa`). The first feature build, and one code base again: setting up on Home,

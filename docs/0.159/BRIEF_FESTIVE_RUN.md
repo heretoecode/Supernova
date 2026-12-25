@@ -305,6 +305,14 @@ hours, though faults were being found and fixed. So:
   2. **Progress in plain numbers:** every update and the ledger say faults found, fixed, and in a signed build,
      plus the check now running and how many are finished. Never "partly done". The ledger in `DEEP_AUDIT.md`
      lists the 21 checks with done / running / not started, kept current at every push.
+  **Check 14 on hold (owner, 24 Dec, evening):** do every other check, sign the last batch, write the final report and
+  stop; do not start check 14 (second opinion) or ask about max. Nothing else is added to this run. After installing,
+  the owner decides: the second opinion next (at high), or a refinement pass first. It can be done later over any
+  range of commits; done in pieces (the audit's own changes, then each later build) it stays cheap and thorough.
+  **Owner's bugs from 0.161.1 (25 Dec), into the next audit batch:** #277 (the Home hero shows the title as text
+  while Details shows the logo; hit and miss). #275's link faults (Disney+ "no application can handle" then home; Netflix opens the wrong title; add
+  Prime's working form): the owner's diagnostics report will hold the addresses. #282: a network called "about:blank" in the Studio / Network list. From the owner's diagnostics reports of 25 Dec: #283 (crash switching user), #284 (memory over limit, three freezes), #285 (the report's own faults), #286 (slowness). #287: Automatic refresh rate opens NOVA's old list; make it the switch in SETTINGS.md. Looks and wording the owner raised go to the next refinement build
+  (ROADMAP), not this run.
   3. **Sign in batches:** every 10 to 15 fixes, run conformance and sign a point release (0.161.2, 0.161.3 …) with
      its release notes and What's New entry, so finished work is banked and installable.
 
@@ -383,3 +391,21 @@ the judgement calls), and `docs/ROADMAP.md` moved on (the polish build, onboardi
 **Mock-up folder rule (owner, 23 Dec 2026):** the owner is reviewing every mock-up folder since 21 Dec, folder by
 folder. Make no design change to any of those pages from the owner's notes until the discussion session passes on a
 finished folder's go-ahead (DISCUSSION_HANDOVER.md, 23 Dec). The audit's own bug fixes are not affected.
+
+## 0.161.2, the capped job (owner, 25 Dec 2026; replaces "carry on with the audit" above)
+The owner wants usage kept for a full page-by-page walkthrough and a refinement build afterwards, so this job has a fixed
+end. Start from `claude/peaceful-gauss-hnrazz` at `1a7fe2630` (saved 25 Dec, `docs/0.161/DRAFT_NOTES_0161_2.md`).
+1. **Everything from the owner's mini walkthrough of 25 Dec:** bugs #275 (Disney+ and Netflix links; add Prime's form),
+   #277 (Home hero logo), #282 (about:blank network), #283 (crash switching user), #284 (memory, freezes), #285 (the
+   report's own faults), #286 (slowness), #287 (refresh rate switch); approved tweaks #272, #273, #274, #276, #278,
+   #279, #280, #281 and #275's list fixes (only chosen services, with logos). Rules and page sheets settle the looks;
+   no mock-ups needed (the Tags row has one: `docs/design/proposals/tags-row-278/`).
+2. **Check 8's memory fix:** one copy of the library, not two (`UserViews.lastView`, `PreviewPages.heroPoolSnapshot`);
+   Search and playback under 450 MB; the nine freezes (`CustomLibraryPage` studios / filter,
+   `SubtitleDiscovery.localBadges`). The per-title whole-library work, if it fits; otherwise listed with a bookmark.
+3. **Tidy-ups:** soak (3, 7, 19): say what grew from 16 to 160 MB and limit it; cuts (15): the tool's page check, and
+   Details coming back on the wrong tab.
+4. **R437** finished, with its test passing.
+5. Conformance, **sign 0.161.2**, release notes, What's New, walkthrough list, `main` forward, DEEP_AUDIT.md ledger.
+6. **Stop.** Check 4 (speed) parked; check 14 on hold. No new checks. The owner watches usage and may say "stop"
+   earlier: then sign what is green and write the not-built list.

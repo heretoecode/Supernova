@@ -851,6 +851,7 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
             com.archos.mediacenter.video.leanback.StudioLogos.release();
             com.archos.mediacenter.video.leanback.files.FolderBrowser.releaseStills();
             com.archos.mediacenter.video.people.SuggestionReader.release();
+            com.archos.mediacenter.video.leanback.search.SearchIndex.release();
             Diagnostics.event("memory_trimmed", "level", level);
         }
     }
