@@ -18,9 +18,19 @@ def load(name):
     spec.loader.exec_module(module)
     return module
 
+import sys
+sys.path.insert(0, str(ROOT / '.github/signing'))
 signing = load('foundation_signing')
+qa_signing = load('supernova_0157_qa_signing')
 apkcheck = load('verify_foundation_apk')
 FINGERPRINT = 'a' * 64
+
+class RequiredTestsTest(unittest.TestCase):
+    def test_every_test_signing_insists_on_still_exists(self):
+        """0.161.1 was green and could not be signed: a removed screen's test was still on the list."""
+        here = {path.stem for path in (ROOT / 'src/test').rglob('*.java')}
+        self.assertEqual(set(), qa_signing.REQUIRED_TEST_CLASSES - here)
+
 
 class SigningTests(unittest.TestCase):
     def setUp(self):

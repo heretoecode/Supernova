@@ -8,6 +8,13 @@ Gathered 4 Nov 2026 from this session and the older registers (`docs/Future Deve
 `docs/archive/early-planning/project-decisions/POST_0139_NON_MAINTENANCE_FEATURE_BACKLOG.md`, `docs/design/CODEX_WORK_QUEUE_2026-10-27.md`).
 Items already built or scheduled are left out (see the bottom of this file).
 
+## The signed download named after its version (owner, 24 Dec 2026) — parked
+
+The signed APK downloads as `supernova-0157-signed-qa.zip` for every version, because the artifact is named after
+the signing workflow set up in 0.157 (`.github/workflows/supernova-0157-qa.yml`, `upload-artifact` name). The APK
+inside is named correctly (`Supernova_0.161.1.apk`). Fix: name the artifact after the version (e.g.
+`Supernova_0.161.1_signed`). A change to the signing workflow, so make it outside a run that is signing.
+
 ## Telling NOVA about faults in its code (owner, 24 Dec 2026) — parked until the deep audit ends
 
 Several deep-audit faults sit in code Supernova inherited from NOVA Video Player, not code written here: deleting a

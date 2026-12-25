@@ -12,7 +12,7 @@ redesigned player.
 
 ## Current version
 
-**0.161** (code 1619), signed 23 December 2026: seven new features. What each APK
+**0.161.1** (code 1620), signed 24 December 2026: the deep audit's first fixes. What each APK
 brought: [`docs/0.161/RELEASE_NOTES.md`](docs/0.161/RELEASE_NOTES.md),
 [`docs/0.160/RELEASE_NOTES.md`](docs/0.160/RELEASE_NOTES.md),
 [`docs/0.159/RELEASE_NOTES.md`](docs/0.159/RELEASE_NOTES.md) and

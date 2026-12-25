@@ -9,7 +9,8 @@ features get a delta audit: `git diff <last audited commit>..HEAD` with the same
 - **38 fixed in 0.161**, **69 fixed in 0.161.1** (three of them, R416, R417 and R419, are faults of the test run itself), **27 fixed for
   0.161.2** (R407 to R415, R418, R420 to R436), 1 not built (R378, #212: a piece of design work).
 - **14 of 21 checks finished:** 1, 2, 5, 6, 9, 10, 11, 12, 13, 16, 17, 18, 20 and 21.
-- **Running: check 8** (big library), with 3, 7 and 19 in the same emulator run. Then 15 and 4.
+- **0.161.2 is a job with a fixed end** (owner, 25 Dec; `BRIEF_FESTIVE_RUN.md` › "0.161.2, the capped job"): the owner's
+  notes on 0.161.1, check 8's memory, and what is left of 3, 7, 15 and 19. Check 4 (speed) is parked.
 - **Check 14 (second opinion) is on hold** at the owner's request (24 Dec).
 
 ## The 21 checks

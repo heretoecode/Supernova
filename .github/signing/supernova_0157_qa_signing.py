@@ -14,7 +14,7 @@ MINIMUM_TESTS = 1500
 # Engine-release regression classes that must have run (and, with zero failures overall, passed).
 REQUIRED_TEST_CLASSES = {'PlayerHdrProducerContractTest', 'PlaybackHdrCapabilitiesTest', 'VideoCodecSelectionTest',
                          'SubtitlePaddingPlumbingTest', 'SurfaceControllerOverflowTest', 'SubtitleManagerDefaultsTest',
-                         'SupernovaStyleTest', 'LocalStorageViewTest', 'Supernova154UiTest',
+                         'SupernovaStyleTest', 'FilesPageTest', 'R339LongFolderTest', 'Supernova154UiTest',
                          'AboutCreditsTest', 'BackupPresetsTest', 'PutioRemovedTest', 'SubtitleStyleControlsTest'}
 ENGINE = json.loads((Path(__file__).resolve().parents[1] / 'build/engine-supernova159.release.json').read_text())
 

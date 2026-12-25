@@ -23,7 +23,7 @@ those; then they are built. Not done earlier, so nothing is approved twice.
 small adjustments may follow.
 **Built and signed as 0.161 on 23 Dec 2026, all seven** (onboarding, Trakt list row, screensaver, Media Transfers,
 users and tags, network statistics, the Shield home-screen rows); what to look at: `docs/0.161/WALKTHROUGH_0161.md`.
-The deep audit runs over everything now; its fixes are 0.161.1. Issues #103–#107, #78, #121, milestone 0.161.
+The deep audit's first fixes are signed as 0.161.1 (24 Dec); its later ones follow as 0.161.2. Issues #103–#107, #78, #121, milestone 0.161.
 
 - **Onboarding** — `docs/design/pages/ONBOARDING.md`, mock-ups `onboarding-v4/tv/01`–`10` (approved 30 Nov);
   redrawn `onboarding-v5/tv/01`–`10`, `06b` (21 Dec, to check).
@@ -388,6 +388,29 @@ run). Holds the walkthrough's bugs first, then:
   with Change and Remove, plus Add a folder, so a second folder on the same server no longer needs a second
   connection. Put off in 0.158.19 and forgotten; the form still has one Folder box. Read against RULES.md before
   building (redraw only if a rule has changed since 4 Dec).
+- **Transfers: a changed destination follows copies already under way** (owner, 25 Dec; tried on 0.161.1). When a folder
+  under Files › Transfers › Where copies go is changed while copies wait, run or are paused, ask once: "Send the
+  n copies in progress to the new folder too?" **Yes · No, just new copies**. Yes: unfinished copies finish there;
+  finished-but-not-yet-moved ones are renamed (same drive) or copied, checked and then removed (another drive). Only
+  Supernova's own copy is touched, never the server's. Draw the question first (TRANSFERS.md).
+- **Transfers: switching on "Remove the network copy" offers the copies already done** (owner, 25 Dec): ask once
+  "Also remove the network copies of the n videos already copied and checked?" **Yes · No, just new copies**. Only
+  copies that are complete, checked and matched qualify, as for new ones; the warning names how many and from where.
+- **Add a Trakt list: the "On your services" row** (owner, 25 Dec, screenshots 001016, 002046; #274): the label rides
+  about 14 px (1080p) above its icon and the count sits apart on the right. One label and value row, all on one
+  line; "Choose a list first" before a list is chosen. **Approved 25 Dec.**
+- **Add a Trakt list: a list icon on every list, the tick only on the chosen one, on the right** (#276). **Approved 25 Dec.**
+- **Settings › Diagnostics › Test streaming links** (owner, 25 Dec): list only the services the owner has chosen, each
+  with its logo, as everywhere else (R154 tool, 0.158.26).
+- **Long-press menus: the Tags row on one line** (owner, 25 Dec, screenshots 002527, 002538; #278): it is about 107 px
+  tall against 73 px for the others. "Tags" left, its value right in the quieter style, then ›. **Approved 25 Dec**
+  (mock-up `docs/design/proposals/tags-row-278/278-tags-row.png`, picture 2; tags cut short with … as picture 3).
+- **Menus: group headings closer to their own items** (#279): about twice the gap above as below, in every menu and
+  side panel (one shared heading piece). **Approved 25 Dec.**
+- **Transfers: finished copies** (owner, 25 Dec; #280): Remove from list on a finished row, and a setting "Clear finished
+  copies after" (1 day · 7 days · 30 days · Never; default 7 days) under How copies run. The files stay. **Approved 25 Dec, no mock-up needed.**
+- **Studio / Network logos centred and evened out** (owner, 25 Dec, screenshots 004427, 004449; #281): each logo centred
+  in one box, fitted by width or height, the fallback icon in the same box, a steady gap before the name. **Approved 25 Dec.**
 - Each mock-up folder's changes once the owner gives that folder its go-ahead (DISCUSSION_HANDOVER.md, 23 Dec).
 
 ## Parked
@@ -404,6 +427,8 @@ Ideas kept for later (details in `docs/REVISIT_LATER.md`). "Park that" adds here
 - Jellyfin and the *arr apps: delete through Sonarr / Radarr, watched state with Jellyfin (30 Nov; low priority)
 - **[Drawn 23 Dec, waiting for the owner's look: `proposals/ai-picks-v1`]** From the AI lists: Surprise me and Something for Tonight rows; "What did they say?"; Worth upgrading (Library Care, via Radarr/Sonarr); Playing at its best panel. (Gentler HDR subtitles is F15 below.)
 - **[Drawn 22 Dec, waiting for the owner's look: `design/FINER_SETTINGS.md`, F1–F25]** Finer settings, compared with Plozz, Infuse, Kodi and Just Player
+- **The signed download named after its version** (owner, 24 Dec): the zip is still `supernova-0157-signed-qa` (the
+  signing workflow's name since 0.157); the APK inside is right. Rename the artifact to the version, outside a signing run
 - **Telling NOVA about faults in its code** (owner, 24 Dec; after the deep audit): list the audit's faults that sit in
   code inherited from NOVA (e.g. R390, R391, R392, probably R405), check each against NOVA's current code, draft a
   plain report per fault; the owner decides which to send (`REVISIT_LATER.md`)
