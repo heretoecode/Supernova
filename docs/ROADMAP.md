@@ -388,6 +388,11 @@ run). Holds the walkthrough's bugs first, then:
   with Change and Remove, plus Add a folder, so a second folder on the same server no longer needs a second
   connection. Put off in 0.158.19 and forgotten; the form still has one Folder box. Read against RULES.md before
   building (redraw only if a rule has changed since 4 Dec).
+- **Transfers: a changed destination follows copies already under way** (owner, 25 Dec; tried on 0.161.1). When a folder
+  under Files › Transfers › Where copies go is changed while copies wait, run or are paused, ask once: "Send the
+  n copies in progress to the new folder too?" **Yes · No, just new copies**. Yes: unfinished copies finish there;
+  finished-but-not-yet-moved ones are renamed (same drive) or copied, checked and then removed (another drive). Only
+  Supernova's own copy is touched, never the server's. Draw the question first (TRANSFERS.md).
 - Each mock-up folder's changes once the owner gives that folder its go-ahead (DISCUSSION_HANDOVER.md, 23 Dec).
 
 ## Parked

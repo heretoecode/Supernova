@@ -53,3 +53,11 @@ copy on a drive that isn't there now is cleared away once the drive is back.
 - The copying row's source is shortened to its name ("Put.io · …") so the inline buttons fit.
 - Starting a copy gives the Undo notice (Undo = cancel), like every other instant action.
 - `01` and `02` drawn on an episode; a folder's menu gets the same item.
+
+## Proposed (owner, 25 Dec 2026; next refinement build, to draw first)
+
+- **Changing where copies go, mid-copy:** changing a folder under Where copies go while copies are waiting, copying
+  or paused asks once: "Send the n copies in progress to the new folder too?" **Yes · No, just new copies**. Yes:
+  unfinished copies finish in the new folder; a finished one still in the old folder is renamed there (same drive)
+  or copied, checked and only then removed (another drive). Only Supernova's own copy is touched. Today a copy keeps
+  the folder it started with (owner found this on 0.161.1).
