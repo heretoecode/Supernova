@@ -403,7 +403,8 @@ run). Holds the walkthrough's bugs first, then:
 - **Settings › Diagnostics › Test streaming links** (owner, 25 Dec): list only the services the owner has chosen, each
   with its logo, as everywhere else (R154 tool, 0.158.26).
 - **Long-press menus: the Tags row on one line** (owner, 25 Dec, screenshots 002527, 002538; #278): it is about 107 px
-  tall against 73 px for the others. "Tags" left, its value right in the quieter style, then ›.
+  tall against 73 px for the others. "Tags" left, its value right in the quieter style, then ›. **Approved 25 Dec**
+  (mock-up `docs/design/proposals/tags-row-278/278-tags-row.png`, picture 2; tags cut short with … as picture 3).
 - Each mock-up folder's changes once the owner gives that folder its go-ahead (DISCUSSION_HANDOVER.md, 23 Dec).
 
 ## Parked
