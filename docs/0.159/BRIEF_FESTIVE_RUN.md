@@ -413,6 +413,8 @@ end. Start from `claude/peaceful-gauss-hnrazz` at `1a7fe2630` (saved 25 Dec, `do
    earlier: then sign what is green and write the not-built list.
 
 ## 0.161.3: the connection folders (#212, R378), owner 25 Dec 2026
+**Held (owner, 25 Dec, later): not built now.** #212 and the loose ends below go into the next refinement build,
+after the owner's walkthrough, with everything it finds (ROADMAP › Next refinement build). The design notes below still apply.
 **No design work is needed: the design is finished and approved.** Approved by the owner on 4 Dec 2026 (P61). The page
 sheet `docs/design/pages/FILES.md` (the connection form, "Folders") says every element and action; the drawings are
 `docs/design/proposals/refine-0158-19/tv/05-connection-folders.png` (the form: a row per folder with Change · Remove

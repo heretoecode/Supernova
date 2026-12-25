@@ -412,6 +412,13 @@ run). Holds the walkthrough's bugs first, then:
   copies after" (1 day · 7 days · 30 days · Never; default 7 days) under How copies run. The files stay. **Approved 25 Dec, no mock-up needed.**
 - **Studio / Network logos centred and evened out** (owner, 25 Dec, screenshots 004427, 004449; #281): each logo centred
   in one box, fitted by width or height, the fallback icon in the same box, a steady gap before the name. **Approved 25 Dec.**
+- **The audit's loose ends** (owner, 25 Dec; `docs/0.160/DEEP_AUDIT.md` › Loose ends): Network options shows the newer SFTP
+  and SMB methods as on before they were ever set (the library reads them as off); the subtitle sample in Settings shows
+  the chosen font; tests for R371 (Settings and Search in Fix match) and for Search after a title is marked or removed; a
+  real 0.159.3 backup restored on the new code. Listed as "can't test here": R350 against the real TMDB, deleting on a
+  real Windows share (R396).
+- **Connection folders (#212):** no design work needed: FILES.md P61 and drawings `refine-0158-19/tv/05`–`07` (approved 4 Dec);
+  brief notes in `BRIEF_FESTIVE_RUN.md` › 0.161.3 (held).
 - Each mock-up folder's changes once the owner gives that folder its go-ahead (DISCUSSION_HANDOVER.md, 23 Dec).
 
 ## Parked
