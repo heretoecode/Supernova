@@ -17,11 +17,11 @@ features get a delta audit: `git diff <last audited commit>..HEAD` with the same
 | --- | --- | --- |
 | 1 | Scope | done |
 | 2 | Bug hunt | done |
-| 3 | Memory and leaks | running |
+| 3 | Memory and leaks | done |
 | 4 | Speed | parked (owner, 25 Dec) |
 | 5 | Simplify | done |
 | 6 | Security and privacy | done |
-| 7 | Soak | running |
+| 7 | Soak | done |
 | 8 | Big library | done; a limit is still passed with 10,000 films |
 | 9 | Upgrade | done |
 | 10 | Clock and calendar | done |
@@ -33,7 +33,7 @@ features get a delta audit: `git diff <last audited commit>..HEAD` with the same
 | 16 | A poor connection | done |
 | 17 | TV and amplifier | done |
 | 18 | Remote walk | done |
-| 19 | Sitting idle | running |
+| 19 | Sitting idle | done |
 | 20 | Sheets against code | done |
 | 21 | Libraries and tests | done |
 
@@ -42,7 +42,7 @@ features get a delta audit: `git diff <last audited commit>..HEAD` with the same
 | Commit | Date | Areas | Checks finished |
 | --- | --- | --- | --- |
 | `3ece5c840` (the signed 0.161) | 22–24 Dec 2026 | All: Home, Details, Search, Player, Files, Settings, users and tags, Transfers, screensaver, onboarding, Trakt row, network statistics, home-screen rows, diagnostics, engine glue | 1, 2, 5, 6, 9, 10, 11, 12, 13, 16, 17, 18, 20, 21 |
-| `c95c8ab92` (0.161.2) | 25 Dec 2026 | The whole app on the emulator: every page, a huge library, an evening of use, the app ended at every page | 3, 7, 8, 15, 19 |
+| `c95c8ab92` (0.161.2) | 25 Dec 2026 | The whole app on the emulator: every page, a huge library, an evening of use, the app ended at every page | 3, 7, 8, 15 (19 on 23 Dec) |
 
 What 0.161.1 and 0.161.2 themselves changed has its own tests, but no second pair of eyes yet: it belongs to check 14 and
 to a delta row.
@@ -88,7 +88,14 @@ to a delta row.
 - **8 Big library** (R431, R433, R437; #284, #286). With 10,000 films and 50,000 episodes, before and after: Search 486 to
   431 MB, playing 506 to at most 430 MB (limit 450). The library is in memory once. With an ordinary library no page is
   over 348 MB. See "Left" for what is still over.
-- **3, 7, 19** wait for the soak of run 51709521474, still going as this is written.
+- **3 Memory and leaks, 7 Soak** (R346, R347). Emulator run 51709521474: twelve rounds of the same evening in 45 minutes,
+  0 problems. Memory 256 to 297 MB with no climb, threads, open files and pages level. What grew from 16 to 160 MB in
+  the long soak before it was the diary (`files/supernova-diagnostics`), on purpose and capped at 320 MB and four weeks
+  (R171); everything else grew by 1.3 MB. The soak now counts the two apart.
+- **19 Sitting idle.** Emulator run 51290348758 (23 Dec): an hour on Home and an hour with a film paused. Memory, threads and
+  network flat, and paused nearly no work. Home at rest draws about 335 frames a minute and that costs 46 s of processor a
+  minute there, steadily; the emulator draws without a graphics chip, so the Shield's report is the one to go by. Not
+  repeated on 0.161.2.
 
 ## Left, with where to pick it up
 
