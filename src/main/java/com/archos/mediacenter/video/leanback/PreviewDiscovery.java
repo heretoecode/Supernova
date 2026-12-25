@@ -140,16 +140,22 @@ public final class PreviewDiscovery {
             if (!normal.isEmpty())
                 genres.add(normal);
         }
+        // Thousands of titles, and a few dozen different lines of genres between them: each line is taken apart once.
+        Map<String, Boolean> alike = new HashMap<>();
+        String own = selected.key();
         for (List<Entry> entries : Arrays.asList(snapshot.movies, snapshot.shows))
             for (Entry e : entries) {
-                if (e.key().equals(selected.key()))
-                    continue;
-                if (Arrays.stream(e.genres.split("[|,;/]"))
-                        .map(g -> g.trim().toLowerCase(Locale.ROOT))
-                        .anyMatch(genres::contains))
+                if (alike.computeIfAbsent(e.genres, line -> shares(line, genres)) && !e.key().equals(own))
                     result.add(e);
             }
         result.sort(Comparator.comparingLong((Entry e) -> e.added).reversed());
         return result;
+    }
+
+    private static boolean shares(String line, Set<String> genres) {
+        for (String genre : line.split("[|,;/]"))
+            if (genres.contains(genre.trim().toLowerCase(Locale.ROOT)))
+                return true;
+        return false;
     }
 }

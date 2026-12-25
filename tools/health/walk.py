@@ -260,7 +260,7 @@ class Walk:
             if remote.front()[1] == "PlayerActivity":
                 weights["Playing"] = memory().get("total", 0)
             else:
-                self.problem(f"Evening {number}", f"nothing played; {remote.front()} is in front")
+                self.problem(f"Evening {number}", f"nothing played; {remote.front()} is in front, on {focus()}")
             for _ in range(6):
                 if remote.front()[1] != "PlayerActivity":
                     break

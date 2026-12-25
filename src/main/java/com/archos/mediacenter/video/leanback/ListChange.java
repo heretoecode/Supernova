@@ -38,21 +38,22 @@ final class ListChange
     /** By what tells a row from every other. */
     ListChange(List<String> before, List<String> after)
     {
-        Map<String, Integer> known = new HashMap<>();
-        was = numbers(before, known);
-        is = numbers(after, known);
         int from = 0;
-        while (from < was.length && from < is.length && was[from] == is[from])
+        while (from < before.size() && from < after.size() && before.get(from).equals(after.get(from)))
         {
             from++;
         }
-        int old = was.length;
-        int now = is.length;
-        while (old > from && now > from && was[old - 1] == is[now - 1])
+        int old = before.size();
+        int now = after.size();
+        while (old > from && now > from && before.get(old - 1).equals(after.get(now - 1)))
         {
             old--;
             now--;
         }
+        // Most of the time nothing or a title or two has changed: only what is between the two ends is looked up.
+        Map<String, Integer> known = new HashMap<>();
+        was = numbers(before, from, old, known);
+        is = numbers(after, from, now, known);
         top = from;
         wasEnd = old;
         isEnd = now;
@@ -123,11 +124,23 @@ final class ListChange
         });
     }
 
+    /**
+     * The same number for the same title in both lists: from nought between {@code top} and {@code end}; above and below
+     * those, where the lists are alike, by how far from the top or the bottom it is.
+     */
     @NonNull
-    private static int[] numbers(List<String> rows, Map<String, Integer> known)
+    private static int[] numbers(List<String> rows, int top, int end, Map<String, Integer> known)
     {
         int[] numbers = new int[rows.size()];
-        for (int row = 0; row < numbers.length; row++)
+        for (int row = 0; row < top; row++)
+        {
+            numbers[row] = -1 - row;
+        }
+        for (int row = end; row < numbers.length; row++)
+        {
+            numbers[row] = -1 - top - (numbers.length - row);
+        }
+        for (int row = top; row < end; row++)
         {
             Integer number = known.get(rows.get(row));
             if (number == null)
