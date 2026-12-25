@@ -9,7 +9,7 @@ Sources: release notes 0.159.4 to 0.161.2 and the walkthrough lists of 0.161, 0.
 left out (e.g. 0.161's deleting warnings, mended in 0.161.1). Ticks from the owner's mini walkthrough of 25 Dec (on
 0.161.1) are marked "25 Dec".
 
-## Shield only: what the tests could not prove
+## Check later: Shield only, over an evening's viewing (the tests could not prove these)
 - [ ] An evening of use (Home, titles, a film, Movies, Search): no freezes, no restart; then a diagnostics report (#284, #286)
 - [ ] Switch user a few times; close the notice under Settings › Screensaver about no chooser: the app stays (#283)
 - [ ] Copies while the TV is off: a big copy, TV off an hour, then Files › Transfers; the report says what came across (#106)
@@ -25,6 +25,9 @@ left out (e.g. 0.161's deleting warnings, mended in 0.161.1). Ticks from the own
 - [ ] Picture and sound in step over a long film, after pausing and jumping (0.159.6 engine)
 - [ ] Dolby Vision: a Blu-ray copy (profile 7) and a profile 5 file look right (0.159.6)
 - [ ] Netflix: the title that went wrong; send a report, it shows the number (#275)
+- [ ] Player, after a few episodes in a row: Still watching?, Stop playing at, Play mode, Remember for this show, Format
+- [ ] Audio track: switch tracks on a film with two (a commentary or a second language)
+- [ ] Next diagnostics report: Play to first picture for SFTP; the TV switched to the film's frame rate
 - [ ] Setting up on a fresh install: leave for the day of the fresh install (#103)
 
 ## Do once
@@ -93,13 +96,15 @@ left out (e.g. 0.161's deleting warnings, mended in 0.161.1). Ticks from the own
 - [x] ✓ Hard-of-hearing subtitles follow Prefer / Avoid / Either (0.160.2) — Prefer put the SDH result as Best match (25 Dec); choosing between built-in tracks not tried
 - [x] ✓ Skipping set to Skip jumps past the intro by itself (25 Dec); Show button: #303
 - [x] ✓ Audio tab: Audio delay, Audio boost and Night mode work; Speed works (25 Dec) — a crackle when boost changes (#306); Audio track can't be switched on a one-track film
-- [ ] Later, after a few episodes in a row: Still watching?, Stop playing at, Play mode, Remember for this show, Format
+- [x] → Still watching?, Stop playing at, Play mode, Remember for this show, Format: moved to Check later
 - [x] – SFTP: play starts sooner (0.159.5) — the next diagnostics report shows Play to first picture for SFTP
 
 **New on this page (25 Dec):** #289 Download subtitles too wide · #290 shadow heavy over video (decision) · #291 Audio
 track list off-centre, title (decision) · #292 Chapters/Episodes tabs sometimes missing · #293 chapter cards without
 pictures · #294 Preparing playback text not logo · #295 Episodes strip (no picture, mixed lines, cut card) · #296 hide
-settings the device can't do (decision) · #297 panel over the clock and the cog.
+settings the device can't do (decision) · #297 panel over the clock and the cog · #298 panel see-through behind a list ·
+#300 crash after a subtitle download · #301 Subtitles switch finds the best match · #302 downloaded subtitle's flag ·
+#303 Skip button · #306 boost crackle · #307 Watch-without spacing. All approved (owner, 25 Dec).
 
 ## Search
 - [ ] The microphone on every keyboard (0.159.4)
