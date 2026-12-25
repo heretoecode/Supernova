@@ -41,12 +41,10 @@
   slide's full time (R241), every logo request answered (R243), the hero's place in the report (R277). All four
   "not proven" until the owner checks: short list `docs/0.159/WALKTHROUGH_0159_3.md`, then a diagnostics report after a
   day or so (its "Home hero" line should say all at 112 px; every logo request answered).
-- **The festive run is going** (owner started it 20 Dec): `docs/0.159/BRIEF_FESTIVE_RUN.md`, four steps, **order changed 21 Dec
-  (owner): 0.159.4 refinement → 0.159.5 speed → 0.159.6 engine → 0.160.1 bug hunt and spring clean, no stops** (the owner
-  raised the thinking level for the whole run). Each step is signed with its own release notes. An hourly scheduled
-  task "Festive run hourly nudge" restarts the run if it stops; delete it when the run ends. No walkthrough lists unless the owner asks. The owner
-  keeps **0.159.3 installed over Christmas** and installs the run's builds only when there is time to walk through
-  them. Check `PROJECT_STATUS.md` for how far it has got.
+- **The festive run is over** (20 to 25 Dec): the last build is **0.161.2** (code 1621). What to look at:
+  `docs/0.161/WALKTHROUGH_0161_2.md`. Next is the owner's page-by-page walkthrough, then a refinement build; no coding
+  until they say so. Parked: the audit's checks 4 (speed) and 14 (second opinion), `docs/0.160/DEEP_AUDIT.md` › Left. The
+  scheduled task "Festive run hourly nudge" is paused.
 - **The 0.159.2 walkthrough was left part-done (owner's choice):** walked: Preparing playback, the player, Details,
   Home and Customise Home, your own page's Customise page, Settings › About. **Not walked: Movies and TV Shows, Search,
   Files, the rest of Settings.** Findings R213–R277 (`docs/0.159/REVIEW_0159_2.md`, diagnostics
