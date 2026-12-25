@@ -24,7 +24,7 @@ small adjustments may follow.
 **Built and signed as 0.161 on 23 Dec 2026, all seven** (onboarding, Trakt list row, screensaver, Media Transfers,
 users and tags, network statistics, the Shield home-screen rows); what to look at: `docs/0.161/WALKTHROUGH_0161.md`.
 The deep audit's first fixes are signed as 0.161.1 (24 Dec); its last ones, with the owner's
-notes of 25 Dec, as 0.161.2. Issues #103–#107, #78, #121, milestone 0.161.
+notes of 25 Dec, as 0.161.2 (25 Dec; what to look at: `docs/0.161/WALKTHROUGH_0161_2.md`). Issues #103–#107, #78, #121, milestone 0.161.
 
 - **Onboarding** — `docs/design/pages/ONBOARDING.md`, mock-ups `onboarding-v4/tv/01`–`10` (approved 30 Nov);
   redrawn `onboarding-v5/tv/01`–`10`, `06b` (21 Dec, to check).

@@ -393,6 +393,8 @@ folder. Make no design change to any of those pages from the owner's notes until
 finished folder's go-ahead (DISCUSSION_HANDOVER.md, 23 Dec). The audit's own bug fixes are not affected.
 
 ## 0.161.2, the capped job (owner, 25 Dec 2026; replaces "carry on with the audit" above)
+**Finished 25 Dec 2026: signed as 0.161.2 (run 51730680204), and stopped as asked. Nothing below is still to do.**
+
 The owner wants usage kept for a full page-by-page walkthrough and a refinement build afterwards, so this job has a fixed
 end. Start from `claude/peaceful-gauss-hnrazz` at `1a7fe2630` (saved 25 Dec, `docs/0.161/DRAFT_NOTES_0161_2.md`).
 1. **Everything from the owner's mini walkthrough of 25 Dec:** bugs #275 (Disney+ and Netflix links; add Prime's form),
