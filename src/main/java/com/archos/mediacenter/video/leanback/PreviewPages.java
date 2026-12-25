@@ -3068,7 +3068,6 @@ public final class PreviewPages extends FrameLayout {
             if (offset == 0)
                 activeKey = key;
             keep.add(key);
-            OfficialTitleArtwork.prefetch(getContext(), candidate.media);
             HeroPictures.fetch(getContext(), candidate);
             if (!heroWindow.containsKey(key)) {
                 PreviewFeaturedCard card =

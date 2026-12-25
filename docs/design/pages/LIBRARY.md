@@ -78,8 +78,9 @@ Left / Right (RULES §8); two choices are chips.
   the text appears in the row; Done returns) · Includes (‹ Movies and TV shows · Movies · TV shows ›) · Genres (shapes
   icon; Match: Any · All inside the list; Chosen first, R258) · Years (the one Year list, R249; value "From
   1990") · Minimum rating (‹ Any · 6+ · 7+ · 8+ · 9+ ›) · Original language (A to Z by name, Any first, a flag beside each: the language's home country; English the British
-  flag; R92) · Studio / Network (search only above 12; the studio's or network's TMDB logo drawn white, else a TV icon for a
-  network or a building for a studio; **several can be ticked** (R258); R94; mock-up `library-filters-0158-25/tv/03`). Every row's icon white at rest, black only when focused
+  flag; R92) · Studio / Network (search only above 12; the studio's or network's TMDB logo drawn white in the middle of
+  one 110 × 40 px box, 24 px before the name (#281), else a TV icon for a network or a building for a studio in the
+  same box; a web address given as a name is left out (#282); **several can be ticked** (R258); R94; mock-up `library-filters-0158-25/tv/03`). Every row's icon white at rest, black only when focused
   (R85); no two rows share an icon (Includes: layers; Studio / Network: a building; R93).
 - **How To Show It** (in this order, owner 21 Nov: no staircase of widths): Sort by (‹ Title · Release date · Date added › in the row, R93, mock-up `library-filters-0158-25/tv/02`) ·
   Order (two chips that follow the sort) · View (Grid · List) · Show (‹ All · Unwatched · In progress · Watched ›) —

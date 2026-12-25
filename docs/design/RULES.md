@@ -274,8 +274,9 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
   "glides up into its place", 13 Nov.) Several studios or networks can be ticked, as genres can.
 - **Studio / Network icons (R94):** a network (the name a TV show is filed under) shows the TV icon, a film's studio
   the building. **Their own logos (0.160.2, `library-filters-0158-25/tv/03` picture 6):** from TMDB, drawn white, in
-  a place 108 px wide at the row's left, so every name starts at the same spot; the TV or building icon sits in the
-  middle of that place where TMDB has no logo, or one that is a filled badge and would be a white block. Focused, the
+  the middle of one box of 110 × 40 px at the row's left, as large as its width or height allows, with 24 px from the
+  box to the name (#281, owner, 25 Dec 2026), so every name starts at the same spot; the TV or building icon sits in
+  the middle of the same box where TMDB has no logo, or one that is a filled badge and would be a white block. Focused, the
   logo turns black with the text.
 - **Hide spoilers (Settings › Library, off by default; 0.160.2):** an episode you haven't started has its own picture
   blurred (Home's rows, Details' episodes, Search, the player's Episodes strip and Up Next) and its description

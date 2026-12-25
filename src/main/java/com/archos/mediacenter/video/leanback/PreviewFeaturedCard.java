@@ -78,7 +78,7 @@ final class PreviewFeaturedCard extends FrameLayout {
         boolean series = entry != null && (entry.media instanceof Tvshow || entry.media instanceof Episode);
         NextEpisodeLabel.bindCached(nextEpisode, title, dp(86), series ? entry.onlineId : 0);
         if (entry != null)
-            OfficialTitleArtwork.bindStable(title, entry.media);
+            OfficialTitleArtwork.bindHero(title, entry.media);
         else
             title.setForeground(new HomePlaceholder.Skeleton());
         TextView metadata = text("", 18);

@@ -12,6 +12,17 @@ public class LibraryFiltersTest
 {
     private static final List<Integer> PRESENT = Arrays.asList(1994, 2019, 2021, 2024);
 
+    /** #282: a web address where a network's name should be is no network. */
+    @Test
+    public void anAddressIsNoStudio()
+    {
+        assertEquals("Cobalt Television|Ironbridge Studios",
+                     LibraryLists.studioNames("Cobalt Television|about:blank|Ironbridge Studios"));
+        assertEquals("", LibraryLists.studioNames("about:blank"));
+        assertEquals("", LibraryLists.studioNames("https://example.com/a"));
+        assertEquals("Out and About, Inc", LibraryLists.studioNames("Out and About, Inc"));
+    }
+
     @Test
     public void fromStepsUpFromTheOldestYearAndBackToNoLimit()
     {

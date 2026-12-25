@@ -6,6 +6,7 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
+import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.graphics.drawable.BitmapDrawable;
 import android.view.View;
@@ -150,6 +151,23 @@ public class R94StudioLogosTest
             }
         }
         assertTrue(seen > 0);
+    }
+
+    /** #281: wide or square, a logo stands in the middle of the one box and never outside it. */
+    @Test
+    public void everyLogoIsInTheMiddleOfTheSameBox()
+    {
+        int[][] shapes = {{400, 40}, {60, 60}, {30, 90}, {20, 8}};
+        for (int[] shape : shapes)
+        {
+            RectF drawn = new RectF(0, 0, shape[0], shape[1]);
+            Bitmap logo = Bitmap.createBitmap(shape[0], shape[1], Bitmap.Config.ARGB_8888);
+            StudioLogos.fit(logo, 110, 40).mapRect(drawn);
+            assertEquals(55f, drawn.centerX(), .1f);
+            assertEquals(20f, drawn.centerY(), .1f);
+            assertTrue(drawn.width() <= 110.1f && drawn.height() <= 40.1f);
+            assertTrue("as large as it can be", drawn.width() > 109.9f || drawn.height() > 39.9f);
+        }
     }
 
     @Test

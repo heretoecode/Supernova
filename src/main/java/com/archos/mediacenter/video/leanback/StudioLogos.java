@@ -36,9 +36,13 @@ import org.json.JSONObject;
  */
 public final class StudioLogos
 {
-    /** The logo's place in a row, wide enough for a name written out (the drawing: 108 × 36 px at 1080p). */
-    static final int WIDTH_DP = 54;
-    static final int HEIGHT_DP = 18;
+    /** The one box every logo is fitted into (#281, owner, 25 Dec: about 110 × 40 px at 1080p). */
+    static final int WIDTH_DP = 55;
+    static final int HEIGHT_DP = 20;
+    /** The icon where there is no logo: a menu's own size. */
+    private static final int ICON_DP = 18;
+    /** From the box to the name, the same in every row. */
+    static final int GAP_DP = 12;
     /** A picture that fills more of its own outline than this is a badge, not letters. */
     private static final float FILLED = 0.72f;
     private static final String KEPT = "studio_logos";
@@ -96,13 +100,16 @@ public final class StudioLogos
         });
     }
 
-    /** As large as its place allows, at the left and level with the name (no ready-made scale type does both). */
+    /**
+     * In the middle of its box, as large as its width or its height lets it be: a word mark is as wide as the box and
+     * a square one as high, so they weigh about the same (no ready-made scale type makes small ones larger).
+     */
     static Matrix fit(Bitmap logo, int width, int height)
     {
         float scale = Math.min((float) width / logo.getWidth(), (float) height / logo.getHeight());
         Matrix matrix = new Matrix();
         matrix.setScale(scale, scale);
-        matrix.postTranslate(0, (height - logo.getHeight() * scale) / 2f);
+        matrix.postTranslate((width - logo.getWidth() * scale) / 2f, (height - logo.getHeight() * scale) / 2f);
         return matrix;
     }
 
@@ -133,8 +140,13 @@ public final class StudioLogos
             longest = Math.max(longest, label.getPaint().measureText(label.getText().toString()));
             icon.getLayoutParams().width = width;
             icon.getLayoutParams().height = height;
-            int side = (width - height) / 2;
-            icon.setPadding(side, 0, side, 0);
+            int across = (width - PreviewDialog.dp(context, ICON_DP)) / 2;
+            int above = (height - PreviewDialog.dp(context, ICON_DP)) / 2;
+            icon.setPadding(across, above, across, above);
+            if (label.getLayoutParams() instanceof ViewGroup.MarginLayoutParams)
+            {
+                ((ViewGroup.MarginLayoutParams) label.getLayoutParams()).leftMargin = PreviewDialog.dp(context, GAP_DP);
+            }
             icon.requestLayout();
         }
         widen(list, Math.round(longest) + width);
@@ -145,7 +157,7 @@ public final class StudioLogos
     {
         Context context = list.getContext();
         // Beside the logo and the name: the panel's and the row's padding, the gap after the logo and the tick.
-        int around = PreviewDialog.dp(context, 12 + 15 + 10 + 18 + 6)
+        int around = PreviewDialog.dp(context, 12 + 15 + GAP_DP + 18 + 6)
             + 2 * SupernovaStyle.dp(context, SupernovaStyle.ROW_INSET_DP);
         WindowManager.LayoutParams at = list.getWindow().getAttributes();
         int screen = context.getResources().getDisplayMetrics().widthPixels;

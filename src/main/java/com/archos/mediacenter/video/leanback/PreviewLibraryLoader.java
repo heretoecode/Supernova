@@ -689,7 +689,7 @@ public final class PreviewLibraryLoader extends CursorLoader {
                 mapper.shared(cursor.getString(episode ? showGenres : movieGenres)));
             entry.container = mapper.shared(entry.container);
             entry.language = mapper.shared(cell(cursor, language));
-            entry.studio = mapper.shared(cell(cursor, studios));
+            entry.studio = mapper.shared(LibraryLists.studioNames(cell(cursor, studios)));
             entry.collection = mapper.shared(cell(cursor, collection));
             entry.sortTitle = mapper.shared(cursor.getString(sortName));
             entry.modified = cursor.getLong(modified);
