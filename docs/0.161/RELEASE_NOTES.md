@@ -1,5 +1,64 @@
 # Supernova 0.161 release notes
 
+## 0.161.2 (code 1621) — in development
+
+The owner's notes of 25 December on 0.161.1, and 28 more faults from the deep audit. Proof in `DONE_CHECKLIST.md`;
+judgement calls in `JUDGEMENT_CALLS_0161_2.md`; what to look at in `WALKTHROUGH_0161_2.md`.
+
+**Do once:** Settings › Playback › Picture › Match the video's frame rate is a switch now and starts off: switch it on (#287).
+
+**Your notes**
+- Transfers: a changed folder can take the copies in progress with it (#272); Remove the network copy asks about the copies
+  already done (#273); Remove from list, and Clear finished copies after (#280)
+- Home's hero shows its logo when it comes late, never the name first (#277)
+- Add a Trakt list: plain list icons, one tick, On your services as an ordinary row (#274, #276)
+- Menus: headings beside their own rows, Tags on one line (#278, #279); logos in equal boxes (#281); no "about:blank" (#282)
+- Closing "no screensaver settings on this TV" doesn't end the app (#283)
+- Test streaming links: only your services, with logos; Prime says it opens the title, and Disney+ opens without its error
+  (#275). **Netflix's wrong title is not mended;** the report now shows the number it was given
+- The report: real durations, users by number, no false "old screens", what a saved report was for, and why a video never
+  started (#285)
+
+**Memory and speed (#284, #286, #288)**
+- The library is in memory once, not twice; pages further back let go of their pictures; a film starts with room
+- Putting thousands of titles in order asks for its setting once, not for every title (R437)
+- The settings that pages read are loaded as the app starts; the Shield's rows are written only when something changed
+
+**Backups**
+- One film without an online number (R428), or one file no scan could find online (R432), no longer stops the whole backup
+  or the restore
+
+**Trakt**
+- Signing in tells Trakt nothing until you switch it on (R425); Send everything and Fetch everything work (R426)
+- Marked as watched shows at once, whether or not Trakt answers (R427)
+
+**A poor connection**
+- A film goes on by itself when its server is back within a minute (R421)
+- After a dropped connection, Windows shares and SFTP folders open again without starting the app afresh (R420)
+- A server that goes quiet is given up in good time (R415), and one that is off is not said to have lost the file (R422)
+- Opening Settings leaves the newer SMB and SFTP methods on (R424)
+
+**Files with odd names**
+- A `#`, `?` or `%` in a name no longer hides its description, picture, subtitles or resume point (R407 to R409)
+
+**Library**
+- Going from ten thousand films to a thousand shows no longer holds the app until Android ends it (R431); a library page
+  no longer adds up the whole library each time it is drawn (R433)
+- The remote stays on its film while a scan fills the library (R435)
+- Details no longer builds a second, hidden page behind the one you see (R436)
+- "No movies yet" is not shown at the start over a full library (R418)
+- A folder added just after another is looked in too (R412); a media server found just as it is looked for isn't missed (R410)
+- A show matched anew keeps its page (R411); Remove pressed twice in Missing files is fine (R414)
+
+**Around the app**
+- What the app kept for itself and no longer needs is cleared away (R434); your videos and what lies beside them are never
+  part of it
+- Thousands of lines of old screens nothing opened are gone
+- Every card on the Shield's home screen opens its own title (R423)
+- Settings comes back on its row (R429); Details' tabs no longer vanish and pop back (R430)
+
+**Not built:** Netflix's right number (#275, needs another source); a connection's folders as rows of their own (R378, #212).
+
 ## 0.161.1 (code 1620) — signed 24 Dec 2026: the deep audit's first fixes
 
 Signed by run 51683931280 from conformance run 51675327341 (every test passed, lint and ratchets within their
