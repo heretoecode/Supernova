@@ -3,42 +3,37 @@
 The brief is `docs/0.159/BRIEF_FESTIVE_RUN.md` › "The deep audit" (21 checks, and the change of plan of 24 Dec). Later
 features get a delta audit: `git diff <last audited commit>..HEAD` with the same 21 checks, then a row here.
 
-## In numbers (24 Dec 2026)
+## In numbers (25 Dec 2026, with 0.161.2)
 
-- **135 faults found**, each with its own issue (R301 to R436, bar R326, which 0.160.6 already had).
-- **38 fixed in 0.161**, **69 fixed in 0.161.1** (three of them, R416, R417 and R419, are faults of the test run itself), **27 fixed for
-  0.161.2** (R407 to R415, R418, R420 to R436), 1 not built (R378, #212: a piece of design work).
-- **14 of 21 checks finished:** 1, 2, 5, 6, 9, 10, 11, 12, 13, 16, 17, 18, 20 and 21.
-- **0.161.2 is a job with a fixed end** (owner, 25 Dec; `BRIEF_FESTIVE_RUN.md` › "0.161.2, the capped job"): the owner's
-  notes on 0.161.1, check 8's memory, and what is left of 3, 7, 15 and 19. Check 4 (speed) is parked.
-- **Check 14 (second opinion) is on hold** at the owner's request (24 Dec).
+- **136 faults found**, each with its own issue (R301 to R437, bar R326, which 0.160.6 already had).
+- **38 fixed in 0.161**, **69 in 0.161.1** (three of them, R416, R417 and R419, are faults of the test run itself), **28 in
+  0.161.2** (R407 to R415, R418, R420 to R437), 1 not built (R378, #212: a piece of design work).
+- **19 of 21 checks finished.** Check 4 (speed) is parked and check 14 (second opinion) on hold, both by the owner.
+- **The audit stops here** (owner, 25 Dec; `BRIEF_FESTIVE_RUN.md` › "0.161.2, the capped job").
 
 ## The 21 checks
-
-"Not started" means not started again since the change of plan of 24 Dec: most have already given faults, all in the count
-above, and what each still needs is under "Left".
 
 | Check | What | |
 | --- | --- | --- |
 | 1 | Scope | done |
 | 2 | Bug hunt | done |
-| 3 | Memory and leaks | not started |
-| 4 | Speed | not started |
+| 3 | Memory and leaks | running |
+| 4 | Speed | parked (owner, 25 Dec) |
 | 5 | Simplify | done |
 | 6 | Security and privacy | done |
-| 7 | Soak | not started |
-| 8 | Big library | running |
+| 7 | Soak | running |
+| 8 | Big library | done; a limit is still passed with 10,000 films |
 | 9 | Upgrade | done |
 | 10 | Clock and calendar | done |
 | 11 | Disk use over time | done |
 | 12 | No network at all | done |
 | 13 | Odd names | done |
 | 14 | Second opinion | on hold (owner, 24 Dec) |
-| 15 | Pulled out from under it | not started |
+| 15 | Pulled out from under it | done |
 | 16 | A poor connection | done |
 | 17 | TV and amplifier | done |
 | 18 | Remote walk | done |
-| 19 | Sitting idle | not started |
+| 19 | Sitting idle | running |
 | 20 | Sheets against code | done |
 | 21 | Libraries and tests | done |
 
@@ -47,9 +42,10 @@ above, and what each still needs is under "Left".
 | Commit | Date | Areas | Checks finished |
 | --- | --- | --- | --- |
 | `3ece5c840` (the signed 0.161) | 22–24 Dec 2026 | All: Home, Details, Search, Player, Files, Settings, users and tags, Transfers, screensaver, onboarding, Trakt row, network statistics, home-screen rows, diagnostics, engine glue | 1, 2, 5, 6, 9, 10, 11, 12, 13, 16, 17, 18, 20, 21 |
+| `c95c8ab92` (0.161.2) | 25 Dec 2026 | The whole app on the emulator: every page, a huge library, an evening of use, the app ended at every page | 3, 7, 8, 15, 19 |
 
-What 0.161.1 itself changed (deleting, Details, marking as watched, the library's reading) has its own tests, but no
-second pair of eyes yet: it belongs to check 14 and to a delta row.
+What 0.161.1 and 0.161.2 themselves changed has its own tests, but no second pair of eyes yet: it belongs to check 14 and
+to a delta row.
 
 ## Finished
 - **1 Scope.** Read: everything written since 0.159.4, by the areas in the table above, and the older code it calls: deleting
@@ -85,18 +81,25 @@ second pair of eyes yet: it belongs to check 14 and to a delta row.
 - **12 No network at all.** The same 154 with the network off (run 51656396967): 0 problems. Its backups failed for another
   reason (R432, mended since).
 
-## Left, in this order
+- **15 Pulled out from under it.** Emulator run 51709521474: every page ended by Android came back where it was, with the
+  remote on the same thing; eleven kills and unplugs in the middle of a scan, a backup, users and tags and a huge library,
+  and every database was whole. The earlier "problems" were the checker's: it compared the name of the page behind, and
+  stood on Details' Extras tab, which hides once a film turns out to have none.
+- **8 Big library** (R431, R433, R437; #284, #286). With 10,000 films and 50,000 episodes, before and after: Search 486 to
+  431 MB, playing 506 to at most 430 MB (limit 450). The library is in memory once. With an ordinary library no page is
+  over 348 MB. See "Left" for what is still over.
+- **3, 7, 19** wait for the soak of run 51709521474, still going as this is written.
 
-1. **15 Pulled out from under it.** The databases, copies and backups came through every cut whole. To see again: Details,
-   Files and the player after being ended (R358 to R362 were mended since).
-2. **8 Big library.** Memory went over the report's limit on Home, Movies, Search and Files (450 MB), and one crash was
-   counted, not looked into. Much is mended since (R381 to R385): measure again. Then: old copies of the library held by
-   pages in the background, and work that walks the whole library per title (`FolderBrowser.setLibrary`,
-   `PreviewVariants`, `OfficialTitleArtwork`, `PreviewDiscovery.similar`, `LibraryStatistics`).
-3. **3 Memory and leaks**, **7 Soak**, **19 Sitting idle.** One four-hour run after R357: open files and the subtitle surface
-   must stay flat. An hour on Home and an hour paused were flat already.
-4. **4 Speed.** Files' first opening again (1.16 s on the emulator before R379); Details without the hidden page behind it (R436).
-5. **14 Second opinion** (on hold, owner, 24 Dec), at the highest thinking level, over the whole change including 0.161.1.
+## Left, with where to pick it up
+
+1. **Home and Movies with 10,000 films** go over 450 MB for a while (Home 498, Movies 529 at most, run 51709521474). Java's
+   share swings between 80 and 200 MB there: what is left from one reading of the library until Android clears it up.
+2. **Work that still walks the whole library for one title or one opening:** `FolderBrowser.setLibrary` (each folder opened in
+   Files), `PreviewVariants`, `OfficialTitleArtwork`, `LibraryStatistics`. `PreviewDiscovery.similar` is quick now.
+3. **In the evening walk with 10,000 films, one OK on Play in three did nothing** (Details stayed in front); not with an
+   ordinary library. Not looked into; the checker now says where the remote was.
+4. **4 Speed** (parked). Files › This Device 425 ms on its first opening, 650 with 10,000 films, on the emulator (limit 400).
+5. **14 Second opinion** (on hold), over the whole change including 0.161.1 and 0.161.2.
 
 ## Loose ends of 0.161.1
 - R371 (Settings and Search in Fix match) has no test of its own; nor has Search after a title is marked or removed.
