@@ -309,6 +309,9 @@ hours, though faults were being found and fixed. So:
   stop; do not start check 14 (second opinion) or ask about max. Nothing else is added to this run. After installing,
   the owner decides: the second opinion next (at high), or a refinement pass first. It can be done later over any
   range of commits; done in pieces (the audit's own changes, then each later build) it stays cheap and thorough.
+  **Owner's bugs from 0.161.1 (25 Dec), into the next audit batch:** #277 (the Home hero shows the title as text
+  while Details shows the logo; hit and miss). Looks and wording the owner raised go to the next refinement build
+  (ROADMAP), not this run.
   3. **Sign in batches:** every 10 to 15 fixes, run conformance and sign a point release (0.161.2, 0.161.3 …) with
      its release notes and What's New entry, so finished work is banked and installable.
 
