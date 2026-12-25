@@ -47,7 +47,7 @@ the title's current users and tags as its second line ("Me · Classics"; "None y
 | Home rows (every row, incl. Continue Watching, Recently Added, Watch Next, custom rows) | Long-press › Library › Tags |
 | Library pages (Movies, TV Shows, own pages) | Long-press on a poster › Library › Tags; many at once: select mode (`11`) |
 | Details (movie, show, season) | More › Library › Tags; shown on the hero (`08`) |
-| Details › Seasons & Episodes | Long-press on an episode › Library › Tags, second line "For the whole show" (tags belong to the show) |
+| Details › Seasons & Episodes | Long-press on an episode › Library › Tags, "For the whole show" at its right (tags belong to the show) |
 | Details › More Like This, In Your Library | Long-press › Library › Tags |
 | Search, library results | Long-press › Library › Tags |
 | Files, a file matched to a title | Menu › Tags (the matched title's tags); not on unmatched files |
@@ -88,7 +88,7 @@ Two people, Guest Guest; a tag with no icon chosen shows a plain tag icon. The I
 | `03` | **Edit a user**: icon and name, "14 titles · in Together with Me"; Name · Icon · Trakt ("Not connected"); a line; Delete Alex | Name → the one keyboard under the row · Icon → `17` · Trakt → that user's Trakt sign-in (tracking off until turned on) · Delete → `04` · Back → `02` |
 | `03` (Guest) | As `03` with Name · Icon · **Clear guest** ("Progress and watchlist reset"); no Trakt, no Delete | Clear guest → done at once with the Undo notice |
 | `04` | **Delete a user**: "Delete Alex?", "Alex's progress and watchlist go; no videos are deleted." on one line; Alex's titles: Where they go (stepper: Move to Together · Move to Me · Leave untagged, default Move to Together); Tags Alex made, each with its count (OK switches Keep / Delete); on a device where Alex was the default, a New default user row; Keep Alex · Delete Alex, "This can't be undone." | Keep (focused first) → `03` · Delete → `02` without Alex. The last user and Guest can't be deleted |
-| `05` | **Long-press** on any title (library pages, Home rows incl. Recently Added, Search results): the grouped library menu: Playback (Resume, Play from the start) · Library (Mark as watched, **Tags** with the title's tags as its second line, Fix match, Remove from library) · Files & Media (Delete file). Details › More has the same Tags row | Tags → `06` |
+| `05` | **Long-press** on any title (library pages, Home rows incl. Recently Added, Search results): the grouped library menu: Playback (Resume, Play from the start) · Library (Mark as watched, **Tags** with the title's tags at its right on the same line (#278, 25 Dec), Fix match, Remove from library) · Files & Media (Delete file). Details › More has the same Tags row | Tags → `06` |
 | `06` | **Tags list** (stacked on the menu, which dims): Users (Me, Alex, Together; no "New user") and Tags (each tag, New tag); several can be ticked; fade band and arrow when it scrolls | OK ticks / unticks at once (no Save) · New tag → `07` · Back → `05` |
 | `07` | **New tag**: the row turns into the text box, the one keyboard under it **inside the list** | Done → the tag is made and ticked, the list stays · Cancel → the New tag row again |
 | `08` | **Details hero**: the title's users and tags on one line under the facts, each with its icon; information only | Changed from More › Tags (`06`) |

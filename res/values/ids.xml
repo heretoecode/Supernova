@@ -21,4 +21,7 @@
     <item type="id" name="hero_pin_follow" />
     <!-- R360: a Details page, so that Android keeps its place while the page is away. -->
     <item type="id" name="details_page" />
+    <!-- #284: how a picture is loaded again after its page let go of it, and that it has. -->
+    <item type="id" name="picture_again" />
+    <item type="id" name="picture_away" />
 </resources>

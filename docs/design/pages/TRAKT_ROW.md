@@ -23,7 +23,7 @@ Your services wins. Checked every day; the row hides while nothing is available;
 | `02` | **One window, "Add a Trakt list"** (Home dimmed; replaces Customise Home while open; never stacked panels). Left: search / paste row, **Your Lists**, **Trending on Trakt** (seasonal), **Popular on Trakt**, fade band when it scrolls. Right: "Choose a list on the left", then the row's settings greyed | A list → `04` · search row → `03` · Sign in to Trakt → `03b` · Back → Customise Home |
 | `03` | Typing: the one keyboard **inside the window**, under the search row; a pasted link (from the phone app) is recognised as typed | Done → matches in the left list |
 | `03b` | Sign in to Trakt **in place**, inside Your Lists: the two lines, then the code and QR code side by side; "Waiting for you to confirm · Back cancels"; "This only lets Supernova read your lists. Telling Trakt what you watch stays off; turn it on in Settings › Services › Trakt." | Confirmed on the phone → Your Lists fills in · Back cancels |
-| `04` | A list chosen (ticked on the left). Right: name, by, count; **On your services · 21 of 48** with the split by service; Row name (the list's name, editable with the keyboard) · Icon (the icon picker) · Maximum items (stepper, 10–30, default 20); the note; **Add row** | Add row → Home, the new row in place, Customise Home closed |
+| `04` | A list chosen (its tick on the right; every list has a plain list icon on its left, #276). Right: name, by, count; **On your services · 21 of 48** with the split by service; Row name (the list's name, editable with the keyboard) · Icon (the icon picker) · Maximum items (stepper, 10–30, default 20); the note; **Add row** | Add row → Home, the new row in place, Customise Home closed |
 | `05` | The row on Home: heading with "21 on your services", row design A cards, the service logo centred | OK → the title in its app · long-press → Edit row (the same window, with Delete this row) |
 
 ## Never
@@ -43,3 +43,7 @@ Redrawn by the discussion session on RULES.md as of 21 Dec (pure black speckle, 
 ## Built 22 Dec 2026 on `claude/features-0161` (0.161)
 Item by item, with the test and picture that prove each: `docs/0.161/DONE_CHECKLIST.md`. Choices made while building:
 `docs/0.161/JUDGEMENT_CALLS_0161.md`.
+
+**"On your services" (#274, owner, 25 Dec 2026):** an ordinary row: icon, label and value level with each other, value at
+the right. Before a list is chosen the value is "Choose a list first", quieter. The split by service comes under the
+label once there is one.

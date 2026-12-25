@@ -10,6 +10,7 @@ import android.app.Dialog;
 import android.content.Context;
 import android.view.Gravity;
 import android.view.View;
+import android.view.WindowManager;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -48,6 +49,42 @@ public class R204HeadingLinesTest
         assertTrue(left.weight > 0);
         assertTrue("no icon", words.getCompoundDrawables()[0] == null
                    && words.getCompoundDrawablesRelative()[0] == null);
+    }
+
+    /** #279 (owner, 25 Dec) and #278: headings close to their own rows, and every row of a menu the same height. */
+    @Test
+    public void aHeadingIsCloserToItsOwnRowsAndEveryRowIsAsHigh() throws Exception
+    {
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().visible().get();
+        String tags = PreviewDialog.OPENS + "Tags" + PreviewDialog.VALUE
+                      + "Christmas, Studio Ghibli, Rainy Sundays, Quiet Evenings, Seen Twice, With The Children";
+        Dialog menu = PreviewDialog.choose(activity, "Example Film", new String[] {
+            "— Library", "Mark as watched", tags, "Fix match", "— Files & Media", "Subtitles"},
+            new String[] {null, "check", "tag", "edit", null, "subtitles"}, -1, n -> {
+            });
+        View decor = menu.getWindow().getDecorView();
+        WindowManager.LayoutParams at = menu.getWindow().getAttributes();
+        decor.measure(View.MeasureSpec.makeMeasureSpec(at.width, View.MeasureSpec.EXACTLY),
+                      View.MeasureSpec.makeMeasureSpec(at.height, View.MeasureSpec.EXACTLY));
+        decor.layout(0, 0, at.width, at.height);
+        LinearLayout rows = (LinearLayout) findHeading(decor, "Files & Media").getParent();
+        int height = rows.getChildAt(1).getHeight();
+        for (int row : new int[] {1, 2, 3, 5})
+        {
+            assertEquals("row " + row, height, rows.getChildAt(row).getHeight());
+        }
+        LinearLayout heading = (LinearLayout) rows.getChildAt(4);
+        TextView words = (TextView) heading.getChildAt(1);
+        int capital = Math.round(words.getTextSize() * .72f);
+        int capitals = heading.getTop() + words.getTop() + words.getBaseline() - capital;
+        int above = capitals - rows.getChildAt(3).getBottom();
+        int below = rows.getChildAt(5).getTop() - capitals - capital;
+        assertEquals("32 px above", 32, above, 3);
+        assertEquals("12 px below", 12, below, 3);
+        TextView value = decor.findViewWithTag("preview-value:2");
+        assertTrue("cut short, on one line", value.getLineCount() == 1 && value.getLayout().getEllipsisCount(0) > 0);
+        View chevron = decor.findViewWithTag("preview-opens:2");
+        assertTrue("beside its arrow", value.getRight() <= chevron.getLeft());
     }
 
     @Test

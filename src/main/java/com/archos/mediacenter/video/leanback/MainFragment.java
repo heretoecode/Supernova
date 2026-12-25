@@ -25,6 +25,7 @@ import com.archos.filecorelibrary.ExtStorageManager;
 import com.archos.filecorelibrary.ExtStorageReceiver;
 import com.archos.mediacenter.video.CustomApplication;
 import com.archos.mediacenter.video.R;
+import com.archos.mediacenter.video.data.BackgroundWork;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.adapter.object.Box;
 import com.archos.mediacenter.video.leanback.overlay.Overlay;
@@ -66,9 +67,8 @@ public class MainFragment extends Fragment implements LoaderManager.LoaderCallba
         mPreviewPages = new PreviewPages(requireContext(),
             (holder, item) -> new VideoViewClickedListener(requireActivity()).onItemClicked(holder, item, null, null));
         // Before anything is in memory, the pages fetch the copy kept from the last run by themselves.
-        PreviewLibraryLoader.Snapshot library = PreviewLibraryLoader.memoryCache();
-        if (library != null)
-            mPreviewPages.setSnapshot(library);
+        if (PreviewLibraryLoader.memoryCache() != null)
+            showLibrary(mPreviewPages);
         pages.addView(mPreviewPages, new FrameLayout.LayoutParams(-1, -1));
         mNavigation = new TopNavigation(
             requireContext(), pages, this::navigateTop, () -> mPreviewPages == null || mPreviewPages.atTop());
@@ -320,6 +320,28 @@ public class MainFragment extends Fragment implements LoaderManager.LoaderCallba
             ReopenMemory.clear(requireContext());
         else
             ReopenMemory.save(requireContext(), mPreviewPages.reopenPlace());
+    }
+
+    /**
+     * #283 (25 Dec report): straight after a start the hero list waited a second for the files it asks, on the screen's
+     * own thread. What it asks is made ready first, behind the start-up picture.
+     */
+    private void showLibrary(PreviewPages pages)
+    {
+        Context app = requireContext().getApplicationContext();
+        BackgroundWork.read(() -> PreviewPages.madeReady(app, PreviewLibraryLoader.memoryCache()), library -> {
+            // Read afresh meanwhile: the newest one it is.
+            if (pages == mPreviewPages && library != null && library == PreviewLibraryLoader.memoryCache())
+                pages.setSnapshot(library);
+        });
+    }
+
+    @Override
+    public void onStop()
+    {
+        super.onStop();
+        if (mPreviewPages != null)
+            mPreviewPages.unseen();
     }
 
     /** Files' places: the network, this device, then every card and drive that is plugged in. */

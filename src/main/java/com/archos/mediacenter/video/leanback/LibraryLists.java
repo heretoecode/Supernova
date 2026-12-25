@@ -16,6 +16,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.function.Consumer;
+import java.util.regex.Pattern;
 
 /**
  * The lists a library choice is made from, one of each for the whole app: Years (R249), Genres (R258, R261), Studios /
@@ -247,6 +248,30 @@ public final class LibraryLists
     }
 
     // --------------------------------------------------------------------------------- Studios and languages
+
+    private static final Pattern ADDRESS = Pattern.compile("(?i)(?:^|[|,;/])\\s*(?:about:|https?:|www\\.)");
+    private static final Pattern PLACE = Pattern.compile("(?i)about:.*|https?:.*|www\\..*");
+
+    /**
+     * #282 (owner's Studio / Network list, 25 Dec: "about:blank"): the catalogue gives a web address as the name of a
+     * studio or network now and then. That is nobody's name, so it is left out.
+     */
+    static String studioNames(String given)
+    {
+        if (given == null || !ADDRESS.matcher(given).find())
+        {
+            return given;
+        }
+        List<String> names = new ArrayList<>();
+        for (String name : given.split("[|,;]"))
+        {
+            if (!name.trim().isEmpty() && !PLACE.matcher(name.trim()).matches())
+            {
+                names.add(name.trim());
+            }
+        }
+        return String.join("|", names);
+    }
 
     /** The names shows are filed under: a show carries its networks, a film its studios. */
     static Set<String> networks(List<Entry> pool)

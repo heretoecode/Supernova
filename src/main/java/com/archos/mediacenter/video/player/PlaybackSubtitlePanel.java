@@ -662,8 +662,8 @@ final class PlaybackSubtitlePanel extends LinearLayout {
     private void section(String title, boolean first) {
         LinearLayout heading = (LinearLayout) SupernovaStyle.groupHeading(owner, title, 11);
         heading.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
-        // v15: 16 px above a heading, 4 px below it; the first heading sits straight under the tabs.
-        heading.setPadding(m(4), first ? 0 : m(16), m(4), m(4));
+        // #279: 32 px above its capitals and 12 px below them; the first heading sits straight under the tabs.
+        heading.setPadding(m(4), first ? 0 : m(24), m(4), m(6));
         heading.setTag("playback.heading");
         for (int i = 0; i < heading.getChildCount(); i++) {
             View part = heading.getChildAt(i);

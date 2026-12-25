@@ -89,9 +89,8 @@ public final class IconPicker
         }
         for (java.util.Map.Entry<String, List<String>> group : PickerIcons.groups().entrySet())
         {
-            LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(-1, SupernovaStyle.dp(context, 28));
-            size.topMargin = grid.getChildCount() == 0 ? 0 : SupernovaStyle.dp(context, 8);
-            grid.addView(SupernovaStyle.groupHeading(context, group.getKey(), 12), size);
+            View heading = SupernovaStyle.groupHeading(context, group.getKey(), 12);
+            grid.addView(grid.getChildCount() == 0 ? SupernovaStyle.topHeading(heading) : heading);
             tiles(context, grid, group.getValue(), current, tileWidth, focus, pick);
         }
         dialog.setContentView(scroll);

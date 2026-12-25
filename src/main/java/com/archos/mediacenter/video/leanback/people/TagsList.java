@@ -57,16 +57,27 @@ public final class TagsList
         }
     }
 
-    /** "Tags", over the title's users and tags ("Me · Classics"). */
+    /** "Tags", the title's users and tags at its right ("Me, Classics"). */
     public static String label(Context context, String title)
     {
-        return row(context, PeopleWords.of(People.of(context), title));
+        return row(context, PreviewDialog.VALUE + held(context, title));
     }
 
-    /** "Tags" over a line of its own. For Guest the row is there, and says why not. */
-    public static String row(Context context, String second)
+    /** "Tags" in an episode's or a season's menu: they belong to the show, and the row says so (#278: one line). */
+    public static String ofTheShow(Context context)
     {
-        return (Viewer.guest(context) ? "" : PreviewDialog.OPENS) + "Tags\n" + second;
+        return row(context, PreviewDialog.WHOLE_VALUE + "For the whole show");
+    }
+
+    /** For Guest the row is there without its arrow, and says why when it is pressed. */
+    private static String row(Context context, String value)
+    {
+        return (Viewer.guest(context) ? "" : PreviewDialog.OPENS) + "Tags" + value;
+    }
+
+    private static String held(Context context, String title)
+    {
+        return PeopleWords.of(People.of(context), title).replace(" · ", ", ");
     }
 
     /** What the row does: the list on top of its menu, whose row keeps up with every tick. */
@@ -78,12 +89,12 @@ public final class TagsList
                 return;
             }
             Dialog menu = PreviewDialog.top(context);
-            TextView second = second(menu);
-            boolean own = second != null && !PeopleWords.of(People.of(context), title).contentEquals(second.getText());
+            TextView value = value(menu);
+            boolean own = value != null && !held(context, title).contentEquals(value.getText());
             new TagsList(context, menu, Collections.singletonList(title), () -> {
-                if (second != null && !own)
+                if (value != null && !own)
                 {
-                    second.setText(PeopleWords.of(People.of(context), title));
+                    value.setText(held(context, title));
                 }
             }).show(null);
         };
@@ -95,11 +106,11 @@ public final class TagsList
         new TagsList(context, null, titles, changed).show(null);
     }
 
-    /** The second line of the row the remote is on. */
-    private static TextView second(Dialog menu)
+    /** The value of the row the remote is on. */
+    private static TextView value(Dialog menu)
     {
         View row = menu == null ? null : menu.getCurrentFocus();
-        return row == null || row.getTag() == null ? null : row.findViewWithTag("preview-second:" + row.getTag());
+        return row == null || row.getTag() == null ? null : row.findViewWithTag("preview-value:" + row.getTag());
     }
 
     private void show(String focus)

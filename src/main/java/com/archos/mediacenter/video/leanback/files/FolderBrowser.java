@@ -1256,7 +1256,7 @@ public final class FolderBrowser extends LinearLayout
         {
             return CopyMenu.ICON;
         }
-        if (label.contains("\n"))
+        if (label.contains(PreviewDialog.VALUE))
         {
             return TagsList.ICON;
         }

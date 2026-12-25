@@ -201,7 +201,10 @@ final class TraktRowColumn
         said = count;
         value.setText(count);
         split.setText(second);
-        ((View) value.getParent()).setContentDescription("On your services, " + count + ", " + second);
+        // #274: with nothing to say under it, the label is level with its icon and the count.
+        split.setVisibility(second.isEmpty() ? View.GONE : View.VISIBLE);
+        ((View) value.getParent()).setContentDescription(
+            "On your services, " + count + (second.isEmpty() ? "" : ", " + second));
     }
 
     private void build()
@@ -210,8 +213,17 @@ final class TraktRowColumn
         place.removeAllViews();
         place.addView(heading(chosen));
         rows = new FloatingPanel(context, "The row");
-        value = rows.fact("trakt.services", "cloud", "On your services", " ", said == null ? "" : said);
+        value = rows.fact("trakt.services", "cloud", "On your services", chosen ? " " : null,
+                          chosen ? said == null ? "" : said : "Choose a list first");
         split = ((View) value.getParent()).findViewWithTag("second");
+        if (chosen)
+        {
+            split.setVisibility(View.GONE);
+        }
+        else
+        {
+            value.setTextColor(SupernovaStyle.TEXT_SECONDARY);
+        }
         rows.heading("The Row");
         nameValue = rows.opener("trakt.row.name", "letter-t", "Row name", chosen ? row.name : "", this::typeName);
         TextView[] icon = {null};

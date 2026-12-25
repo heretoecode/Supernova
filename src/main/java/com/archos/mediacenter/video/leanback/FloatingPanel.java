@@ -96,9 +96,7 @@ public final class FloatingPanel
     public void heading(String title)
     {
         View heading = SupernovaStyle.groupHeading(context, title, 12);
-        LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(-1, dp(28));
-        size.topMargin = body.getChildCount() == 0 ? 0 : dp(10);
-        body.addView(heading, size);
+        body.addView(body.getChildCount() == 0 ? SupernovaStyle.topHeading(heading) : heading);
     }
 
     /** The plain line that sets the foot action apart, no heading (RULES §10). */

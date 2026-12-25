@@ -12,6 +12,7 @@ import android.content.SharedPreferences;
 import android.os.Looper;
 import android.view.KeyEvent;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.preference.PreferenceManager;
@@ -37,6 +38,7 @@ import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
 import org.robolectric.shadows.ShadowDialog;
+import org.robolectric.util.ReflectionHelpers;
 
 import java.util.Map;
 import java.util.function.BooleanSupplier;
@@ -118,6 +120,26 @@ public class TraktListWindowTest
     private View find(String tag)
     {
         return window().getWindow().getDecorView().findViewWithTag(tag);
+    }
+
+    /** #274: "On your services", its icon and its value are level with each other. */
+    private void level(String value)
+    {
+        View row = find("trakt.services");
+        TextView shown = row.findViewWithTag("fact");
+        assertEquals(value, shown.getText().toString());
+        assertEquals("the icon", middle(row, row.findViewWithTag("icon")), middle(row, row.findViewWithTag("label")), 2);
+        assertEquals("the value", middle(row, shown), middle(row, row.findViewWithTag("label")), 2);
+    }
+
+    private static int middle(View row, View part)
+    {
+        int top = 0;
+        for (View at = part; at != row; at = (View) at.getParent())
+        {
+            top += at.getTop();
+        }
+        return top + part.getHeight() / 2;
     }
 
     private String words(String tag)
@@ -207,6 +229,9 @@ public class TraktListWindowTest
         assertFalse("Nothing on the right takes the remote before a list is chosen", reached(find("trakt.add")));
         assertNotNull("Offered because you aren't signed in", find("trakt.signin"));
         assertNull("In both groups, shown once", secondOf("trakt.list:103"));
+        level("Choose a list first");
+        assertEquals("#276: a plain list, not Trakt's ticked circle", "list", ReflectionHelpers.getField(
+            ((ImageView) find(CLASSICS).findViewWithTag("icon")).getDrawable(), "kind"));
         picture("trakt-02-add-a-trakt-list");
         key(KeyEvent.KEYCODE_DPAD_RIGHT);
         assertEquals("Right leads nowhere yet", CLASSICS, focused());

@@ -153,13 +153,26 @@ public class OfficialTitleBindingTest {
         assertEquals(Color.BLUE, pixel());
     }
 
+    /** #277: a logo that comes after Home drew its hero takes its place there; until then no name stands in for it. */
     @Test
-    public void stableTransitionFallsBackToWhiteTextWhenTheNewProviderHasNoCachedLogo() throws Exception {
+    public void aLateLogoTakesItsPlaceInTheHeroOnScreen() throws Exception {
+        disk("movie", 456, "en", Color.GREEN);
+        OfficialTitleArtwork.bindHero(title, movie(10, 456));
+        assertEquals("nothing yet, and no name", Color.TRANSPARENT, title.getCurrentTextColor());
+        settle();
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(1));
+        assertNotNull(OfficialTitleArtwork.logoBitmap(title));
+        assertEquals(Color.GREEN, pixel());
+    }
+
+    @Test
+    public void aHeroWhoseTitleHasNoLogoShowsItsName() throws Exception {
         disk("movie", 123, "en", Color.RED);
         OfficialTitleArtwork.bind(title, movie(10, 123), true);
         settle();
         assertEquals(Color.RED, pixel());
-        OfficialTitleArtwork.bindStable(title, movie(10, 456));
+        OfficialTitleArtwork.bindHero(title, movie(10, 456));
+        settle();
         assertNull(title.getForeground());
         assertEquals(Color.WHITE, title.getCurrentTextColor());
         assertTrue(OfficialTitleArtwork.readyForFirstFrame(title));

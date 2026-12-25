@@ -18,6 +18,7 @@ import androidx.preference.PreferenceManager;
 
 import com.archos.environment.ArchosUtils;
 import com.archos.mediacenter.video.CustomApplication;
+import com.archos.mediacenter.video.data.LibraryChanges;
 import com.archos.mediacenter.video.leanback.details.PreviewSeasonActivity;
 import com.archos.mediacenter.video.leanback.files.FilesPage;
 import com.archos.mediacenter.video.leanback.scrapping.FixMatchActivity;
@@ -201,6 +202,8 @@ public final class WhereWasITest
         ContentValues together = new ContentValues();
         together.put(VideoStore.Video.VideoColumns.DATE_ADDED, System.currentTimeMillis() / 1000);
         app.getContentResolver().update(VideoStore.Video.Media.EXTERNAL_CONTENT_URI, together, null, null);
+        // Android would say so; without it a read begun by the test before, half way through these, was good enough.
+        LibraryChanges.changed();
         start();
         page.press("semantic:topnav.movies");
         page.waitFor(() -> page.find("v" + RealLibrary.number("smb://nas/films/Film 10.mkv", "_id")) != null);

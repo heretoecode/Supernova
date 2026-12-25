@@ -687,11 +687,8 @@ public final class PreviewDialog {
             if (group) {
                 View heading = SupernovaStyle.groupHeading(c, labels[i].substring(2), 11);
                 heading.setTag(i);
-                LinearLayout.LayoutParams place = new LinearLayout.LayoutParams(-1, dp(c, 25));
-                // Clear of the white fill of the row below.
-                place.bottomMargin = dp(c, 3);
-                rows.addView(heading, place);
-                height += 25;
+                rows.addView(i == 0 ? SupernovaStyle.topHeading(heading) : heading);
+                height += i == 0 ? SupernovaStyle.TOP_HEADING_DP : SupernovaStyle.HEADING_DP;
                 continue;
             }
             LinearLayout row = new LinearLayout(c);
@@ -745,7 +742,21 @@ public final class PreviewDialog {
                 row.addView(both, lp);
             } else
                 row.addView(label, lp);
-            if (columns.length > 1) {
+            boolean value = columns.length > 1 && columns[1].startsWith("\t");
+            if (value) {
+                TextView shown = new TextView(c);
+                shown.setText(columns[1].trim());
+                shown.setTag("preview-value:" + i);
+                shown.setTextSize(14);
+                shown.setTextColor(SupernovaStyle.TEXT_SECONDARY);
+                shown.setGravity(Gravity.END);
+                LinearLayout.LayoutParams room = new LinearLayout.LayoutParams(0, -2, 1);
+                room.leftMargin = dp(c, 16);
+                room.rightMargin = dp(c, 4);
+                row.addView(shown, room);
+                lp.width = -2;
+                lp.weight = 0;
+            } else if (columns.length > 1) {
                 TextView detail = new TextView(c);
                 detail.setText(columns[1]);
                 detail.setTag("preview-detail:" + i);
@@ -775,7 +786,7 @@ public final class PreviewDialog {
                 whiteFillFocus(c, row);
             if (!group)
                 Marquee.follow(row, rowLines(row));
-            row.setContentDescription(labels[i] + (checked.contains(i) ? ", selected" : ""));
+            row.setContentDescription(labels[i].replaceAll("\t+", ", ") + (checked.contains(i) ? ", selected" : ""));
             row.setOnClickListener(v -> {
                 if (dismissOnSelect && !opens[index])
                     d.dismiss();
@@ -808,7 +819,12 @@ public final class PreviewDialog {
         measure.setTextSize(14 * c.getResources().getDisplayMetrics().scaledDensity);
         int longest = 0;
         for (String label : labels)
-            if (!label.startsWith("— ") && !label.startsWith(NOTE))
+            if (label.contains(VALUE))
+                // What a title is tagged with never widens the menu; only "None yet" is sure of its room.
+                longest = Math.max(longest, (int)Math.ceil(measure.measureText(
+                    label.contains(WHOLE_VALUE) ? label.replace(WHOLE_VALUE, "      ")
+                                                : label.substring(0, label.indexOf(VALUE)) + "      None yet")));
+            else if (!label.startsWith("— ") && !label.startsWith(NOTE))
                 for (String line : label.split("\n"))
                     longest = Math.max(longest, (int)Math.ceil(measure.measureText(line.replace("\t", "      "))
                                                                * (line.contains("\t") ? 1.6f : 1f)));
@@ -976,7 +992,9 @@ public final class PreviewDialog {
                     rest = text.getCurrentTextColor();
                     text.setTag(com.archos.mediacenter.video.R.id.supernova_rest_colour, rest);
                 }
-                text.setTextColor(focused ? SupernovaStyle.FOCUS_TEXT : (Integer)rest);
+                boolean value = text.getTag() instanceof String && ((String)text.getTag()).startsWith("preview-value:");
+                text.setTextColor(!focused ? (Integer)rest
+                                  : value ? SupernovaStyle.TEXT_SECONDARY_ON_FOCUS : SupernovaStyle.FOCUS_TEXT);
             } else if (child instanceof ImageView && keepsColour(child)) {
                 continue;
             } else if (child instanceof ImageView) {
@@ -1024,6 +1042,10 @@ public final class PreviewDialog {
     /** A label starting with this is a plain wrapping line of help, not a choice or heading. */
     public static final String NOTE = "\u2139 ";
     /** A label starting with this opens a list on top of its menu, which stays open: › in place of the tick. */
+    /** #278 (owner, 25 Dec): between a row's name and the value at its right, quieter and cut short with "…". */
+    public static final String VALUE = "\t\t";
+    /** The same for a value of fixed words, which the menu is wide enough for ("For the whole show"). */
+    public static final String WHOLE_VALUE = "\t\t\t";
     public static final String OPENS = "\u203a ";
 
     /**
@@ -1067,18 +1089,20 @@ public final class PreviewDialog {
             rows.addView(row);
         int added = 0;
         if (!chosen.isEmpty()) {
-            rows.addView(sectionHeading(rows.getContext(), "Chosen", CHOSEN_HEADING));
-            added++;
+            View heading = sectionHeading(rows.getContext(), "Chosen", CHOSEN_HEADING);
+            added += first.isEmpty() ? SupernovaStyle.TOP_HEADING_DP : SupernovaStyle.HEADING_DP;
+            rows.addView(first.isEmpty() ? SupernovaStyle.topHeading(heading) : heading);
         }
         for (View row : chosen)
             rows.addView(row);
         if (!others.isEmpty()) {
-            rows.addView(sectionHeading(rows.getContext(), everything, ALL_HEADING));
-            added++;
+            View heading = sectionHeading(rows.getContext(), everything, ALL_HEADING);
+            added += rows.getChildCount() == 0 ? SupernovaStyle.TOP_HEADING_DP : SupernovaStyle.HEADING_DP;
+            rows.addView(rows.getChildCount() == 0 ? SupernovaStyle.topHeading(heading) : heading);
         }
         for (View row : others)
             rows.addView(row);
-        grow(dialog, rows, added * dp(rows.getContext(), 25));
+        grow(dialog, rows, dp(rows.getContext(), added));
         View start = pinned > 0 || chosen.isEmpty() ? focused : chosen.get(0);
         if (start != null)
             start.requestFocus();
@@ -1087,10 +1111,6 @@ public final class PreviewDialog {
     private static View sectionHeading(Context c, String title, String tag) {
         View heading = SupernovaStyle.groupHeading(c, title, SupernovaStyle.GROUP_HEADING_SP);
         heading.setTag(tag);
-        LinearLayout.LayoutParams place = new LinearLayout.LayoutParams(-1, dp(c, 25));
-        // Clear of the white fill of the row below.
-        place.bottomMargin = dp(c, 3);
-        heading.setLayoutParams(place);
         return heading;
     }
 

@@ -766,13 +766,15 @@ public final class SupernovaStyle {
      * R204 (owner, 17 Dec; replaces R189's "sentence case, white, on the left, with an icon, no lines", which made a
      * heading read as one more item): a heading in a menu or side panel is its words centred in Title Case, in the
      * soft heading grey, with a thin line on each side, as before commit 04f0260 (RULES §10). No icon: the lines say
-     * "heading". {@code icon} is kept for callers and not drawn.
+     * "heading". {@code icon} is kept for callers and not drawn. It brings its own size: #279 (owner, 25 Dec), 32 px
+     * from the group above to its capitals and 12 px from them to its own first row, so it reads as that row's.
      */
     public static View groupHeading(Context c, String title, float textSizeSp, String icon) {
         LinearLayout heading = new LinearLayout(c);
         heading.setGravity(Gravity.CENTER_VERTICAL);
         heading.setFocusable(false);
-        heading.setPadding(dp(c, ROW_INSET_DP), dp(c, 6), dp(c, ROW_INSET_DP), dp(c, 2));
+        heading.setPadding(dp(c, ROW_INSET_DP), dp(c, 9), dp(c, ROW_INSET_DP), 0);
+        heading.setLayoutParams(new LinearLayout.LayoutParams(-1, dp(c, HEADING_DP)));
         heading.addView(headingLine(c), headingLineSize(c, false));
         TextView label = new TextView(c);
         String words = titleCase(title);
@@ -784,6 +786,18 @@ public final class SupernovaStyle {
         heading.addView(headingLine(c), headingLineSize(c, true));
         heading.setContentDescription(words);
         heading.setTag("menu.heading");
+        return heading;
+    }
+
+    /** What a heading takes up in a menu, and what one that nothing stands above takes up (see {@link #topHeading}). */
+    public static final int HEADING_DP = 32;
+    public static final int TOP_HEADING_DP = 21;
+
+    /** The first heading of a panel: the panel's own edge is all the room it needs above it. */
+    public static View topHeading(View heading) {
+        Context c = heading.getContext();
+        heading.setPadding(dp(c, ROW_INSET_DP), 0, dp(c, ROW_INSET_DP), dp(c, 2));
+        heading.getLayoutParams().height = dp(c, TOP_HEADING_DP);
         return heading;
     }
 

@@ -207,20 +207,27 @@ public final class OfficialTitleArtwork {
                                        : media.getName();
     }
 
-    /** Freeze typography at transition time; a late network logo never replaces visible text. */
     public static int cachedRevision(Base media) {
         String provider = providerIdentity(media);
         Bitmap image = provider == null ? null : ALIASES.get(provider + ":" + Locale.getDefault().getLanguage());
         return image == null ? 0 : image.getGenerationId();
     }
 
-    public static void bindStable(TextView view, Base media) {
+    /**
+     * Home's hero, as Details' (#277, owner, 25 Dec: one film with its logo there and plain capitals here): a logo in
+     * memory is there at once; else its place stays empty until it comes, or until there turns out to be none.
+     */
+    public static void bindHero(TextView view, Base media) {
         clear(view);
         String provider = providerIdentity(media);
         Bitmap bitmap = provider == null ? null : ALIASES.get(provider + ":" + Locale.getDefault().getLanguage());
         if (bitmap != null) {
             view.setForeground(logoFor(view, bitmap, true));
             view.setTextColor(Color.TRANSPARENT);
+        } else if (provider != null) {
+            quietWhileLoading(view);
+            bind(view, media, false);
+            return;
         }
         READY.put(view, true);
     }

@@ -138,7 +138,7 @@ public final class PeopleOnPagesTest
         picture("people-06-over-the-menu");
         assertEquals(Set.of(alex.id), people.usersOf(films.get(0)));
         page.back();
-        assertNotNull("the row keeps up", page.text("Alex · Christmas"));
+        assertNotNull("the row keeps up", page.text("Alex, Christmas"));
         assertNotNull(page.text("Select titles"));
     }
 
