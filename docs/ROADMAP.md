@@ -393,6 +393,13 @@ run). Holds the walkthrough's bugs first, then:
   n copies in progress to the new folder too?" **Yes · No, just new copies**. Yes: unfinished copies finish there;
   finished-but-not-yet-moved ones are renamed (same drive) or copied, checked and then removed (another drive). Only
   Supernova's own copy is touched, never the server's. Draw the question first (TRANSFERS.md).
+- **Transfers: switching on "Remove the network copy" offers the copies already done** (owner, 25 Dec): ask once
+  "Also remove the network copies of the n videos already copied and checked?" **Yes · No, just new copies**. Only
+  copies that are complete, checked and matched qualify, as for new ones; the warning names how many and from where.
+- **Home: the Trakt row's "on your services" line** (owner, 25 Dec, screenshot 001016): the cloud icon and its text
+  are not aligned at the top right of the row; line them up (RULES' icon-and-text alignment).
+- **Settings › Diagnostics › Test streaming links** (owner, 25 Dec): list only the services the owner has chosen, each
+  with its logo, as everywhere else (R154 tool, 0.158.26).
 - Each mock-up folder's changes once the owner gives that folder its go-ahead (DISCUSSION_HANDOVER.md, 23 Dec).
 
 ## Parked

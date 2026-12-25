@@ -61,3 +61,6 @@ copy on a drive that isn't there now is cleared away once the drive is back.
   unfinished copies finish in the new folder; a finished one still in the old folder is renamed there (same drive)
   or copied, checked and only then removed (another drive). Only Supernova's own copy is touched. Today a copy keeps
   the folder it started with (owner found this on 0.161.1).
+- **Switching on Remove the network copy, with copies already done:** ask once "Also remove the network copies of the
+  n videos already copied and checked?" **Yes · No, just new copies** (owner, 25 Dec). Only copies that are complete,
+  checked and matched qualify, as for new ones; the question says how many and from which connection.
