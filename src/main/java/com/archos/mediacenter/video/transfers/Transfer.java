@@ -103,6 +103,12 @@ public final class Transfer
     public long nextTry;
     /** Slower than it could be because something is playing. Not kept. */
     public volatile boolean slowed;
+    /** The folder the owner sent it on to after it had its name; empty once it is there (#272). */
+    String goTo = "";
+    /** Where it was before that, for as long as the library knows it there. */
+    String before = "";
+    /** Finished before, and only its network copy is still to go (#273). */
+    boolean clearing;
     /** The network copy went once this one was checked and matched. */
     public boolean sourceRemoved;
     /** It should have gone and couldn't be removed. */
@@ -134,6 +140,18 @@ public final class Transfer
     public boolean unfinished()
     {
         return state != State.FINISHED;
+    }
+
+    /** On its way to the folder the owner sent it on to. */
+    public boolean moving()
+    {
+        return state == State.MATCHING && !goTo.isEmpty();
+    }
+
+    /** Only its network copy is still to go. */
+    public boolean clearing()
+    {
+        return state == State.MATCHING && clearing;
     }
 
     /** Waits for the owner: the count on the Transfers tab. */
@@ -174,6 +192,9 @@ public final class Transfer
         copy.slowed = slowed;
         copy.sourceRemoved = sourceRemoved;
         copy.sourceLeft = sourceLeft;
+        copy.goTo = goTo;
+        copy.before = before;
+        copy.clearing = clearing;
         return copy;
     }
 
@@ -206,6 +227,9 @@ public final class Transfer
         kept.put("copiedAgain", copiedAgain);
         kept.put("sourceRemoved", sourceRemoved);
         kept.put("sourceLeft", sourceLeft);
+        kept.put("goTo", goTo);
+        kept.put("before", before);
+        kept.put("clearing", clearing);
         return kept;
     }
 
@@ -230,6 +254,9 @@ public final class Transfer
         transfer.copiedAgain = kept.optBoolean("copiedAgain");
         transfer.sourceRemoved = kept.optBoolean("sourceRemoved");
         transfer.sourceLeft = kept.optBoolean("sourceLeft");
+        transfer.goTo = kept.optString("goTo");
+        transfer.before = kept.optString("before");
+        transfer.clearing = kept.optBoolean("clearing");
         return transfer;
     }
 

@@ -220,7 +220,6 @@
     <string name="preferences_allow_3rd_party_player">Να επιτρέπεται η χρήση άλλου προγράμματος αναπαραγωγής βίντεο</string>
     <string name="preference_tv_3d_automatic_switch">Ενεργοποίηση αυτόματης εναλλαγής 3D TV</string>
     <string name="preference_tv_3d_automatic_switch_summary">Χρησιμοποιήστε αυτή τη δυνατότητα μόνο εάν η 3D TV την υποστηρίζει</string>
-    <string name="preference_tv_refreshrate_switch">Ενεργοποίηση αυτόματου διακόπτη ρυθμού ανανέωσης</string>
     <string name="preference_remove_dolby_vision">Απενεργοποίηση Dolby Vision</string>
     <string name="preference_cutout_short_edges">Βίντεο πλήρους οθόνης με αποκοπές οθόνης</string>
     <string name="preference_cutout_short_edges_summary">Να επιτρέπεται η οριζόντια προβολή βίντεο πλήρους οθόνης με αποκοπή</string>

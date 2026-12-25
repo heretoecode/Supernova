@@ -98,11 +98,14 @@ public class P121ReportAdditionsTest
     @Test
     public void handOffsShowTheAddressFormNeverTheAddress()
     {
-        assertEquals("https://www.netflix.com/title/#",
-                     StreamingActions.addressForm(Uri.parse("https://www.netflix.com/title/81234567?trackId=99")
-                                                     .buildUpon().clearQuery().build()));
+        // #285: Netflix's title number is what tells a wrong title from the right one; the "https://" hid it all.
+        String netflix = StreamingActions.addressForm(Uri.parse("https://www.netflix.com/title/81234567?trackId=99"));
+        assertEquals("netflix.com/title/81234567", netflix);
+        assertEquals("the report keeps it", netflix, DiagnosticRedactor.clean(netflix));
+        assertEquals("watch.example.com/title/#",
+                     StreamingActions.addressForm(Uri.parse("https://watch.example.com/title/81234567")));
         String form = StreamingActions.addressForm(Uri.parse("https://app.example.com/watch/abc123def?t=secret"));
-        assertEquals("https://app.example.com/watch/*?…", form);
+        assertEquals("app.example.com/watch/*", form);
         assertFalse(form.contains("secret"));
         assertEquals("none", StreamingActions.addressForm(null));
     }

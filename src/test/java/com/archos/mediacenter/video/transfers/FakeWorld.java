@@ -49,6 +49,10 @@ final class FakeWorld implements Surroundings
     volatile Runnable whileLookingAtTheDrive;
     /** Something that happens between a copy being started and the old unfinished ones being cleared away: once. */
     volatile Runnable onceStarted;
+    /** The copies the library was asked to list, those it was told have gone, and the files caught up with. */
+    final java.util.List<String> adopted = new java.util.concurrent.CopyOnWriteArrayList<>();
+    final java.util.List<String> forgotten = new java.util.concurrent.CopyOnWriteArrayList<>();
+    final java.util.List<String> caughtUp = new java.util.concurrent.CopyOnWriteArrayList<>();
     volatile boolean awake;
     volatile long nextTry;
 
@@ -183,7 +187,23 @@ final class FakeWorld implements Surroundings
         Runnable happens = whileAdopting;
         whileAdopting = null;
         run(happens);
+        adopted.add(copy.getPath());
         return listed;
+    }
+
+    @Override public boolean sameTitle(Transfer transfer)
+    {
+        return listed == Listed.MATCHED && network.containsKey(transfer.source);
+    }
+
+    @Override public void catchUp(Transfer transfer)
+    {
+        caughtUp.add(transfer.source);
+    }
+
+    @Override public void forget(File moved)
+    {
+        forgotten.add(moved.getPath());
     }
 
     @Override public boolean removeSource(Transfer transfer, File copy)

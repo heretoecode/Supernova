@@ -280,11 +280,6 @@
     <string name="preference_tv_3d_automatic_switch_summary">Użyj tej funkcji tylko wtedy, gdy telewizor obsługuje 3D</string>
     <string name="enable_projector_mode">Włącz tryb projektora</string>
     <string name="enable_projector_mode_summary">Wyświetlaj filmy panoramiczne od góry ekranu (szerszy pas od dołu)</string>
-    <string name="preference_tv_refreshrate_switch">Włącz automatyczne dostosowanie częstotliwości odświeżania</string>
-    <string name="preference_tv_refreshrate_switch_summary">Usuń efekt drgania, dostosowując najlepszą częstotliwość odświeżania ekranu do liczby klatek na sekundę wideo (skuteczność zależy od urządzenia)</string>
-    <string name="preferences_tv_refreshrate_switch_disabled">Wyłączone</string>
-    <string name="preferences_tv_refreshrate_switch_mode_selection">Wybór trybu wyświetlania dopasowany do liczby klatek na sekundę wideo</string>
-    <string name="preferences_tv_refreshrate_switch_match_frame_rate">Funkcja dopasowywania szybkości klatek w systemie Android 12</string>
     <string name="preference_dolby_vision_mode">Tryb Dolby Vision</string>
     <string name="preference_force_dolby_vision">Wymuś Dolby Vision</string>
     <string name="preference_remove_dolby_vision">Wyłącz Dolby Vision</string>

@@ -81,7 +81,8 @@ public final class PortableSettingsRegistry {
         // Files › Transfers: how copies run. Its folders are this device's own, and "Remove the network copy" deletes
         // files, so it is only ever switched on by hand.
         rules(Category.NETWORK, Type.CHOICE,
-            "supernova_copy_keep_free supernova_copy_while_watching supernova_copy_full_speed supernova_copies_at_once");
+            "supernova_copy_clear_after supernova_copy_keep_free supernova_copy_while_watching supernova_copy_full_speed "
+                + "supernova_copies_at_once");
         rules(Category.PLAYBACK, Type.BOOLEAN,
             "display_resume_box hide_controls_on_pause make_time_negative playback_speed allow_3rd_party_player reset_brightness_on_start supernova_track_viewing_history supernova_keep_search_history supernova_save_resume PREF_PRIVATE_MODE preview_featured_recent preview_featured_trending preview_featured_popular preview_featured_because");
         // R296: these were missing, or held as switches, so a backup left them out and a restore put them back to new.
@@ -107,15 +108,17 @@ public final class PortableSettingsRegistry {
                 + "pref_play_subtitle_gfx_vpos_key picture_subtitle_size_percent");
         rules(Category.SUBTITLES, Type.FLOAT, "pref_play_subtitle_outline_width_key");
         rules(Category.VIDEO, Type.BOOLEAN,
-            "force_software_decoding enable_cutout_mode_short_edges enable_cutout_both_sidesx activate_tv_switch player_projector_mode_key preferences_advanced_video_enabled");
+            "force_software_decoding enable_cutout_mode_short_edges enable_cutout_both_sidesx activate_tv_switch "
+                + "supernova_match_frame_rate player_projector_mode_key preferences_advanced_video_enabled");
         rules(Category.VIDEO, Type.CHOICE,
-            "dec_choice parser_sync_mode enable_tv_refreshrate_switch_mode dolby_vision_mode stream_buffer_size stream_max_iframe_size player_pref_format_key player_pref_auto_format_key");
+            "dec_choice parser_sync_mode dolby_vision_mode stream_buffer_size stream_max_iframe_size player_pref_format_key player_pref_auto_format_key");
     }
     /**
      * R386: settings Supernova no longer has. A backup from before they went may hold them; they are left out, and
      * the rest of it is restored.
      */
-    private static final Set<String> GONE = Set.of("app_theme", "hide_watched", "smart_recently_rows");
+    private static final Set<String> GONE = Set.of("app_theme", "hide_watched", "smart_recently_rows",
+                                                         "enable_tv_refreshrate_switch_mode");
     private static final Map<String, Set<String>> CHOICES = new HashMap<>();
 
     private static void choices(String key, String values) {
@@ -129,11 +132,11 @@ public final class PortableSettingsRegistry {
         choices("audio_decoder_choice", "0|1|2");
         choices("force_audio_passthrough_multiple", "0|1|2|3");
         choices("parser_sync_mode", "0|1");
-        choices("enable_tv_refreshrate_switch_mode", "0|1|2");
         choices("dolby_vision_mode", "auto|off|force");
         choices("supernova_screensaver_shows", "films|tv|both");
         choices("supernova_screensaver_every", "10|20|30");
         choices("supernova_copy_keep_free", "5|10|15|20");
+        choices("supernova_copy_clear_after", "1|7|30|0");
         choices("supernova_copy_while_watching", "pause|slow|carry_on");
         choices("supernova_copy_full_speed", "-1|22|23|0|1|2");
         choices("supernova_copies_at_once", "1|2|3");

@@ -6,7 +6,9 @@ import com.archos.mediacenter.video.transfers.Transfer;
 import com.archos.mediacenter.video.transfers.TransferRules;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Locale;
 
 /** Everything Files › Transfers says about a copy (TRANSFERS.md, frames 02–05). Pure. */
@@ -75,7 +77,7 @@ public final class TransferWords
             case CHECKING:
                 return dots(transfer.place, size(transfer.size), "checking the copy");
             case MATCHING:
-                return dots(transfer.place, size(transfer.size), "adding it to your library");
+                return dots(transfer.place, size(transfer.size), last(transfer));
             case PAUSED:
                 return dots(transfer.place, soFar(transfer), "paused");
             case NEEDS_OK:
@@ -88,6 +90,15 @@ public final class TransferWords
             default:
                 return dots("From " + transfer.place, soFar(transfer), waitsFor(transfer, now));
         }
+    }
+
+    private static String last(Transfer transfer)
+    {
+        if (transfer.moving())
+        {
+            return "moving it to the new folder";
+        }
+        return transfer.clearing() ? "removing the network copy" : "adding it to your library";
     }
 
     /** What {@link #second} becomes while the row is focused, so its buttons fit (frame 04). */
@@ -252,6 +263,39 @@ public final class TransferWords
     static String keepFree(int percent, long total)
     {
         return total <= 0 ? percent + "%" : percent + "% · " + size(TransferRules.keptFree(total, percent));
+    }
+
+    /** "7 days", or "Never". */
+    static String clearAfter(int days)
+    {
+        return days == 0 ? "Never" : days == 1 ? "1 day" : days + " days";
+    }
+
+    /** The folder for new copies was changed while some are under way (#272). */
+    static String sendOn(int copies)
+    {
+        return copies == 1 ? "Send the copy in progress to the new folder too?"
+                           : "Send the " + copies + " copies in progress to the new folder too?";
+    }
+
+    /** Remove the network copy was switched on with copies already done (#273). */
+    static String alsoRemove(int copies)
+    {
+        return copies == 1 ? "Also remove the network copy of the video already copied and checked?"
+                           : "Also remove the network copies of the " + copies + " videos already copied and checked?";
+    }
+
+    /** "2 from Seedbox · 1 from Put.io". */
+    static String from(List<Transfer> copies)
+    {
+        Map<String, Integer> places = new LinkedHashMap<>();
+        for (Transfer copy : copies)
+        {
+            places.merge(copy.place, 1, Integer::sum);
+        }
+        List<String> said = new ArrayList<>();
+        places.forEach((place, count) -> said.add(count + " from " + place));
+        return String.join(" · ", said);
     }
 
     static String whileWatching(String choice)

@@ -25,8 +25,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
  */
 public final class Transfers
 {
-    /** Finished copies stay listed until this many newer ones. */
-    static final int FINISHED_KEPT = 20;
+    /** However long finished copies stay listed (#280), never more than this many. */
+    static final int FINISHED_KEPT = 200;
+    private static final long DAY_MS = 24 * 3600_000L;
     /** While something is on the go, the queue looks round this often. */
     private static final long LOOK_ROUND_MS = 2000;
     /** A cancelled copy's file stays this long, for Undo. */
@@ -188,7 +189,8 @@ public final class Transfers
     {
         for (Transfer transfer : queue)
         {
-            if (part(transfer).getPath().equals(part))
+            if (part(transfer).getPath().equals(part)
+                || !transfer.goTo.isEmpty() && part(transfer, transfer.goTo).getPath().equals(part))
             {
                 return false;
             }
@@ -343,6 +345,10 @@ public final class Transfers
                 run.ask(Asked.CANCEL);
             }
             queue.remove(gone);
+            if (!gone.goTo.isEmpty())
+            {
+                leftovers.put(part(gone, gone.goTo).getPath(), gone.goTo);
+            }
             if (gone.state != Transfer.State.FINISHED)
             {
                 cancelled.put(part(gone).getPath(), world.now() + UNDO_MS);
@@ -352,6 +358,23 @@ public final class Transfers
         world.event("transfer_cancelled", "source", kind(gone), "percent", gone.percent());
         changed(true);
         lookRoundSoon();
+        return gone.copy();
+    }
+
+    /** Takes a finished copy off the list (#280): its file stays, and {@link #restore} puts it back. */
+    public Transfer takeOff(String id)
+    {
+        Transfer gone;
+        synchronized (this)
+        {
+            gone = find(id);
+            if (gone == null || gone.unfinished())
+            {
+                return null;
+            }
+            queue.remove(gone);
+        }
+        changed(true);
         return gone.copy();
     }
 
@@ -427,22 +450,135 @@ public final class Transfers
                 goOn(transfer);
                 return;
             }
-            if (run != null)
-            {
-                run.ask(Asked.ELSEWHERE);
-            }
-            leftovers.put(part(transfer).getPath(), transfer.root);
-            cancelled.put(part(transfer).getPath(), world.now());
-            store.log(id).delete();
-            transfer.root = root.getPath();
-            transfer.file = "";
-            transfer.done = 0;
-            transfer.allowed = false;
-            // Back to a folder it was sent away from: what lies there is its own again.
-            leftovers.remove(part(transfer).getPath());
-            cancelled.remove(part(transfer).getPath());
+            elsewhere(transfer, root);
             waitAgain(transfer);
         });
+    }
+
+    /** An unfinished copy goes to another folder: on the same drive with what is there of it, else from the start. */
+    private void elsewhere(Transfer transfer, File root)
+    {
+        CopyRun run = running.get(transfer.id);
+        if (run != null)
+        {
+            run.ask(Asked.ELSEWHERE);
+        }
+        String first = transfer.root;
+        File there = part(transfer);
+        leftovers.put(there.getPath(), first);
+        cancelled.put(there.getPath(), world.now());
+        transfer.root = root.getPath();
+        transfer.file = "";
+        transfer.allowed = false;
+        File next = part(transfer);
+        // Back to a folder it was sent away from: what lies there is its own again.
+        leftovers.remove(next.getPath());
+        cancelled.remove(next.getPath());
+        File folder = next.getParentFile();
+        boolean along = sameDrive(first, transfer.root) && there.isFile() && !next.exists()
+            && (folder.isDirectory() || folder.mkdirs()) && there.renameTo(next);
+        if (!along)
+        {
+            store.log(transfer.id).delete();
+            transfer.done = 0;
+        }
+    }
+
+    /** The copies under way to this folder, by their numbers (#272). */
+    public synchronized List<String> underWayTo(boolean episodes, File root)
+    {
+        List<String> found = new ArrayList<>();
+        for (Transfer transfer : queue)
+        {
+            if (transfer.unfinished() && !transfer.clearing && transfer.episode == episodes
+                && transfer.root.equals(root.getPath()) && transfer.goTo.isEmpty())
+            {
+                found.add(transfer.id);
+            }
+        }
+        return found;
+    }
+
+    /**
+     * The folder for new copies was changed, and these go there too: one still being copied finishes there, one that
+     * has its name by now is moved there ({@link CopyMove}). A paused one stays paused.
+     */
+    public void sendOn(List<String> ids, File root)
+    {
+        synchronized (this)
+        {
+            for (String id : ids)
+            {
+                Transfer transfer = find(id);
+                if (transfer != null && !root.getPath().equals(transfer.root) && transfer.goTo.isEmpty())
+                {
+                    sendOn(transfer, root);
+                }
+            }
+        }
+        world.event("transfers_sent_on", "copies", ids.size());
+        changed(true);
+        lookRoundSoon();
+    }
+
+    private void sendOn(Transfer transfer, File root)
+    {
+        boolean running = this.running.containsKey(transfer.id);
+        if (transfer.state == Transfer.State.FINISHED || transfer.state == Transfer.State.MATCHING
+            || running && !transfer.file.isEmpty())
+        {
+            transfer.goTo = root.getPath();
+            transfer.nextTry = 0;
+            transfer.tries = 0;
+            transfer.state = transfer.state == Transfer.State.FINISHED ? Transfer.State.MATCHING : transfer.state;
+            return;
+        }
+        boolean paused = transfer.state == Transfer.State.PAUSED;
+        elsewhere(transfer, root);
+        if (!paused)
+        {
+            waitAgain(transfer);
+        }
+    }
+
+    /**
+     * The finished copies whose network copy may go (#273): there, whole, and the same title in the library as the
+     * network file, as for new copies. Not for the main thread.
+     */
+    public List<Transfer> removable()
+    {
+        List<Transfer> found = new ArrayList<>();
+        for (Transfer copy : all())
+        {
+            boolean whole = copy.state == Transfer.State.FINISHED && !copy.sourceRemoved && copy.size > 0
+                && new File(copy.file).length() == copy.size;
+            if (whole && world.sameTitle(copy))
+            {
+                found.add(copy);
+            }
+        }
+        return found;
+    }
+
+    /** Removes their network copies, each looked at once more first, as after a new copy ({@link CopyRun}). */
+    public void removeSources(List<Transfer> copies)
+    {
+        synchronized (this)
+        {
+            for (Transfer copy : copies)
+            {
+                Transfer transfer = find(copy.id);
+                if (transfer != null && transfer.state == Transfer.State.FINISHED)
+                {
+                    transfer.clearing = true;
+                    transfer.state = Transfer.State.MATCHING;
+                    transfer.nextTry = 0;
+                    transfer.tries = 0;
+                }
+            }
+        }
+        changed(true);
+        lookRoundSoon();
     }
 
     /** It waits for its turn again, unless a run is at it already. */
@@ -579,6 +715,8 @@ public final class Transfers
             boolean watching = world.watching();
             slowForThisWatch &= watching || asksBeforePlaying();
             clearNow.addAll(toClear(now));
+            int days = settings.clearAfter();
+            changed = days > 0 && queue.removeIf(one -> !one.unfinished() && now - one.finished > days * DAY_MS);
             for (Transfer transfer : new ArrayList<>(queue))
             {
                 if (transfer.state == Transfer.State.NEEDS_OK && fitsNow(transfer))
@@ -702,7 +840,7 @@ public final class Transfers
         for (CopyRun run : running.values())
         {
             Transfer other = run.transfer;
-            if (other != transfer && other.state == Transfer.State.COPYING && sameDrive(other, transfer))
+            if (other != transfer && other.state == Transfer.State.COPYING && sameDrive(other.root, transfer.root))
             {
                 toCome += Math.max(0, other.size - other.done);
             }
@@ -711,10 +849,17 @@ public final class Transfers
         return TransferRules.room(drive.free(), drive.total(), toCome, settings.keepFree(), transfer.allowed);
     }
 
-    /** Two folders on one drive ("/storage/1234-ABCD", "/storage/emulated"). */
-    private static boolean sameDrive(Transfer one, Transfer other)
+    /** Whether so much more fits on a drive with what the owner keeps free. */
+    synchronized boolean fits(long bytes, Surroundings.Drive drive)
     {
-        return drive(one.root).equals(drive(other.root));
+        return TransferRules.room(drive.free(), drive.total(), bytes, settings.keepFree(), false)
+            == TransferRules.Room.ENOUGH;
+    }
+
+    /** Two folders on one drive ("/storage/1234-ABCD", "/storage/emulated"). */
+    static boolean sameDrive(String one, String other)
+    {
+        return drive(one).equals(drive(other));
     }
 
     private static String drive(String root)
@@ -738,7 +883,12 @@ public final class Transfers
     /** The unfinished copy: a name of its own, hidden, in the folder it goes to ({@link Forgotten} knows it by). */
     static File part(Transfer transfer)
     {
-        File folder = transfer.folder.isEmpty() ? new File(transfer.root) : new File(transfer.root, transfer.folder);
+        return part(transfer, transfer.root);
+    }
+
+    static File part(Transfer transfer, String root)
+    {
+        File folder = transfer.folder.isEmpty() ? new File(root) : new File(root, transfer.folder);
         return new File(folder, "." + transfer.name + "." + transfer.id + ".copying");
     }
 

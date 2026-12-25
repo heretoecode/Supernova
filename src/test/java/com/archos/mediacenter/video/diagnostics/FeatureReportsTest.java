@@ -162,8 +162,8 @@ public class FeatureReportsTest
     public void usersAndTagsSayWhatHappenedAndNeverAName()
     {
         String text = DiagnosticFeatures.people(Arrays.asList(
-            record("user_switched", "kind", "person", "users", 4, "elapsed_ms", 210),
-            record("user_switched", "kind", "guest", "users", 4, "elapsed_ms", 180),
+            record("user_switched", "kind", "person", "users", 4, "duration_ms", 210),
+            record("user_switched", "kind", "guest", "users", 4, "duration_ms", 180),
             record("folder_rule_applied", "for", "user", "titles", 18), record("tag_made", "titles", 9),
             record("suggested_tags_added", "tags", 19, "titles", 12, "new_tags", 2), record("suggestion_added"),
             record("suggestion_skipped"), record("guest_notice_shown")));
@@ -173,7 +173,7 @@ public class FeatureReportsTest
         assertTrue(text, text.contains("Times Guest was told no: 1"));
         assertFalse(text, text.contains("FINDING"));
         String slow = DiagnosticFeatures.people(Arrays.asList(
-            record("user_switched", "kind", "person", "users", 4, "elapsed_ms", 2600), record("play_not_recorded")));
+            record("user_switched", "kind", "person", "users", 4, "duration_ms", 2600), record("play_not_recorded")));
         assertTrue(slow, slow.contains("2600 ms · FINDING"));
         assertTrue(slow, slow.contains("Problems: 1 · FINDING"));
         assertEquals("Users and tags: not used since the last report\n\n",
@@ -185,14 +185,14 @@ public class FeatureReportsTest
     {
         String text = DiagnosticFeatures.homeScreen(Arrays.asList(
             record("home_screen_updated", "why", "start", "rows", 1, "titles", 20, "play_next", 3, "written", 24,
-                   "elapsed_ms", 640),
+                   "duration_ms", 640),
             record("home_screen_row_asked", "row", "watchnext", "allowed", true),
             record("home_screen_row_asked", "row", "own", "allowed", false),
             record("home_screen_updated", "why", "scan", "rows", 2, "titles", 31, "play_next", 4, "written", 12,
-                   "elapsed_ms", 210),
+                   "duration_ms", 210),
             record("home_screen_row_taken_off", "row", "watchnext"),
-            record("home_screen_opened", "how", "play", "found", true, "elapsed_ms", 90),
-            record("home_screen_opened", "how", "details", "found", false, "elapsed_ms", 60)));
+            record("home_screen_opened", "how", "play", "found", true, "duration_ms", 90),
+            record("home_screen_opened", "how", "details", "found", false, "duration_ms", 60)));
         assertTrue(text, text.contains("Updates: 2, 36 titles or rows written; the slowest took 640 ms\n"));
         assertTrue(text, text.contains("(scan): 2 rows, 31 titles, 4 in Play Next\n"));
         assertTrue(text, text.contains("Rows Android was asked for: 2, refused 1\n"));

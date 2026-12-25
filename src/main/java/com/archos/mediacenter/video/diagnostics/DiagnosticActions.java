@@ -99,6 +99,7 @@ public final class DiagnosticActions
         if (words == null || words.length() == 0)
             words = firstText(focused);
         String text = words == null ? "" : words.toString().replace('\n', ' ').trim();
+        text = DiagnosticUsers.hidden(focused.getContext(), text);
         return text.length() > 60 ? text.substring(0, 59) + "…" : text;
     }
 

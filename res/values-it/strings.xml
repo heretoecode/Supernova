@@ -233,8 +233,6 @@
     <string name="preferences_allow_3rd_party_player_summary">Altri lettori video verranno proposti da Android durante la riproduzione di un filmato. Alcune funzioni potrebbero non funzionare (riprendi, segnalibri, etc.)</string>
     <string name="preference_tv_3d_automatic_switch">Abilita lo switch 3D automatico</string>
     <string name="preference_tv_3d_automatic_switch_summary">Usa questa funzione solo se la tua TV 3D la supporta</string>
-    <string name="preference_tv_refreshrate_switch">Abilita lo switch refresh rate automatico</string>
-    <string name="preference_tv_refreshrate_switch_summary">Rimuovere l\'effetto judder adattando la migliore frequenza di aggiornamento dello schermo alla frequenza del video (supporto dispositivo può variare)</string>
     <string name="preference_dolby_vision_mode">Modalità Dolby Vision</string>
     <string name="preference_force_dolby_vision">Forza Dolby Vision</string>
     <string name="preference_remove_dolby_vision">Disabilita Dolby Vision</string>

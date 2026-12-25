@@ -10,7 +10,6 @@ import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.TextUtils;
-import android.util.Log;
 import android.widget.Toast;
 import androidx.leanback.widget.Action;
 import androidx.leanback.widget.ObjectAdapter;
@@ -261,29 +260,10 @@ public final class StreamingActions {
         if (a == null)
             return;
         if (StreamingRepository.safeWebUrl(url)) {
-            Log.i("SupernovaHandoff",
-                "Provider=" + offer.provider.name + " host=" + Uri.parse(url).getHost()
-                    + " titlePathPresent=" + !TextUtils.isEmpty(Uri.parse(url).getPath()));
-            for (String pkg : packages(offer.provider.name)) {
-                if (start(a, titleIntent(url, pkg))) {
-                    handoff(offer.provider.name, "title_link");
-                    return;
-                }
-            }
-            // P36 (owner, 27 Nov): where the app won't take the title link, open its own search with the title filled
-            // in, never just its home.
-            for (String pkg : packages(offer.provider.name))
-                for (Intent search : searchIntents(title, pkg))
-                    if (start(a, search)) {
-                        handoff(offer.provider.name, "app_search");
-                        return;
-                    }
-            // A known service whose app took neither opens at its start, never Android's "No application can handle
-            // this action" (D9). Unknown services may still have an app for the link.
-            if (packages(offer.provider.name).length > 0 && openApp(a, offer.provider.name)) {
-                handoff(offer.provider.name, "app_home");
+            // The one hand-off, as from More Like This and Search (R120).
+            if (launchTitle(a, offer.provider.name, url, title))
                 return;
-            }
+            // Unknown services may still have an app for the link.
             if (packages(offer.provider.name).length == 0 && start(a, new Intent(Intent.ACTION_VIEW, Uri.parse(url))))
                 return;
         }
@@ -355,27 +335,45 @@ public final class StreamingActions {
     }
 
     /**
-     * R154: the address's form for the report: scheme, host and path shape with numbers as # and long parts as *,
-     * e.g. "https://www.netflix.com/title/#"; never the full address or its query.
+     * R154, #285: the address for the report, without the "https://" that would hide it whole: host and path, long
+     * parts as * and numbers as #, but Netflix's title number as it is (it names a title, not a person), e.g.
+     * "netflix.com/title/80057281"; never its query.
      */
     public static String addressForm(android.net.Uri address) {
         if (address == null)
             return "none";
-        StringBuilder form = new StringBuilder(String.valueOf(address.getScheme())).append("://");
-        if (address.getHost() != null)
-            form.append(address.getHost());
+        String host = address.getHost() == null ? "" : address.getHost();
+        boolean netflix = host.equals("netflix.com") || host.endsWith(".netflix.com");
+        StringBuilder form = new StringBuilder(host.startsWith("www.") ? host.substring(4) : host);
         for (String part : address.getPathSegments()) {
             form.append('/');
             if (part.matches("[0-9]+"))
-                form.append('#');
+                form.append(netflix ? part : "#");
             else if (part.length() > 24 || part.matches(".*[0-9].*"))
                 form.append('*');
             else
                 form.append(part);
         }
-        if (address.getQuery() != null)
-            form.append("?…");
         return form.toString();
+    }
+
+    /** The test titles of the services chosen in Settings, each with the service as chosen (#275). */
+    public static List<TestTitle> testTitles(Context context) {
+        List<TestTitle> found = new ArrayList<>();
+        List<StreamingRepository.Provider> chosen = StreamingRepository.selectedCatalogue(context);
+        for (String[] title : StreamingLinks.TEST_TITLES)
+            for (StreamingRepository.Provider provider : chosen) {
+                String[] apps = packages(provider.name);
+                if (apps.length > 0 && Arrays.equals(apps, packages(title[0]))) {
+                    found.add(new TestTitle(provider, title[1], Long.parseLong(title[2]), title[3]));
+                    break;
+                }
+            }
+        return found;
+    }
+
+    /** One row of "Test streaming links". */
+    public record TestTitle(StreamingRepository.Provider provider, String kind, long id, String name) {
     }
 
     /** P36 (c) / R154: which way a launch went (title link, app search, front page), for the diagnostics. */
@@ -429,34 +427,33 @@ public final class StreamingActions {
 
     /** Tries the title link, then the app's search, then the app; false when the service's app isn't here. */
     static boolean launchTitle(Activity activity, String service, String url, String title) {
-        String link = StreamingLinks.forApp(service, url);
-        if (StreamingRepository.safeWebUrl(link))
-            for (String pkg : packages(service))
-                if (start(activity, titleIntent(link, pkg))) {
-                    handoff(service, StreamingLinks.TITLE_LINK, Uri.parse(link));
-                    return true;
-                }
-        // R230 (owner, 18 Dec: Disney+ opened at its home page, refusing both forms): the title's address as an app
-        // link, which Android hands to the app that has verified the service's site (the form Disney+'s TV app
-        // registers), before the app's search.
-        if (StreamingRepository.safeWebUrl(link))
-            for (String pkg : packages(service))
-                if (start(activity, appLinkIntent(link, pkg))) {
-                    handoff(service, StreamingLinks.TITLE_LINK, Uri.parse(link));
-                    return true;
-                }
-        for (String pkg : packages(service))
-            for (Intent search : searchIntents(title, pkg))
-                if (start(activity, search)) {
-                    handoff(service, StreamingLinks.APP_SEARCH);
-                    return true;
-                }
+        if (StreamingLinks.takesTitles(service) && opensTitle(activity, service, url, title))
+            return true;
         if (openApp(activity, service)) {
             handoff(service, StreamingLinks.APP_HOME);
             // R230: the home page only as the last resort, and it says so.
             com.archos.mediacenter.video.leanback.PreviewNotice.show(activity, homeNotice(service, title), false);
             return true;
         }
+        return false;
+    }
+
+    private static boolean opensTitle(Activity activity, String service, String url, String title) {
+        String link = StreamingLinks.forApp(service, url);
+        if (StreamingRepository.safeWebUrl(link)) {
+            for (String pkg : packages(service))
+                // R230: then as an app link, which Android hands to the app that has verified the service's site.
+                if (start(activity, titleIntent(link, pkg)) || start(activity, appLinkIntent(link, pkg))) {
+                    handoff(service, StreamingLinks.TITLE_LINK, Uri.parse(link));
+                    return true;
+                }
+        }
+        for (String pkg : packages(service))
+            for (Intent search : searchIntents(title, pkg))
+                if (start(activity, search)) {
+                    handoff(service, StreamingLinks.APP_SEARCH);
+                    return true;
+                }
         return false;
     }
 

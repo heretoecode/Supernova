@@ -17,6 +17,7 @@ public final class TransferSettings
     public static final String MOVIES = "supernova_copy_folder_movies";
     public static final String SHOWS = "supernova_copy_folder_shows";
     public static final String REMOVE_SOURCE = "supernova_copy_remove_source";
+    public static final String CLEAR_AFTER = "supernova_copy_clear_after";
     public static final int MOST_AT_ONCE = 3;
 
     private final SharedPreferences preferences;
@@ -48,6 +49,12 @@ public final class TransferSettings
     public int atOnce()
     {
         return Math.max(1, Math.min(MOST_AT_ONCE, number(AT_ONCE, 1)));
+    }
+
+    /** After how many days a finished copy leaves the list; 0 for Never. */
+    public int clearAfter()
+    {
+        return oneOf(TransferRules.CLEAR_AFTER, CLEAR_AFTER, TransferRules.CLEAR_AFTER_DEFAULT);
     }
 
     public boolean removesSource()

@@ -2510,10 +2510,8 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
 
             setHdrCapabilities();
 
-            int refreshRateSwitchMode =
-                Integer.parseInt(PreferenceManager.getDefaultSharedPreferences(mContext).getString(
-                    "enable_tv_refreshrate_switch_mode", "0"));
-            boolean refreshRateSwitchEnabled = (refreshRateSwitchMode != 0);
+            boolean matchFrameRate = PreferenceManager.getDefaultSharedPreferences(mContext)
+                                         .getBoolean("supernova_match_frame_rate", false);
 
             CustomApplication.setSupportedRefreshRates(getSupportedRefreshRates());
 
@@ -2525,13 +2523,11 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
                 // P121: the film's frame rate, the refresh-rate setting and what the switch will try.
                 Display shown = mWindow == null || mWindow.getDecorView() == null ? null
                                                                                    : mWindow.getDecorView().getDisplay();
-                Diagnostics.event("refresh_rate_switch", "video_fps", wantedFps, "setting", refreshRateSwitchMode,
-                                  "route", !refreshRateSwitchEnabled ? "off"
-                                           : refreshRateSwitchMode == 2 && Build.VERSION.SDK_INT >= 31
-                                               ? "set_frame_rate" : "display_mode",
+                Diagnostics.event("refresh_rate_switch", "video_fps", wantedFps, "setting", matchFrameRate,
+                                  "route", matchFrameRate ? "display_mode" : "off",
                                   "refresh_hz_before", shown == null ? -1 : shown.getRefreshRate());
 
-                if (refreshRateSwitchEnabled)
+                if (matchFrameRate)
                 {
                     LayoutParams lp = mWindow.getAttributes();
                     mWaitForNewRate = false;
@@ -2540,44 +2536,30 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
                         if (log.isDebugEnabled())
                             log.debug("CONFIG video.fpsRate={}, video.fpsScale={} -> wantedFps={}", video.fpsRate,
                                       video.fpsScale, wantedFps);
-                        if (refreshRateSwitchMode == 2 && Build.VERSION.SDK_INT >= 31 && mSurfaceHolder != null)
+                        // select display mode of highest refresh rate matching 0 modulo fps
+                        Display.Mode[] supportedModes = d.getSupportedModes();
+                        Display.Mode currentMode = d.getMode();
+                        int currentModeId = currentMode.getModeId();
+                        if (log.isDebugEnabled())
                         {
-                            if (log.isDebugEnabled())
-                                log.debug("CONFIG setting frame rate to {} fps through setFrameRate Android 12+ API",
-                                          wantedFps);
-                            Surface videoSurface = mSurfaceHolder.getSurface();
-                            // Surface.CHANGE_FRAME_RATE_ALWAYS is needed to get the refresh rate switch
-                            beginHdmiSwitch();
-                            videoSurface.setFrameRate(wantedFps, Surface.FRAME_RATE_COMPATIBILITY_FIXED_SOURCE,
-                                                      Surface.CHANGE_FRAME_RATE_ALWAYS);
+                            log.debug("CONFIG current display mode is {}", currentMode);
+                            for (Mode mode : supportedModes)
+                                if (log.isDebugEnabled())
+                                    log.debug("CONFIG display supported mode {}", mode);
                         }
-                        else
+
+                        // NOVA 6.6.10 (9480a403): the choice no longer depends on the modes' order or
+                        // rounding, and falls back to the highest rate rather than none.
+                        wantedModeId = selectRefreshModeId(wantedFps, currentMode, supportedModes);
+
+                        if (wantedModeId != 0 && wantedModeId != currentModeId)
                         {
-                            // select display mode of highest refresh rate matching 0 modulo fps
-                            Display.Mode[] supportedModes = d.getSupportedModes();
-                            Display.Mode currentMode = d.getMode();
-                            int currentModeId = currentMode.getModeId();
-                            if (log.isDebugEnabled())
-                            {
-                                log.debug("CONFIG current display mode is {}", currentMode);
-                                for (Mode mode : supportedModes)
-                                    if (log.isDebugEnabled())
-                                        log.debug("CONFIG display supported mode {}", mode);
-                            }
-
-                            // NOVA 6.6.10 (9480a403): the choice no longer depends on the modes' order or
-                            // rounding, and falls back to the highest rate rather than none.
-                            wantedModeId = selectRefreshModeId(wantedFps, currentMode, supportedModes);
-
-                            if (wantedModeId != 0 && wantedModeId != currentModeId)
-                            {
-                                // apply new display mode
-                                mWaitForNewRate = true;
-                                numberRetries = NUMBER_RETRIES;
-                                beginHdmiSwitch();
-                                lp.preferredDisplayModeId = wantedModeId;
-                                mWindow.setAttributes(lp);
-                            }
+                            // apply new display mode
+                            mWaitForNewRate = true;
+                            numberRetries = NUMBER_RETRIES;
+                            beginHdmiSwitch();
+                            lp.preferredDisplayModeId = wantedModeId;
+                            mWindow.setAttributes(lp);
                         }
                     }
                 }

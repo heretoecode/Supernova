@@ -250,11 +250,6 @@
     <string name="preferences_allow_3rd_party_player_summary">سایر برنامه‌های پخش ویدیو سازگار توسط اندروید هنگام راه‌اندازی پخش ویدیو پیشنهاد خواهند شد. توجه داشته باشید که برخی ویژگی‌ها (مانند ادامه، نشانک‌ها و غیره) کار نخواهند کرد</string>
     <string name="preference_tv_3d_automatic_switch">فعال‌سازی سوئیچ خودکار تلویزیون 3D</string>
     <string name="preference_tv_3d_automatic_switch_summary">از این ویژگی تنها در صورتی استفاده کنید که تلویزیون 3D شما از آن پشتیبانی کند</string>
-    <string name="preference_tv_refreshrate_switch">فعال‌سازی سوئیچ نرخ تازه‌سازی خودکار</string>
-    <string name="preference_tv_refreshrate_switch_summary">با تطبیق بهترین نرخ تازه‌سازی صفحه با نرخ فریم ویدیو، جلوه لرزش را حذف کنید (پشتیبانی دستگاه ممکن است متفاوت باشد)</string>
-    <string name="preferences_tv_refreshrate_switch_disabled">غیرفعال</string>
-    <string name="preferences_tv_refreshrate_switch_mode_selection">انتخاب حالت نمایش مطابق با فریم‌ریت ویدیو</string>
-    <string name="preferences_tv_refreshrate_switch_match_frame_rate">ویژگی تطبیق نرخ فریم اندروید 12+</string>
     <string name="preference_remove_dolby_vision">غیرفعال سازي دالبی ویژن</string>
     <string name="preference_cutout_short_edges">ویدیوی تمام صفحه با برش های نمایشگر</string>
     <string name="preference_cutout_short_edges_summary">اجازه دهید ویدیو به صورت تمام صفحه در حالت افقی بر روی نمایشگرهایی که دارای بریدگی هستند، نمایش داده شود</string>

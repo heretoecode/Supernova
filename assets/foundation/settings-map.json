@@ -123,7 +123,7 @@
     },
     {
       "id": "S018",
-      "key": "enable_tv_refreshrate_switch_mode",
+      "key": "supernova_match_frame_rate",
       "destination": "Playback & Video",
       "subsection": "Video & Display",
       "disposition": "Retain existing capability/account/advanced gate; reuse owner handler"

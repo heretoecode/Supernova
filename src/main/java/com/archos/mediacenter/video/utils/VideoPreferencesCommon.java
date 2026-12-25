@@ -161,7 +161,7 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
     public static final String AUDIO_SPEED_MODE_ATEMPO = "2";
     public static final String AUDIO_SPEED_MODE_SONIC = "3";
     public static final String KEY_ENABLE_DYNAMIC_AUDIO_DELAY = "enable_dynamic_audio_delay";
-    public static final String KEY_ACTIVATE_REFRESHRATE_SWITCH = "enable_tv_refreshrate_switch_mode";
+    public static final String KEY_ACTIVATE_REFRESHRATE_SWITCH = "supernova_match_frame_rate";
     public static final String KEY_ACTIVATE_3D_SWITCH = "activate_tv_switch";
     public static final String KEY_ADULT_SCRAPE = "enable_adult_scrap_key";
 
@@ -234,7 +234,7 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
     private CheckBoxPreference mEnableSpatialization = null;
     private CheckBoxPreference mDisableDownmix = null;
     private CheckBoxPreference mEnableDownmixATV = null;
-    private ListPreference mActivateRefreshrateTVSwitch = null;
+    private CheckBoxPreference mActivateRefreshrateTVSwitch = null;
     private CheckBoxPreference mEnableCutoutModeShortEdge = null;
     private CheckBoxPreference mEnableCutBothSidesX = null;
     private CheckBoxPreference mActivate3DTVSwitch = null;
@@ -917,20 +917,7 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
         mEnableCutoutModeShortEdge = (CheckBoxPreference)findPreference("enable_cutout_mode_short_edges");
         mEnableCutBothSidesX = (CheckBoxPreference)findPreference("enable_cutout_both_sidesx");
 
-        mActivateRefreshrateTVSwitch = (ListPreference)findPreference(KEY_ACTIVATE_REFRESHRATE_SWITCH);
-        // last option "match frame rate" is only available for android 12+, remove it on old android versions
-        if (Build.VERSION.SDK_INT < 31) {
-            CharSequence[] entries = mActivateRefreshrateTVSwitch.getEntries();
-            CharSequence[] entryValues = mActivateRefreshrateTVSwitch.getEntryValues();
-            CharSequence[] newEntries = new CharSequence[entries.length - 1];
-            CharSequence[] newEntryValues = new CharSequence[entryValues.length - 1];
-            for (int i = 0; i < entries.length - 1; i++) {
-                newEntries[i] = entries[i];
-                newEntryValues[i] = entryValues[i];
-            }
-            mActivateRefreshrateTVSwitch.setEntries(newEntries);
-            mActivateRefreshrateTVSwitch.setEntryValues(newEntryValues);
-        }
+        mActivateRefreshrateTVSwitch = (CheckBoxPreference)findPreference(KEY_ACTIVATE_REFRESHRATE_SWITCH);
 
         mAdultScrape = (CheckBoxPreference)findPreference(KEY_ADULT_SCRAPE);
         mTraktSyncProgressPreference = (CheckBoxPreference)findPreference(KEY_TRAKT_SYNC_PROGRESS);

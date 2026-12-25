@@ -59,6 +59,15 @@ interface Surroundings
 
     Listed adopt(Transfer transfer, File copy);
 
+    /** Whether the library has this finished copy and its network file as the same title. */
+    boolean sameTitle(Transfer transfer);
+
+    /** What was watched of the network file since the copy was made comes along, before that file goes. */
+    void catchUp(Transfer transfer);
+
+    /** Takes a file that was moved away out of the library. */
+    void forget(File moved);
+
     /**
      * Deletes the network file of a copy that was checked and matched, while it is still the very file that was
      * copied. False when it stays.

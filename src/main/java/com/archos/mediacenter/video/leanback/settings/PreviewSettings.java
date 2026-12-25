@@ -13,6 +13,7 @@ import androidx.preference.*;
 import com.archos.filecorelibrary.sftp.SftpHostTrust;
 import com.archos.mediacenter.utils.introdb.IntroSegments;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
+import com.archos.mediacenter.video.streaming.StreamingActions;
 import com.archos.mediacenter.video.leanback.StandardSwitchDrawable;
 import com.archos.mediacenter.video.leanback.ViewingHistory;
 import com.archos.mediacenter.video.player.SegmentSkippingPolicy;
@@ -34,20 +35,27 @@ public final class PreviewSettings {
     static final String STREAMING_LINKS_TEST = "supernova_streaming_links_test";
 
     /**
-     * R154 (owner, 12 Dec): one row per service with a long-running title on it; choosing a row opens that title
-     * through the same hand-off as Details and Search, and the report records the route each one took.
+     * R154 (owner, 12 Dec): one row per chosen service, with its logo and a long-running title on it (#275); choosing
+     * a row opens that title through the same hand-off as Details and Search, and the report records the route each
+     * one took.
      */
     static void testStreamingLinks(PreferenceFragmentCompat fragment) {
-        String[][] titles = com.archos.mediacenter.video.streaming.StreamingLinks.TEST_TITLES;
-        String[] rows = new String[titles.length];
-        for (int i = 0; i < titles.length; i++)
-            rows[i] = titles[i][0] + " · " + titles[i][3];
-        PreviewDialog.choose(fragment.requireContext(), "Test streaming links", rows, -1, i -> {
-            String[] title = titles[i];
-            Diagnostics.event("streaming_link_test", "provider", title[0]);
-            com.archos.mediacenter.video.streaming.StreamingActions.openTitle(
-                fragment.requireActivity(), title[0], title[1], Long.parseLong(title[2]), title[3], "");
+        android.app.Activity activity = fragment.requireActivity();
+        List<StreamingActions.TestTitle> titles = StreamingActions.testTitles(activity);
+        if (titles.isEmpty()) {
+            com.archos.mediacenter.video.leanback.PreviewNotice.show(
+                activity, "Choose your streaming services first, in Settings › Services", false);
+            return;
+        }
+        String[] rows = titles.stream().map(title -> title.provider().name + " · " + title.name()).toArray(String[]::new);
+        android.app.Dialog list = PreviewDialog.choose(activity, "Test streaming links", rows, -1, i -> {
+            StreamingActions.TestTitle title = titles.get(i);
+            Diagnostics.event("streaming_link_test", "provider", title.provider().name);
+            StreamingActions.openTitle(activity, title.provider().name, title.kind(), title.id(), title.name(), "");
         });
+        for (int i = 0; i < titles.size(); i++)
+            com.archos.mediacenter.video.streaming.PreviewProviderIcons.bindProvider(
+                list, i, titles.get(i).provider(), "provider.choice");
     }
 
     private static void confirmClearDiagnostics(PreferenceFragmentCompat fragment) {

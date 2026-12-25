@@ -280,11 +280,6 @@
     <string name="preference_tv_3d_automatic_switch_summary">Túto funkciu používajte len vtedy, ak ju váš 3D televízor podporuje</string>
     <string name="enable_projector_mode">Aktivovať režim projektora</string>
     <string name="enable_projector_mode_summary">Prehrať videá v hornej časti obrazovky, aby ste ich mohli premietať na projektore.</string>
-    <string name="preference_tv_refreshrate_switch">Zapnúť automatické prepínanie obnovovacej frekvencie</string>
-    <string name="preference_tv_refreshrate_switch_summary">Odstránenie efektu trhania prispôsobením optimálnej obnovovacej frekvencie obrazovky frekvencii snímok videa (podpora jednotlivých zariadení sa môže líšiť)</string>
-    <string name="preferences_tv_refreshrate_switch_disabled">Vypnutý</string>
-    <string name="preferences_tv_refreshrate_switch_mode_selection">Výber režimu zobrazenia zodpovedajúci počtu snímok za sekundu (fps) videa</string>
-    <string name="preferences_tv_refreshrate_switch_match_frame_rate">Funkcia prispôsobenia snímkovej frekvencie v systéme Android 12 a novších verziách</string>
     <string name="preference_dolby_vision_mode">Režim Dolby Vision</string>
     <string name="preference_force_dolby_vision">Vynútiť Dolby Vision</string>
     <string name="preference_remove_dolby_vision">Vypnúť Dolby Vision</string>

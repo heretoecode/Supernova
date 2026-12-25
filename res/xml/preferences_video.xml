@@ -156,15 +156,12 @@
             android:summary="@string/preferences_enable_downmix_androidtv_summary"
             android:title="@string/preferences_enable_downmix_androidtv_title"
             app:iconSpaceReserved="false"/>
-        <ListPreference
-            android:defaultValue="0"
-            android:dialogTitle="@string/preference_tv_refreshrate_switch"
-            android:entries="@array/pref_tv_refreshrate_entries"
-            android:entryValues="@array/pref_tv_refreshrate_values"
-            android:key="enable_tv_refreshrate_switch_mode"
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="supernova_match_frame_rate"
             android:persistent="true"
-            android:summary="@string/preference_tv_refreshrate_switch_summary"
-            android:title="@string/preference_tv_refreshrate_switch"
+            android:summary="The TV changes to each film’s frame rate, so camera pans don’t judder"
+            android:title="Match the video’s frame rate"
             app:iconSpaceReserved="false"/>
         <ListPreference
             android:defaultValue="auto"

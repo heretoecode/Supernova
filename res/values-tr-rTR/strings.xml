@@ -259,11 +259,6 @@
     <string name="preference_tv_3d_automatic_switch_summary">Bu özelliği yalnızca 3D TV\'niz destekliyorsa kullanın</string>
     <string name="enable_projector_mode">Projektör modunu etkinleştir</string>
     <string name="enable_projector_mode_summary">Videoları projektörde izlemek için ekranın üst kısmında oynatın.</string>
-    <string name="preference_tv_refreshrate_switch">Otomatik yenileme hızı anahtarını etkinleştirin</string>
-    <string name="preference_tv_refreshrate_switch_summary">En iyi ekran yenileme hızını video kare hızına uyarlayarak titreme efektini kaldırın (cihaz desteği değişiklik gösterebilir)</string>
-    <string name="preferences_tv_refreshrate_switch_disabled">Devre dışı bırakıldı</string>
-    <string name="preferences_tv_refreshrate_switch_mode_selection">Video fps ile eşleşen ekran modu seçimi</string>
-    <string name="preferences_tv_refreshrate_switch_match_frame_rate">Android 12+kare hızı eşleştirme özelliği</string>
     <string name="preference_dolby_vision_mode">Dolby Vision Modu</string>
     <string name="preference_force_dolby_vision">Dolby Vision\'a zorla</string>
     <string name="preference_remove_dolby_vision">Dolby Vision\'ı devre dışı bırak</string>

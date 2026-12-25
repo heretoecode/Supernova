@@ -265,10 +265,6 @@
     <string name="preference_tv_3d_automatic_switch_summary">Csak akkor használja ezt a funkciót, ha a 3D TV-je támogatja</string>
     <string name="enable_projector_mode">Projektor-mód bekapcsolása</string>
     <string name="enable_projector_mode_summary">A videók megjelenítése a kijelző felső részén projektor használatához.</string>
-    <string name="preference_tv_refreshrate_switch">Frissítési ráta automatikus kapcsolásának engedélyezése</string>
-    <string name="preference_tv_refreshrate_switch_summary">Képvibrálás megszüntetése azáltal, hogy a kijelző legjobb frissítési rátája a videó képkocka sebességéhez lesz igazítva (változó eszköztámogatás)</string>
-    <string name="preferences_tv_refreshrate_switch_disabled">Kikapcsolva</string>
-    <string name="preferences_tv_refreshrate_switch_match_frame_rate">Android 12+ képkocka-sebesség igazítása</string>
     <string name="preference_dolby_vision_mode">Dolby Vision mód</string>
     <string name="preference_force_dolby_vision">Dolby Vision kényszerítése</string>
     <string name="preference_remove_dolby_vision">Dolby vision kikapcsolása</string>

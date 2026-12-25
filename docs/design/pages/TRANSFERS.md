@@ -54,16 +54,19 @@ copy on a drive that isn't there now is cleared away once the drive is back.
 - Starting a copy gives the Undo notice (Undo = cancel), like every other instant action.
 - `01` and `02` drawn on an episode; a folder's menu gets the same item.
 
-## Proposed (owner, 25 Dec 2026; next refinement build, to draw first)
+## Added in 0.161.2 (owner, 25 Dec 2026; approved without mock-ups)
 
-- **Changing where copies go, mid-copy:** changing a folder under Where copies go while copies are waiting, copying
-  or paused asks once: "Send the n copies in progress to the new folder too?" **Yes · No, just new copies**. Yes:
-  unfinished copies finish in the new folder; a finished one still in the old folder is renamed there (same drive)
-  or copied, checked and only then removed (another drive). Only Supernova's own copy is touched. Today a copy keeps
-  the folder it started with (owner found this on 0.161.1).
-- **Switching on Remove the network copy, with copies already done:** ask once "Also remove the network copies of the
-  n videos already copied and checked?" **Yes · No, just new copies** (owner, 25 Dec). Only copies that are complete,
-  checked and matched qualify, as for new ones; the question says how many and from which connection.
-- **Finished copies (owner, 25 Dec; #280):** a finished row's buttons are **Play · Details · Remove from list** (Undo
-  notice; the file stays). Under How copies run, a new stepper **Clear finished copies after**: 1 day · 7 days ·
-  30 days · Never (default 7 days), second line "The copied files stay"; older finished rows drop off by themselves. **Approved by the owner 25 Dec; no mock-up needed.**
+- **Changing where copies go, mid-copy (#272):** changing a folder under Where copies go while copies are waiting,
+  copying or paused asks once: "Send the n copies in progress to the new folder too?" **Yes** (focused) **· No, just new
+  copies**; Back is No. Yes: unfinished copies finish in the new folder (on the same drive with what is there of them,
+  on another from the start; a paused one stays paused); one of them that has its name by then is renamed there (same
+  drive) or copied, checked and only then removed (another drive), with its subtitles, and keeps its match and its
+  place. If the new drive has no room or refuses, it stays where it was, whole. Copies that were finished before the
+  question stay where they are. The server's files are never touched.
+- **Remove the network copy, switched on with copies already done (#273):** asks once "Also remove the network copies of
+  the n videos already copied and checked?", with how many from which connection. **Yes · No, just new copies**
+  (focused). Counted: the finished copies on the list that are whole and the same title in the library as their network
+  file. Each is looked at once more before its network file goes; anything watched there since comes along first.
+- **Finished copies (#280):** a finished row's buttons are **Play · Details · Remove from list** (Undo notice; the file
+  stays). Under How copies run, **Clear finished copies after** ‹ 1 day · 7 days · 30 days · Never › (7 days), second
+  line "The copied files stay". The list never holds more than 200 finished copies.

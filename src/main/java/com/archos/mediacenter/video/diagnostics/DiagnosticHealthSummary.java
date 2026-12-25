@@ -221,7 +221,7 @@ final class DiagnosticHealthSummary
         (freezes > 0 ? lines.over : lines.within).add(frozen);
         lines.add((double) focusSlips / FOCUS_SLIP_LIMIT, "The highlight jumps by itself",
                   String.format(Locale.ROOT, "Focus slips: %d (limit %d)", focusSlips, FOCUS_SLIP_LIMIT));
-        lines.add(1 + legacy.size(), "Old NOVA screens still open", "NOVA pieces that ran: "
+        lines.add(1 + legacy.size(), "An old screen opened", "Old screens that opened: "
             + (legacy.isEmpty() ? "none" : legacy.size() + ": " + android.text.TextUtils.join(", ", legacy))
             + " (limit none)");
         return lines;

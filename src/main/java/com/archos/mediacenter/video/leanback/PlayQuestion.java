@@ -21,6 +21,7 @@ public final class PlayQuestion
     private final Dialog dialog;
     private final LinearLayout panel;
     private final LinearLayout buttons;
+    private int focused;
 
     public PlayQuestion(Context context, String tag, String heading, String line, String second)
     {
@@ -41,7 +42,7 @@ public final class PlayQuestion
         buttons = new LinearLayout(context);
     }
 
-    /** One answer; the first one given has the focus. */
+    /** One answer; the first one given has the focus, unless {@link #focusOn} says otherwise. */
     public PlayQuestion answer(String tag, String label, String icon, Runnable run)
     {
         TextView button = button(context, label, icon, () -> {
@@ -52,6 +53,13 @@ public final class PlayQuestion
         LinearLayout.LayoutParams beside = new LinearLayout.LayoutParams(-2, -2);
         beside.leftMargin = buttons.getChildCount() == 0 ? 0 : SupernovaStyle.dp(context, BESIDE_DP);
         buttons.addView(button, beside);
+        return this;
+    }
+
+    /** The answer that has the focus, where the gentle one isn't the first. */
+    public PlayQuestion focusOn(int answer)
+    {
+        focused = answer;
         return this;
     }
 
@@ -70,7 +78,7 @@ public final class PlayQuestion
         int needed = buttons.getMeasuredWidth() + panel.getPaddingLeft() + panel.getPaddingRight();
         window.setLayout(Math.max(SupernovaStyle.dp(context, widthDp), needed), -2);
         dialog.show();
-        buttons.getChildAt(0).requestFocus();
+        buttons.getChildAt(focused).requestFocus();
         return dialog;
     }
 

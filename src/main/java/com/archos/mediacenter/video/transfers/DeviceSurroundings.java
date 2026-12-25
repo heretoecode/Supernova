@@ -107,6 +107,21 @@ final class DeviceSurroundings implements Surroundings
         return CopiedTitle.adopt(context, transfer, copy);
     }
 
+    @Override public boolean sameTitle(Transfer transfer)
+    {
+        return CopiedTitle.same(context, transfer);
+    }
+
+    @Override public void catchUp(Transfer transfer)
+    {
+        CopiedTitle.catchUp(context, transfer);
+    }
+
+    @Override public void forget(File moved)
+    {
+        DeleteRun.forget(context, Uri.fromFile(moved));
+    }
+
     @Override public boolean removeSource(Transfer transfer, File copy)
     {
         Uri address = Uri.parse(transfer.source);

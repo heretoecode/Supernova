@@ -187,6 +187,7 @@ public final class DiagnosticLooks
             && ((TextView) view).getText().length() > 0)
         {
             String words = ((TextView) view).getText().toString().replace('\n', ' ');
+            words = DiagnosticUsers.hidden(view.getContext(), words);
             if (words.length() > WORDS_MAX)
                 words = words.substring(0, WORDS_MAX) + "…";
             boxes.add(name(view) + place + (view.isFocused() ? " (focus) " : " ") + words);

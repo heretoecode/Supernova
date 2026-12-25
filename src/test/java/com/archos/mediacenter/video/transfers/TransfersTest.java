@@ -802,6 +802,196 @@ public final class TransfersTest
         asked.shutdownNow();
     }
 
+    /** #272: the folder is changed while one is copying, one waits, one is paused and one is done. */
+    @Test public void copiesUnderWayGoToTheNewFolderWithWhatIsThereOfThem() throws Exception
+    {
+        byte[] film = world.put(FILM, (int) BlockLog.BLOCK * 2);
+        world.put("smb://nas/films/Two.mkv", SMALL);
+        world.put("smb://nas/films/Three.mkv", SMALL);
+        world.put("smb://nas/films/Done.mkv", SMALL);
+        queue.add(copy("4", "smb://nas/films/Done.mkv", "Done"));
+        untilState("4", State.FINISHED);
+        world.gateClosesAfter = BlockLog.BLOCK + 1_000_000;
+        queue.add(copy("1", FILM, "The Salt Road"));
+        queue.add(copy("2", "smb://nas/films/Two.mkv", "Two"));
+        queue.add(copy("3", "smb://nas/films/Three.mkv", "Three"));
+        until("one piece is there and the second is coming", () -> !world.gateOpen);
+        queue.pause("3");
+        File other = folder.newFolder("Films");
+        List<String> underWay = queue.underWayTo(false, movies);
+        assertEquals("the finished one is not asked about", List.of("1", "2", "3"), underWay);
+        world.dropsAfter = -1;
+        queue.sendOn(underWay, other);
+        assertTrue("what is there came along", look("1").done >= BlockLog.BLOCK);
+        world.gateOpen = true;
+        untilState("1", State.FINISHED);
+        untilState("2", State.FINISHED);
+        assertEquals("paused is paused", State.PAUSED, look("3").state);
+        queue.go("3");
+        untilState("3", State.FINISHED);
+        assertArrayEquals(film, Files.readAllBytes(new File(other, "The Salt Road.mkv").toPath()));
+        assertTrue(new File(other, "Three.mkv").isFile());
+        until("only the finished one is left there", () -> movies.list().length == 1);
+        assertEquals(new File(movies, "Done.mkv").getPath(), look("4").file);
+        assertEquals("no network file is touched", 4, world.network.size());
+    }
+
+    /** #272: it had its name by the time the owner said Yes: moved, and the library follows. */
+    @Test public void oneThatIsDoneByThenIsMovedThere() throws Exception
+    {
+        byte[] episode = world.put(EPISODE, SMALL);
+        queue.add(copy("1", EPISODE, "Marshals · S1 E5"));
+        untilState("1", State.FINISHED);
+        File season = new File(shows, "Marshals/Season 1");
+        Files.write(new File(season, "Marshals.S01E05.en.srt").toPath(), new byte[] {1, 2});
+        File other = folder.newFolder("Series");
+        queue.sendOn(List.of("1"), other);
+        File there = new File(other, "Marshals/Season 1/Marshals.S01E05.mkv");
+        until("it is there", () -> look("1").state == State.FINISHED && there.isFile());
+        assertArrayEquals(episode, Files.readAllBytes(there.toPath()));
+        assertEquals(there.getPath(), look("1").file);
+        assertEquals(other.getPath(), look("1").root);
+        assertTrue("its subtitles too", new File(there.getParentFile(), "Marshals.S01E05.en.srt").isFile());
+        assertEquals("the folders made for it are gone", 0, shows.list().length);
+        assertEquals(List.of(new File(season, "Marshals.S01E05.mkv").getPath()), world.forgotten);
+        assertTrue(world.adopted.contains(there.getPath()));
+        assertTrue(world.network.containsKey(EPISODE));
+    }
+
+    /** #272, another drive: copied, read back, and only then removed from the first; with no room it stays whole. */
+    @Test public void toAnotherDriveItIsCopiedAndCheckedBeforeTheFirstOneGoes() throws Exception
+    {
+        File first = new File("/dev/shm/supernova-test-" + System.nanoTime() + "/Movies");
+        assertTrue(first.mkdirs());
+        try
+        {
+            settings.folder(false, first);
+            byte[] film = world.put(FILM, SMALL);
+            queue.add(copy("1", FILM, "The Salt Road"));
+            untilState("1", State.FINISHED);
+            File other = folder.newFolder("Films");
+            world.roomAt.put(other.getPath(), 1000L);
+            queue.sendOn(List.of("1"), other);
+            until("no room: it stays", () -> told("transfer_not_moved", "") && look("1").state == State.FINISHED);
+            assertTrue(new File(first, "The Salt Road.mkv").isFile());
+            assertEquals(0, other.list().length);
+            assertEquals("its match was not asked for again", 1, world.adopted.size());
+            world.roomAt.clear();
+            queue.sendOn(List.of("1"), other);
+            File there = new File(other, "The Salt Road.mkv");
+            until("it is there", () -> look("1").state == State.FINISHED && there.getPath().equals(look("1").file));
+            assertArrayEquals(film, Files.readAllBytes(there.toPath()));
+            assertEquals(1, other.list().length);
+            assertEquals("the first one went", 0, first.list().length);
+        }
+        finally
+        {
+            for (File left : first.listFiles())
+            {
+                left.delete();
+            }
+            first.delete();
+            first.getParentFile().delete();
+        }
+    }
+
+    /** #272: a power cut after the new name was written down, before or after the file had it. */
+    @Test public void aStopInTheMiddleOfAMoveLosesNothing() throws Exception
+    {
+        byte[] film = world.put(FILM, SMALL);
+        queue.add(copy("1", FILM, "The Salt Road"));
+        untilState("1", State.FINISHED);
+        File other = folder.newFolder("Films");
+        File there = new File(other, "The Salt Road.mkv");
+        for (boolean renamed : new boolean[] {true, false})
+        {
+            clock.submit(() -> { }).get();
+            stop();
+            TransferStore store = new TransferStore(new File(folder.getRoot(), "kept"));
+            TransferStore.Kept kept = store.load();
+            Transfer one = kept.transfers.get(0);
+            File from = new File(movies, "The Salt Road.mkv");
+            File now = new File(one.file);
+            assertTrue(now.renameTo(renamed ? there : from));
+            one.state = State.MATCHING;
+            one.root = movies.getPath();
+            one.goTo = other.getPath();
+            one.before = from.getPath();
+            one.file = there.getPath();
+            store.save(kept);
+            start();
+            until("it goes on", () -> look("1").state == State.FINISHED);
+            assertArrayEquals(film, Files.readAllBytes(new File(look("1").file).toPath()));
+            assertEquals(1, movies.list().length + other.list().length);
+        }
+    }
+
+    /** #273: only the network copies of what is whole and the same title, and only of those that were asked about. */
+    @Test public void switchedOnLaterItRemovesTheNetworkCopiesOfWhatIsDone() throws Exception
+    {
+        world.put(FILM, SMALL);
+        world.put(EPISODE, SMALL);
+        queue.add(copy("1", FILM, "The Salt Road"));
+        queue.add(copy("2", EPISODE, "Marshals · S1 E5"));
+        untilState("1", State.FINISHED);
+        untilState("2", State.FINISHED);
+        settings.removesSource(true);
+        world.listed = Surroundings.Listed.UNMATCHED;
+        assertEquals("another title by now", List.of(), queue.removable());
+        world.listed = Surroundings.Listed.MATCHED;
+        Files.write(new File(shows, "Marshals/Season 1/Marshals.S01E05.mkv").toPath(), new byte[] {1});
+        List<Transfer> removable = queue.removable();
+        assertEquals("the damaged one is not among them", 1, removable.size());
+        queue.removeSources(removable);
+        until("the network copy went", () -> look("1").sourceRemoved && look("1").state == State.FINISHED);
+        assertEquals(List.of(FILM), world.removed);
+        assertEquals("what was watched there since came along", List.of(FILM), world.caughtUp);
+        assertEquals("its match was not done again", 2, world.adopted.size());
+        assertTrue(world.network.containsKey(EPISODE));
+        assertTrue(new File(movies, "The Salt Road.mkv").isFile());
+        assertEquals(List.of(), queue.removable());
+    }
+
+    /** #273 "No, just new copies", then another folder: a move never costs an older copy its network file. */
+    @Test public void movingAnOldCopyLeavesItsNetworkFileAlone() throws Exception
+    {
+        world.put(FILM, SMALL);
+        queue.add(copy("1", FILM, "The Salt Road"));
+        untilState("1", State.FINISHED);
+        settings.removesSource(true);
+        File other = folder.newFolder("Films");
+        queue.sendOn(List.of("1"), other);
+        until("moved", () -> look("1").state == State.FINISHED && other.getPath().equals(look("1").root));
+        assertTrue(world.removed.isEmpty());
+    }
+
+    /** #280: off the list by hand, with Undo, or by itself after so many days; the file always stays. */
+    @Test public void finishedCopiesLeaveTheListAndTheirFilesStay() throws Exception
+    {
+        world.put(FILM, SMALL);
+        world.put(EPISODE, SMALL);
+        queue.add(copy("1", FILM, "The Salt Road"));
+        untilState("1", State.FINISHED);
+        Transfer gone = queue.takeOff("1");
+        assertNull(look("1"));
+        queue.restore(gone);
+        assertEquals(State.FINISHED, look("1").state);
+        assertEquals("a week, until the owner says otherwise", 7, settings.clearAfter());
+        settings.set(TransferSettings.CLEAR_AFTER, "0");
+        world.now += 400L * 24 * 3600_000;
+        queue.settingsChanged();
+        clock.submit(() -> { }).get();
+        assertNotNull("Never", look("1"));
+        world.unreachable = true;
+        queue.add(copy("2", EPISODE, "Marshals · S1 E5"));
+        settings.set(TransferSettings.CLEAR_AFTER, "30");
+        queue.settingsChanged();
+        until("older than a month", () -> look("1") == null);
+        assertNotNull("one that isn't done never goes by itself", look("2"));
+        assertNull(queue.takeOff("2"));
+        assertTrue(new File(movies, "The Salt Road.mkv").isFile());
+    }
+
     @Test public void onlyTheLastFinishedCopiesStayListed() throws Exception
     {
         settings.set(TransferSettings.AT_ONCE, "3");

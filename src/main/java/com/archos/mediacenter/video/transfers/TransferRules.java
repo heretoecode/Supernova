@@ -13,6 +13,9 @@ public final class TransferRules
     public static final int KEEP_FREE_DEFAULT = 10;
     /** An overrun of up to 2% of the amount kept free goes ahead. */
     static final int OVERRUN_PERCENT = 2;
+    /** Days a finished copy stays listed; 0 is Never (#280). */
+    public static final int[] CLEAR_AFTER = {1, 7, 30, 0};
+    public static final int CLEAR_AFTER_DEFAULT = 7;
 
     /** Full speed hours: when each window opens; -1 is Off. Every window is five hours long. */
     public static final int[] FULL_SPEED_FROM = {-1, 22, 23, 0, 1, 2};
