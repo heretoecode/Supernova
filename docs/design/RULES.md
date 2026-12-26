@@ -223,6 +223,12 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
 - **Technical facts line (owner, 20 Nov):** wherever files are told apart (delete, choose a version, Files), show the
   first three a file has of **Edition · Resolution · HDR · Sound · Video codec**; a missing one lets the next move up.
   Size goes on the line below with the file name and where it lives.
+- **Choosing between copies (owner, 26 Dec 2026, #315):** every list that chooses between copies of one title (Play,
+  Resume, Play from the start, Delete file, Copy, Details' Files) uses the same rows: the facts line on top; below it the
+  size and where the copy lives ("On this Shield", "USB drive", the connection's name as Files shows it); an icon for
+  the place (screen, drive, server), never two alike; the copy on the Shield first and the default; a centred title
+  with lines either side ("Choose a Copy", or the action's own words, e.g. "Delete Which Copy?"). Mock-up
+  `versions-315/01`.
 - **Offer real options, not just yes/no** (owner, 12 Nov): e.g. Delete has switches for Supernova history and Trakt
   history, off by default.
 - **Badges and counts agree:** a tab's badge, its summary fact and its rows use the same number and words (§28).
