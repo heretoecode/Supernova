@@ -12,7 +12,7 @@ left out (e.g. 0.161's deleting warnings, mended in 0.161.1). Ticks from the own
 ## Check later: Shield only, over an evening's viewing (the tests could not prove these)
 - [ ] An evening of use (Home, titles, a film, Movies, Search): no freezes, no restart; then a diagnostics report (#284, #286)
 - [ ] Switch user a few times; close the notice under Settings › Screensaver about no chooser: the app stays (#283)
-- [ ] Copies while the TV is off: a big copy, TV off an hour, then Files › Transfers; the report says what came across (#106) — under way: a few TV shows from SFTP, started at 01:58 local time on 26 Dec, then the Shield put to sleep; the owner's next report will show it
+- [x] ✓ Copies while the TV is off (#106): 13 episodes from SFTP, 8.2 GB, 4.4 GB of it in standby, all copied and checked by 02:54 (26 Dec); pauses and matches: #314
 - [ ] Watching while something copies: a big copy, then a 4K film plays smoothly (#106)
 - [ ] The screensaver: Settings › System › Screensaver › Open Android settings, choose Supernova; any key ends it (#107)
 - [ ] The Shield's home screen: a second row, Play Next, words on the pictures; a film there opens its own page (#78, #211, R423)
