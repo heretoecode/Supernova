@@ -109,7 +109,7 @@ settings the device can't do (decision) · #297 panel over the clock and the cog
 ## Search
 - [x] ✓ Results come up at once (25 Dec; ranking 230 ms in the report)
 - [x] ✓ Opening Search: people and genres already there, nothing pops in; every person in your library has a picture (25 Dec)
-- [ ] The microphone on every keyboard (0.159.4)
+- [x] ✓ The microphone on every keyboard (0.159.4) — Search's works (spoke "Terminator", 25 Dec); the others are checked on their own pages (Files, Settings)
 - [x] ✓ OK on a genre, person or recent search: remote on the results, and still there when services answer (#240, R406) (25 Dec)
 - [x] ✓ Finds everybody's titles and says whose (#105) (25 Dec); the owner icon sits high (#308)
 
