@@ -119,12 +119,12 @@ settings the device can't do (decision) · #297 panel over the clock and the cog
 
 ## Files
 
-New on this page (27 Dec): #322 storage bar vanishes on focus · #323 Include needs a second press · #324 "Stopped" while the scan icon turns.
+New on this page (27 Dec): #322 storage bar vanishes on focus · #323 Include needs a second press · #324 "Stopped" while the scan icon turns · #326 Test says "0 videos" for videos in subfolders.
 - [ ] Leave on Transfers, press Home, come back: still on Transfers (0.161.1)
-- [ ] A folder with hundreds of files opens quickly, the remote stays put (0.161.1)
+- [x] A folder with hundreds of files opens quickly, the remote stays put (0.161.1) ✓ 541 videos, 367 GB: no lag (27 Dec)
 - [ ] A server that's off isn't called a wrong password; SFTP links followed (R393, R394)
-- [ ] If a connection says "Needs a look" for no reason, Test once (#228)
-- [ ] New connection: "Remember password" shown whole (R283)
+- [x] If a connection says "Needs a look" for no reason, Test once (#228) ✓ Test: "Connected, reachable" at once (27 Dec)
+- [x] New connection: "Remember password" shown whole (R283) ✓ also Look for videos (27 Dec)
 - [ ] Transfers: how copies run, where they go, boost, Needs your OK (#106)
 - [ ] Transfers: changing where copies go asks about copies in progress (#272)
 - [ ] Transfers: switching on Remove the network copy asks about copies already done (try on something you can spare) (#273)
