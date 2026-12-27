@@ -119,14 +119,14 @@ settings the device can't do (decision) · #297 panel over the clock and the cog
 
 ## Files
 
-New on this page (27 Dec): #322 storage bar vanishes on focus · #323 Include needs a second press · #324 "Stopped" while the scan icon turns · #326 Test says "0 videos" for videos in subfolders · #327 Transfers pill jumps on focus · #328 wrong-port message.
+New on this page (27 Dec): #322 storage bar vanishes on focus · #323 Include needs a second press · #324 "Stopped" while the scan icon turns · #326 Test says "0 videos" for videos in subfolders · #327 Transfers pill jumps on focus · #328 wrong-port message · #329 Copy to this device from posters and Details · #330 notices · #331 held-row menu, More button · #332 folder picker.
 - [x] Leave on Transfers, press Home, come back: still on Transfers (0.161.1) ✓ (27 Dec)
 - [x] A folder with hundreds of files opens quickly, the remote stays put (0.161.1) ✓ 541 videos, 367 GB: no lag (27 Dec)
 - [x] A server that's off isn't called a wrong password; SFTP links followed (R393, R394) ✓ wrong port: no password blame, but the wording is off (#328) · – links: none known on the owner's server (27 Dec)
 - [x] If a connection says "Needs a look" for no reason, Test once (#228) ✓ Test: "Connected, reachable" at once (27 Dec)
 - [x] New connection: "Remember password" shown whole (R283) ✓ also Look for videos (27 Dec)
 - [ ] Transfers: how copies run, where they go, boost, Needs your OK (#106)
-- [ ] Transfers: changing where copies go asks about copies in progress (#272)
+- [x] Transfers: changing where copies go asks about copies in progress (#272) ✓ "Send the copy in progress to the new folder too?" (27 Dec)
 - [ ] Transfers: switching on Remove the network copy asks about copies already done (try on something you can spare) (#273)
 - [ ] Transfers: OK on a finished copy › Remove from list, the file stays; Clear finished copies after, 7 days (#280)
 - [ ] Library Care: Suggested tags, new titles nobody has been given (#105)
