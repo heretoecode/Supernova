@@ -87,6 +87,8 @@ left out (e.g. 0.161's deleting warnings, mended in 0.161.1). Ticks from the own
 - [ ] One length everywhere, to the minute; two hours is "2 h" (R290)
 - [ ] Deleting (on videos you can spare): only the show's own episodes listed; "Also delete" steps through earlier ones; a name with # ? * takes only itself; the last film's empty folder goes, never a library folder; your own poster.jpg stays after Fix match (0.161.1, #223–#232, #239)
 
+**New on this page (27 Dec):** #317 Down nudges the Details tab up · #318 also spotted (decision)
+
 ## Player
 - [x] ✗ Subtitles: finding, language and results are one list just below its row (0.159.4) — one list, but wider than the panel and out to its left (#289)
 - [x] – Picture subtitles (Blu-ray / DVD): Vertical position and Size in Subtitle Appearance; out of the controls' way (0.159.6) — no Blu-ray or DVD copies to test
