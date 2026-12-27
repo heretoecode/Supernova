@@ -26,7 +26,9 @@ function rows() {
   h += card({ x: 484, y: 300, a: A[1], t: 'Teaser Trailer', s: '1 min' });
   h += head(52, 589, 'film', 'Teasers');
   [0, 1, 2].forEach((i) => { h += card({ x: 52 + i * 432, y: 653, a: A[(i + 2) % 4], t: ['Made in the City', 'New in Town', 'Teaser'][i], s: '1 min' }); });
-  h += '<div class="a" style="left:0;right:0;top:960px;height:120px;background:linear-gradient(transparent,#000 85%)"></div>' +
+  h += head(52, 942, 'cam', 'Behind the Scenes');
+  [0, 1, 2, 3].forEach((i) => { h += card({ x: 52 + i * 432, y: 1006, a: A[i], t: '', s: '' }); });
+  h += '<div class="a" style="left:0;right:0;top:930px;height:150px;background:linear-gradient(transparent,rgba(0,0,0,.55) 35%,#000 92%)"></div>' +
     `<div class="a" style="left:940px;top:1028px;color:rgba(255,255,255,.6)">${sv('dn', 30)}</div>`;
   return h;
 }
