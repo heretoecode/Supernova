@@ -80,9 +80,11 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
 - **White box with black text and icon = where the remote is.** Fill `#F4F6FB`, ink `#0B0D12`. Nothing else on
   screen is a box at rest: anything that would look like a half-focused box (a grey button, a chip behind a tab) is
   plain until focused (e.g. Search's Clear history, §26).
-- **Bright white underline = the step you just came from** (e.g. the open tab while you are in its rows).
-- **Dull underline = everything else on your path,** including the open tab ahead of the remote.
-- **Path underlines are only for tabs and the top bar.** A button that opened a menu goes back to its resting look;
+- **Grey box = open, while the remote is elsewhere (owner, 27 Dec 2026; replaces the bright and dull underlines of
+  12 Nov):** the open page in the top bar and the open tab in every tab row (Details, Files, Settings, Playback
+  Settings) wear the same soft grey box (white at 16%, text at 72%), whether the remote is below them or above them.
+  No underlines anywhere. Mock-up `tab-grey-box/02`.
+- **Path boxes are only for tabs and the top bar.** A button that opened a menu goes back to its resting look;
   the menu beside it shows where you came from (owner, 12 Nov).
 - **Artwork does not get a box:** it grows and gets a solid, thick white ring, with room around it so the grown card
   never crowds a line or heading. **Hero cards** show focus on their first button instead.
@@ -127,10 +129,10 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
   and over 1 px at the ends, softened over the last few pixels); replaces the even 35% line the build drew. Wherever
   a separator line sits under tabs or a toolbar, it is this one line. **Boxes in a tab row or toolbar 16 px apart**
   everywhere (library toolbar was 8). The
-  open tab's underline sits in that gap, never on the line, **12 px below the bottom of its word's letters at 1080p**
-  (owner, 17 Dec, R208: it was 26), the same on every page with tabs.
-- Focus and path as section 3: focused tab = white box; open tab while you are below = bright underline; open tab
-  ahead of the remote = dull underline. The underline never overlaps a separator line.
+  open tab's grey box sits clear of the line (owner, 27 Dec: underlines replaced by the grey box, so the 12 px
+  underline gap of 17 Dec, R208, no longer applies).
+- Focus and path as section 3: focused tab = white box; open tab while the remote is elsewhere = the top bar's grey
+  box (owner, 27 Dec 2026).
 - **Moving along tabs switches the page** straight away.
 - **Up into the tab row always lands on the open tab** (owner, 16 Nov), never the tab above the focus.
 - **Down from the top bar lands on the page's open tab** (owner, 27 Nov), never on its content; Down again enters it.
@@ -226,6 +228,9 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
 - **Row card caption (owner, 27 Dec 2026, #320):** on every row card the title and its second line (year, length) have
   about 10 px between them, the pair anchored to the card's foot; captions always on the picture (titles under the
   picture only on library posters). A YouTube extra uses a plain still from the video, not its designed thumbnail.
+- **Rows that run on below the screen (owner, 27 Dec 2026, #320):** the page scrolls by whole rows; the next row's
+  heading is always whole, and the tops of its cards peek in under a soft fade over the page's foot with a small down
+  arrow. Never a heading cut through. Mock-up `tab-grey-box/02`.
 - **Choosing between copies (owner, 26 Dec 2026, #315):** every list that chooses between copies of one title (Play,
   Resume, Play from the start, Delete file, Copy, Details' Files) uses the same rows: the facts line on top; below it the
   size and where the copy lives ("On this Shield", "USB drive", the connection's name as Files shows it); an icon for
