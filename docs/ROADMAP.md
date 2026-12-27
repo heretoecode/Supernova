@@ -383,7 +383,9 @@ install and restore test.
 ## Next refinement build, after the 0.161 walkthrough (owner, 24 Dec 2026)
 
 The build that follows the owner's walkthrough of 0.161.x (weekly rhythm: walkthrough week first, then this coding
-run). Holds the walkthrough's bugs first, then:
+run). **Scope confirmed (owner, 27 Dec 2026): every bug and refinement the walkthrough finds goes into this one build
+(all issues raised from #289 on, plus anything still to come from the remaining pages), together with the audit's
+check 4 (speed) as its last step. Check 14 (second opinion) is left out.** Holds the walkthrough's bugs first, then:
 - **A connection's folders as rows of their own** (#212, R378; found by the deep audit's check 20). Approved 4 Dec
   (`docs/design/pages/FILES.md`, drawings `refine-0158-19/tv/05`–`07`): each folder of a connection gets its own row
   with Change and Remove, plus Add a folder, so a second folder on the same server no longer needs a second
@@ -422,7 +424,7 @@ run). Holds the walkthrough's bugs first, then:
   the chosen font; tests for R371 (Settings and Search in Fix match) and for Search after a title is marked or removed; a
   real 0.159.3 backup restored on the new code. Listed as "can't test here": R350 against the real TMDB, deleting on a
   real Windows share (R396).
-- **Later, after the owner's walkthrough and the mock-up folder review (owner, 25 Dec):** the audit's check 4 (speed),
+- **Last step of this build (owner, 25 Dec; confirmed 27 Dec):** the audit's check 4 (speed),
   with its one finding so far (Files › This Device opens in 425 ms, 650 ms with 10,000 films; limit 400). Check 14
   (second opinion) stays on hold.
 - **Connection folders (#212):** no design work needed: FILES.md P61 and drawings `refine-0158-19/tv/05`–`07` (approved 4 Dec);

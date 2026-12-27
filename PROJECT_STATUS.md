@@ -7,7 +7,9 @@ fixes. Proof `docs/0.161/DONE_CHECKLIST.md`, judgement calls `docs/0.161/JUDGEME
 `docs/0.161/WALKTHROUGH_0161_2.md` (first: switch on Match the video's frame rate).
 **Not built:** Netflix's right title (#275: another source is the owner's decision); #212. #284 and #286 wait for the
 owner's next report.
-**Next:** nothing runs. The owner's page-by-page walkthrough, then a refinement build. 19 of the audit's 21 checks are
+**Next:** nothing runs. The owner's page-by-page walkthrough (Player and Search done; Details under way), then one
+refinement build holding everything the walkthrough finds (#289 on) and, as its last step, audit check 4 (speed); check
+14 left out (owner, 27 Dec). 19 of the audit's 21 checks are
 finished; 4 (speed) is parked and 14 (second opinion) on hold (`docs/0.160/DEEP_AUDIT.md`).
 
 **24 December 2026: 0.161.1 (code 1620) SIGNED** by run 51683931280 from conformance run 51675327341 (every test
