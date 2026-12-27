@@ -223,6 +223,9 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
 - **Technical facts line (owner, 20 Nov):** wherever files are told apart (delete, choose a version, Files), show the
   first three a file has of **Edition · Resolution · HDR · Sound · Video codec**; a missing one lets the next move up.
   Size goes on the line below with the file name and where it lives.
+- **Row card caption (owner, 27 Dec 2026, #320):** on every row card the title and its second line (year, length) have
+  about 10 px between them, the pair anchored to the card's foot; captions always on the picture (titles under the
+  picture only on library posters). A YouTube extra uses a plain still from the video, not its designed thumbnail.
 - **Choosing between copies (owner, 26 Dec 2026, #315):** every list that chooses between copies of one title (Play,
   Resume, Play from the start, Delete file, Copy, Details' Files) uses the same rows: the facts line on top; below it the
   size and where the copy lives ("On this Shield", "USB drive", the connection's name as Files shows it); an icon for
