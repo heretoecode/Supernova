@@ -1,5 +1,7 @@
 # Page sheet: Details
 
+> **Replaced 27 Dec 2026 (owner, #321):** wherever this sheet says *underline* for an open tab or the top bar's path, read the top bar's **grey box** (RULES §3). No underlines anywhere.
+
 The one place to build Details from (CLAUDE.md "Definition of done"). **Rewritten 21 Nov 2026** from the owner's
 review (rounds 1–6, all approved); replaces every earlier version. Mock-ups `docs/design/proposals/details-v3/tv/`
 (`01`–`28`; Drive › From Claude › 2026-11-21 Details). Rules: `docs/design/RULES.md` (§3, §4, §8, §10, §11, §14,

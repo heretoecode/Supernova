@@ -1,5 +1,7 @@
 # Page sheet: Home
 
+> **Replaced 27 Dec 2026 (owner, #321):** wherever this sheet says *underline* for an open tab or the top bar's path, read the top bar's **grey box** (RULES §3). No underlines anywhere.
+
 The one place to build Home from (CLAUDE.md "Definition of done"). For 0.158. Latest decisions as of 18 Nov 2026.
 
 Sources: `docs/design/RULES.md` (§1, §2, §14, §16, §17, §23), `docs/0.157/OWNER_NOTES.md` §11 (hero change), §19 (rows,

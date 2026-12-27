@@ -1,5 +1,7 @@
 # Page sheet: Settings
 
+> **Replaced 27 Dec 2026 (owner, #321):** wherever this sheet says *underline* for an open tab or the top bar's path, read the top bar's **grey box** (RULES §3). No underlines anywhere.
+
 The one place to build Settings from (CLAUDE.md "Definition of done"). **Final, 2 Dec 2026:** the owner's Settings
 review (26–27 Nov, four rounds, plus 2 Dec) is finished and approved. **Mock-ups: `docs/design/proposals/settings-v3/tv/`
 (newest of each; Drive "2026-11-26 Settings round 1–4")** — `01`, `02`, `03`, `04`, `05b` v2, `05c`, `06`, `07`, `08`,

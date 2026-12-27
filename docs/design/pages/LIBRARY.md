@@ -1,5 +1,7 @@
 # Page sheet: Library pages (Movies, TV Shows, your own pages)
 
+> **Replaced 27 Dec 2026 (owner, #321):** wherever this sheet says *underline* for an open tab or the top bar's path, read the top bar's **grey box** (RULES §3). No underlines anywhere.
+
 The one place to build the library pages from (CLAUDE.md "Definition of done"). For 0.158. Latest decisions as of
 18 Nov 2026. **One design and one piece of code for every library page**; only which titles differ.
 

@@ -1,5 +1,7 @@
 # Page sheet: Files
 
+> **Replaced 27 Dec 2026 (owner, #321):** wherever this sheet says *underline* for an open tab or the top bar's path, read the top bar's **grey box** (RULES §3). No underlines anywhere.
+
 The one place to build Files from (CLAUDE.md "Definition of done"). **Final, 26 Nov 2026:** the owner's Files review
 (25–26 Nov, four rounds) is finished and everything below is approved. Mock-ups: `docs/design/proposals/files-v2/tv/`
 `01`–`24` (Drive › Supernova › Media › From Claude › "2026-11-25 Files round 1–4"; where a frame was redrawn, the

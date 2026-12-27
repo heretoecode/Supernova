@@ -1,5 +1,7 @@
 # Page sheet: Player and Playback Settings
 
+> **Replaced 27 Dec 2026 (owner, #321):** wherever this sheet says *underline* for an open tab or the top bar's path, read the top bar's **grey box** (RULES §3). No underlines anywhere.
+
 The one place to build the player from (CLAUDE.md "Definition of done"). Written 25 Nov 2026 from the owner's review
 (21–22 Nov). Mock-ups `docs/design/proposals/player-v16/tv/01`–`13` (Drive › From Claude › 2026-11-21 Player).
 Rules: `docs/design/RULES.md` (§3, §6, §8, §9, §11, §14, §14c, §14d, §19, one tab behaviour, long lists). Where an
