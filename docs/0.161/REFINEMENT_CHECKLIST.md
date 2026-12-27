@@ -119,7 +119,7 @@ settings the device can't do (decision) · #297 panel over the clock and the cog
 
 ## Files
 
-New on this page (27 Dec): #322 storage bar vanishes on focus · #323 Include needs a second press.
+New on this page (27 Dec): #322 storage bar vanishes on focus · #323 Include needs a second press · #324 "Stopped" while the scan icon turns.
 - [ ] Leave on Transfers, press Home, come back: still on Transfers (0.161.1)
 - [ ] A folder with hundreds of files opens quickly, the remote stays put (0.161.1)
 - [ ] A server that's off isn't called a wrong password; SFTP links followed (R393, R394)
@@ -134,7 +134,7 @@ New on this page (27 Dec): #322 storage bar vanishes on focus · #323 Include ne
 
 ## Settings
 
-New on this page (27 Dec): #322 second line and title not full ink on focus.
+New on this page (27 Dec): #322 second line and title not full ink on focus · #325 headings closer to their rows.
 - [ ] Licences in full, one button each; "based on NOVA" up to date (0.159.4)
 - [ ] Custom fonts folder chosen in Supernova's own picker (0.159.4)
 - [ ] Clear viewing history, Clear diagnostics, Remove Supernova's data from Trakt: each asks once and says what goes (R284)
