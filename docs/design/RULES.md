@@ -231,6 +231,13 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
 - **Rows that run on below the screen (owner, 27 Dec 2026, #320):** the page scrolls by whole rows; the next row's
   heading is always whole, and the tops of its cards peek in under a soft fade over the page's foot with a small down
   arrow. Never a heading cut through. Mock-up `tab-grey-box/02`.
+- **Focused row ink (owner, 27 Dec 2026, #322):** on a focused row the title and icon are full ink #0B0D12, the
+  second line ink at about 75%, and a storage bar's used part ink with its empty part ink at about 20%.
+- **Heading over a list of rows (owner, 27 Dec 2026, #325):** a heading's letters end about 19 px above the top of its
+  first row's focus box at 1080p, so a focused first row looks as if the heading sits just above it; about 64 px of
+  space above the heading stays.
+- **Scan status (owner, 27 Dec 2026, #324):** nothing when idle; "Looking for new videos…" with the top bar's icon
+  while a scan runs; "Couldn't look on <drive or connection>" only on a failure. The status and the icon never disagree.
 - **Choosing between copies (owner, 26 Dec 2026, #315):** every list that chooses between copies of one title (Play,
   Resume, Play from the start, Delete file, Copy, Details' Files) uses the same rows: the facts line on top; below it the
   size and where the copy lives ("On this Shield", "USB drive", the connection's name as Files shows it); an icon for
