@@ -118,6 +118,8 @@ settings the device can't do (decision) · #297 panel over the clock and the cog
 **New on this page (25 Dec):** #308 owner icon · #309 half-cut rows · #310 streaming list moves up when few library matches · #311 also spotted (approved)
 
 ## Files
+
+New on this page (27 Dec): #322 storage bar vanishes on focus · #323 Include needs a second press.
 - [ ] Leave on Transfers, press Home, come back: still on Transfers (0.161.1)
 - [ ] A folder with hundreds of files opens quickly, the remote stays put (0.161.1)
 - [ ] A server that's off isn't called a wrong password; SFTP links followed (R393, R394)
@@ -131,6 +133,8 @@ settings the device can't do (decision) · #297 panel over the clock and the cog
 - [ ] Your Library: How Your Connections Did; By Source with your own names (#121, R300)
 
 ## Settings
+
+New on this page (27 Dec): #322 second line and title not full ink on focus.
 - [ ] Licences in full, one button each; "based on NOVA" up to date (0.159.4)
 - [ ] Custom fonts folder chosen in Supernova's own picker (0.159.4)
 - [ ] Clear viewing history, Clear diagnostics, Remove Supernova's data from Trakt: each asks once and says what goes (R284)
