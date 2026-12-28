@@ -9,7 +9,10 @@ fixes. Proof `docs/0.161/DONE_CHECKLIST.md`, judgement calls `docs/0.161/JUDGEME
 owner's next report.
 **Next:** nothing runs. The owner's page-by-page walkthrough (Player and Search done; Details under way), then one
 refinement build holding everything the walkthrough finds (#289 on) and, as its last step, audit check 4 (speed); check
-14 left out (owner, 27 Dec). 19 of the audit's 21 checks are
+14 left out (owner, 27 Dec).
+**Plan (owner, 28 Dec):** the owner keeps using 0.161.2 and notes issues (screenshots, videos, dictated notes) until
+Tuesday night, then sends everything in one go for analysis and discussion; the brief and the coding run follow, at
+the latest at the usage reset (Wednesday 17:00 local time). Issues #289–#332 are all approved. 19 of the audit's 21 checks are
 finished; 4 (speed) is parked and 14 (second opinion) on hold (`docs/0.160/DEEP_AUDIT.md`).
 
 **24 December 2026: 0.161.1 (code 1620) SIGNED** by run 51683931280 from conformance run 51675327341 (every test
