@@ -128,7 +128,7 @@ New on this page (27 Dec): #322 storage bar vanishes on focus · #323 Include ne
 - [ ] Transfers: how copies run, where they go, boost, Needs your OK (#106)
 - [x] Transfers: changing where copies go asks about copies in progress (#272) ✓ "Send the copy in progress to the new folder too?" (27 Dec)
 - [ ] Transfers: switching on Remove the network copy asks about copies already done (try on something you can spare) (#273)
-- [ ] Transfers: OK on a finished copy › Remove from list, the file stays; Clear finished copies after, 7 days (#280)
+- [x] Transfers: OK on a finished copy › Remove from list, the file stays; Clear finished copies after, 7 days (#280) ✓ Remove from list: the file stays; set to 1 day by the owner, and the list cleared after a day (28 Dec)
 - [ ] Library Care: Suggested tags, new titles nobody has been given (#105)
 - [ ] Your Library: How Your Connections Did; By Source with your own names (#121, R300)
 
