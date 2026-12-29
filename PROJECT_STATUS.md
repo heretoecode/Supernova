@@ -10,7 +10,7 @@ owner's next report.
 **Next:** nothing runs. The owner's page-by-page walkthrough (Player and Search done; Details under way), then one
 refinement build holding everything the walkthrough finds (#289 on) and, as its last step, audit check 4 (speed); check
 14 left out (owner, 27 Dec).
-**Plan (owner, 28 Dec):** the owner keeps using 0.161.2 and notes issues (screenshots, videos, dictated notes) until
+**29 Dec: go-ahead for 0.162.1** (owner): the walkthrough is cut short; everything approved (#289–#332), the diagnostics report of 29 Dec 01:30 (#333–#337), #212, the audit's loose ends and check 4 go into one build, run hands-free across the usage reset. Brief `docs/0.162/BRIEF_0162.md`, starting prompt `docs/0.162/START_PROMPT_0162.md`. Superseded: **Plan (owner, 28 Dec):** the owner keeps using 0.161.2 and notes issues (screenshots, videos, dictated notes) until
 Tuesday night, then sends everything in one go for analysis and discussion; the brief and the coding run follow, at
 the latest at the usage reset (Wednesday 17:00 local time). Issues #289–#332 are all approved. 19 of the audit's 21 checks are
 finished; 4 (speed) is parked and 14 (second opinion) on hold (`docs/0.160/DEEP_AUDIT.md`).
