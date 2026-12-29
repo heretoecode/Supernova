@@ -5,8 +5,8 @@ import android.content.SharedPreferences;
 import android.net.Uri;
 import com.archos.mediacenter.video.browser.adapters.object.Video;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
+import com.archos.mediaprovider.video.LibraryCount;
 import com.archos.mediaprovider.video.SupernovaLibraryPolicy;
-import com.archos.mediaprovider.video.VideoStore;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -151,7 +151,7 @@ public final class ConnectionGone
             return;
         edit.apply();
         Diagnostics.event("library_connection_gone", "flagged", flagged, "cleared", cleared, "reason", REASON);
-        context.getContentResolver().notifyChange(VideoStore.Video.Media.EXTERNAL_CONTENT_URI, null);
+        LibraryCount.raise(context);
     }
 
     private static SharedPreferences store(Context context)

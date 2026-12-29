@@ -23,6 +23,7 @@ import com.archos.mediacenter.video.leanback.UndoNotice;
 import com.archos.mediacenter.video.leanback.files.FileRows.Action;
 import com.archos.mediacenter.video.scanning.LibraryScanController;
 import com.archos.mediacenter.video.scanning.ScanProgress;
+import com.archos.mediaprovider.video.LibraryCount;
 
 import java.util.List;
 import java.util.Locale;
@@ -2682,8 +2683,7 @@ public final class FilesPage extends LinearLayout
             return;
         }
         prefs.edit().putStringSet(com.archos.mediaprovider.video.SupernovaLibraryPolicy.CONNECTIONS_OFF, roots).apply();
-        getContext().getContentResolver().notifyChange(
-            com.archos.mediaprovider.video.VideoStore.Video.Media.EXTERNAL_CONTENT_URI, null);
+        LibraryCount.raise(getContext());
         UndoNotice.started(getContext(), iconOf(connection), connection.name + (off ? " is off" : " is on again"),
                            off ? "Its titles are hidden." : null, () -> setConnectionOff(connection, !off));
         show(CONNECTIONS);
@@ -3016,8 +3016,7 @@ public final class FilesPage extends LinearLayout
                 careNotice = MatchRepair.notice(accepted.matched.size());
                 careUndo = accepted.matched.isEmpty() ? null : () -> new Thread(() -> {
                     MatchRepair.undo(accepted, matches);
-                    app.getContentResolver().notifyChange(
-                        com.archos.mediaprovider.video.VideoStore.Video.Media.EXTERNAL_CONTENT_URI, null);
+                    LibraryCount.raise(app);
                     post(() -> {
                         acceptedIds.removeAll(accepted.matched);
                         careNotice = null;
@@ -3025,8 +3024,7 @@ public final class FilesPage extends LinearLayout
                         publishBadge();
                     });
                 }, "UndoAcceptAll").start();
-                app.getContentResolver().notifyChange(
-                    com.archos.mediaprovider.video.VideoStore.Video.Media.EXTERNAL_CONTENT_URI, null);
+                LibraryCount.raise(app);
                 refreshMatches();
                 publishBadge();
             });

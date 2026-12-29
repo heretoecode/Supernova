@@ -30,6 +30,12 @@ public final class PreviewVariants {
         }
     }
 
+    /** What this TV can show, as far as it says so: it decides which of a title's copies is the best one. */
+    static String screen() {
+        PlaybackCompatibility known = compatibility;
+        return known == null ? "" : known.screen();
+    }
+
     public static final Comparator<Video> BEST_FIRST =
         Comparator.comparingInt(PreviewVariants::availabilityRank)
             .thenComparingInt(video -> compatibility == null || compatibility.compatible(video) ? 0 : 1)

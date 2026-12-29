@@ -9,6 +9,7 @@ import com.archos.filecorelibrary.MetaFile2;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader;
 import com.archos.mediacenter.video.player.FileListingOwner;
+import com.archos.mediaprovider.video.LibraryCount;
 import com.archos.mediaprovider.video.MissingMediaActions;
 import com.archos.mediaprovider.video.SupernovaLibraryPolicy;
 import com.archos.mediaprovider.video.VideoStore;
@@ -279,7 +280,7 @@ public final class SelfRepair
         if (found > 0 || missing > 0)
         {
             PreviewLibraryLoader.invalidateHistoryCache(context);
-            context.getContentResolver().notifyChange(VideoStore.Video.Media.EXTERNAL_CONTENT_URI, null);
+            LibraryCount.raise(context);
         }
         return movedTo;
     }

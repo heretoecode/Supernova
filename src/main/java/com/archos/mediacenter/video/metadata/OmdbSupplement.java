@@ -189,7 +189,13 @@ public final class OmdbSupplement
     /** R270: true when {@link #rated} and {@link #cached} answer from memory, so the screen's own thread may ask. */
     public static boolean ready(Context context, String kind, long titleId)
     {
-        return new OmdbRatingsCache(context, kind, titleId).ready();
+        return OmdbRatingsCache.prepared() && new OmdbRatingsCache(context, kind, titleId).ready();
+    }
+
+    /** Worker only: the folder is known before a page asks {@link #ready}. */
+    public static void prepare(Context context)
+    {
+        OmdbRatingsCache.prepare(context);
     }
 
     /**

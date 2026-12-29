@@ -18,6 +18,8 @@ import com.archos.mediaprovider.video.ScanSchedulePolicy;
 import com.archos.mediascraper.AutoScrapeService;
 import java.lang.reflect.Method;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.TimeUnit;
 import org.json.JSONObject;
 import org.junit.Before;
 import org.junit.After;
@@ -80,6 +82,21 @@ public class PreviewScanLifecycleTest
         ReflectionHelpers.setStaticField(PreviewLibraryScan.class, "installed", false);
     }
 
+    /** Each phase is broadcast, and written down in the background. */
+    private static void heard()
+    {
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        ExecutorService worker = ReflectionHelpers.getStaticField(PreviewLocalScanState.class, "WORKER");
+        try
+        {
+            worker.submit(() -> {}).get(20, TimeUnit.SECONDS);
+        }
+        catch (Exception late)
+        {
+            throw new AssertionError(late);
+        }
+    }
+
     @Test public void nativeLocalTraceReportsMeasuredCountsAndPartialOutcome()
     {
         Context context = RuntimeEnvironment.getApplication();
@@ -89,13 +106,13 @@ public class PreviewScanLifecycleTest
         PreviewLocalImportTrace.checked();
         PreviewLocalImportTrace.problem();
         PreviewLocalImportTrace.finish(true, false);
-        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        heard();
         String result = PreviewLocalScanState.status(context);
         assertTrue(result.contains("partial"));
         assertTrue(result.contains("1 media rows checked"));
         assertTrue(result.contains("3 new · 2 updated"));
         PreviewLocalImportTrace.finish(true, false);
-        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        heard();
         assertEquals(result, PreviewLocalScanState.status(context));
     }
 
@@ -107,17 +124,17 @@ public class PreviewScanLifecycleTest
         Message message = Message.obtain();
         message.getData().putString("preview_trigger", "resume");
         PreviewLocalImportTrace.queued(context, handler, message, true);
-        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        heard();
         assertTrue(PreviewLocalScanState.status(context).contains("queued"));
         PreviewLocalImportTrace.starting(message);
         PreviewLocalImportTrace.begin(context, true);
         PreviewLocalImportTrace.finish(true, false);
-        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        heard();
         assertTrue(PreviewLocalScanState.status(context).contains("complete"));
         Message abandoned = Message.obtain();
         PreviewLocalImportTrace.queued(context, handler, abandoned, false);
         PreviewLocalImportTrace.cancelQueued(handler);
-        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        heard();
         assertTrue(PreviewLocalScanState.status(context).contains("cancelled"));
     }
 
@@ -180,7 +197,7 @@ public class PreviewScanLifecycleTest
         PreviewLibraryScan.install(context);
         PreviewLocalImportTrace.begin(context, false);
         PreviewLocalImportTrace.finish(true, true);
-        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        heard();
         String result = PreviewLocalScanState.status(context);
         assertTrue(result.contains("cancelled"));
         assertFalse(result.contains("complete"));
@@ -221,7 +238,7 @@ public class PreviewScanLifecycleTest
                                   .putExtra("checked", checked)
                                   .putExtra("added", checked / 2)
                                   .putExtra("updated", 0));
-        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        heard();
     }
 
     @Test public void queuedSourcesAndMetadataEventsPreserveMeasuredBatchTotals()

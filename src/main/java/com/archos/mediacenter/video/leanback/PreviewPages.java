@@ -34,6 +34,7 @@ import com.archos.mediacenter.video.leanback.adapter.object.Shortcut;
 import com.archos.mediacenter.video.leanback.onboarding.Onboarding;
 import com.archos.mediacenter.video.leanback.presenter.PreviewCardPresenter;
 import com.archos.mediacenter.video.leanback.trakt.TraktRows;
+import com.archos.mediacenter.video.metadata.OmdbSupplement;
 import com.archos.mediacenter.video.people.People;
 import com.archos.mediacenter.video.people.TagRows;
 import com.archos.mediacenter.video.people.UserViews;
@@ -1214,13 +1215,22 @@ public final class PreviewPages extends FrameLayout {
         super.onDetachedFromWindow();
     }
 
+    private static final int HEROES_AHEAD = 3;
+
     /** Worker only: all that the hero and the rows ask about each title is in memory before the screen asks it. */
     static Snapshot madeReady(Context app, Snapshot library) {
         if (library == null)
             return null;
         SupernovaLibraryPolicy.configured(app);
         HeroExclusions.count(app);
+        // #333: Home's Trakt rows, and the folders that the heroes' facts are kept in.
+        TraktRows.prepare(app);
+        PreviewMetadataCache.prepare(app);
+        OmdbSupplement.prepare(app);
         Snapshot view = UserViews.of(app, library);
+        List<Entry> heroes = (view == null ? library : view).featured;
+        for (Entry hero : heroes.subList(0, Math.min(HEROES_AHEAD, heroes.size())))
+            SharedMetadata.entry(app, hero, true);
         for (Entry entry : view == null ? library.movies : view.movies)
             if (entry.media instanceof Video) {
                 LibraryHealth.state(app, (Video)entry.media);
@@ -1409,7 +1419,8 @@ public final class PreviewPages extends FrameLayout {
             ExecutorService cacheWorker = Executors.newSingleThreadExecutor();
             cacheWorker.execute(() -> {
                 try {
-                    Snapshot previous = PreviewLibraryLoader.readCache(c.getApplicationContext());
+                    Context app = c.getApplicationContext();
+                    Snapshot previous = madeReady(app, PreviewLibraryLoader.readCache(app));
                     post(() -> {
                         if (!loaded && previous != null)
                             setSnapshot(previous);

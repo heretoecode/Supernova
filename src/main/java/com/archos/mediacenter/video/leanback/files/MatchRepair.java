@@ -8,6 +8,7 @@ import android.net.Uri;
 
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.people.Rematch;
+import com.archos.mediaprovider.video.LibraryCount;
 import com.archos.mediaprovider.video.PersonalVideoActions;
 import com.archos.mediaprovider.video.VideoStore;
 import com.archos.mediascraper.BaseTags;
@@ -206,7 +207,7 @@ public final class MatchRepair
         care.edit().putStringSet(TRIED, tried).apply();
         Diagnostics.event("library_match_repair", "looked_at", waiting.size(), "put_right", fixed.size());
         if (!fixed.isEmpty())
-            context.getContentResolver().notifyChange(VideoStore.Video.Media.EXTERNAL_CONTENT_URI, null);
+            LibraryCount.raise(context);
     }
 
     /** The library's titles with their current match. */

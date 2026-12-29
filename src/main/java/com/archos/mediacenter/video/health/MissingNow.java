@@ -7,6 +7,7 @@ import com.archos.filecorelibrary.FileUtils;
 import com.archos.mediacenter.filecoreextension.upnp2.MetaFileFactoryWithUpnp;
 import com.archos.mediacenter.video.browser.DeleteFailure;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
+import com.archos.mediaprovider.video.LibraryCount;
 import com.archos.mediaprovider.video.SupernovaLibraryPolicy;
 import com.archos.mediaprovider.video.VideoStore;
 import java.util.concurrent.ExecutorService;
@@ -67,7 +68,7 @@ public final class MissingNow
             .apply();
         Diagnostics.event("library_file_missing", "source_kind", FileUtils.isLocal(uri) ? "local" : uri.getScheme(),
                           "reason", "gone_on_open", "step", "opening");
-        context.getContentResolver().notifyChange(VideoStore.Video.Media.EXTERNAL_CONTENT_URI, null);
+        LibraryCount.raise(context);
     }
 
     private static long libraryId(Context context, Uri uri)

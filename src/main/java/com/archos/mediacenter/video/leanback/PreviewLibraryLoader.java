@@ -19,11 +19,13 @@ import com.archos.mediacenter.video.data.LibraryRows;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.details.PreviewMediaInfo;
 import com.archos.mediacenter.video.leanback.homescreen.HomeScreen;
+import com.archos.mediacenter.video.leanback.search.SearchLandingCache;
 import com.archos.mediacenter.video.people.UserSwitch;
 import com.archos.mediacenter.video.people.UserViews;
 import com.archos.mediacenter.video.player.PrivateMode;
 import com.archos.mediacenter.video.utils.backup.MediaMatchReconciler;
 import com.archos.mediacenter.video.utils.backup.PreferenceRestoreTransaction;
+import com.archos.mediaprovider.video.LibraryCount;
 import com.archos.mediaprovider.video.LoaderUtils;
 import com.archos.mediaprovider.video.PersonalVideoActions;
 import com.archos.mediaprovider.video.SupernovaLibraryPolicy;
@@ -31,6 +33,7 @@ import com.archos.mediaprovider.video.VideoStore;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.Serializable;
 import java.util.*;
@@ -144,6 +147,12 @@ public final class PreviewLibraryLoader extends CursorLoader {
             out.writeObject(backdrop == null ? null : backdrop.toString());
         }
 
+        private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
+            in.defaultReadObject();
+            String address = (String) in.readObject();
+            backdrop = address == null ? null : Uri.parse(address);
+        }
+
         public int year() {
             if (media instanceof Episode && ((Episode) media).getEpisodeDate() > 0) {
                 Calendar date = Calendar.getInstance();
@@ -178,10 +187,12 @@ public final class PreviewLibraryLoader extends CursorLoader {
         public transient List<Entry> hidden = new ArrayList<>();
         /** Whose progress it was read with; 0 when it wasn't read from a library (tests, the first moment). */
         public long viewer;
+        /** #333: all it was read from, as one number ({@link LibraryBasis}); 0 when that isn't known. */
+        volatile long basis;
         /** When the reading began, in time since the TV started; 0 for the copy kept from the last run. */
         public transient volatile long readAt;
         /** What it said when it was read ({@link LibraryMark}); 0 when it wasn't read from a library. */
-        transient long mark;
+        long mark;
         private transient volatile Map<Long, Long> showOfFile;
 
         /** The catalogue's number for the show this file is an episode of; 0 if unknown. */
@@ -463,11 +474,6 @@ public final class PreviewLibraryLoader extends CursorLoader {
             if (s == null || !UserViews.current(c, s))
                 return null;
             s.hidden = new ArrayList<>();
-            for (List<Entry> list : Arrays.asList(s.movies, s.shows, s.recent, s.played, s.watched,
-                     s.continuingMovies, s.continuingShows, s.episodes))
-                for (Entry e : list)
-                    if (e.media instanceof Video)
-                        e.backdrop = ((Video) e.media).getPreviewBackdrop();
             synchronized (CACHE_LOCK) {
                 // Something was watched, or somebody else is watching, since the copy was made.
                 if (generation != CACHE_GENERATION.get())
@@ -505,7 +511,7 @@ public final class PreviewLibraryLoader extends CursorLoader {
             freshVersion = -1;
             LibraryCopy.delete(context);
         }
-        context.getContentResolver().notifyChange(VideoStore.Video.Media.EXTERNAL_CONTENT_URI, null);
+        LibraryCount.raise(context);
     }
 
     void applyJourneys(Snapshot s, List<Entry> videos) {
@@ -774,6 +780,12 @@ public final class PreviewLibraryLoader extends CursorLoader {
 
     @Override
     public Cursor loadInBackground() {
+        Cursor rows = read();
+        PreviewPages.madeReady(getContext(), snapshot);
+        return rows;
+    }
+
+    private Cursor read() {
         try {
             PersonalVideoActions.reconcilePending(getContext());
         } catch (Exception unavailable) {
@@ -844,10 +856,18 @@ public final class PreviewLibraryLoader extends CursorLoader {
                 LibraryChanges.settle(SETTLE_MS, SETTLE_MOST_MS);
             long generation = CACHE_GENERATION.get();
             int libraryAt = LibraryChanges.version();
-            READS.incrementAndGet();
             long read = LIBRARY_READ.begin();
             long readAt = SystemClock.elapsedRealtime();
             long viewer = UserSwitch.settle(getContext());
+            long basis = LibraryBasis.of(getContext(), getSortOrder(), getSelection());
+            Snapshot same = stillHolds(basis, generation, libraryAt, readAt);
+            if (same != null) {
+                snapshot = same;
+                LIBRARY_READ.succeeded(read);
+                Diagnostics.event("indexed_library_reused", "operation_id", operation, "reason", "unchanged");
+                return watchOnly();
+            }
+            READS.incrementAndGet();
             // Step 4 items 4 and 5: the read's steps timed; a second read while one runs is flagged (R18).
             job = com.archos.mediacenter.video.diagnostics.DiagnosticJobs.begin("Library read");
             Cursor loaded = super.loadInBackground();
@@ -936,6 +956,8 @@ public final class PreviewLibraryLoader extends CursorLoader {
                     result = before;
                     result.readAt = readAt;
                 }
+                boolean keep = different || result.basis != basis;
+                result.basis = rejected == 0 ? basis : LibraryBasis.UNKNOWN;
                 if (rejected == 0) {
                     cachePrivate = PrivateMode.isActive();
                     cached = result;
@@ -943,11 +965,11 @@ public final class PreviewLibraryLoader extends CursorLoader {
                     freshGeneration = generation;
                     freshAt = SystemClock.elapsedRealtime();
                     LIBRARY_READ.succeeded(read);
-                    if (!cachePrivate && different)
+                    if (!cachePrivate && keep)
                         LibraryCopy.keep(getContext());
                     // R207: Search's genres and people, with their pictures, made ready as Home's rows are.
                     if (!cachePrivate)
-                        com.archos.mediacenter.video.leanback.search.SearchLandingCache.prepare(getContext());
+                        SearchLandingCache.prepare(getContext());
                     com.archos.mediacenter.video.leanback.search.SearchIndex.forgetOld();
                 }
                 snapshot = result;
@@ -992,6 +1014,35 @@ public final class PreviewLibraryLoader extends CursorLoader {
             Diagnostics.finishOperation(
                 operation, "indexed_library_load", started);
         }
+    }
+
+    /**
+     * #333: a notice was heard, or Supernova has just started, but nothing the library is read from has changed: the
+     * one in memory, else the copy on the disk, is what reading it again would give. Null when it has to be read.
+     */
+    private Snapshot stillHolds(long basis, long generation, int libraryAt, long now) {
+        if (basis == LibraryBasis.UNKNOWN || PrivateMode.isActive())
+            return null;
+        Snapshot known = readCache(getContext());
+        if (known == null || known.basis != basis)
+            return null;
+        if (known.readAt == 0) {
+            // What was found out about its files after the copy was made.
+            MeasuredFiles.onto(getContext(), known.technical);
+            refreshTechnicalSummaries(known);
+            SearchLandingCache.prepare(getContext());
+            UserViews.afterRead(getContext(), known);
+        }
+        synchronized (CACHE_LOCK) {
+            if (generation != CACHE_GENERATION.get() || memoryCache() != known)
+                return null;
+            known.readAt = now;
+            freshVersion = libraryAt;
+            freshGeneration = generation;
+            freshAt = now;
+        }
+        MediaMatchReconciler.request(getContext());
+        return known;
     }
 
     /**

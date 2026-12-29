@@ -59,6 +59,10 @@ final class PlaybackCompatibility {
         if(range.equals("HDR10+"))return hdrSupported(Display.HdrCapabilities.HDR_TYPE_HDR10_PLUS)?2:1;
         return range.equals("HDR (PQ)")||range.equals("HLG")?1:0;
     }
+    String screen() {
+        return displayKnown + " " + new TreeSet<>(hdr);
+    }
+
     private boolean hdrSupported(int type){return !displayKnown||hdr.contains(type);}
     private boolean dolbySupported(Video video,int profile) {
         if(!hdrSupported(Display.HdrCapabilities.HDR_TYPE_DOLBY_VISION))return false;

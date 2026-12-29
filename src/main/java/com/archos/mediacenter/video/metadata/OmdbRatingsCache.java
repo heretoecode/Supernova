@@ -51,6 +51,17 @@ final class OmdbRatingsCache
         return found;
     }
 
+    static void prepare(Context context)
+    {
+        directory(context);
+    }
+
+    /** Asking where the folder is waits for the disk the first time (0.4 s, #333): never on the screen's thread. */
+    static boolean prepared()
+    {
+        return directory != null;
+    }
+
     private String key()
     {
         return file.getBaseFile().getPath();

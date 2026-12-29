@@ -64,7 +64,7 @@ public final class PreviewLibraryScan
             {
                 if ((c.getPackageName() + ".LOCAL_IMPORT_LIFECYCLE").equals(intent.getAction()))
                 {
-                    PreviewLocalScanState.accept(c, intent);
+                    PreviewLocalScanState.heard(c, intent);
                     return;
                 }
                 String next = intent.getStringExtra("phase"), batch = intent.getStringExtra("batch_id"),

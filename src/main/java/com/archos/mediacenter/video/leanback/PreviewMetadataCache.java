@@ -89,8 +89,16 @@ public final class PreviewMetadataCache {
         return locks[(file.getName().hashCode() & Integer.MAX_VALUE) % locks.length];
     }
 
+    /** Worker only: the folder is known before a page asks {@link #ready}. */
+    public static void prepare(Context c) {
+        directory(c);
+    }
+
     /** True when {@link #read} answers from memory, so the screen's own thread may ask. */
     public static boolean ready(Context c, String kind, long id, String section) {
+        // Even asking where the folder is waits for the disk the first time (0.4 s, #333).
+        if (directory == null)
+            return false;
         return KEPT.get(file(c, kind, id, section).getPath()) != null;
     }
 

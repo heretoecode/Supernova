@@ -8,7 +8,10 @@ import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /** Native importer evidence, independent of which Preview page is attached. */
 final class PreviewLocalScanState
@@ -34,7 +37,23 @@ final class PreviewLocalScanState
         return words.length() > 400 ? words.substring(0, 400) : words;
     }
 
-    static synchronized void accept(Context context, Intent intent)
+    private static final List<String> ENDS = Arrays.asList("complete", "partial", "failed", "cancelled");
+    /** Each phase in its turn. */
+    private static final ExecutorService WORKER = Executors.newSingleThreadExecutor(work -> {
+        Thread thread = new Thread(work, "LocalScanState");
+        thread.setDaemon(true);
+        return thread;
+    });
+
+    /** #333: as a scan ends the library's own files are counted, which the screen's thread waited for. */
+    static void heard(Context context, Intent intent)
+    {
+        Context app = context.getApplicationContext();
+        WORKER.execute(() -> accept(app, intent, ENDS.contains(intent.getStringExtra("phase")) ? localFiles(app) : -1));
+    }
+
+    /** {@code held} is how many local files the library holds, once the scan has ended; -1 when not known. */
+    static synchronized void accept(Context context, Intent intent, long held)
     {
         // R167 (15 Dec report): the scan's helper process hears the same broadcast; only the app's own process
         // writes the scan's lines, so each start, finish and tally is logged once.
@@ -70,12 +89,10 @@ final class PreviewLocalScanState
         String trigger = intent.getStringExtra("trigger");
         if (!com.archos.mediaprovider.video.PreviewLocalImportTrace.TRIGGERS.contains(trigger))
             trigger = "native_import";
-        boolean terminal = Arrays.asList("complete", "partial", "failed", "cancelled").contains(phase);
         // R167: the import walks every local file but counts only those it had to read again ("checked 0" for a
         // 42 s scan). Its finish also says how many local files the library holds, the files it compared.
-        long compared = terminal ? localFiles(context) : -1;
         Diagnostics.event("scan_" + phase, "operation_id", state.operation, "batch_id", id, "domain", "local_import",
-                          "local_files_compared", compared,
+                          "local_files_compared", held,
                           "trigger", trigger, "mode", mode, "source_kind", "local", "stage",
                           intent.getStringExtra("failure_stage"), "failure_class",
                           intent.getStringExtra("failure_class"), "failure_message",
@@ -88,7 +105,7 @@ final class PreviewLocalScanState
         summary = "Local library · " + phase.replace('_', ' ') + "\n" + checked + " media rows checked" +
                   (known ? " · " + added + " new · " + updated + " updated" : " · new/updated counts unavailable") +
                   " · " + elapsed / 1000 + " seconds";
-        if (Arrays.asList("complete", "partial", "failed", "cancelled").contains(phase))
+        if (ENDS.contains(phase))
         {
             LibraryScanRecord.record(context, "local", phase);
             // R35: a memory reading after each import.

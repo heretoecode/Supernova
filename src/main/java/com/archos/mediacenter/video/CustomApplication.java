@@ -63,6 +63,7 @@ import com.archos.filecorelibrary.webdav.WebdavUtils;
 import com.archos.mediacenter.utils.trakt.Trakt;
 import com.archos.mediacenter.utils.trakt.TraktService;
 import com.archos.mediacenter.video.browser.BootupRecommandationService;
+import com.archos.mediacenter.video.data.BackgroundWork;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.foundation.FoundationVersion;
 import com.archos.mediacenter.video.leanback.PreviewAutoScanPolicy;
@@ -927,7 +928,7 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
         // restore persisted private mode state so it survives process restarts for all UIs
         PrivateMode.init(mContext);
         // R271/R272: made ready in the background while Home is being set up, never on the main thread.
-        com.archos.mediacenter.video.data.BackgroundWork.loadSettingsAhead(mContext,
+        BackgroundWork.loadSettingsAhead(mContext,
             com.archos.mediaprovider.video.SupernovaLibraryPolicy.HEALTH,
             com.archos.mediacenter.video.leanback.HeroExclusions.PREFS, "supernova_scan_rule",
             com.archos.mediacenter.video.leanback.files.FilesPageData.NAMES,
@@ -1622,8 +1623,9 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
                 previewRefreshRequestedWallTime = now;
                 prefs.edit().putLong(PREVIEW_AUTO_SCAN_ATTEMPT, now).apply();
                 Log.i("SupernovaScan", "Requesting configured automatic indexed-source scan");
-                PreviewLibraryScan.requestNetwork(
-                    CustomApplication.this, previewScanOnReturn ? previewForegroundTrigger : "scheduled");
+                String why = previewScanOnReturn ? previewForegroundTrigger : "scheduled";
+                // #334: whether a scan may start is asked of two files.
+                BackgroundWork.run(() -> PreviewLibraryScan.requestNetwork(mContext, why));
             }
             // Retry after an offline/busy launch and honour the existing periodic schedule while open.
             if (previewScanOnReturn || period > 0)

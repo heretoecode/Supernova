@@ -410,6 +410,12 @@ public final class TraktRows
         return from < 0 ? "" : kept.substring(from);
     }
 
+    /** Worker only: what the rows hold is in memory before Home asks for it. */
+    public static void prepare(Context context)
+    {
+        store(context).contains("");
+    }
+
     static SharedPreferences store(Context context)
     {
         return context.getSharedPreferences(STORE, Context.MODE_PRIVATE);

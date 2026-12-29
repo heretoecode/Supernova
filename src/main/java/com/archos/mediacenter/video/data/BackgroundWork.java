@@ -1,6 +1,7 @@
 package com.archos.mediacenter.video.data;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.Looper;
 import java.util.concurrent.ExecutorService;
@@ -43,13 +44,17 @@ public final class BackgroundWork
 
     /**
      * R272 (19 Dec report): Home's start waited up to 1.3 s for these small settings files, read one by one on the
-     * main thread. Asked for as the app starts, they load in the background while Home is being set up.
+     * main thread. Asked for as the app starts, they load in the background while Home is being set up. #333: all are
+     * asked for first, and Android reads them side by side; one after the other, Home caught up with the last ones.
      */
     public static void loadSettingsAhead(Context context, String... names)
     {
         run(() -> {
-            for (String name : names)
-                context.getSharedPreferences(name, Context.MODE_PRIVATE).getAll();
+            SharedPreferences[] files = new SharedPreferences[names.length];
+            for (int i = 0; i < names.length; i++)
+                files[i] = context.getSharedPreferences(names[i], Context.MODE_PRIVATE);
+            for (SharedPreferences file : files)
+                file.contains("");
         });
     }
 }
