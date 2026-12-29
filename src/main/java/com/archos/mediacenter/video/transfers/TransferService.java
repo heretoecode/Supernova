@@ -19,6 +19,7 @@ import androidx.core.app.NotificationCompat;
 import androidx.core.app.ServiceCompat;
 import androidx.core.content.ContextCompat;
 import com.archos.mediacenter.video.R;
+import com.archos.mediacenter.video.data.BackgroundWork;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 
 /**
@@ -40,6 +41,7 @@ public final class TransferService extends Service
     /** Android said no last time: said once, however often it is asked again. */
     private static boolean refused;
     private static long alarm;
+    private static boolean channelMade;
 
     private PowerManager.WakeLock processor;
     private WifiManager.WifiLock wifi;
@@ -75,6 +77,7 @@ public final class TransferService extends Service
     {
         try
         {
+            channel(context);
             ContextCompat.startForegroundService(context, new Intent(context, TransferService.class));
             refused = false;
             return true;
@@ -126,7 +129,16 @@ public final class TransferService extends Service
         processor = power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Supernova:transfers");
         processor.setReferenceCounted(false);
         wifi = wifi();
-        stayAwake();
+        // #314: asked of Android off the screen's own thread; Home stood still for a second as copies began.
+        BackgroundWork.run(() -> {
+            synchronized (TransferService.class)
+            {
+                if (current == this)
+                {
+                    stayAwake();
+                }
+            }
+        });
     }
 
     @SuppressWarnings("deprecation") // The low-latency kind only works with the screen on: this is for standby.
@@ -184,19 +196,7 @@ public final class TransferService extends Service
     /** Low importance and silent: Android wants one for a foreground job; nothing about copies is ever announced. */
     private Notification notification()
     {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
-        {
-            NotificationChannel channel =
-                new NotificationChannel(CHANNEL, "Copies to this device", NotificationManager.IMPORTANCE_LOW);
-            channel.setSound(null, null);
-            channel.enableVibration(false);
-            channel.setShowBadge(false);
-            NotificationManager notifications = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-            if (notifications != null)
-            {
-                notifications.createNotificationChannel(channel);
-            }
-        }
+        channel(this);
         return new NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.nova_notification)
             .setContentTitle("Copying to this device")
@@ -205,6 +205,27 @@ public final class TransferService extends Service
             .setOngoing(true)
             .setSilent(true)
             .build();
+    }
+
+    /** Made once, by the queue before it starts the service, so the screen's own thread rarely asks for it. */
+    private static synchronized void channel(Context context)
+    {
+        if (channelMade || Build.VERSION.SDK_INT < Build.VERSION_CODES.O)
+        {
+            return;
+        }
+        NotificationChannel channel =
+            new NotificationChannel(CHANNEL, "Copies to this device", NotificationManager.IMPORTANCE_LOW);
+        channel.setSound(null, null);
+        channel.enableVibration(false);
+        channel.setShowBadge(false);
+        NotificationManager notifications =
+            (NotificationManager) context.getSystemService(NOTIFICATION_SERVICE);
+        if (notifications != null)
+        {
+            notifications.createNotificationChannel(channel);
+            channelMade = true;
+        }
     }
 
     private void finish()

@@ -103,6 +103,12 @@ public final class Transfer
     public long nextTry;
     /** Slower than it could be because something is playing. Not kept. */
     public volatile boolean slowed;
+    /** Slower than it could be because the library is being scanned (#314). Not kept. */
+    public volatile boolean slowedForScan;
+    /** What came across so far, over how many runs it took (#314): bytes, the time they took, those in standby. */
+    long brought;
+    long broughtMs;
+    long broughtInStandby;
     /** The folder the owner sent it on to after it had its name; empty once it is there (#272). */
     String goTo = "";
     /** Where it was before that, for as long as the library knows it there. */
@@ -113,6 +119,10 @@ public final class Transfer
     public boolean sourceRemoved;
     /** It should have gone and couldn't be removed. */
     public boolean sourceLeft;
+    /** It should have gone, but the library hadn't the copy as the same title yet: it goes once it has (#314). */
+    public boolean sourceWaits;
+    /** The owner said this one's network copy stays. */
+    boolean sourceStays;
 
     public Transfer(String id, String source, String title, String place, boolean episode, String folder, String name,
                     long video, String picture, boolean newEpisode, long added)
@@ -190,6 +200,12 @@ public final class Transfer
         copy.copiedAgain = copiedAgain;
         copy.nextTry = nextTry;
         copy.slowed = slowed;
+        copy.slowedForScan = slowedForScan;
+        copy.brought = brought;
+        copy.broughtMs = broughtMs;
+        copy.broughtInStandby = broughtInStandby;
+        copy.sourceWaits = sourceWaits;
+        copy.sourceStays = sourceStays;
         copy.sourceRemoved = sourceRemoved;
         copy.sourceLeft = sourceLeft;
         copy.goTo = goTo;
@@ -227,6 +243,11 @@ public final class Transfer
         kept.put("copiedAgain", copiedAgain);
         kept.put("sourceRemoved", sourceRemoved);
         kept.put("sourceLeft", sourceLeft);
+        kept.put("sourceWaits", sourceWaits);
+        kept.put("sourceStays", sourceStays);
+        kept.put("brought", brought);
+        kept.put("broughtMs", broughtMs);
+        kept.put("broughtInStandby", broughtInStandby);
         kept.put("goTo", goTo);
         kept.put("before", before);
         kept.put("clearing", clearing);
@@ -254,6 +275,11 @@ public final class Transfer
         transfer.copiedAgain = kept.optBoolean("copiedAgain");
         transfer.sourceRemoved = kept.optBoolean("sourceRemoved");
         transfer.sourceLeft = kept.optBoolean("sourceLeft");
+        transfer.sourceWaits = kept.optBoolean("sourceWaits");
+        transfer.sourceStays = kept.optBoolean("sourceStays");
+        transfer.brought = kept.optLong("brought");
+        transfer.broughtMs = kept.optLong("broughtMs");
+        transfer.broughtInStandby = kept.optLong("broughtInStandby");
         transfer.goTo = kept.optString("goTo");
         transfer.before = kept.optString("before");
         transfer.clearing = kept.optBoolean("clearing");

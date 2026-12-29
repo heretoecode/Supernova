@@ -2,16 +2,12 @@ package com.archos.mediacenter.video.transfers;
 
 import android.content.ContentValues;
 import android.content.Context;
-import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
-import android.os.SystemClock;
-import com.archos.mediaprovider.ArchosMediaIntent;
-import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.files.MatchRepair;
 import com.archos.mediacenter.video.people.UserSwitch;
 import com.archos.mediaprovider.video.VideoStore;
-import com.archos.mediaprovider.video.VideoStoreImportService;
+import com.archos.mediaprovider.video.VideoStoreImportImpl;
 import com.archos.mediascraper.BaseTags;
 
 import java.io.File;
@@ -58,36 +54,9 @@ final class CopiedTitle
         {
             return id;
         }
-        VideoStore.requestIndexing(Uri.fromFile(copy), context);
-        long until = SystemClock.elapsedRealtime() + WAIT_MS;
-        boolean asked = false;
-        while (id < 0 && SystemClock.elapsedRealtime() < until)
-        {
-            SystemClock.sleep(1000);
-            if (!asked)
-            {
-                // Android knows the file by now; the library reads Android's list when asked.
-                asked = true;
-                importNew(context);
-            }
-            id = row(context, copy.getPath());
-        }
-        return id;
-    }
-
-    private static void importNew(Context context)
-    {
-        try
-        {
-            context.startService(new Intent(context, VideoStoreImportService.class)
-                .setAction(ArchosMediaIntent.ACTION_VIDEO_SCANNER_IMPORT_INCR));
-        }
-        catch (IllegalStateException inTheBackground)
-        {
-            // The library's own watch on Android's list picks it up.
-            Diagnostics.event("transfer_import_left_to_library", "reason",
-                              inTheBackground.getClass().getSimpleName());
-        }
+        // #314: by itself, so it works in standby too and the rest of the library isn't read again for each copy.
+        VideoStoreImportImpl.listFile(context, copy, WAIT_MS);
+        return row(context, copy.getPath());
     }
 
     private static long row(Context context, String path)

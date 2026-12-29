@@ -341,6 +341,76 @@ public final class TransfersTest
         untilState("1", State.FINISHED);
     }
 
+    /** #314 (0.162.1): scans that came and went stopped each copy nineteen times in half an hour. */
+    @Test public void aScanSlowsWhatIsUnderWayAndNeverStopsIt() throws Exception
+    {
+        world.put(FILM, SMALL);
+        world.gateOpen = false;
+        queue.add(copy("1", FILM, "The Salt Road"));
+        untilState("1", State.COPYING);
+        world.scanning = true;
+        world.gateOpen = true;
+        until("slowed for the scan", () -> look("1").slowedForScan || look("1").state == State.CHECKING
+            || look("1").state == State.MATCHING || look("1").state == State.FINISHED);
+        untilState("1", State.FINISHED);
+        assertTrue(world.events.toString(), world.events.stream().noneMatch(one -> one.startsWith("transfer_paused")));
+    }
+
+    @Test public void theReportHasEachCopysOwnFigures() throws Exception
+    {
+        world.standby = true;
+        world.listed = Surroundings.Listed.NOT_YET;
+        world.put(FILM, 3_000_000);
+        queue.add(copy("1", FILM, "The Salt Road"));
+        until("copied, not listed yet", () -> look("1").state == State.MATCHING && look("1").tries == 1);
+        world.listed = Surroundings.Listed.MATCHED;
+        world.now += 31_000;
+        untilState("1", State.FINISHED);
+        until("told", () -> world.events.stream().anyMatch(one -> one.startsWith("transfer_finished")));
+        String told = world.events.stream().filter(one -> one.startsWith("transfer_finished")).findFirst().get();
+        assertTrue(told, told.contains("mb_in_standby, 2"));
+        assertEquals(1.0, CopyRun.speed(1_049_000, 1000), 0.01);
+    }
+
+    /** Copied overnight and listed by the scan next morning: then the network copy goes after all. */
+    @Test public void aNetworkCopyKeptForTheLibraryGoesOnceTheLibraryHasTheCopy() throws Exception
+    {
+        settings.removesSource(true);
+        world.listed = Surroundings.Listed.NOT_YET;
+        world.put(FILM, SMALL);
+        queue.add(copy("1", FILM, "The Salt Road"));
+        for (int look = 0; look < 8; look++)
+        {
+            int tries = look;
+            until("looked", () -> look("1").state == State.FINISHED || look("1").tries > tries);
+            world.now += 700_000;
+        }
+        untilState("1", State.FINISHED);
+        until("it waits", () -> look("1").sourceWaits);
+        assertTrue(world.network.containsKey(FILM));
+        queue.sourcesThatWait();
+        assertTrue("not while the library hasn't got it", look("1").sourceWaits);
+        world.listed = Surroundings.Listed.MATCHED;
+        stop();
+        start();
+        until("gone after all", () -> look("1").sourceRemoved);
+        assertEquals(List.of(FILM), world.removed);
+        assertFalse(look("1").sourceWaits);
+    }
+
+    @Test public void oneTheOwnerKeepsIsNotOfferedAgain() throws Exception
+    {
+        world.put(FILM, SMALL);
+        queue.add(copy("1", FILM, "The Salt Road"));
+        untilState("1", State.FINISHED);
+        assertTrue("the switch is off", queue.stillOnTheNetwork().isEmpty());
+        settings.removesSource(true);
+        assertEquals(1, queue.stillOnTheNetwork().size());
+        queue.keepSources(queue.stillOnTheNetwork());
+        assertTrue(queue.stillOnTheNetwork().isEmpty());
+        assertTrue(world.network.containsKey(FILM));
+    }
+
     @Test public void playbackPausesItWhenTheOwnerChosePause() throws Exception
     {
         world.put(FILM, SMALL);

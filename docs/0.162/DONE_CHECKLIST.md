@@ -10,7 +10,7 @@ something visible moved. On waking: carry on from the first row that says "not s
 | #300 crash after downloading a subtitle | — | — | not proven (no picture; tested in the library itself, `OneImportWaitsTest`: a cut-short wait, a stop left from an import before, a step that fails) |
 | #313 a scheduled scan of an SFTP connection | — | — | not proven (no picture; tested in the libraries themselves, `NoPageOpenTest`, whose three tests failed before the fix with the crash of the report) |
 | #335 a scan starts again straight after itself | `Step4DiagnosticsTest.aScanIsARepeatOnlyOfItsOwnPlace` | — | not proven (no picture; and in the library itself, `OneImportWaitsTest`, `NetworkScannerServiceVideoTest`) |
-| #314 copies: pauses, matches, metadata handoff, figures, the server copy removed later | — | — | not started |
+| #314 copies: pauses, matches, metadata handoff, figures, the server copy removed later | `TransfersTest.aScanSlowsWhatIsUnderWayAndNeverStopsIt`, `TransfersTest.theReportHasEachCopysOwnFigures`, `TransfersTest.aNetworkCopyKeptForTheLibraryGoesOnceTheLibraryHasTheCopy`, `TransfersTabTest.networkCopiesThatMayGoNowAreOfferedOnce` | `transfers-10-still-there` | not proven (tested, and in the library itself, `OneFileListedTest`, `ScanMetadataHandoffTest`; a night of copies with the TV off needs the Shield) |
 | #333 Home: one reading of the library per change; nothing read on the main thread | — | — | not started |
 | #334 Settings: nothing read on the main thread | — | — | not started |
 | #312 the player judged at the screen's own rate | — | — | not started |

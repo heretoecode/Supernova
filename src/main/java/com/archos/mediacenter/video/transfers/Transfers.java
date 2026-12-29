@@ -1,6 +1,7 @@
 package com.archos.mediacenter.video.transfers;
 
 import android.content.Context;
+import com.archos.mediacenter.video.scanning.ScanActivitySignal;
 
 import java.io.File;
 import java.io.IOException;
@@ -78,6 +79,13 @@ public final class Transfers
             NewEpisodes episodes = new NewEpisodes(app, instance, instance.clock);
             instance.listen(() -> episodes.watch(!instance.followed().isEmpty()));
             instance.clock.execute(instance::load);
+            Transfers queue = instance;
+            ScanActivitySignal.LIBRARY.observe(queue.clock, scanning -> {
+                if (!scanning)
+                {
+                    queue.sourcesThatWait();
+                }
+            });
         }
         return instance;
     }
@@ -144,6 +152,26 @@ public final class Transfers
         }
         changed(true);
         lookRound();
+        sourcesThatWait();
+    }
+
+    /**
+     * A copy that was finished before the library had it kept its network file; once a scan has listed and matched
+     * it, that file goes after all, looked at once more first (#314). Not for the main thread.
+     */
+    void sourcesThatWait()
+    {
+        if (!settings.removesSource())
+        {
+            return;
+        }
+        List<Transfer> due = removable();
+        due.removeIf(copy -> !copy.sourceWaits);
+        if (!due.isEmpty())
+        {
+            world.event("transfer_sources_go_after_all", "files", due.size());
+            removeSources(due);
+        }
     }
 
     /**
@@ -560,6 +588,32 @@ public final class Transfers
         return found;
     }
 
+    /** Those of them the owner hasn't been asked about, while network copies are to go (#314). */
+    public List<Transfer> stillOnTheNetwork()
+    {
+        List<Transfer> found = settings.removesSource() ? removable() : new ArrayList<>();
+        found.removeIf(copy -> copy.sourceStays);
+        return found;
+    }
+
+    /** The owner said no: their network copies stay, and nothing asks again. */
+    public void keepSources(List<Transfer> copies)
+    {
+        synchronized (this)
+        {
+            for (Transfer copy : copies)
+            {
+                Transfer transfer = find(copy.id);
+                if (transfer != null)
+                {
+                    transfer.sourceStays = true;
+                    transfer.sourceWaits = false;
+                }
+            }
+        }
+        changed(true);
+    }
+
     /** Removes their network copies, each looked at once more first, as after a new copy ({@link CopyRun}). */
     public void removeSources(List<Transfer> copies)
     {
@@ -571,6 +625,7 @@ public final class Transfers
                 if (transfer != null && transfer.state == Transfer.State.FINISHED)
                 {
                     transfer.clearing = true;
+                    transfer.sourceWaits = false;
                     transfer.state = Transfer.State.MATCHING;
                     transfer.nextTry = 0;
                     transfer.tries = 0;
@@ -868,9 +923,14 @@ public final class Transfers
         return parts.length > 2 ? parts[1] + "/" + parts[2] : root;
     }
 
+    /**
+     * How fast one that is under way may go on. A scan slows it instead of stopping it (#314: nineteen stops in half
+     * an hour, as scans came and went); one that hasn't begun waits until the scan is done.
+     */
     TransferRules.Pace pace(Transfer transfer)
     {
-        return pace(transfer, world.scanning(), world.watching());
+        TransferRules.Pace pace = pace(transfer, false, world.watching());
+        return world.scanning() && !pace.held() ? TransferRules.Pace.SLOW : pace;
     }
 
     private synchronized TransferRules.Pace pace(Transfer transfer, boolean scanning, boolean watching)

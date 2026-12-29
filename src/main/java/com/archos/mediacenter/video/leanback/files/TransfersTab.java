@@ -63,6 +63,8 @@ final class TransfersTab extends FrameLayout
     };
     private String drawn = "";
     private LinearLayout page;
+    /** The finished copies whose network copy may go now, and hasn't (#314). */
+    private List<Transfer> stillThere = new ArrayList<>();
     private long movieDrive;
     private long showDrive;
 
@@ -83,6 +85,7 @@ final class TransfersTab extends FrameLayout
         queue.listen(changed);
         queue.lookRoundSoon();
         measureDrives();
+        lookForNetworkCopies();
         refresh();
     }
 
@@ -98,6 +101,17 @@ final class TransfersTab extends FrameLayout
     {
         measureDrives();
         settingsWords();
+    }
+
+    private void lookForNetworkCopies()
+    {
+        BackgroundWork.run(() -> {
+            List<Transfer> found = queue.stillOnTheNetwork();
+            post(() -> {
+                stillThere = found;
+                refresh();
+            });
+        });
     }
 
     /** "10% · 100 GB" needs the drive's size, read off the drawing thread (a sleeping drive takes seconds). */
@@ -163,7 +177,9 @@ final class TransfersTab extends FrameLayout
     private void refresh()
     {
         List<Transfer> copies = queue.all();
-        if (!shape(copies, queue.followed()).equals(drawn))
+        stillThere.removeIf(left -> copies.stream().noneMatch(
+            copy -> copy.id.equals(left.id) && copy.state == Transfer.State.FINISHED && !copy.sourceRemoved));
+        if (!shape(copies, queue.followed()).concat(stillThere.size() + "").equals(drawn))
         {
             draw();
             return;
@@ -178,7 +194,7 @@ final class TransfersTab extends FrameLayout
         int place = held == null ? -1 : new ArrayList<>(rows.keySet()).indexOf(held);
         List<Transfer> copies = queue.all();
         List<FollowedSeries> series = queue.followed();
-        drawn = shape(copies, series);
+        drawn = shape(copies, series) + stillThere.size();
         rows.clear();
         LinearLayout old = page;
         page = new LinearLayout(getContext());
@@ -231,11 +247,44 @@ final class TransfersTab extends FrameLayout
             return;
         }
         heading(title, icon);
+        if (section(copies.get(0)) == FINISHED && !stillThere.isEmpty())
+        {
+            offerToRemove(new ArrayList<>(stillThere));
+        }
         for (Transfer copy : FileRows.shown(copies))
         {
             add(new TransferRow(getContext(), copy.id, copy.episode ? "tv" : "film", copy.picture));
         }
         new FileRows(getContext()).more(page, copies);
+    }
+
+    /** Above the finished copies: their network copies, kept when they were made, may go now (#314). */
+    private void offerToRemove(List<Transfer> copies)
+    {
+        TransferRow row = new TransferRow(getContext(), "still.there", "network", null);
+        TransferRow.Look look = new TransferRow.Look();
+        look.name = TransferWords.stillThere(copies.size());
+        look.second = TransferWords.from(copies) + ", now copied, checked and in your library";
+        look.shortSecond = TransferWords.from(copies);
+        String which = copies.size() == 1 ? "it" : "them";
+        look.actions.add(new FileRows.Action("Remove " + which, "discard", () -> answered(copies, true)));
+        look.actions.add(new FileRows.Action("Keep " + which, "check", () -> answered(copies, false)));
+        row.show(look);
+        add(row);
+    }
+
+    private void answered(List<Transfer> copies, boolean remove)
+    {
+        stillThere = new ArrayList<>();
+        if (remove)
+        {
+            queue.removeSources(copies);
+        }
+        else
+        {
+            queue.keepSources(copies);
+        }
+        refresh();
     }
 
     /** Before the first copy: how one is started. */
@@ -525,7 +574,7 @@ final class TransfersTab extends FrameLayout
         new PlayQuestion(getContext(), "transfers.also.remove", TransferWords.alsoRemove(copies.size()),
                          TransferWords.from(copies) + ".", "Each is checked against its copy once more before it goes.")
             .answer("also.remove.yes", "Yes", "discard", () -> queue.removeSources(copies))
-            .answer("also.remove.no", "No, just new copies", "cancel", () -> { })
+            .answer("also.remove.no", "No, just new copies", "cancel", () -> queue.keepSources(copies))
             .focusOn(1)
             .show(QUESTION_DP);
     }

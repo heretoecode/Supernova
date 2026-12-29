@@ -124,6 +124,10 @@ public final class TransferWords
 
     private static String pace(Transfer transfer, Now now)
     {
+        if (transfer.slowedForScan)
+        {
+            return "slowed for the scan";
+        }
         if (transfer.slowed)
         {
             return "slowed while you watch";
@@ -202,6 +206,10 @@ public final class TransferWords
         if (transfer.sourceRemoved)
         {
             return "network copy removed";
+        }
+        if (transfer.sourceWaits)
+        {
+            return "network copy kept, not in your library yet";
         }
         return transfer.sourceLeft ? "network copy couldn't be removed" : "";
     }
@@ -283,6 +291,12 @@ public final class TransferWords
     {
         return copies == 1 ? "Also remove the network copy of the video already copied and checked?"
                            : "Also remove the network copies of the " + copies + " videos already copied and checked?";
+    }
+
+    /** The row that offers what is left of #273 and #314. */
+    static String stillThere(int copies)
+    {
+        return copies == 1 ? "1 network copy is still there" : copies + " network copies are still there";
     }
 
     /** "2 from Seedbox · 1 from Put.io". */

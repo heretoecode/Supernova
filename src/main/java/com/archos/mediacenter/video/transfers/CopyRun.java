@@ -29,9 +29,7 @@ final class CopyRun extends Thread implements FileCopier.Gate
     private volatile Transfers.Asked asked = Transfers.Asked.NOTHING;
     private long told;
     private long copied;
-    private long busyMs;
     private long copiedWhenTold;
-    private long inStandby;
 
     CopyRun(Transfers queue, Transfer transfer, TransferStore store, Surroundings world)
     {
@@ -86,6 +84,7 @@ final class CopyRun extends Thread implements FileCopier.Gate
         }
         finally
         {
+            standby();
             stoodAside();
             queue.ended(this);
         }
@@ -122,7 +121,7 @@ final class CopyRun extends Thread implements FileCopier.Gate
     private long mbInStandby()
     {
         standby();
-        return inStandby >> 20;
+        return transfer.broughtInStandby >> 20;
     }
 
     private String pausedFor()
@@ -291,6 +290,7 @@ final class CopyRun extends Thread implements FileCopier.Gate
             // Without its subtitles the network copy is still needed.
             transfer.why = companions ? Transfer.Why.NONE : Transfer.Why.CANNOT_WRITE;
         }
+        standby();
         become(Transfer.State.MATCHING);
         match();
     }
@@ -341,13 +341,25 @@ final class CopyRun extends Thread implements FileCopier.Gate
         {
             world.forget(new File(transfer.before));
         }
+        boolean waits = !safe && mayGo && listed != Surroundings.Listed.MATCHED
+            && transfer.why == Transfer.Why.NONE && queue.settings().removesSource();
         if (!finished(listed, toRemove, removed))
         {
             return;
         }
+        synchronized (queue)
+        {
+            transfer.sourceWaits = waits;
+        }
         world.event("transfer_finished", "source", Transfers.kind(transfer), "mb", transfer.size >> 20, "listed",
-                    listed.name().toLowerCase(Locale.ROOT), "source_removed", removed, "mb_a_second",
-                    busyMs == 0 ? 0 : copied * 10 / 1049 / busyMs / 10.0, "mb_in_standby", mbInStandby());
+                    listed.name().toLowerCase(Locale.ROOT), "source_removed", removed, "source_waits", waits,
+                    "mb_a_second", speed(transfer.brought, transfer.broughtMs), "mb_in_standby", mbInStandby());
+    }
+
+    /** Megabytes a second, to one decimal. */
+    static double speed(long bytes, long tookMs)
+    {
+        return tookMs <= 0 ? 0 : bytes * 10 / 1049 / tookMs / 10.0;
     }
 
     private Surroundings.Listed stillTheSame()
@@ -407,7 +419,7 @@ final class CopyRun extends Thread implements FileCopier.Gate
     {
         if (world.standby())
         {
-            inStandby += copied - copiedWhenTold;
+            transfer.broughtInStandby += copied - copiedWhenTold;
         }
         copiedWhenTold = copied;
     }
@@ -419,7 +431,8 @@ final class CopyRun extends Thread implements FileCopier.Gate
         {
             // Reading the copy back is this device's own speed, not the connection's.
             copied += bytes;
-            busyMs += tookMs;
+            transfer.brought += bytes;
+            transfer.broughtMs += tookMs;
         }
         if (transfer.state == Transfer.State.COPYING && copied > BlockLog.BLOCK)
         {
@@ -430,7 +443,8 @@ final class CopyRun extends Thread implements FileCopier.Gate
         while (asked == Transfers.Asked.NOTHING)
         {
             TransferRules.Pace pace = queue.pace(transfer);
-            transfer.slowed = pace == TransferRules.Pace.SLOW;
+            transfer.slowedForScan = world.scanning();
+            transfer.slowed = pace == TransferRules.Pace.SLOW && !transfer.slowedForScan;
             if (pace.held())
             {
                 asked = Transfers.Asked.STAND_ASIDE;

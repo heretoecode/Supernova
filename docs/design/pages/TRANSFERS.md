@@ -70,3 +70,15 @@ copy on a drive that isn't there now is cleared away once the drive is back.
 - **Finished copies (#280):** a finished row's buttons are **Play · Details · Remove from list** (Undo notice; the file
   stays). Under How copies run, **Clear finished copies after** ‹ 1 day · 7 days · 30 days · Never › (7 days), second
   line "The copied files stay". The list never holds more than 200 finished copies.
+
+## Changed in 0.162.1 (#314)
+
+- **A scan slows a copy that is under way** (a quarter of the time, 2 MB/s at most; "slowed for the scan") and never
+  stops it. A copy that hasn't begun waits until the scan is done ("after the scan"), as before.
+- **A finished copy is listed by itself, at once, also with the TV in standby:** only its own folder is read, not the
+  whole library, and it takes its match and its place from the network file.
+- **Kept on the network because the library hadn't the copy yet:** the finished row says "network copy kept, not in your
+  library yet". Once a scan has listed and matched it, and "Remove the network copy" is on, the network copy goes by
+  itself, looked at once more first.
+- **Older finished copies whose network copy is still there** (switch on): one row at the top of Finished, "13 network
+  copies are still there · 13 from SFTP 1", with **Remove them · Keep them**. Keep is remembered: never asked again.

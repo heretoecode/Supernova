@@ -376,6 +376,35 @@ public class TransfersTabTest
         assertTrue("its network copy goes next", salt.clearing());
     }
 
+    /** #314 (0.162.1): kept while the library hadn't the copy yet; now it has, one row offers to clear them away. */
+    @Test public void networkCopiesThatMayGoNowAreOfferedOnce() throws Exception
+    {
+        Transfer salt = TransferScenes.held(queue, "salt");
+        java.io.File here = folder.newFile("salt.mkv");
+        java.nio.file.Files.write(here.toPath(), new byte[1000]);
+        salt.file = here.getPath();
+        salt.size = 1000;
+        TransferScenes.onItsConnection(queue, salt);
+        queue.settings().removesSource(true);
+        show();
+        for (int wait = 0; wait < 500 && tab().rowOf("still.there") == null; wait++)
+        {
+            Thread.sleep(10);
+            settle(1080);
+        }
+        assertEquals("1 network copy is still there", words(tab().rowOf("still.there")).get(0));
+        tab().rowOf("still.there").requestFocus();
+        settle(1080);
+        List<String> row = words(tab().rowOf("still.there"));
+        assertEquals(Arrays.asList("Remove it", "Keep it"), row.subList(row.size() - 2, row.size()));
+        PreviewPagesTest.capture(page, "transfers-10-still-there");
+        press("still.there", KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_CENTER);
+        settle(1080);
+        assertNull("answered", tab().rowOf("still.there"));
+        assertTrue("and not asked again", queue.stillOnTheNetwork().isEmpty());
+        assertEquals("nothing is removed", Transfer.State.FINISHED, salt.state);
+    }
+
     /** #280. */
     @Test public void aFinishedCopyCanBeTakenOffTheList()
     {

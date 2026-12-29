@@ -125,6 +125,10 @@ public final class TransferWordsTest
         copy.sourceLeft = true;
         assertEquals("Yesterday · 23:41 · 14.8 GB from Seedbox · network copy couldn't be removed",
                      TransferWords.second(copy, now(1)));
+        copy.sourceLeft = false;
+        copy.sourceWaits = true;
+        assertEquals("Yesterday · 23:41 · 14.8 GB from Seedbox · network copy kept, not in your library yet",
+                     TransferWords.second(copy, now(1)));
         assertNull("back to In library on its own row", TransferWords.filePill(copy));
     }
 

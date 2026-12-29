@@ -6,7 +6,7 @@
       "name": "MediaLib",
       "repository": "https://github.com/heretoecode/aos-MediaLib",
       "branch": "library/medialib",
-      "commit": "6b3fcaf1f1e200c2fb92088c535d7a593949a3c5",
+      "commit": "1fb0b28d3863695c22bdc0d12bdc09f628c949ee",
       "nova": "https://github.com/nova-video-player/aos-MediaLib",
       "started_from": "5d982a254ac953e49d3c542ab9d948677850b64e"
     },
