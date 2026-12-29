@@ -353,10 +353,17 @@ final class DiagnosticFindings
             String job = repeatable(event);
             if (job == null)
                 continue;
+            // #335: two places scanned one after the other is no repeat; each start says why it began.
+            if (job.equals("Scan"))
+                job += " of " + scanned(record);
             long at = record.optLong("utc_ms");
             Long before = lastStart.put(job, at);
             if (before != null && at - before < REPEAT_MS)
-                repeats.merge(job, 1, Integer::sum);
+            {
+                String trigger = record.optString("trigger");
+                String why = trigger.isEmpty() ? "" : " (" + trigger.replace('_', ' ') + ")";
+                repeats.merge(job + why, 1, Integer::sum);
+            }
         }
         for (JSONObject overlap : named(window, "job_overlap"))
             repeats.merge(overlap.optString("job") + " (running twice at once)", 1, Integer::sum);
@@ -366,6 +373,14 @@ final class DiagnosticFindings
             text.append("  FINDING: ").append(repeat.getKey()).append(" ran again straight after itself ")
                 .append(repeat.getValue()).append(repeat.getValue() == 1 ? " time\n" : " times\n");
         return text.append('\n').toString();
+    }
+
+    /** Which place a scan reads, as the report may name it. */
+    private static String scanned(JSONObject record)
+    {
+        String place = record.optString("place");
+        String source = place.isEmpty() ? record.optString("source_id") : place;
+        return source.isEmpty() ? record.optString("domain", "an unnamed place").replace('_', ' ') : source;
     }
 
     /** The jobs watched for repeats, by the event each one writes when it runs. */

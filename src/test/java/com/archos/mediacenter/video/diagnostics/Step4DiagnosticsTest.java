@@ -96,6 +96,20 @@ public class Step4DiagnosticsTest
         assertTrue(jobs, jobs.contains("Backup (running twice at once)"));
     }
 
+    /** #335 (0.162.1): two places one after the other is no repeat, and a repeat says why it began. */
+    @Test
+    public void aScanIsARepeatOnlyOfItsOwnPlace() throws Exception
+    {
+        List<JSONObject> window = new ArrayList<>();
+        window.add(record("scan_started", 1_000, "domain", "local_import", "trigger", "startup"));
+        window.add(record("scan_started", 1_200, "place", "SFTP 1", "trigger", "schedule"));
+        window.add(record("scan_started", 1_400, "place", "SMB 1", "trigger", "schedule"));
+        assertTrue(DiagnosticFindings.jobs(window).contains("No job ran twice at once"));
+        window.add(record("scan_started", 2_300, "domain", "local_import", "trigger", "drive_mounted"));
+        String jobs = DiagnosticFindings.jobs(window);
+        assertTrue(jobs, jobs.contains("Scan of local import (drive mounted) ran again straight after itself 1 time"));
+    }
+
     @Test
     public void item6IdleScannerAndBindsFoldIntoOneLineAMinute()
     {

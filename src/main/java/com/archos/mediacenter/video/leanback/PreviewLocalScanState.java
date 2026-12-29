@@ -68,7 +68,7 @@ final class PreviewLocalScanState
              elapsed = Math.max(0, intent.getLongExtra("elapsed_ms", 0));
         boolean known = intent.getBooleanExtra("counts_known", false);
         String trigger = intent.getStringExtra("trigger");
-        if (!Arrays.asList("startup", "resume", "content_change", "android_scan").contains(trigger))
+        if (!com.archos.mediaprovider.video.PreviewLocalImportTrace.TRIGGERS.contains(trigger))
             trigger = "native_import";
         boolean terminal = Arrays.asList("complete", "partial", "failed", "cancelled").contains(phase);
         // R167: the import walks every local file but counts only those it had to read again ("checked 0" for a
