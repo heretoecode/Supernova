@@ -23,7 +23,7 @@ details (the owner's connection is "SFTP 1" in every test, render and note); pus
 - **Don't stop for questions:** judgement calls in `docs/0.162/JUDGEMENT_CALLS.md`, with the reason.
 - Version **0.162.1**, version code one above 0.161.2's (1621). The What's New entry and version go in **before**
   conformance (signing refuses if anything but `docs/` changes after).
-- **Diagnostics:** read (report of 29 Dec 01:30): issues #333–#337 below. **NOVA:** see the starting prompt.
+- **Diagnostics:** read (report of 29 Dec 01:30): issues #333–#338 below. **NOVA:** see the starting prompt.
 
 ## Order
 
@@ -35,7 +35,7 @@ details (the owner's connection is "SFTP 1" in every test, render and note); pus
 - **#333** Home: the library read again and again (33 reads for 14 visits), main-thread reads while Home opens ·
   **#334** Settings: 26.5 % slow frames, a library query on the main thread.
 - **#312** diagnostics judge the player at 60 Hz after the TV switches to 24 Hz · **#336** say why artwork failed,
-  group Android's repeated closing records. · **#337** focus lost on Files after an action, and the report names where each slip happened.
+  group Android's repeated closing records. · **#337** focus lost on Files after an action, and the report names where each slip happened. · **#338** the six diagnostics improvements (why, where and how sure: the cause of each slow press, why the library was read, which text is cut, a timeline of what the owner did, slow frames moving vs still, small samples flagged).
 
 ### 2. Everywhere (shared pieces: change once)
 - **#321** the open tab wears the top bar's grey box on every tab row, no underline (mock-up `tab-grey-box/02`; the

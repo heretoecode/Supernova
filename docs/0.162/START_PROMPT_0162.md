@@ -5,7 +5,7 @@ Supernova coding: 0.162.1, the walkthrough refinement build. You have my go-ahea
 
 1. Read CLAUDE.md first, then PROJECT_STATUS.md, then docs/0.162/BRIEF_0162.md. The brief is the job.
 2. Work on the working branch claude/supernova-github-access-yfhe89 (git pull before every push).
-3. Diagnostics: already read (29 Dec 01:30 report; issues #333–#337). NOVA: check (owner, 29 Dec: a daily outside check has reported nothing new over Christmas, so expect nothing; record the commit reached).
+3. Diagnostics: already read (29 Dec 01:30 report; issues #333–#338). NOVA: check (owner, 29 Dec: a daily outside check has reported nothing new over Christmas, so expect nothing; record the commit reached).
 4. One step, no stops: code every item in the brief's order, conformance, fix what fails, sign 0.162.1, release notes,
    What's New, main and the README forward, the walkthrough list, final report.
 5. My usage will run out partway: when the limit stops you, book a send_later for just after the reset naming the
