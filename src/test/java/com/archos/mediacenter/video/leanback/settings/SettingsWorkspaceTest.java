@@ -15,6 +15,7 @@ import android.widget.*;
 import androidx.appcompat.widget.SwitchCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.*;
+import com.archos.mediaprovider.video.VideoStore;
 import com.archos.environment.ArchosUtils;
 import com.archos.mediacenter.utils.trakt.Trakt;
 import com.archos.mediacenter.video.CustomApplication;
@@ -118,6 +119,86 @@ public class SettingsWorkspaceTest {
     private void key(int code) {
         root.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, code));
         layout();
+    }
+
+    /** #334: a tab's rows were made anew at every visit, and the page laid out anew at every press. */
+    @Test
+    public void aTabKeepsItsRowsAndAPressMovesOnlyTheFocus() {
+        workspace.open(1, null);
+        layout();
+        View first = workspace.verticalOrder().get(0);
+        workspace.open(3, null);
+        layout();
+        workspace.open(1, null);
+        layout();
+        java.util.List<View> rows = workspace.verticalOrder();
+        assertSame(first, rows.get(0));
+        rows.get(0).requestFocus();
+        layout();
+        rows.get(1).requestFocus();
+        assertTrue(rows.get(1).isFocused());
+        assertFalse(rows.get(0).isLayoutRequested());
+        assertFalse(rows.get(1).isLayoutRequested());
+    }
+
+    /** #334: the library is never asked by the screen's own thread. */
+    @Test
+    public void settingsAsksNothingOfTheLibraryItself() {
+        LibraryAsked.onMain.clear();
+        Robolectric.buildContentProvider(LibraryAsked.class).create(VideoStore.AUTHORITY);
+        for (int tab : SettingsLayout.TABS) {
+            workspace.open(tab, null);
+            layout();
+        }
+        assertEquals(java.util.List.of(), LibraryAsked.onMain);
+    }
+
+    /** Stands in for the library and writes down what the screen's own thread asks. */
+    public static class LibraryAsked extends android.content.ContentProvider {
+        static final java.util.List<String> onMain = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+        private void asked(String what) {
+            if (Looper.myLooper() == Looper.getMainLooper())
+                onMain.add(what);
+        }
+
+        @Override
+        public boolean onCreate() {
+            return true;
+        }
+
+        @Override
+        public android.database.Cursor query(android.net.Uri uri, String[] columns, String where, String[] values,
+                                             String order) {
+            asked(uri.toString());
+            return null;
+        }
+
+        @Override
+        public Bundle call(String method, String about, Bundle more) {
+            asked(method);
+            return null;
+        }
+
+        @Override
+        public String getType(android.net.Uri uri) {
+            return null;
+        }
+
+        @Override
+        public android.net.Uri insert(android.net.Uri uri, android.content.ContentValues values) {
+            return null;
+        }
+
+        @Override
+        public int delete(android.net.Uri uri, String where, String[] values) {
+            return 0;
+        }
+
+        @Override
+        public int update(android.net.Uri uri, android.content.ContentValues values, String where, String[] more) {
+            return 0;
+        }
     }
 
     /** Settings holds these two switches as well: a look in there wrote them down as off (R424). */

@@ -11,8 +11,8 @@ something visible moved. On waking: carry on from the first row that says "not s
 | #313 a scheduled scan of an SFTP connection | — | — | not proven (no picture; tested in the libraries themselves, `NoPageOpenTest`, whose three tests failed before the fix with the crash of the report) |
 | #335 a scan starts again straight after itself | `Step4DiagnosticsTest.aScanIsARepeatOnlyOfItsOwnPlace` | — | not proven (no picture; and in the library itself, `OneImportWaitsTest`, `NetworkScannerServiceVideoTest`) |
 | #314 copies: pauses, matches, metadata handoff, figures, the server copy removed later | `TransfersTest.aScanSlowsWhatIsUnderWayAndNeverStopsIt`, `TransfersTest.theReportHasEachCopysOwnFigures`, `TransfersTest.aNetworkCopyKeptForTheLibraryGoesOnceTheLibraryHasTheCopy`, `TransfersTabTest.networkCopiesThatMayGoNowAreOfferedOnce` | `transfers-10-still-there` | not proven (tested, and in the library itself, `OneFileListedTest`, `ScanMetadataHandoffTest`; a night of copies with the TV off needs the Shield) |
-| #333 Home: one reading of the library per change; nothing read on the main thread | — | — | not started |
-| #334 Settings: nothing read on the main thread | — | — | not started |
+| #333 Home: one reading of the library per change; nothing read on the main thread | `LibraryReadOncePerChangeTest`, `HomeIsMadeReadyTest.homeFindsItAllInMemory` | — | not proven (no picture; tested, and in the library itself, `LibraryCountTest`; the next report counts the reads) |
+| #334 Settings: nothing read on the main thread | `SettingsWorkspaceTest.aTabKeepsItsRowsAndAPressMovesOnlyTheFocus`, `SettingsWorkspaceTest.settingsAsksNothingOfTheLibraryItself` | — | not proven (nothing visible changes; the next report has the slow frames) |
 | #312 the player judged at the screen's own rate | — | — | not started |
 | #336 why artwork failed; closing records grouped | — | — | not started |
 | #337 focus after an action on Files; the report names each slip | — | — | not started |

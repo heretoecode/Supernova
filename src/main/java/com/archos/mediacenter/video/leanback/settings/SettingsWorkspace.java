@@ -29,6 +29,9 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
     private final SharedPreferences prefs;
     private final FrameLayout stage;
     private final Map<String, Row> bindings = new LinkedHashMap<>();
+    /** #334: every row made so far, by its entry: a tab opened again, or made ready, puts its own rows back. */
+    private final Map<String, Row> made = new HashMap<>();
+    private static final long BETWEEN_ROWS_MS = 50;
     private final Map<Integer, String> sections = new HashMap<>();
     private final Map<String, String> anchors = new HashMap<>();
     private final List<TextView> railButtons = new ArrayList<>();
@@ -131,6 +134,7 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
         if (requested == 6 || requested < 0 || requested > 7)
             requested = 0;
         open(requested, requestedSection);
+        postDelayed(this::makeNextRow, 10 * BETWEEN_ROWS_MS);
         if (saved != null && saved.getBoolean("on_a_row"))
             post(this::enter);
     }
@@ -234,9 +238,52 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
     }
 
     private void clearPage() {
-        bindings.clear();
+        letGoOfRows();
         railButtons.clear();
         stage.removeAllViews();
+    }
+
+    /** The shown rows leave the page they were on, so that they can be put on the next one. */
+    private void letGoOfRows() {
+        bindings.clear();
+        if (body == null)
+            return;
+        boolean wasRebuilding = rebuilding;
+        rebuilding = true;
+        body.removeAllViews();
+        rebuilding = wasRebuilding;
+    }
+
+    private Row row(SettingsRegistry.Entry entry, Preference preference) {
+        Row row = made.get(entry.id);
+        if (row == null || row.preference != preference) {
+            row = new Row(entry, preference);
+            made.put(entry.id, row);
+        }
+        return row;
+    }
+
+    /**
+     * #334: the other tabs' rows are made one at a time while Settings is open. A whole tab's at once, as the remote
+     * moved along the tabs, held the screen still for up to a second.
+     */
+    private void makeNextRow() {
+        if (disposed)
+            return;
+        for (int tab : SettingsLayout.TABS) {
+            for (String name : registry.sections(tab)) {
+                for (SettingsRegistry.Entry entry : registry.in(tab, name)) {
+                    if (made.containsKey(entry.id) || JUSTWATCH.equals(entry.key))
+                        continue;
+                    Preference preference = entry.resolve(fragment.getPreferenceScreen());
+                    if (!SettingsRegistry.visible(preference, entry.integration()))
+                        continue;
+                    row(entry, preference).refresh();
+                    postDelayed(this::makeNextRow, BETWEEN_ROWS_MS);
+                    return;
+                }
+            }
+        }
     }
 
     private void remember() {
@@ -374,7 +421,7 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
         subtitlesPage = null;
         addNamePage = null;
         sections.put(category, name);
-        bindings.clear();
+        letGoOfRows();
         // Clearing the page while one of its rows holds focus lets Android give focus to the first tab, which would
         // switch tabs and drop this page (Add a name came back as the tab's rows); that pass-over is ignored.
         boolean wasRebuilding = rebuilding;
@@ -487,6 +534,7 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
         // External restores can update SharedPreferences while the native model stays alive.
         // Setters reconcile model/dependency state, but never replay change/action listeners.
         PreferenceScreen screen = fragment.getPreferenceScreen();
+        Map<SharedPreferences, Map<String, ?>> stored = new HashMap<>();
         for (SettingsRegistry.Entry entry : registry.entries) {
             Preference p = entry.resolve(screen);
             if (p == null || !p.isPersistent() || p.getKey() == null || p.getPreferenceDataStore() != null)
@@ -494,7 +542,7 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             SharedPreferences store = p.getSharedPreferences();
             if (store == null || !store.contains(p.getKey()))
                 continue;
-            Object value = store.getAll().get(p.getKey());
+            Object value = stored.computeIfAbsent(store, SharedPreferences::getAll).get(p.getKey());
             if (p instanceof TwoStatePreference && value instanceof Boolean)
                 ((TwoStatePreference)p).setChecked((Boolean)value);
             else if (p instanceof ListPreference && value instanceof String)
@@ -571,7 +619,6 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             View focused = body.findFocus();
             int focusedIndex = new ArrayList<>(bindings.values()).indexOf(focused);
             String anchor = focused == null ? anchors.get(category + ":" + section) : String.valueOf(focused.getTag());
-            Map<String, Row> previous = new LinkedHashMap<>(bindings);
             bindings.clear();
             rebuilding = true;
             body.removeAllViews();
@@ -590,9 +637,7 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
                 } else {
                     SettingsRegistry.Entry e = (SettingsRegistry.Entry) item;
                     Preference p = e.resolve(fragment.getPreferenceScreen());
-                    Row row = previous.get(e.id);
-                    if (row == null || row.preference != p)
-                        row = new Row(e, p);
+                    Row row = row(e, p);
                     bindings.put(e.id, row);
                     body.addView(row, new LayoutParams(-1, -2));
                 }
@@ -850,10 +895,11 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
         final Preference preference;
         final TextView title, description, value;
         /** `15`: what a running backup or restore is doing, and its bar, before Stop / Restart now. */
-        final TextView state;
-        final android.widget.ProgressBar bar;
-        final LinearLayout segments;
-        final SwitchCompat toggle;
+        private TextView state;
+        private android.widget.ProgressBar bar;
+        /** Only on a row that has choices, or a switch. */
+        private LinearLayout segments;
+        private SwitchCompat toggle;
         final android.widget.ImageView icon;
         final android.graphics.drawable.Drawable separator;
 
@@ -900,19 +946,8 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             addView(words, new LayoutParams(0, -2, 1));
             LinearLayout line = new LinearLayout(getContext());
             line.setGravity(Gravity.CENTER_VERTICAL);
-            state = text("", 10);
-            state.setTag("settings.state");
-            state.setSingleLine(true);
-            state.setVisibility(GONE);
-            line.addView(state, new LayoutParams(-2, -2));
-            bar = new android.widget.ProgressBar(getContext(), null, android.R.attr.progressBarStyleHorizontal);
-            bar.setTag("settings.progress");
-            bar.setMax(100);
-            bar.setIndeterminate(false);
-            bar.setVisibility(GONE);
-            LayoutParams barSize = new LayoutParams(dp(100), dp(4));
-            barSize.leftMargin = dp(10);
-            line.addView(bar, barSize);
+            if (BackupFolder.NOW.equals(entry.key) || BackupFolder.RESTORE.equals(entry.key))
+                addProgress(line);
             value = text("", 12);
             value.setTag("settings.value");
             value.setTextColor(0xFFDFE5F1);
@@ -922,25 +957,10 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             value.setSingleLine(true);
             value.setEllipsize(TextUtils.TruncateAt.END);
             line.addView(value, new LayoutParams(-2, -2));
-            segments = new LinearLayout(getContext());
-            segments.setTag("settings.segments");
-            segments.setGravity(Gravity.CENTER_VERTICAL);
-            segments.setPadding(dp(2), dp(2), dp(2), dp(2));
-            LayoutParams segmentsSize = new LayoutParams(-2, -2);
-            segmentsSize.leftMargin = dp(12);
-            line.addView(segments, segmentsSize);
-            toggle = new SwitchCompat(getContext());
-            toggle.setTag("settings.switch");
-            toggle.setShowText(false);
-            toggle.setTextOn("");
-            toggle.setTextOff("");
-            toggle.setFocusable(false);
-            toggle.setClickable(false);
-            toggle.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
-            LayoutParams toggleSize = new LayoutParams(-2, dp(30));
-            toggleSize.leftMargin = dp(12);
-            line.addView(toggle, toggleSize);
-            PreviewSettings.styleSwitch(toggle);
+            if (preference instanceof ListPreference)
+                addSegments(line);
+            if (preference instanceof TwoStatePreference)
+                addToggle(line);
             addView(line, new LayoutParams(-2, -2));
             description = text("", 10);
             description.setTextColor(SupernovaStyle.TEXT_SECONDARY);
@@ -1008,6 +1028,47 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             });
         }
 
+        private void addProgress(LinearLayout line) {
+            state = text("", 10);
+            state.setTag("settings.state");
+            state.setSingleLine(true);
+            state.setVisibility(GONE);
+            line.addView(state, new LayoutParams(-2, -2));
+            bar = new android.widget.ProgressBar(getContext(), null, android.R.attr.progressBarStyleHorizontal);
+            bar.setTag("settings.progress");
+            bar.setMax(100);
+            bar.setIndeterminate(false);
+            bar.setVisibility(GONE);
+            LayoutParams barSize = new LayoutParams(dp(100), dp(4));
+            barSize.leftMargin = dp(10);
+            line.addView(bar, barSize);
+        }
+
+        private void addSegments(LinearLayout line) {
+            segments = new LinearLayout(getContext());
+            segments.setTag("settings.segments");
+            segments.setGravity(Gravity.CENTER_VERTICAL);
+            segments.setPadding(dp(2), dp(2), dp(2), dp(2));
+            LayoutParams segmentsSize = new LayoutParams(-2, -2);
+            segmentsSize.leftMargin = dp(12);
+            line.addView(segments, segmentsSize);
+        }
+
+        private void addToggle(LinearLayout line) {
+            toggle = new SwitchCompat(getContext());
+            toggle.setTag("settings.switch");
+            toggle.setShowText(false);
+            toggle.setTextOn("");
+            toggle.setTextOff("");
+            toggle.setFocusable(false);
+            toggle.setClickable(false);
+            toggle.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+            LayoutParams toggleSize = new LayoutParams(-2, dp(30));
+            toggleSize.leftMargin = dp(12);
+            line.addView(toggle, toggleSize);
+            PreviewSettings.styleSwitch(toggle);
+        }
+
         /** Left/Right on an inline choice: picks the neighbouring value straight away (and saves it). */
         void step(int direction) {
             if (!(preference instanceof ListPreference) || !preference.isEnabled())
@@ -1026,23 +1087,43 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             schedule();
         }
 
+        /** Words that stay as they are are not set again: each time the whole page would be laid out anew (#334). */
+        private void say(TextView where, CharSequence words) {
+            if (!TextUtils.equals(where.getText(), words))
+                where.setText(words);
+        }
+
+        private void showProgress(int percent, boolean said) {
+            boolean focused = hasFocus();
+            state.setVisibility(said ? VISIBLE : GONE);
+            state.setTextColor(focused ? 0xFF3A3F48 : SupernovaStyle.TEXT_SECONDARY);
+            bar.setVisibility(percent >= 0 ? VISIBLE : GONE);
+            bar.setProgress(Math.max(0, percent));
+            bar.setProgressTintList(android.content.res.ColorStateList.valueOf(
+                focused ? SupernovaStyle.FOCUS_TEXT : SupernovaStyle.TEXT));
+            bar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                focused ? 0xFFC9CDD4 : 0x40FFFFFF));
+        }
+
         void refresh() {
             if (preference instanceof ListPreference)
                 useSheetNames((ListPreference)preference, entry.key);
             String[] copy = SettingsLayout.copy(entry.key);
-            title.setText(copy != null ? copy[0] : preference.getTitle());
+            say(title, copy != null ? copy[0] : preference.getTitle());
             CharSequence summary = copy != null ? copy[1] : preference.getSummary();
             String help = summary == null ? "" : summary.toString();
             if (!preference.isEnabled())
                 help += (help.isEmpty() ? "" : "\n") + SettingsLayout.unavailable(entry.key);
             boolean twoState = preference instanceof TwoStatePreference;
             boolean choices = preference instanceof ListPreference && inline((ListPreference)preference);
-            toggle.setVisibility(twoState ? VISIBLE : GONE);
-            segments.setVisibility(choices ? VISIBLE : GONE);
+            if (segments != null)
+                segments.setVisibility(choices ? VISIBLE : GONE);
             value.setVisibility(twoState || choices ? GONE : VISIBLE);
-            toggle.setEnabled(preference.isEnabled());
             String spoken;
             if (twoState) {
+                toggle.setEnabled(preference.isEnabled());
+                toggle.setAlpha(preference.isEnabled() ? 1f : .4f);
+                PreviewSettings.focusSwitch(toggle, hasFocus());
                 toggle.setChecked(((TwoStatePreference)preference).isChecked());
                 spoken = toggle.isChecked() ? "On" : "Off";
             } else if (choices) {
@@ -1055,35 +1136,35 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
                     help = "";
             } else if (preference instanceof ListPreference) {
                 CharSequence selected = ((ListPreference)preference).getEntry();
-                value.setText(selected == null ? SettingsLayout.notChosen(entry.key) : selected);
+                say(value, selected == null ? SettingsLayout.notChosen(entry.key) : selected);
                 spoken = value.getText().toString();
                 if (selected != null && help.contentEquals(selected))
                     help = "";
             } else if (preference instanceof MultiSelectListPreference) {
-                value.setText(((MultiSelectListPreference)preference).getValues().size() + " selected");
+                say(value, ((MultiSelectListPreference)preference).getValues().size() + " selected");
                 spoken = value.getText().toString();
             } else if (com.archos.mediaprovider.video.ScanRules.SKIP_FOLDERS.equals(entry.key)) {
                 // `scanning-rules/tv/01`: the ticked names before ›, e.g. "Sample, Making of ›".
                 String names = SkipFoldersPanel.summary(prefs);
-                value.setText(names + "   ›");
+                say(value, names + "   ›");
                 spoken = names;
             } else if (HomeScreen.ROWS.equals(entry.key)) {
                 // `home-screen-rows-v1/tv/01`: how many of Home's rows are there, before ›.
                 spoken = HomeScreenRowsPanel.count(getContext());
-                value.setText(spoken + "   ›");
+                say(value, spoken + "   ›");
             } else if (InlineOpenSubtitles.KEY.equals(entry.key)) {
                 // `05c`: the account name, or "Not signed in", before ›.
                 String account = InlineOpenSubtitles.account(getContext());
                 spoken = account.isEmpty() ? "Not signed in" : account;
-                value.setText(spoken + "   ›");
+                say(value, spoken + "   ›");
             } else if (BackupFolder.RESTORE.equals(entry.key)) {
                 // SETTINGS.md: Restore › "3 backups", counted in the backups folder.
                 spoken = backups < 0 ? "" : BackupFolder.count(backups);
-                value.setText(backups < 0 ? "›" : spoken + "   ›");
+                say(value, backups < 0 ? "›" : spoken + "   ›");
                 countBackups();
             } else {
                 String verb = SettingsLayout.verb(entry.key);
-                value.setText(verb != null ? verb : "›");
+                say(value, verb != null ? verb : "›");
                 spoken = verb != null ? verb : "";
             }
             String rowStatus = BackupFolder.NOW.equals(entry.key) ? prefs.getString(BackupFolder.STATUS, "")
@@ -1097,17 +1178,16 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
                           : BackupFolder.RESTORE.equals(entry.key) ? prefs.getInt(BackupFolder.RESTORE_PROGRESS, -1)
                                                                    : -1;
             long restored = BackupFolder.RESTORE.equals(entry.key) ? prefs.getLong(BackupFolder.RESTORED_AT, 0) : 0;
-            state.setVisibility(running >= 0 || restored > 0 ? VISIBLE : GONE);
-            bar.setVisibility(running >= 0 ? VISIBLE : GONE);
+            if (state != null)
+                showProgress(running, running >= 0 || restored > 0);
             if (running >= 0) {
-                state.setText(rowStatus.isEmpty() ? "Working…" : rowStatus);
-                bar.setProgress(running);
-                value.setText("Stop");
+                say(state, rowStatus.isEmpty() ? "Working…" : rowStatus);
+                say(value, "Stop");
                 spoken = rowStatus + " · Stop";
                 rowStatus = "";
             } else if (restored > 0) {
-                state.setText("Done · restart to finish");
-                value.setText("Restart now");
+                say(state, "Done · restart to finish");
+                say(value, "Restart now");
                 spoken = "Done · restart to finish · Restart now";
                 rowStatus = InThisBackupPanel.heading(restored, System.currentTimeMillis()) + " restored";
             }
@@ -1119,22 +1199,15 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
                 if (!status.isEmpty())
                     help = status;
             }
-            description.setText(help);
+            say(description, help);
             description.setVisibility(help.isEmpty() ? GONE : VISIBLE);
             boolean focused = hasFocus();
             title.setTextColor(focused ? SupernovaStyle.FOCUS_TEXT : 0xFFFFFFFF);
             description.setTextColor(focused ? 0xFF3A3F48 : SupernovaStyle.TEXT_SECONDARY);
             value.setTextColor(focused ? SupernovaStyle.FOCUS_TEXT : 0xFFDFE5F1);
-            state.setTextColor(focused ? 0xFF3A3F48 : SupernovaStyle.TEXT_SECONDARY);
-            bar.setProgressTintList(android.content.res.ColorStateList.valueOf(
-                focused ? SupernovaStyle.FOCUS_TEXT : SupernovaStyle.TEXT));
-            bar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(
-                focused ? 0xFFC9CDD4 : 0x40FFFFFF));
             icon.setColorFilter(focused ? SupernovaStyle.FOCUS_TEXT : 0xFFE1E9EF,
                                 android.graphics.PorterDuff.Mode.SRC_IN);
             setAlpha(1f);
-            toggle.setAlpha(preference.isEnabled() ? 1f : .4f);
-            PreviewSettings.focusSwitch(toggle, focused);
             setContentDescription(title.getText() + ". " + help + ". " + spoken);
         }
 
@@ -1188,7 +1261,7 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
                 segments.addView(shown, new LayoutParams(-2, -2));
                 segments.addView(arrow("›", "settings.stepper.right"), new LayoutParams(-2, -2));
             }
-            shown.setText(chosen < 0 ? SettingsLayout.notChosen(entry.key) : entries[chosen].toString());
+            say(shown, chosen < 0 ? SettingsLayout.notChosen(entry.key) : entries[chosen].toString());
             int ink = focused ? SupernovaStyle.FOCUS_TEXT : SupernovaStyle.TEXT;
             shown.setTextColor(ink);
             // R142: "Choose" opens a menu, so it reads "Choose ›", not "‹ Choose ›" (Left still steps back).
@@ -1284,6 +1357,7 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
         if (disposed)
             return;
         disposed = true;
+        made.clear();
         prefs.unregisterOnSharedPreferenceChangeListener(preferenceObserver);
         if (observed != null)
             observed.unregisterAdapterDataObserver(observer);

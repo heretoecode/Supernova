@@ -44,7 +44,8 @@ final class SettingsRegistry {
         }
 
         String actualKey(Context context) {
-            return key.replace("{country}", StreamingRepository.country(context));
+            // Every row asks: the country is looked up only for the rows that are kept by country.
+            return key.contains("{country}") ? key.replace("{country}", StreamingRepository.country(context)) : key;
         }
 
         Preference resolve(PreferenceGroup root) {
