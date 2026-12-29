@@ -16,6 +16,7 @@ package com.archos.filecorelibrary.webdav;
 
 import okhttp3.HttpUrl;
 
+import com.archos.environment.ArchosUtils;
 import com.archos.filecorelibrary.NetworkHost;
 
 import android.content.Context;
@@ -85,9 +86,13 @@ public class WebdavUtils {
         return sInstance;
     }
 
-    /** may return null but no Context required */
+    /**
+     * Null only before the app itself has started. #313 (0.162.1): a scan the clock starts, with no page open, comes
+     * before the app's own set-up of this class; it is then made here.
+     */
     public static WebdavUtils peekInstance() {
-        return sInstance;
+        Context app = sInstance == null ? ArchosUtils.getGlobalContext() : null;
+        return app == null ? sInstance : getInstance(app);
     }
 
     public static Context getContext() {

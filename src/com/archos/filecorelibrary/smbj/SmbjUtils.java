@@ -14,6 +14,7 @@
 
 package com.archos.filecorelibrary.smbj;
 
+import com.archos.environment.ArchosUtils;
 import com.archos.filecorelibrary.NetworkHost;
 
 import static com.archos.filecorelibrary.FileUtils.getShareName;
@@ -81,9 +82,13 @@ public class SmbjUtils {
         return sInstance;
     }
 
-    /** may return null but no Context required */
+    /**
+     * Null only before the app itself has started. #313 (0.162.1): a scan the clock starts, with no page open, comes
+     * before the app's own set-up of this class; it is then made here.
+     */
     public static SmbjUtils peekInstance() {
-        return sInstance;
+        Context app = sInstance == null ? ArchosUtils.getGlobalContext() : null;
+        return app == null ? sInstance : getInstance(app);
     }
 
     @FunctionalInterface
@@ -418,13 +423,10 @@ public class SmbjUtils {
         return EnumWithValue.EnumUtils.isSet(fileEntry.getFileAttributes(), FileAttributes.FILE_ATTRIBUTE_DIRECTORY);
     }
 
+    /** The newer way unless it was switched off; asked before anything is set up, it needs only the app itself. */
     public static boolean isSMBjEnabled() {
-        if (mContext == null) {
-            log.error("isSMBjEnabled: mContext is null! Returning false");
-            return false;
-        }
-        if (log.isTraceEnabled()) log.trace("isSMBjEnabled={}", PreferenceManager.getDefaultSharedPreferences(mContext).getBoolean("pref_smbj", true));
-        return PreferenceManager.getDefaultSharedPreferences(mContext).getBoolean("pref_smbj", true);
+        Context context = mContext == null ? ArchosUtils.getGlobalContext() : mContext;
+        return context == null || PreferenceManager.getDefaultSharedPreferences(context).getBoolean("pref_smbj", true);
     }
 
     /**

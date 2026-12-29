@@ -14,6 +14,7 @@
 
 package com.archos.filecorelibrary.sshj;
 
+import com.archos.environment.ArchosUtils;
 import com.archos.filecorelibrary.NetworkHost;
 
 import static com.archos.filecorelibrary.FileUtils.caughtException;
@@ -69,9 +70,13 @@ public class SshjUtils {
         return sInstance;
     }
 
-    /** may return null but no Context required */
+    /**
+     * Null only before the app itself has started. #313 (0.162.1): a scan the clock starts, with no page open, comes
+     * before the app's own set-up of this class; it is then made here.
+     */
     public static SshjUtils peekInstance() {
-        return sInstance;
+        Context app = sInstance == null ? ArchosUtils.getGlobalContext() : null;
+        return app == null ? sInstance : getInstance(app);
     }
 
     private SshjUtils(Context context) {
@@ -310,9 +315,10 @@ public class SshjUtils {
         return (folder + "/").startsWith(steps.isEmpty() ? "/" : "/" + String.join("/", steps) + "/");
     }
 
+    /** The newer way unless it was switched off; asked before anything is set up, it needs only the app itself. */
     public static boolean isSSHjEnabled() {
-        if (log.isTraceEnabled()) log.trace("isSSHjEnabled={}", PreferenceManager.getDefaultSharedPreferences(mContext).getBoolean("pref_sshj", true));
-        return PreferenceManager.getDefaultSharedPreferences(mContext).getBoolean("pref_sshj", true);
+        Context context = mContext == null ? ArchosUtils.getGlobalContext() : mContext;
+        return context == null || PreferenceManager.getDefaultSharedPreferences(context).getBoolean("pref_sshj", true);
     }
 
 }
