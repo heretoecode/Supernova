@@ -15,10 +15,21 @@ details (the owner's connection is "SFTP 1" in every test, render and note); pus
 
 - **One step, no stops.** Code every item, one area at a time, pushing as each is done; then conformance on the
   finished source, fix what fails, sign 0.162.1 (standing approval), paperwork, final report.
-- **Hands-free across the usage limit (owner, 29 Dec):** the owner's weekly usage is nearly spent and resets on
-  Wednesday; the run is meant to use up what is left, stop at the limit and carry on after the reset. When the limit
-  stops you, book a `send_later` for just after the reset time the limit message gives, naming this brief and the next
-  item. Never wrap up early because of usage.
+- **Hands-free across the usage limit (owner, 29 Dec).** The owner's weekly usage is nearly spent and resets on
+  Wednesday. The run is meant to use up what is left; when the allowance runs out, the session simply stops
+  mid-work (it cannot act once the limit is hit, so it cannot book anything at that moment). So:
+  1. **First thing, before any coding:** book one `send_later` for the reset time the starting prompt gives (just
+     after it), with the message "Usage has reset: git pull, re-read docs/0.162/BRIEF_0162.md and
+     docs/0.162/DONE_CHECKLIST.md, and carry on from the first item not done."
+  2. **Keep the checklist current as you go** (push after each item, mark it in `DONE_CHECKLIST.md`), so the wake-up
+     knows exactly where to resume; a half-done item is pushed with a note of what is left.
+  3. **On the wake-up:** git pull, re-read this brief and the checklist, check any GitHub run that was going, and carry
+     on. Don't start over and don't redo finished items.
+  4. If the wake-up arrives while you are still working (the limit never hit), it waits for the turn to end; just
+     carry on.
+  5. If a limit message ever shows while you can still act, book another `send_later` for just after the reset time
+     it gives.
+  Never wrap up early because of usage: running out is expected, not the end of the run.
 - **Never idle while a run goes; wake when it ends** (background watcher; `send_later` only as a fallback).
 - **Don't stop for questions:** judgement calls in `docs/0.162/JUDGEMENT_CALLS.md`, with the reason.
 - Version **0.162.1**, version code one above 0.161.2's (1621). The What's New entry and version go in **before**
