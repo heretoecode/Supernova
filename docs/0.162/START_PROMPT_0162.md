@@ -1,0 +1,15 @@
+# Starting prompt for 0.162.1 (owner pastes this into a new coding session)
+
+```
+Supernova coding: 0.162.1, the walkthrough refinement build. You have my go-ahead to code.
+
+1. Read CLAUDE.md first, then PROJECT_STATUS.md, then docs/0.162/BRIEF_0162.md. The brief is the job.
+2. Work on the working branch claude/supernova-github-access-yfhe89 (git pull before every push).
+3. Diagnostics: already read (29 Dec 01:30 report; issues #333–#336). NOVA: <check / no check this time>.
+4. One step, no stops: code every item in the brief's order, conformance, fix what fails, sign 0.162.1, release notes,
+   What's New, main and the README forward, the walkthrough list, final report.
+5. My usage will run out partway: when the limit stops you, book a send_later for just after the reset naming the
+   brief and the next item, and carry on from there. Don't wrap up early.
+6. Don't stop for questions: judgement calls in docs/0.162/JUDGEMENT_CALLS.md. Every item gets a line in
+   docs/0.162/DONE_CHECKLIST.md with its test; anything you can't prove is "not proven" and the run carries on.
+```
