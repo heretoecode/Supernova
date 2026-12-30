@@ -39,16 +39,16 @@
    {
     "state": "Customise Home",
     "picture": "0158-home-05-customise-home",
-    "sha256": "95e09eb1e42d8f92ea41f4d9e3316f64daa6efd57f167d93766f97e37e6e98d3",
-    "approved": "25 Dec 2026",
-    "why": "0.161.2, #279: headings beside their own rows"
+    "sha256": "6d2a40a3dd744ad2281f999738fbc94d21c5b1437f0b8428614134812cfc154d",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: a focused row's second line in full ink (#322)"
    },
    {
     "state": "Customise Home: moving a row",
     "picture": "0158-home-05b-customise-home-moving",
-    "sha256": "cdb3abca106e807cc1c8eef8c1575eac735cef0b684757eb54c4a22cb78992f3",
-    "approved": "25 Dec 2026",
-    "why": "0.161.2, #279: headings beside their own rows"
+    "sha256": "8e73a44c71021816e40a1b9f80ceedc903135d1efe794895927c513169ff2a2b",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: a focused row's second line in full ink (#322)"
    },
    {
     "state": "Add a row",
@@ -129,9 +129,9 @@
       "why": "\"Last 5 years\" counts back from this year"
      }
     ],
-    "sha256": "5c36984426c4868013809cb65a1c1dead8b09521db1ae5bc3a203bbbd68675b0",
-    "approved": "25 Dec 2026",
-    "why": "0.161.2, #279: headings beside their own rows"
+    "sha256": "0b2245b1ab9eb7d029c14f680195c70251760fac9d6b99837b2224d10c2392f3",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: a focused row's second line in full ink (#322)"
    },
    {
     "state": "Sort",
@@ -213,9 +213,9 @@
    {
     "state": "Delete: several versions",
     "picture": "0158c-delete-03-versions",
-    "sha256": "2addead7c8d750f61b2c08e0ea16f95c2eeb3896a53e324c4650cac144225daf",
-    "approved": "25 Dec 2026",
-    "why": "0.161.2, #279: headings beside their own rows"
+    "sha256": "e558fd753b5065564bb2c590ef2f6c1581f33f98303b8838d418083e11d375b7",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: several copies of a title told apart, the same way everywhere"
    },
    {
     "state": "Delete: a show's episodes",
@@ -241,288 +241,309 @@
    {
     "state": "Customise page: Delete this page",
     "picture": "r255-delete-this-page",
-    "sha256": "eb8712eaaf0759ce7839ba84ff0f695b83e6fdb5cd97a89d850acb21daf69bd5",
-    "approved": "25 Dec 2026",
-    "why": "0.161.2, #279: headings beside their own rows"
+    "sha256": "10546695101630f70770646805bc6b2879af6aa1ca9bfb229af80737b3390098",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: a focused row's second line in full ink (#322)"
    }
   ],
   "DETAILS": [
    {
     "state": "A film's hero",
     "picture": "r183-details-hero",
-    "sha256": "8dfd0735df90dbad633571d16aa1b32e34430fdcc3b99b24e17c16c28817bd0a",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "94ded4527bc6b72bcbb1c1dea885ede47a59c85a2fdecf9d2bb6530616a2d29e",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: the open tab in a grey box (#321), Details' sections and copies (#331)"
    },
    {
     "state": "The Details tab",
     "picture": "0140-details-fixed-1920-1.0",
-    "sha256": "6ef51426d52c0f5fb020d0023192d456e085c9707177c66f67bceb126ed7900f",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "c62d1cc3717a3e61a6af6324ea7ad15a756f2639459ab1ca7964e6104aada1e8",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: the open tab in a grey box (#321), Details' sections and copies (#331)"
    },
    {
     "state": "Extras",
     "picture": "0140-extras-tab-1920-1.0",
-    "sha256": "4c8faecb5ae5714514f810b2deca0c0ad8a76e5fc2243c59451e39a9b99bbc7e",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "d57bc0f832ed044d2cfe7e08b0bc63af3adca6fec889c1d721c8d167eb422d60",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: the open tab in a grey box (#321), Details' sections and copies (#331)"
    },
    {
     "state": "A film's extras",
     "picture": "dt3-movie-extras",
-    "sha256": "fdaf730464ef39402773e587ffee9815022b0e936c90378b02fdf5d59a1a24a9",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "ec97c615d3606c69310f7009cc0afdd19fe8ac51ddf3b870207174b607c22289",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: the open tab in a grey box (#321), Details' sections and copies (#331)"
    },
    {
     "state": "More Like This",
     "picture": "dt3-movie-more-like-this",
-    "sha256": "912b2da11659017a464ced25f3747f1c55e64ae5a85a4e5e8855b0faf9f108cc",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "07ad34fa2d3b965ccee79555989e8add1bd268c3ef5054ad01fc5986ec7dd244",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: the open tab in a grey box (#321), Details' sections and copies (#331)"
    },
    {
     "state": "A season's episodes",
     "picture": "dt3-season-episodes",
-    "sha256": "fd3e9458a916b34fcdf3dbfe9e83b53f9031bd746df36348d315b3e334d5f74c",
-    "approved": "24 Dec 2026",
-    "why": "R401: the facts line as approved: white, and seasons and episodes in small letters"
+    "sha256": "6037333d09c3a01fde25d49335085ad1693756c2b640c94817d6115f44e137b1",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: the open tab in a grey box (#321), Details' sections and copies (#331)"
    },
    {
     "state": "A show's episodes",
     "picture": "dt3-show-episodes",
-    "sha256": "e8419e21e23459e4702648a112dfd2401a4aa5b97d355c82d70df34cc618d467",
-    "approved": "24 Dec 2026",
-    "why": "R401: the facts line as approved: white, and seasons and episodes in small letters"
+    "sha256": "ee24a1faac7d5e53ef17450b710ed0a594b88f0e1f96448f6352b3e224e783ae",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: the open tab in a grey box (#321), Details' sections and copies (#331)"
    },
    {
     "state": "The Details tab's columns",
     "picture": "0138-details-five-sections",
-    "sha256": "192392bce275a9276af77d9fe603077330f43323e6aa5f79f6c4629773a840ba",
-    "approved": "23 Dec 2026",
-    "why": "0.161, #105 users and tags: the user icon left of Home"
+    "sha256": "e9b2d545fd3a9d08fe5f4a8693d7f58e5cbaada713b3a6c98d03d7798e096256",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: the open tab in a grey box (#321), Details' sections and copies (#331)"
    },
    {
     "state": "The More menu",
     "picture": "01572-details-01-more-menu",
-    "sha256": "86434ffa2435270937844a09106c4b9238e842ac15005174c48b4bc501629dff",
-    "approved": "25 Dec 2026",
-    "why": "0.161.2, #278 and #279: Tags on one line, headings beside their own rows"
+    "sha256": "8e518aacab3dbe3a40016c0fd93b1885858e3a3d46a482cd02df4b34a7e90f2a",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: the open tab in a grey box (#321), Details' sections and copies (#331)"
    },
    {
     "state": "The full description",
     "picture": "01572-details-02-full-description",
-    "sha256": "5677d794bd7dccb9279e048262fffc1aa5c6267db8764cebff445a074ada1dbb",
-    "approved": "24 Dec 2026",
-    "why": "R373: Resume says how much is left"
+    "sha256": "5663dbd4696c2de033063ffb02a4d46b89c089fa148df5cd07e4df9a417b3203",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: the open tab in a grey box (#321), Details' sections and copies (#331)"
    },
    {
     "state": "TMDb's page",
     "picture": "01572-details-03-tmdb-page",
-    "sha256": "be22c3fc2dbca37f7c386aacc5a2630caca30e68d6c08768582728acfa3a94e1",
-    "approved": "24 Dec 2026",
-    "why": "R373: Resume says how much is left"
+    "sha256": "9443d272a9458e67240d8fc587423c244ff0728ce5f75029aeae0e61db3a7c33",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: the open tab in a grey box (#321), Details' sections and copies (#331)"
    },
    {
     "state": "Artwork",
     "picture": "01572-details-04-artwork-panel",
-    "sha256": "971d2448e5ff3b9db0a335b7c601f25e4f53d5dbd2ce50e40025ce893bbca51f",
-    "approved": "24 Dec 2026",
-    "why": "R373: Resume says how much is left"
+    "sha256": "76d8b6260ff23554b155ac271a31f66a2891babee6078ff35f8fc5cc029c0db7",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: the open tab in a grey box (#321), Details' sections and copies (#331)"
    },
    {
     "state": "Subtitles",
     "picture": "01572-details-05-subtitles-panel",
-    "sha256": "14fc076c45068390ba75b8a2184335ab0c7cff9440fc0bd6dce9eac8357a3a71",
-    "approved": "25 Dec 2026",
-    "why": "0.161.2, #279: headings beside their own rows"
+    "sha256": "c6850af52c03e09eafcc56196a530a80d8abeec6bd4146e34e80e082af75de07",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: the open tab in a grey box (#321), Details' sections and copies (#331)"
    },
    {
     "state": "An episode, spoilers hidden",
     "picture": "hide-spoilers-episode-page",
-    "sha256": "44392e3169d8e3dbed5e89306eeea6dd3e1c4dae5e548922036b783748dab99f",
-    "approved": "24 Dec 2026",
-    "why": "R387: an episode's page has its show's episodes"
+    "sha256": "f84a680a0c76caa73c57e5ee3ba116329eb7b7a7613b6cccad35d05ba9f5f516",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: the open tab in a grey box (#321), Details' sections and copies (#331)"
    },
    {
     "state": "An episode",
     "picture": "hide-spoilers-off-episode-page",
-    "sha256": "e309b9776991e0179aa8a7fefbce4197c14c83b49916f9a6c5e7f1f4788156e6",
-    "approved": "24 Dec 2026",
-    "why": "R387: an episode's page has its show's episodes"
+    "sha256": "8c7330defe4748ec5c61ba9a890e50efa40908d0bb03a0bb9668f3f67b621cd8",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: the open tab in a grey box (#321), Details' sections and copies (#331)"
    },
    {
     "state": "Fix match: a film",
     "picture": "r104-fix-match-movie",
-    "sha256": "0e8399def87e69017d05ce72eb1561dfc84c9d6476146ef9d33bde7310b7cdc2",
-    "approved": "23 Dec 2026",
-    "why": "0.161, #106 Media Transfers: the Transfers tab in Files"
+    "sha256": "12396cf5e087d5a1e8f80bfa1d95dc33c2c3a89a2fe49def2c49e65d1487b010",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: the open tab in a grey box (#321), Details' sections and copies (#331)"
    },
    {
     "state": "Fix match: one episode",
     "picture": "r105-fix-match-one-episode",
-    "sha256": "bf08671dd1801f9419ab8dcc88f8bb9a8db160adbc5a395ac6e8b7d6fd1f3097",
-    "approved": "23 Dec 2026",
-    "why": "0.161, #106 Media Transfers: the Transfers tab in Files"
+    "sha256": "23924563a2a8dd2c6aadcb6dccc6f9e966aae408f72f236a2e70cf64dbe4cb87",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: the open tab in a grey box (#321), Details' sections and copies (#331)"
    },
    {
     "state": "Fix match: a whole show",
     "picture": "r108-fix-match-whole-show",
-    "sha256": "4065586c6b43495e91ce771666ee76e5dc24967f455a1d72aff17ae69a26d4fe",
-    "approved": "23 Dec 2026",
-    "why": "0.161, #106 Media Transfers: the Transfers tab in Files"
+    "sha256": "8f1070f9d2ea21cd39f8796c431cb90aebdd94588d9f7bd65775e7fb2e4dc036",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: the open tab in a grey box (#321), Details' sections and copies (#331)"
+   },
+   {
+    "state": "More on a show with an episode part watched",
+    "picture": "details-more-restart-episode",
+    "sha256": "5dd255ea6f7143babe477310059ec171361ed6403752fc39297f5206e03d15e7",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Restart beside Resume, and copies of a season or show"
+   },
+   {
+    "state": "Play with two copies",
+    "picture": "j2-play-which-copy",
+    "sha256": "4d7d3df1710acb5afa7f7f5a2f461b75c3e4db0fcdbf6050968c433457408664",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: the list says where each copy is, how good and how large"
    }
   ],
   "SEARCH": [
    {
     "state": "Before typing, with a history",
     "picture": "0158c-search-01-landing-history",
-    "sha256": "e82be71a879b6f2574445439800443f07fc2bbbdbaf7dea48674cb569767fc08",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "213dc940b044e2404e5f92a422c728549888c995b7457c38765839b670b61997",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Search shows whole rows, with one card gap and nearer headings (#309)"
    },
    {
     "state": "Before typing, without a history",
     "picture": "0158c-search-03-landing-no-history",
-    "sha256": "c6c112e3ae274dc37bd696d0e88c8ff4fda2f7fa9a2f4a4f9946423d30d037cd",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "c2c08eb6ad5725e787004841b7d1bab8c9aaa3183f2437ea0b1b875e6fe94213",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Search shows whole rows, with one card gap and nearer headings (#309)"
    },
    {
     "state": "Recent searches focused",
     "picture": "0158c-search-02-right-to-recent",
-    "sha256": "5dbddb1d405a363e043c5fef01294e8aeb224b38189ce9b92351e2df36835447",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "1ac8a30d5227c14c7830064db37299327e5bc1f1b02c1edc2db7f1bfec45f0ce",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Search shows whole rows, with one card gap and nearer headings (#309)"
    },
    {
     "state": "Clear history focused",
     "picture": "0158-search-02-clear-history-focused",
-    "sha256": "e58f10e41571be981544417995089336a940694371a88e8dbd078b27d20a6913",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "735eee796d2d46f5a86626f54d584e1e12457bc473511753b1a9746c4c2c10eb",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Search shows whole rows, with one card gap and nearer headings (#309)"
    },
    {
     "state": "History cleared, with Undo",
     "picture": "0158-search-03-cleared-with-undo",
-    "sha256": "642b3889ebc7259adc9b7d0790f4d8194726b094bae5ad0ec35181bd6d5cd048",
-    "approved": "24 Dec 2026",
-    "why": "R376: every Undo notice in its one form, waiting for you"
+    "sha256": "ecf610dee1fbd87df4ddae4014ff07b04a2c5587ae3b29be552f4a7e4db47570",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Search shows whole rows, with one card gap and nearer headings (#309)"
    },
    {
     "state": "A genre focused",
     "picture": "0158c-search-04-genre-focused",
-    "sha256": "40a697e846ae9bc37f20823b363a9c54e47e27e13cdd18756309cdb30eb6c08c",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "3e045e99397d385852a39884211f13d157400a8f0eaa7604b8566fe9e3da7f7d",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Search shows whole rows, with one card gap and nearer headings (#309)"
    },
    {
     "state": "Results",
     "picture": "0158c-search-05-results-badges",
-    "sha256": "c10509f7591eb3faea1ea008003b9d516f1e78596255f381f31ec3e25a0ae319",
-    "approved": "24 Dec 2026",
-    "why": "R342, R406: the remote goes to the results and stays there"
+    "sha256": "b63389b837f7eb4a871ba1d7f859d3064805b6591e772e21557573530d102fd2",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Search shows whole rows, with one card gap and nearer headings (#309)"
    },
    {
     "state": "Looking on streaming services",
     "picture": "0158c-search-06-streaming-loading",
-    "sha256": "87afae08bc17f7fdc9a72b84d2419f4d283d6e9c17c5dfaf25b2839d1c65e79f",
-    "approved": "24 Dec 2026",
-    "why": "R342, R406: the remote goes to the results and stays there"
+    "sha256": "8c4f83d636745e8390956497828ebdb0cfeec3d994d594360b6a9832217deb8e",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Search shows whole rows, with one card gap and nearer headings (#309)"
    },
    {
     "state": "A result's long-press menu",
     "picture": "0158c-search-07-long-press-menu",
-    "sha256": "a903ec377282aa5712d9ab44e618d42b37fef6b1b45cdd360000239b2e6f0330",
-    "approved": "25 Dec 2026",
-    "why": "0.161.2, #278 and #279: Tags on one line, headings beside their own rows"
+    "sha256": "f49d06dce59456fd9a8f2690ea931eec2fc5b4c56dc167b01a61778df0e05210",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Search shows whole rows, with one card gap and nearer headings (#309)"
    },
    {
     "state": "Nothing found",
     "picture": "0158c-search-08-nothing-found",
-    "sha256": "e85f0e698138cdb054917f265d09ebd9f5e0ab14e18ea13aafe99d07745f6f6b",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "3af2aa0152e2f1db89f4f88d30d40cdc63c4d3d1630e7e9072394fbfa889ccc8",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Search shows whole rows, with one card gap and nearer headings (#309)"
    },
    {
     "state": "Listening",
     "picture": "0158c-search-09-voice-listening",
-    "sha256": "80ef71c2debc8b03a1321bd4db6b72e08c712555b55a31b42b120d270997925b",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "df452edf49bb1ab4fc16a72c21d49d4c4f95322adcae11a3f52a96b8ba4fef78",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Search shows whole rows, with one card gap and nearer headings (#309)"
+   },
+   {
+    "state": "One match, with more to stream",
+    "picture": "search-one-match",
+    "sha256": "5c24ae6fe4bc842c16dfcf82e27236fb1c113390516ecdfa3103af49b54e85da",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: whole rows only"
    }
   ],
   "FILES": [
    {
     "state": "This Device: the tab",
     "picture": "01572-files-01-this-device-tab",
-    "sha256": "4f75f708b95d5c172e9957f5acfcc5670a2d87bd8a98069d0f56c88390cac92b",
-    "approved": "23 Dec 2026",
-    "why": "0.161, #106 Media Transfers: the Transfers tab in Files"
+    "sha256": "9a711b1eb2935c7ec82b5cdcbb3508e6e74677663859a2fcbbb5cf0a39aa7389",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
    },
    {
     "state": "This Device: a drive",
     "picture": "01572-files-02-this-device-rows",
-    "sha256": "d35a3a9cf54c1a9742fc568a8c3022c0aeb5a06b0d8f96df7042c9673609bd45",
-    "approved": "23 Dec 2026",
-    "why": "0.161, #106 Media Transfers: the Transfers tab in Files"
+    "sha256": "d2b80dc6d77e0b5beb735eed44f59e7410699bb1b8f538bb6de993aaf7c733ff",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
    },
    {
     "state": "A drive as a list",
     "picture": "01572-files-04-drive-list",
-    "sha256": "fc3342771252c0e1f3efa0f3c4cde30fcdb3e73016ce32c34357adcebfb703c0",
-    "approved": "23 Dec 2026",
-    "why": "0.161, #106 Media Transfers: the Transfers tab in Files"
+    "sha256": "b58a9718c3b02c448ac88ad57d71bbf5a6f9886f840f6df7220b5ef355df2723",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
    },
    {
     "state": "A folder as a list",
     "picture": "01572-files-05-folder-list",
-    "sha256": "de7b6386872e34c5807547d0facf049f7be2a26ad6e4eba5e4c6d46659803f1e",
-    "approved": "23 Dec 2026",
-    "why": "0.161, #106 Media Transfers: the Transfers tab in Files"
+    "sha256": "a5dc788ab2d1dc99afd4b7da1501079c4c554a8ed0de5f100852654e3104c1c8",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
    },
    {
     "state": "A file's menu",
     "picture": "01572-files-06-file-menu",
-    "sha256": "75f196cfae662aee742ce9040761d163b1da14c31f4139cf20a032ec060f8234",
-    "approved": "25 Dec 2026",
-    "why": "0.161.2, #278 and #279: Tags on one line, headings beside their own rows"
+    "sha256": "78d65ba252b7a13af184da9a224bd8abb13179dfbde6c7893a09d42a2b2d0302",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
    },
    {
     "state": "A folder's menu",
     "picture": "01572-files-08-folder-menu",
-    "sha256": "0f1da8a910e8689549226bb8f74130d51c98939cbf6d83d2bd00a006be59d5b2",
-    "approved": "23 Dec 2026",
-    "why": "0.161, #106 Media Transfers: the Transfers tab in Files"
+    "sha256": "59d5fc3dec616fb1a621df07de85b8ed8b28421cd3785a8d38f2d468d2e15022",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
    },
    {
     "state": "An empty folder",
     "picture": "01572-files-09-empty-folder",
-    "sha256": "850ee6338ec6bc477562d93c98afd4f4d807a0e1c81dcb4b0a0df9e24a58c4d9",
-    "approved": "23 Dec 2026",
-    "why": "0.161, #106 Media Transfers: the Transfers tab in Files"
+    "sha256": "dde6f46ac9419d1fe25b4bac653febf1fa4249e5df94accae55aa94aa257a2a3",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
    },
    {
     "state": "A drive as a grid",
     "picture": "01572-files-10-drive-grid",
-    "sha256": "dddc56d6280a4f09098867a1047101acab2906103e3153c01451b0d594b6491a",
-    "approved": "23 Dec 2026",
-    "why": "0.161, #106 Media Transfers: the Transfers tab in Files"
+    "sha256": "d782100bad67f6f06850adfb2672c88edd066aebeefd1351c5b5006acff202f1",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
    },
    {
     "state": "A folder as a grid",
     "picture": "01572-files-11-folder-grid",
-    "sha256": "b3110c28ff90e4f76cead6677ed1de6ac9223297462f09d62032429391492f4f",
-    "approved": "23 Dec 2026",
-    "why": "0.161, #106 Media Transfers: the Transfers tab in Files"
+    "sha256": "6c788e01f4fabc7d5ef481a45813ec0bcf142430da678ab9a215e0ed5768080b",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
    },
    {
     "state": "Sort",
     "picture": "01572-files-12-sort-menu",
-    "sha256": "c29f7dab7a1c818ad7f964c0a8323e373139633fd5b4ca4dbe77086b30e1d8c4",
-    "approved": "23 Dec 2026",
-    "why": "0.161, #106 Media Transfers: the Transfers tab in Files"
+    "sha256": "4875249fd2711af59e5b3be4b9c69abdfd6ea51dcc039232c0bfa23071669902",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
    },
    {
     "state": "A backup among the files",
@@ -538,9 +559,9 @@
       "why": "the backup's date, and what follows it"
      }
     ],
-    "sha256": "698127289db13ecea6a2850e0d786e7b03eee886a49362483e14b0901a6a042b",
-    "approved": "23 Dec 2026",
-    "why": "0.161, #106 Media Transfers: the Transfers tab in Files"
+    "sha256": "63ba60efc98b4d02b7ff92c6d8850e7d4158c7d32cdb0c3133e55c34dce54420",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
    },
    {
     "state": "A folder row's buttons",
@@ -556,121 +577,121 @@
       "why": "the backup's date, and what follows it"
      }
     ],
-    "sha256": "58c27077c3bc3c97acb6a70438b8b46694fb54526c45c85440c2866a3265ac52",
-    "approved": "23 Dec 2026",
-    "why": "0.161, #106 Media Transfers: the Transfers tab in Files"
+    "sha256": "49ec95fa53affebc4401f6c023ee16662a7b4f634fb933ef5876031d5e1f6354",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
    },
    {
     "state": "A drive row's buttons",
     "picture": "r156-drive-row-buttons",
-    "sha256": "877bd07727e29787d9e563a16f5d8c8863bff37757c6f1e5131790e969432850",
-    "approved": "23 Dec 2026",
-    "why": "0.161, #106 Media Transfers: the Transfers tab in Files"
+    "sha256": "504679d01bddd5f6bdf1f0b052eeb60e05ea4dfe30815e6b9238d13617a16f2f",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
    },
    {
     "state": "Top Folders",
     "picture": "p94-top-folders",
-    "sha256": "c9ba3311316ab116ab8601a87f6f32ff31b0938d2b2bd9634179a44b6bf252c6",
-    "approved": "23 Dec 2026",
-    "why": "0.161, #106 Media Transfers: the Transfers tab in Files"
+    "sha256": "80f374c91894056aae52c0f3951328e4286ac003392c184ef8ae93cce4228fcd",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
    },
    {
     "state": "A folder left out",
     "picture": "p94-folder-excluded",
-    "sha256": "3335f63abebd22788c55137754fe71a9d454c24a834d8776756c6dbf9324ea5c",
-    "approved": "23 Dec 2026",
-    "why": "0.161, #106 Media Transfers: the Transfers tab in Files"
+    "sha256": "79320338e82834864d9763cb17efe2c62dc0d9de18546c53d5b9b3a15d115371",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
    },
    {
     "state": "Connections: the tab",
     "picture": "01572-files-13-connections-tab",
-    "sha256": "0cce541c92c6769b8066af4ce33803c600e5e2c8b2d13c508e7fc6af0758b406",
-    "approved": "23 Dec 2026",
-    "why": "0.161, #106 Media Transfers: the Transfers tab in Files"
+    "sha256": "d7e575afc0f2ef398658400582ef387c755cc23f3c9b0a28667b1d55417f341b",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
    },
    {
     "state": "Connections: a connection",
     "picture": "01572-files-14-connections-rows",
-    "sha256": "867d9c53e6a38e77281b1be4aecb47ad1468b46e69e9e91f0f98a4966b845ec3",
-    "approved": "23 Dec 2026",
-    "why": "0.161, #106 Media Transfers: the Transfers tab in Files"
+    "sha256": "8a61fc0877de7fbdd273bd2f78878c88379dc3dcbfff0430f49b9217addef049",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
    },
    {
     "state": "Found on your network",
     "picture": "p114-found-on-your-network",
-    "sha256": "033324a7daa08e6fc4c1ac0a400723abda05b0e5e1f2f87c79b4b57a9232b271",
-    "approved": "23 Dec 2026",
-    "why": "0.161, #106 Media Transfers: the Transfers tab in Files"
+    "sha256": "1993e7ae650384e670d054b079b2ade95642b186569a6330e1c7e116552739dc",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
    },
    {
     "state": "New connection",
     "picture": "01572-files-14c-connection-form",
-    "sha256": "e47dd2f2e5dd10fef66958ba0ae936654028188664f59fe5b957761e6c74487d",
-    "approved": "23 Dec 2026",
-    "why": "0.161, #106 Media Transfers: the Transfers tab in Files"
+    "sha256": "96715af76271bdc15b49e23fb83ac531d5af44a4b3623f2e53628710a114ebbe",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
    },
    {
     "state": "New connection: Type",
     "picture": "01572-files-14c2-connection-type-menu",
-    "sha256": "2b2f3e4b7dac61775f050050f9b1d3d89c0e7506da124a7a55977acb0bd4e3c4",
-    "approved": "23 Dec 2026",
-    "why": "0.161, #106 Media Transfers: the Transfers tab in Files"
+    "sha256": "b005f8507e2d1e0b79fccd978006b837f19aebebea8bd8edac7f4d24f39349c4",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
    },
    {
     "state": "New connection: SFTP",
     "picture": "01572-files-14d-connection-form-sftp",
-    "sha256": "0c0da6477f7d5a7f1449cb2e403c3fce86212ba2cd895393d1036f56fb1faaea",
-    "approved": "23 Dec 2026",
-    "why": "0.161, #106 Media Transfers: the Transfers tab in Files"
+    "sha256": "8a9f9bbc273b430aabcd854355679505247c8c78bbb2ebf032d4adf79e9a5239",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
    },
    {
     "state": "New connection: typing",
     "picture": "01572-files-14e-connection-form-keyboard",
-    "sha256": "0b9feb0484f5b8a4ee61d0fd8563eb5a83ddbb2de2899846746acd283da4fa57",
-    "approved": "23 Dec 2026",
-    "why": "0.161, #106 Media Transfers: the Transfers tab in Files"
+    "sha256": "2f25524bb1949b0df9b1b8f7d12132e5159a270d1b034038796694e55dbbc17e",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
    },
    {
     "state": "Edit a connection",
     "picture": "01572-files-14f-connection-edit",
-    "sha256": "37d1b1c2015d9d4383e8240198f2c30431e1c8c7f10e965810cb231cb8bb0e12",
-    "approved": "23 Dec 2026",
-    "why": "0.161, #106 Media Transfers: the Transfers tab in Files"
+    "sha256": "1c75f0efa546e16628b2b2d6afd1184f5a406b8e3cb0847b235c560b80c4555e",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
    },
    {
     "state": "A connection's own scan times",
     "picture": "scan-rules-04-connection-look-for-videos",
-    "sha256": "a034fbf20181ca8726f1fda6469971beaf59bda6356450c224c5f3241216cc0a",
-    "approved": "23 Dec 2026",
-    "why": "0.161, #106 Media Transfers: the Transfers tab in Files"
+    "sha256": "893f299ee7635f25e558a43f104f785312b35a1e5d7f55dec8b3f1053ab88257",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
    },
    {
     "state": "Library Care",
     "picture": "01572-files-16-library-care",
-    "sha256": "54fecd0458a9112b69b7fafd491ac6b9c80988c1139861bbd79a5053dd57ef9e",
-    "approved": "23 Dec 2026",
-    "why": "0.161, #106 Media Transfers: the Transfers tab in Files"
+    "sha256": "358f57084e7c6868a4a00e50cca05e873d93a61d0d08baf9aaea95e0a505201b",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
    },
    {
     "state": "Library Care: Check matches",
     "picture": "01572-files-16b-check-matches-focused",
-    "sha256": "7f6fbfd0493d943e1e6f945a7eba686722cbad3a91e1c7e3323a17e624236928",
-    "approved": "23 Dec 2026",
-    "why": "0.161, #106 Media Transfers: the Transfers tab in Files"
+    "sha256": "4fd7645b4b0a9114067780c0df6aeffc68278e08969caf541e3868ece70b00db",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
    },
    {
     "state": "Library Care: scan one source",
     "picture": "01572-files-16c-scan-one-source",
-    "sha256": "e2b2cf7e3007b650d3c61b3917dfa62cc9819c62ba17eb728cae96063c2cfa58",
-    "approved": "23 Dec 2026",
-    "why": "0.161, #105 users and tags: Library Care's Tags"
+    "sha256": "7f2dfb1a63135da7de01a17aca5b515b82b782f20ef6af83b3336ac8a9e0f051",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
    },
    {
     "state": "Library Care: Not matched",
     "picture": "01572-files-16d-not-matched-focused",
-    "sha256": "f206497f8724c47c06ba9120b1b6b688c7a6492bc19b5cd9a3050cf3fbfc27d7",
-    "approved": "23 Dec 2026",
-    "why": "0.161, #105 users and tags: Library Care's Tags"
+    "sha256": "49eb37d13e84fa8021650cdf3ce8cd4652b10ee42b43b12089fd87ff84f85408",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
    },
    {
     "state": "Your Library",
@@ -686,9 +707,9 @@
       "why": "\"Since\" and a date"
      }
     ],
-    "sha256": "c729b488027a551da9ada0f0dec6b81b55242b9aa47315c8ee9e07fc7ea54b19",
-    "approved": "23 Dec 2026",
-    "why": "0.161, #121 network statistics: How Your Connections Did"
+    "sha256": "592faa70b282b62f725eca54efea356175baf3c49ec1897726e348779ad91a16",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
    },
    {
     "state": "Your Library: further down",
@@ -704,53 +725,53 @@
       "why": "\"Since\" and a date"
      }
     ],
-    "sha256": "e14e29159be239ad790bc06b7ab415e0e6070333da0db91b81928c97133e6469",
-    "approved": "23 Dec 2026",
-    "why": "0.161, #121 network statistics: How Your Connections Did"
+    "sha256": "b661c6295083daa03889118f88db08b6ee7401187c25be514ca68a3b3831cfa9",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
    },
    {
     "state": "How Your Connections Did",
     "picture": "network-01-how-your-connections-did",
-    "sha256": "a4229b107ada111d2c8aa71425aa23253393bb91525eb143e14cd781c2ab34d3",
-    "approved": "23 Dec 2026",
-    "why": "#121 network statistics, beside its mock-up"
+    "sha256": "1bedc28f80fdbda5643fbae190c209e815e1c78cf352e68bd1ec95c954a51b67",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
    },
    {
     "state": "By Source, by your own names",
     "picture": "network-02-by-source",
-    "sha256": "d83cf66b7f065057d45417ea28ee43ec064e7a71079700dbbf781deb3f181539",
-    "approved": "23 Dec 2026",
-    "why": "#121 network statistics, beside its mock-up"
+    "sha256": "91fea99d85855b83ef51c414d689b4e546433febf3af949993b7a0907e1bf5ce",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
    },
    {
     "state": "Nothing measured yet",
     "picture": "network-03-nothing-measured",
-    "sha256": "3049b6c524fd515fdc4a0a9c40167f233035071fea38b6cf5f27965a54be0688",
-    "approved": "23 Dec 2026",
-    "why": "#121 network statistics, beside its mock-up"
+    "sha256": "7c985df6504be316d893617ee3328ae2190ab830259d295f67a8a9376bab334e",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
    },
    {
     "state": "How Your Connections Did, further down",
     "picture": "network-04-scrolled",
-    "sha256": "ce413547703a27a773e70ab38db72b6a31745e5bb080164f09505eb40843e571",
-    "approved": "23 Dec 2026",
-    "why": "#121 network statistics, beside its mock-up"
+    "sha256": "671eb654ce2bd56e4949b1a744f00ebb1aa25650373323f2dcbb101ade7b9d5c",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
    }
   ],
   "PLAYER": [
    {
     "state": "The controls",
     "picture": "p64-controls-rest",
-    "sha256": "66f68b37bfc1b397df0f2a661fba0c5469d014ff119ec7ee99920e507e13ab95",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "8013f44c2eb1cc9a244c5a6cda2c452ae67b25710d55ab899b2fb4ec5a9a83dd",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: the player's strip, panels and lists as the walkthrough asked"
    },
    {
     "state": "The Episodes strip",
     "picture": "p64-controls-episodes-open",
-    "sha256": "36c62d236b5676dea8811b804078a32d671eb57933d5d577635a883243c719b0",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "970774b60f63726858e9b8af2ec2e977832088fadb73745feed2c3e0552b004a",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: the player's strip, panels and lists as the walkthrough asked"
    },
    {
     "state": "Pause focused",
@@ -783,16 +804,16 @@
    {
     "state": "Download subtitles: the best matches",
     "picture": "p100-download-subtitles-shield-size",
-    "sha256": "735487e83a3c54aafb5c1e86b7ebb48a0608bd7a40cc9c51b017496681ce7214",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "f2d6eb5fbbf807225033e66a4dbc039a132199dd5f6f67363403ce8cb455223f",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: the player's strip, panels and lists as the walkthrough asked"
    },
    {
     "state": "A short track list",
     "picture": "p122-track-list-sized",
-    "sha256": "2c433ab1643fa140eabc5026a5010240cef2066d09463f1e4375afe1dd276fa5",
-    "approved": "25 Dec 2026",
-    "why": "0.161.2, #279: headings beside their own rows"
+    "sha256": "d311aa55a4419267a0d0bbd710dbe5122e405759d560ddaadbb113d4de81ac5f",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: the player's strip, panels and lists as the walkthrough asked"
    },
    {
     "state": "Preparing playback",
@@ -811,95 +832,102 @@
    {
     "state": "Playback Settings: Audio",
     "picture": "playback-audio-tab",
-    "sha256": "3d1c11133e40b4a74ba9a076223a807882a00f44e6f577161069ac803b137f83",
-    "approved": "25 Dec 2026",
-    "why": "0.161.2, #279: headings beside their own rows"
+    "sha256": "48f4c3b860ee4f95694d172f8f3f9f6fd6795d2445a9a162266fa801438b82c6",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: the player's strip, panels and lists as the walkthrough asked"
    },
    {
     "state": "Playback Settings: Subtitles",
     "picture": "playback-subtitles-tab",
-    "sha256": "fa7a14abed0b556af0a381bb237b30432d6b0355a255ad5c48859b4e3e9f7b72",
-    "approved": "25 Dec 2026",
-    "why": "0.161.2, #279: headings beside their own rows"
+    "sha256": "8e3fa13595ddbaf38a3dbc79cfdc4c4946fdf57fd17c205f1504cb84313154c4",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: the player's strip, panels and lists as the walkthrough asked"
    },
    {
     "state": "Playback Settings: Playback",
     "picture": "playback-playback-tab",
-    "sha256": "4e7a307db10eabaedc21be4cbb7dcbcaf97b98a4e63b10895bdec641f2d6c681",
-    "approved": "25 Dec 2026",
-    "why": "0.161.2, #279: headings beside their own rows"
+    "sha256": "be2562748411e35b5f2c6668ca406bf477ce02dd2682121def1c924341b354c0",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: the player's strip, panels and lists as the walkthrough asked"
    },
    {
     "state": "The subtitle track list",
     "picture": "playback-subtitle-track-list",
-    "sha256": "39fa196e02018a2a671b919975b0e36b5d5c5368f61b872a4a0ae63c4ef9b4f3",
-    "approved": "25 Dec 2026",
-    "why": "0.161.2, #279: headings beside their own rows"
+    "sha256": "27c06813185364cac4420a7f580a5dd1ffac9aaa1dbc3c388cf1f7e01a628b34",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: the player's strip, panels and lists as the walkthrough asked"
    },
    {
     "state": "Download subtitles",
     "picture": "playback-download-subtitles",
-    "sha256": "070933c2feca12b33d0b6e6a55618711635dbd22c40a50183eb2eca132dddd59",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "930e7abd03f1d2f785aeaf9e584693af041de3dd88dbf3a33fdecc3529573777",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: the player's strip, panels and lists as the walkthrough asked"
    },
    {
     "state": "Waiting: the ring in the centre",
     "picture": "r352-player-waiting",
-    "sha256": "fe65f715e3ef080e93b0b461e21bae356a794b004cd7982d8f9439d4c55a2a97",
-    "approved": "23 Dec 2026",
-    "why": "R352: the ring the sheet asks for, never shown before"
+    "sha256": "f0a0645d957c8ff5ef0a06297c2249a5afb61123f826c0223fd356264817cc28",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: the player's strip, panels and lists as the walkthrough asked"
+   },
+   {
+    "state": "Skip intro with the controls up",
+    "picture": "player-skip-with-controls",
+    "sha256": "d70163216f761062fcbebdb3fdae837a501f1a8e1c5b1649c181c1889d6e8617",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: the smaller Skip button"
    }
   ],
   "SETTINGS": [
    {
     "state": "Playback",
     "picture": "tab-0",
-    "sha256": "d0cea311c6050806d7d4bbe06e9b5a3a12a624c758031e237cd58db32462ca6c",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "3c19182ed76084f3285ab30e28458131a79361e087fb84760df3b378c7437318",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Settings with grey-box tabs (#321) and headings nearer their rows; settings this TV can't use hidden"
    },
    {
     "state": "Audio",
     "picture": "tab-1",
-    "sha256": "e8b3a008b659257b6eabb5e2185710037fb2a2753ae621f84fd45ef6f974f06e",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "4667de6ffd5c7d0fc2aa8a4b6b852bd6147fcb0451144babeb972a85a1fd2728",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Settings with grey-box tabs (#321) and headings nearer their rows; settings this TV can't use hidden"
    },
    {
     "state": "Subtitles",
     "picture": "tab-2",
-    "sha256": "38b87c61b365735b4b24ed85a49d8bf65ef032834d0bb563e449c49449cd26ea",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "6d849b58baca3728ccd9723594ab73ca6bc185687240a300d7ee177cca46efa3",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Settings with grey-box tabs (#321) and headings nearer their rows; settings this TV can't use hidden"
    },
    {
     "state": "Library",
     "picture": "tab-3",
-    "sha256": "69267feb178279c3e104454949bc3735f6c9c29ec7d235fda1ad1b21daebf712",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "55d5a6d56b5915756382c4bd57a03c3396313c515ee871703e8cabfc6aff7516",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Settings with grey-box tabs (#321) and headings nearer their rows; settings this TV can't use hidden"
    },
    {
     "state": "Services",
     "picture": "tab-4",
-    "sha256": "1d3d17b34be7e6b1b3f05b779e71ad768f586dc08cce648beb6294199470e2b7",
-    "approved": "24 Dec 2026",
-    "why": "R425: signed out of Trakt, its two switches start off; nothing is sent until they are turned on"
+    "sha256": "787c49d575281f6468494663f945534acaf025f1b487396f760e6acd93eacfa9",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Settings with grey-box tabs (#321) and headings nearer their rows; settings this TV can't use hidden"
    },
    {
     "state": "Services: Where to watch on",
     "picture": "r135-where-to-watch",
-    "sha256": "eaba0d7198ac45aff30c8fb9bcfeee0cf06f29b0d69fc3ddc0c3cfe1bc1c8745",
-    "approved": "24 Dec 2026",
-    "why": "R425: signed out of Trakt, its two switches start off; nothing is sent until they are turned on"
+    "sha256": "d8bef2ebdcb3e54c3c7ec28f2ca2d788790fca802a49d958ba08610a8151aeb5",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Settings with grey-box tabs (#321) and headings nearer their rows; settings this TV can't use hidden"
    },
    {
     "state": "System",
     "picture": "tab-5",
-    "sha256": "4cc48dafd8f35da57f2cfc82734e19ea31f90729133b7f9297ff74b8b48036ea",
-    "approved": "23 Dec 2026",
-    "why": "0.161, #107 the screensaver's row"
+    "sha256": "fe00028375cbec310fe497e2623fa6ad0f0b1244fe0ee2d49531508f3b8e7592",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Settings with grey-box tabs (#321) and headings nearer their rows; settings this TV can't use hidden"
    },
    {
     "state": "About",
@@ -951,23 +979,23 @@
       "why": "What's New, which is new every version"
      }
     ],
-    "sha256": "da805e70a9a049b2fbb95bd3e5f172401ed0fa8bcee409997acb1bbc3de494f7",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "e28ad8e48c5997e3ebc2e19585036e1e7cb94d6deb9e5997365cb1c5d10c22db",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Settings with grey-box tabs (#321) and headings nearer their rows; settings this TV can't use hidden"
    },
    {
     "state": "The tabs",
     "picture": "r127-settings-tabs",
-    "sha256": "e4a8df12bd0ce09dfdc074e9ab8d37b1d6be8ecaafe8084f827e0bf0e095ab52",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "89b6ee3537debdf558a759c4b120fa3df72995b77385c0777f81e517b214ac70",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Settings with grey-box tabs (#321) and headings nearer their rows; settings this TV can't use hidden"
    },
    {
     "state": "Trakt, signed in",
     "picture": "s5-trakt-signed-in",
-    "sha256": "db74ba3f3c5c4e86bc188638386299f5feea0dd92c092e325b19b6fb8f9b3298",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "01ce84b20fd26cfbb45e61f51a1353b9b6012a3b8c69de4393bc75a1b844b511",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Settings with grey-box tabs (#321) and headings nearer their rows; settings this TV can't use hidden"
    },
    {
     "state": "Clear viewing history",
@@ -1016,9 +1044,9 @@
    {
     "state": "Welcome",
     "picture": "onboarding-01-welcome",
-    "sha256": "7f5aaa983b47b644884a3ae455a91f7fe63ba3c96a9cdf450bd22c4ad2e5b5f2",
-    "approved": "23 Dec 2026",
-    "why": "#103 onboarding, beside its mock-up"
+    "sha256": "715e323d37922f95894352e451c1a7318fe782e318fd553e720c8170c3b381cb",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: focused rows in full ink (#322), and headings nearer their rows"
    },
    {
     "state": "Access to your files",
@@ -1030,30 +1058,30 @@
    {
     "state": "Add your videos",
     "picture": "onboarding-03-add-videos",
-    "sha256": "293710c5c1276d33bb884e3f661caf734f61710b38eaaa4130ef6858f417ec35",
-    "approved": "23 Dec 2026",
-    "why": "#103 onboarding, beside its mock-up"
+    "sha256": "18e9318f7e25ba30fd8830a7857973e8a5a4db3c1fb8410b66d9046b97c7de50",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: focused rows in full ink (#322), and headings nearer their rows"
    },
    {
     "state": "Add your videos: folders",
     "picture": "onboarding-03-folders",
-    "sha256": "6aa8f3350260ced17fabb6585de14ecdc4dc9844830c289725506d2e7797a426",
-    "approved": "25 Dec 2026",
-    "why": "0.161.2, #279: headings beside their own rows"
+    "sha256": "ae45b1b7bf09400f9ab145b6fb140b92a360244133e116f47a00785a1ddd8977",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: focused rows in full ink (#322), and headings nearer their rows"
    },
    {
     "state": "Languages",
     "picture": "onboarding-04-languages",
-    "sha256": "866dde8aff743e674f57477bb0b0fdb7d3363046d580d687724d27be159c8379",
-    "approved": "23 Dec 2026",
-    "why": "#103 onboarding, beside its mock-up"
+    "sha256": "bb4a13d7b933f8d3eed99e7bf8bc20e60b74f3aaeaf104940373c6c5f6fc2959",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: focused rows in full ink (#322), and headings nearer their rows"
    },
    {
     "state": "Finding your videos",
     "picture": "onboarding-05-finding",
-    "sha256": "de8db32ac8d55cd01c2c5dcf7b40d74b163ac7cc8cb38e9428721290027dd5fc",
-    "approved": "23 Dec 2026",
-    "why": "#103 onboarding, beside its mock-up"
+    "sha256": "c5f301ce16feaa047579cba0504cadbbb4ff57ddde51abfecfbd6e2c5e5a34c6",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: focused rows in full ink (#322), and headings nearer their rows"
    },
    {
     "state": "Choose a backup",
@@ -1137,39 +1165,39 @@
    {
     "state": "Add your videos without access",
     "picture": "onboarding-10-add-videos-no-access",
-    "sha256": "eddc066a803668f9e9730e3377126b28f54e056bcec42d24c7eba473e62b3775",
-    "approved": "23 Dec 2026",
-    "why": "#103 onboarding, beside its mock-up"
+    "sha256": "88535e57127777fab2a9f21e21b4d654970f048d6862fcdab316bd1bbc6dd3a6",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: focused rows in full ink (#322), and headings nearer their rows"
    },
    {
     "state": "Who's watching?",
     "picture": "onboarding-18-whos-watching",
-    "sha256": "d8e467cf1181bff240f448ee5225bfd337791bc8221fbcfb38cb6aad742a2279",
-    "approved": "23 Dec 2026",
-    "why": "#103 onboarding, beside its mock-up"
+    "sha256": "7e623818138a3dd74a7c1e2e74b9cc20c8f571730f1546e8e61f57e743acf5a6",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: focused rows in full ink (#322), and headings nearer their rows"
    },
    {
     "state": "Who's watching? with somebody added",
     "picture": "onboarding-18-with-alex",
-    "sha256": "9f09f145f02888623d05e0e63aa16b7a2aed778d1a80ba85ff672072aa37b116",
-    "approved": "23 Dec 2026",
-    "why": "#103 onboarding, beside its mock-up"
+    "sha256": "c1080b9aafa9ccd80e736ab373423eb8015e579906015cd37ac9716994972016",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: focused rows in full ink (#322), and headings nearer their rows"
    }
   ],
   "TRAKT_ROW": [
    {
     "state": "Customise Home: Add a Trakt list",
     "picture": "trakt-01-customise-home",
-    "sha256": "74185890a217e9f51f6b13611b3eb9322cf726de1c4314463fbf679d20c4c637",
-    "approved": "25 Dec 2026",
-    "why": "0.161.2, #279: headings beside their own rows"
+    "sha256": "ac8024604bfcb4380654aa177468003538970fae082d92e22621965835da2c00",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Trakt row with one card gap and the services' own names"
    },
    {
     "state": "Add a Trakt list",
     "picture": "trakt-02-add-a-trakt-list",
-    "sha256": "ab9bfc25349dc62a8dd521c6c6c1d2cdc3340d464d14c9a68eea2c28d10edd26",
-    "approved": "25 Dec 2026",
-    "why": "0.161.2, #274, #276 and #279: plain list icons, On your services as a row, headings beside their own rows"
+    "sha256": "cb4d761889febd9ae5106382575485adeab62c9fe6665e976974ae823ab16d9a",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Trakt row with one card gap and the services' own names"
    },
    {
     "state": "Typing",
@@ -1188,23 +1216,23 @@
    {
     "state": "A list chosen",
     "picture": "trakt-04-list-chosen",
-    "sha256": "769705b3a8c0d67e5d0a5bb982f247cd44ca8fb4fc6434cb2efaded00a41eb2b",
-    "approved": "25 Dec 2026",
-    "why": "0.161.2, #274, #276 and #279: plain list icons, On your services as a row, headings beside their own rows"
+    "sha256": "d867eca1aaf93ea7f72b08a1de478bb3bc19dad229640199d78cff65253e2c63",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Trakt row with one card gap and the services' own names"
    },
    {
     "state": "The row on Home",
     "picture": "trakt-05-home-row",
-    "sha256": "64f31e66867fe1ec7b613373e7c158b109c3319763c855ec4813a8b87a01749a",
-    "approved": "23 Dec 2026",
-    "why": "#104 Trakt list row, beside its mock-up"
+    "sha256": "cdf4a62adb67eab1957886bd3b024048a284106e5b49d0600cc5063c44e6b123",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Trakt row with one card gap and the services' own names"
    },
    {
     "state": "Edit the row",
     "picture": "trakt-06-edit-row",
-    "sha256": "fe7faab77f9fe187bfe6135c77ebb768eb2e9ba700c251bc22d31c23f8135cb9",
-    "approved": "25 Dec 2026",
-    "why": "0.161.2, #274, #276 and #279: plain list icons, On your services as a row, headings beside their own rows"
+    "sha256": "7568f6986254033b1fb3a7396141e60ba8534863e6f19a0eaf6bc8ca91972768",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Trakt row with one card gap and the services' own names"
    }
   ],
   "TRANSFERS": [
@@ -1222,7 +1250,7 @@
      {
       "box": [
        235,
-       1183,
+       1116,
        800,
        40
       ],
@@ -1231,7 +1259,7 @@
      {
       "box": [
        235,
-       1445,
+       1360,
        700,
        40
       ],
@@ -1240,53 +1268,53 @@
      {
       "box": [
        235,
-       1576,
+       1490,
        700,
        40
       ],
       "why": "when the copy finished"
      }
     ],
-    "sha256": "14e31bdde3d0dbdfe36322629b3dcffc3023639840726f7b645f909c98ba8824",
-    "approved": "25 Dec 2026",
-    "why": "0.161.2, #280: Clear finished copies after"
+    "sha256": "fa15f105faf91639c68a023a07f93221bbb1c509b08e12406de51e9899071455",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Transfers rows with More (#331), one button column and grey-box tabs (#321)"
    },
    {
     "state": "Needs your OK",
     "picture": "transfers-04-needs-your-ok",
-    "sha256": "3b0043eb80d852f5558622697e33e46f264f62b9c0549e4fa3c3b9b576e9ec70",
-    "approved": "23 Dec 2026",
-    "why": "#106 Media Transfers, beside its mock-up"
+    "sha256": "19b03c36f5f25f106ae19370cf690f15485d491bd00560ab50e0a416b2757605",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Transfers rows with More (#331), one button column and grey-box tabs (#321)"
    },
    {
     "state": "Boosted",
     "picture": "transfers-05-boosted",
-    "sha256": "81e1d87fd4838d94f163d4be2d23a0ae5af623d7c934fb59ef01dc349bc1f61b",
-    "approved": "23 Dec 2026",
-    "why": "#106 Media Transfers, beside its mock-up"
+    "sha256": "fe93d31af91ddfb0f31cab2aea9d9c0ce4cd92b7e856cc4f878bf8271af10661",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Transfers rows with More (#331), one button column and grey-box tabs (#321)"
    },
    {
     "state": "Play during a boost",
     "picture": "transfers-06-boost",
-    "sha256": "ede29356b829d9e9be575db70825feee3b421ccd705d4772fdad3b130651e1a4",
-    "approved": "23 Dec 2026",
-    "why": "#106 Media Transfers, beside its mock-up"
+    "sha256": "13bd50ea7e81b2acac1e02ce51f3fc56fa23e12e55837c164c68eaa24cc78ac5",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Transfers rows with More (#331), one button column and grey-box tabs (#321)"
    },
    {
     "state": "Details: Bring new episodes",
     "picture": "transfers-07-details-more",
-    "sha256": "30bf48e55e0caa721f71b25b379b45c7d2329e3284a9cfa0b447294e9d4a72e9",
-    "approved": "25 Dec 2026",
-    "why": "0.161.2, #278 and #279: Tags on one line, headings beside their own rows"
+    "sha256": "3873921a26a671ce7c7b80b58f45c834e3297f1cb6cd4beff1d443e1de0137e6",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: Transfers rows with More (#331), one button column and grey-box tabs (#321)"
    }
   ],
   "USERS_TAGS": [
    {
     "state": "The user menu",
     "picture": "people-01-user-switcher",
-    "sha256": "be740c9576d5bf909806b7ee11ec64218ac3076d0f6c2759060f2dc2f3171344",
-    "approved": "23 Dec 2026",
-    "why": "#105 users and tags, beside its mock-up"
+    "sha256": "d0c73feed83c4627a1f7a8d10626017f2c5acbcaa4b71688ae3ca8d711532c77",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: a focused row's second line in full ink (#322)"
    },
    {
     "state": "The default user",
@@ -1305,9 +1333,9 @@
    {
     "state": "Guest cleared",
     "picture": "people-03g-guest-cleared",
-    "sha256": "5673e73466bba792879e7eab6b49b8254200e48d98f3683d6bf1fc7a48764712",
-    "approved": "23 Dec 2026",
-    "why": "#105 users and tags, beside its mock-up"
+    "sha256": "557bfb177af87a990cbcf41d42e05a31278981dc806af50e6b6a13583c44d1cc",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: a focused row's second line in full ink (#322)"
    },
    {
     "state": "Delete a user",
@@ -1354,9 +1382,9 @@
    {
     "state": "Library Care: Tags",
     "picture": "people-10-library-care",
-    "sha256": "041dbdb12612c3064ef93d021bdc1cd635afc75f7999732b2d6a7b44983e2364",
-    "approved": "23 Dec 2026",
-    "why": "#105 users and tags, beside its mock-up"
+    "sha256": "91676b272e54d26859e7bfe4fd456d0365f1f07ba91c6b66596b87d63668de24",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: users and tags with grey-box tabs (#321) and focused rows in full ink (#322)"
    },
    {
     "state": "Select mode",
@@ -1368,9 +1396,9 @@
    {
     "state": "Search says whose it is",
     "picture": "people-12-search",
-    "sha256": "7751b12dcecf1328f2f5054f3a3e126e32f95febc17aaa99ec73882d91f08c5f",
-    "approved": "23 Dec 2026",
-    "why": "#105 users and tags, beside its mock-up"
+    "sha256": "b19fa4958659a75126f5ee383e8a1cdc3a96e6370c41fedb6f966ca097d6b952",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: users and tags with grey-box tabs (#321) and focused rows in full ink (#322)"
    },
    {
     "state": "Guest's notice",
@@ -1382,9 +1410,9 @@
    {
     "state": "Watch without Alex?",
     "picture": "people-14-watch-without",
-    "sha256": "a7b00831b92fb8ecdb84d702e198682196003f3da481e9c58dae0c8454852c61",
-    "approved": "23 Dec 2026",
-    "why": "#105 users and tags, beside its mock-up"
+    "sha256": "1c98095123a51f68330a14185980986ad321e789a53d03f79c90a2793ac16471",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: users and tags with grey-box tabs (#321) and focused rows in full ink (#322)"
    },
    {
     "state": "Edit a tag",
@@ -1403,9 +1431,9 @@
    {
     "state": "A new tag suggested",
     "picture": "people-16b-new-tag",
-    "sha256": "2b4c2e580dedab8dc41eea3cc49c8b049682b9da424d40634a5c1104a68e02f8",
-    "approved": "23 Dec 2026",
-    "why": "#105 users and tags, beside its mock-up"
+    "sha256": "29bfe016f2a78c5810104e9b2b3e11861367c148e3262a137004868ed8b803c5",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: users and tags with grey-box tabs (#321) and focused rows in full ink (#322)"
    },
    {
     "state": "The icon picker",
@@ -1417,9 +1445,9 @@
    {
     "state": "Edit users and tags",
     "picture": "people-23-edit-users-and-tags",
-    "sha256": "be6e3bd772a03c3b02680c22b2b082414ad3743da158fa187954e7e5ee285807",
-    "approved": "25 Dec 2026",
-    "why": "0.161.2, #279: headings beside their own rows"
+    "sha256": "0b2f83f046ebde5a98f6d7da244c4e5ccad6a9beedb95e13f093e8156146fa13",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: users and tags with grey-box tabs (#321) and focused rows in full ink (#322)"
    },
    {
     "state": "Edit a group",
@@ -1438,53 +1466,60 @@
    {
     "state": "Suggested tags, shown first",
     "picture": "people-26-preview",
-    "sha256": "64b3e6093bd35bbececf7ac104d731442263503c3ce3e3d35828929cf59e3020",
-    "approved": "23 Dec 2026",
-    "why": "#105 users and tags, beside its mock-up"
+    "sha256": "3ceb3a11d0e18a72cc38ff9ce3aea7beb96481f04f9bd59b8fbe3be9d1771e20",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: users and tags with grey-box tabs (#321) and focused rows in full ink (#322)"
    },
    {
     "state": "Suggested tags",
     "picture": "people-27-suggested-tags",
-    "sha256": "41be59aec8e3e1ddb5b944156fc02c0400654b472ae523bedde71fd71050393c",
-    "approved": "23 Dec 2026",
-    "why": "#105 users and tags, beside its mock-up"
+    "sha256": "416b77cea28bc88bd9cf16decce8f443f5da5287f23e4fa3ed83dd9561c67a6c",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: users and tags with grey-box tabs (#321) and focused rows in full ink (#322)"
+   },
+   {
+    "state": "Tags with suggestions",
+    "picture": "tags-list-suggested",
+    "sha256": "460e076ef54f99523f2f4de1f8f0e93005344c5077c12928fff5b5ce84d403ee",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: suggested tags in the Tags list"
    }
   ],
   "HOME_SCREEN_ROWS": [
    {
     "state": "Shield Home Screen",
     "picture": "home-screen-01-settings",
-    "sha256": "39af5261ba51ace992d4857b338ca13eeb4814009587e6d22f64e12328fd0223",
-    "approved": "23 Dec 2026",
-    "why": "#78 home-screen rows, beside its mock-up"
+    "sha256": "881c61a60f51cf3f7676f6304006504ab754507274df08be89a7d86079d22758",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: home screen rows with grey-box tabs (#321) and focused rows in full ink (#322)"
    },
    {
     "state": "The rows",
     "picture": "home-screen-02-rows",
-    "sha256": "5f4d075d9b4373786ba4d7782506b3e20dd538ef18cb3cf897403f12b2343948",
-    "approved": "23 Dec 2026",
-    "why": "#78 home-screen rows, beside its mock-up"
+    "sha256": "c9b4fc287ef57bcf191681c206f8b71cd085c9e54d13f1603bb9833f30454158",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: home screen rows with grey-box tabs (#321) and focused rows in full ink (#322)"
    },
    {
     "state": "A row allowed",
     "picture": "home-screen-03-row-on",
-    "sha256": "e3bd654efe981569b8fc9a4d2bfcd711f90cc0deecd1ee51f9a7999e633c8b06",
-    "approved": "23 Dec 2026",
-    "why": "#78 home-screen rows, beside its mock-up"
+    "sha256": "b1f858b9aeb1b8a86abb9278a339531d60e3952295723e93b5548c8efaad4a8f",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: home screen rows with grey-box tabs (#321) and focused rows in full ink (#322)"
    },
    {
     "state": "Android said no",
     "picture": "home-screen-04-android-said-no",
-    "sha256": "0218cd9e04a19b4ad1714de8e738f89edbf12a5f1228622b7ecbc8d5ffa57489",
-    "approved": "23 Dec 2026",
-    "why": "#78 home-screen rows, beside its mock-up"
+    "sha256": "16fc36647bf677e6625376641bd6ee38d46c5bf12ad257bb7a21fdd911bc2aaa",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: home screen rows with grey-box tabs (#321) and focused rows in full ink (#322)"
    },
    {
     "state": "Switched off",
     "picture": "home-screen-05-off",
-    "sha256": "44d39d9ddeadc4be54d83d9358e2b828c9a7de36fc3f974d009142c5e74c336c",
-    "approved": "23 Dec 2026",
-    "why": "#78 home-screen rows, beside its mock-up"
+    "sha256": "ee214914b94d08e3e736bf214899e27e3f64b9abf2929e1adf093a8cc4175012",
+    "approved": "30 Dec 2026",
+    "why": "0.162.1: home screen rows with grey-box tabs (#321) and focused rows in full ink (#322)"
    },
    {
     "state": "The cards",

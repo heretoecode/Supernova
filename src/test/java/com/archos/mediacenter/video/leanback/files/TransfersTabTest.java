@@ -181,7 +181,7 @@ public class TransfersTabTest
         show();
         TransferRow dune = tab().rowOf("dune");
         assertEquals(Arrays.asList("Dune: Part Two · 62 GB",
-                                   "Paused: would leave 31 GB, under the 10% you keep free", "Needs your OK"),
+                                   "Paused: would leave 31 GB, under your 10%", "Needs your OK"),
                      words(dune));
         dune.requestFocus();
         settle(1080);

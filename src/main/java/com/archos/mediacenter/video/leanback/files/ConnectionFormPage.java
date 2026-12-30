@@ -752,8 +752,7 @@ public final class ConnectionFormPage extends LinearLayout
             }
             if (which == PORT && value.isEmpty())
             {
-                value = defaultPort() + " · the usual port" + (encryptionLabel(type) != null && encryption
-                    ? " with encryption" : "");
+                value = defaultPort() + " · the usual port";
             }
             if (which == FOLDER && value.isEmpty())
             {

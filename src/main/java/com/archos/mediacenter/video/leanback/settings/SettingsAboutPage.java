@@ -62,6 +62,7 @@ final class SettingsAboutPage extends LinearLayout
     static final String SERVICES = "services";
     static final String LICENCES = "licences";
     private static final int SECOND = SupernovaStyle.TEXT_SECONDARY;
+    private static final int NAMED_PAGES = 4;
     private static final int LINE = 0x2EFFFFFF;
 
     private final List<AboutHistory.Release> releases;
@@ -110,7 +111,7 @@ final class SettingsAboutPage extends LinearLayout
         rightScroll.addView(right, new ScrollView.LayoutParams(-1, -2));
         columns.addView(rightScroll, new LayoutParams(0, -1, 2));
         String newest = releases.isEmpty() ? BuildConfig.VERSION_NAME : releases.get(0).version;
-        String pages = releases.isEmpty() ? "" : TextUtils.join(", ", releases.get(0).pages());
+        String pages = releases.isEmpty() ? "" : changed(releases.get(0).pages());
         String oldest = releases.isEmpty() ? "" : releases.get(releases.size() - 1).version;
         heading(left, "This version", "star", false);
         leftRow(left, WHATS_NEW, "list", "What's New in " + newest, pages.isEmpty() ? "This version's changes" : pages);
@@ -171,6 +172,12 @@ final class SettingsAboutPage extends LinearLayout
             }
         }
         return credits;
+    }
+
+    /** The pages a version changed, by name while the names fit on the line under What's New; else how many. */
+    static String changed(java.util.List<String> pages)
+    {
+        return pages.size() > NAMED_PAGES ? pages.size() + " pages changed" : TextUtils.join(", ", pages);
     }
 
     private void heading(LinearLayout column, String words, String icon, boolean gapAbove)

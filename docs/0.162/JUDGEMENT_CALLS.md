@@ -104,3 +104,8 @@ backups (it depends on the box), and restored choices for playing one film apply
 **Files draws once (check 4).** Opening Files drew its tab up to four times, once for each set of figures, and added up
 the whole library for Your Library though another tab was opening. Now it is drawn once, and Your Library's figures are
 worked out in the background.
+
+**Lines the TV would have cut off (found comparing the pages' pictures).** Transfers now says "Paused: would leave 31 GB,
+under your 10%"; a connection's port says "443 · the usual port", as the switch above it already says whether it is
+encrypted; and About says "8 pages changed" once a version changes more than four, instead of a list that stops
+mid-word. The connection form also shows the small arrows other pages have when there are more rows below.

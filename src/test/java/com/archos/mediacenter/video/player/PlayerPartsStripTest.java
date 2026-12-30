@@ -392,6 +392,8 @@ public class PlayerPartsStripTest
      * progress is the corner badge: a pie on the part playing, a tick on one already played.
      */
     @Test
+    @Config(application = Application.class, sdk = 28, qualifiers = "w960dp-h540dp-land-xhdpi")
+    @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
     public void cardsShowTheCornerBadgeAndNoBar() throws Exception
     {
         Fixture fixture = new Fixture();

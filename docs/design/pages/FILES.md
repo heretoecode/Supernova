@@ -139,7 +139,7 @@ and backup-nas.local found on the network; empty folders; long file and title na
     for the others, saying why ("Always on with SFTP", "Set by the server" for SMB); focus skips it while greyed.
     Rows never jump when the type changes.
   - Then Name (suggested from the address, change any time) · Address · Port (only where it isn't standard; "443 ·
-    the usual port with encryption") · Folder / Folders · Username · Password (eye) · Remember password.
+    the usual port", whole; the switch above says whether it is encrypted) · Folder / Folders · Username · Password (eye) · Remember password.
   - **What Test says (owner, 27 Dec, #326, #328):** it looks through the folders below for about four seconds:
     "Connected · 3 folders · 1,200+ videos" ("+" when it stopped early), "Connected · 3 folders" when none turned up in
     that time, "0 videos" only when every folder was looked in; on a connection that is off, a second line "Switched

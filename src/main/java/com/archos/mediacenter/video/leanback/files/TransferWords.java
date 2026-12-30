@@ -119,7 +119,7 @@ public final class TransferWords
     private static String under(Transfer transfer, Now now)
     {
         return transfer.leaves < 0 ? needs(transfer)
-            : "Paused: would leave " + size(transfer.leaves) + ", under the " + now.keepFree + "% you keep free";
+            : "Paused: would leave " + size(transfer.leaves) + ", under your " + now.keepFree + "%";
     }
 
     private static String pace(Transfer transfer, Now now)
