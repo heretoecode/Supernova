@@ -170,6 +170,29 @@ public class SearchWholeRowsTest
         assertEquals("64 px from the last match to the next heading", 64, gap, 4);
     }
 
+    /** The first letter typed matches thousands of a big library: only the rows that show are made, or it freezes. */
+    @Test
+    public void thousandsOfMatchesMakeOnlyTheRowsThatShow() throws Exception
+    {
+        int[] most = {0};
+        library().addOnChildAttachStateChangeListener(new RecyclerView.OnChildAttachStateChangeListener()
+        {
+            @Override
+            public void onChildViewAttachedToWindow(View row)
+            {
+                most[0] = Math.max(most[0], library().getChildCount());
+            }
+
+            @Override
+            public void onChildViewDetachedFromWindow(View row)
+            {
+            }
+        });
+        find("slow", 2000, 10);
+        assertTrue("rows show", most[0] > 0);
+        assertTrue("rows made at once: " + most[0], most[0] < 30);
+    }
+
     /** Also spotted: with Your services on, the tips under the keyboard ran off the foot of the screen. */
     @Test
     public void everyTipUnderTheKeyboardIsOnThePage() throws Exception

@@ -10,6 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "health"))
 import monkey  # noqa: E402
 import remote  # noqa: E402
 import report  # noqa: E402
+import stopped  # noqa: E402
 import walk as walking  # noqa: E402
 
 MEMINFO = """
@@ -75,6 +76,38 @@ Signature: 0123456789abcdef
 ====================================
 0 LIBRARY LEAKS
 """
+
+
+HANG = """========================================
+2026-12-30 23:02:59 data_app_anr (compressed text, 10 bytes)
+Process: app.supernova.player
+
+CPU usage from 0ms to 5000ms later:
+  180% 4352/app.supernova.player: 170% user + 10% kernel
+
+"main" prio=5 tid=1 Native
+  at android.graphics.HardwareRenderer.nSyncAndDrawFrame(Native method)
+
+"RenderThread" daemon prio=7 tid=20 Native
+  native: #00 pc 0001 /system/lib64/libhwui.so (drawRenderNode+1)
+
+"Idle" prio=5 tid=21 Waiting
+  at java.lang.Object.wait(Native method)
+
+"SupernovaLibraryCopy" prio=5 tid=22 Runnable
+  | group="main"
+  at com.archos.mediacenter.video.Example.copy(Example.java:9)
+"""
+
+
+class Stopped(unittest.TestCase):
+    def test_a_hang_names_the_thread_that_draws_and_what_else_was_at_work(self):
+        told = "\n".join("\n".join(block) for block in stopped.screens(HANG))
+        self.assertIn("nSyncAndDrawFrame", told)
+        self.assertIn("drawRenderNode", told)
+        self.assertIn("180% 4352", told)
+        self.assertIn("Example.copy", told)
+        self.assertNotIn("Idle", told)
 
 
 class HealthCheckTests(unittest.TestCase):
