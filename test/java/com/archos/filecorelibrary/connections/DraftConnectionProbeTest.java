@@ -40,7 +40,7 @@ public class DraftConnectionProbeTest
             (folder ? "<d:collection/>" : "") + "</d:resourcetype></d:prop>"
             + "<d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>";
     }
-    @Test public void realUnsavedWebdavRequestListsDirectChildrenAndStoresNothing() throws Exception
+    @Test public void realUnsavedWebdavRequestCountsTheWholeFolderAndStoresNothing() throws Exception
     {
         Application app = RuntimeEnvironment.getApplication();
         String[] databases = app.databaseList();
@@ -49,6 +49,9 @@ public class DraftConnectionProbeTest
         {
             server.enqueue(
                 new MockResponse().setResponseCode(207).setBody(new String(listing(), StandardCharsets.UTF_8)));
+            server.enqueue(new MockResponse().setResponseCode(207).setBody(
+                "<d:multistatus xmlns:d=\"DAV:\">" + row("/Films/Shows/", true) + row("/Films/Shows/S1E1.mkv", false) +
+                row("/Films/Shows/S1E2.mkv", false) + "</d:multistatus>"));
             server.start();
             try (Draft draft = new Draft(Type.WEBDAV, server.getHostName(), server.getPort(), "/Films", "viewer",
                                          "SECRET_CANARY".toCharArray()))
@@ -58,12 +61,14 @@ public class DraftConnectionProbeTest
                 Result result = completed.poll(5, TimeUnit.SECONDS);
                 assertTrue(result != null && result.succeeded());
                 assertEquals(1, result.folders);
-                assertEquals(1, result.videos);
+                assertEquals("the one here and the two in Shows", 3, result.videos);
+                assertTrue(result.whole);
                 okhttp3.mockwebserver.RecordedRequest request = server.takeRequest(5, TimeUnit.SECONDS);
                 assertEquals("PROPFIND", request.getMethod());
                 assertEquals("1", request.getHeader("Depth"));
                 assertEquals("/Films", request.getPath());
                 assertTrue(request.getHeader("Authorization").startsWith("Basic "));
+                assertEquals("/Films/Shows", server.takeRequest(5, TimeUnit.SECONDS).getPath());
             }
         }
         assertEquals(Arrays.asList(databases), Arrays.asList(app.databaseList()));
@@ -83,6 +88,8 @@ public class DraftConnectionProbeTest
                 Result result = completed.poll(5, TimeUnit.SECONDS);
                 assertEquals(row[3], result.field);
                 assertFalse(result.reason.contains("secret"));
+                if (result.field == Field.PORT)
+                    assertEquals("Enter a port between 1 and 65535", result.reason);
             }
         }
     }

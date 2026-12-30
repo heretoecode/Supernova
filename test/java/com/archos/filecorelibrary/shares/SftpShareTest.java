@@ -12,6 +12,7 @@ import com.archos.filecorelibrary.MetaFile2;
 import com.archos.filecorelibrary.MetaFile2Factory;
 import com.archos.filecorelibrary.RawListerFactory;
 import com.archos.filecorelibrary.ServerAnswer;
+import com.archos.filecorelibrary.connections.DraftConnectionTest;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -21,6 +22,8 @@ import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.TreeSet;
+import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.TimeUnit;
 import org.apache.sshd.common.file.virtualfs.VirtualFileSystemFactory;
 import org.apache.sshd.server.SshServer;
 import org.apache.sshd.server.keyprovider.SimpleGeneratorHostKeyProvider;
@@ -30,6 +33,7 @@ import org.apache.sshd.sftp.server.SftpSubsystemFactory;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
 /** SFTP, from a real SSH server run by the test. */
@@ -74,6 +78,33 @@ public class SftpShareTest extends ShareContract
     @Override void stop() throws Exception
     {
         server.stop(true);
+    }
+
+    /** 0.162.1 (#326): Test connection counts the videos in the folders below, on a real SFTP server. */
+    @Test public void testConnectionCountsAllTheWayDown() throws Exception
+    {
+        File season = new File(films, "Below/Season 1");
+        assertTrue(season.mkdirs());
+        int before = tested().videos;
+        for (String name : List.of("S1E1.mkv", "S1E2.mkv", "S1E1.srt"))
+        {
+            Files.write(new File(season, name).toPath(), name.getBytes(StandardCharsets.UTF_8));
+        }
+        DraftConnectionTest.Result after = tested();
+        assertTrue(after.reason, after.succeeded());
+        assertTrue(after.whole);
+        assertEquals(before + 2, after.videos);
+    }
+
+    private DraftConnectionTest.Result tested() throws Exception
+    {
+        ArrayBlockingQueue<DraftConnectionTest.Result> answers = new ArrayBlockingQueue<>(1);
+        try (DraftConnectionTest.Draft draft = new DraftConnectionTest.Draft(
+                 DraftConnectionTest.Type.SFTP, "127.0.0.1", server.getPort(), "/", USER, PASSWORD.toCharArray()))
+        {
+            DraftConnectionTest.start(RuntimeEnvironment.getApplication(), draft, Runnable::run, answers::add);
+            return answers.poll(60, TimeUnit.SECONDS);
+        }
     }
 
     /** Such a server allows * and ? and \\ in a name: they are letters there, never "anything goes" (0.161.1). */

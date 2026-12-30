@@ -1,5 +1,6 @@
 package com.archos.filecorelibrary.connections;
 
+import com.archos.filecorelibrary.connections.DraftFolderCount.Entry;
 import android.content.Context;
 import com.archos.filecorelibrary.ftp.DraftTlsClientFactory;
 import com.hierynomus.msfscc.FileAttributes;
@@ -53,7 +54,7 @@ import org.apache.commons.net.ftp.FTPSClient;
 import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
 
-/** Private unsaved transports only. Lists immediate children; never touches source or credential stores. */
+/** Private unsaved transports only. Lists and counts folders; never touches source or credential stores. */
 public final class DraftConnectionTest
 {
     public enum Type
@@ -79,11 +80,15 @@ public final class DraftConnectionTest
         public final Field field;
         public final String reason;
         public final int folders;
+        /** In the folder and everything below it, as far as {@link #whole} says it was looked through. */
         public final int videos;
+        /** True when every folder below was looked through, so {@link #videos} is all of them. */
+        public final boolean whole;
         public final boolean cancelled;
 
-        private Result(Field field, String reason, int folders, int videos, boolean cancelled)
+        private Result(Field field, String reason, int folders, int videos, boolean whole, boolean cancelled)
         {
+            this.whole = whole;
             this.field = field;
             this.reason = reason;
             this.folders = folders;
@@ -220,7 +225,7 @@ public final class DraftConnectionTest
                     field = Field.CERTIFICATE;
                 else if (hasCause(error, java.net.ConnectException.class) && draft.port != -1)
                     field = Field.PORT;
-                finish(failure(field, reason(field)));
+                finish(failure(field, field == Field.PORT ? nothingAnswered(draft) : reason(field)));
             }
         }
         private void finish(Result value)
@@ -259,7 +264,7 @@ public final class DraftConnectionTest
         }
         @Override public void close()
         {
-            finish(new Result(Field.NONE, "Connection test stopped", 0, 0, true));
+            finish(new Result(Field.NONE, "Connection test stopped", 0, 0, false, true));
         }
         private String passwordText() throws IOException
         {
@@ -269,9 +274,15 @@ public final class DraftConnectionTest
                 return new String(password);
             }
         }
-        private int port(int standard)
+        private int port()
         {
-            return draft.port == -1 ? standard : draft.port;
+            return draft.port == -1 ? usualPort(draft.type) : draft.port;
+        }
+        private Result count(String folder, DraftFolderCount.Lister lister) throws Exception
+        {
+            DraftFolderCount count =
+                DraftFolderCount.look(folder, lister, this::checkpoint, DraftFolderCount.LOOK_MS);
+            return new Result(Field.NONE, "", count.folders, count.videos, count.whole, false);
         }
         private Result ftp() throws Exception
         {
@@ -281,7 +292,7 @@ public final class DraftConnectionTest
             client.setDefaultTimeout(5000);
             client.setDataTimeout(java.time.Duration.ofSeconds(5));
             client.setAutodetectUTF8(true);
-            client.connect(draft.host, port(21));
+            client.connect(draft.host, port());
             checkpoint();
             stage = Field.SIGN_IN;
             if (!client.login(draft.user.isEmpty() ? "anonymous" : draft.user, passwordText()))
@@ -293,23 +304,20 @@ public final class DraftConnectionTest
             }
             client.enterLocalPassiveMode();
             stage = Field.FOLDER;
-            if (!client.changeWorkingDirectory(draft.folder))
-                throw new Invalid(Field.FOLDER, reason(Field.FOLDER));
-            FTPFile[] files = client.listFiles();
-            if (files == null || client.getReplyCode() >= 400)
-                throw new Invalid(Field.FOLDER, reason(Field.FOLDER));
-            int folders = 0, videos = 0;
-            for (FTPFile file : files)
-            {
-                checkpoint();
-                if (dot(file.getName()))
-                    continue;
-                if (file.isDirectory())
-                    folders++;
-                else if (file.isFile() && video(file.getName()))
-                    videos++;
-            }
-            return success(folders, videos);
+            return count(draft.folder, (folder, leftMs) -> {
+                if (!client.changeWorkingDirectory(folder))
+                    throw new Invalid(Field.FOLDER, reason(Field.FOLDER));
+                FTPFile[] files = client.listFiles();
+                if (files == null || client.getReplyCode() >= 400)
+                    throw new Invalid(Field.FOLDER, reason(Field.FOLDER));
+                List<Entry> entries = new ArrayList<>();
+                for (FTPFile file : files)
+                {
+                    if (file.isDirectory() || file.isFile())
+                        entries.add(new Entry(file.getName(), file.isDirectory()));
+                }
+                return entries;
+            });
         }
         private Result sftp() throws Exception
         {
@@ -349,25 +357,22 @@ public final class DraftConnectionTest
                     return List.of();
                 }
             });
-            ssh.connect(draft.host, port(22));
+            ssh.connect(draft.host, port());
             checkpoint();
             stage = Field.SIGN_IN;
             ssh.authPassword(draft.user, passwordText());
             stage = Field.FOLDER;
             SFTPClient sftp = ssh.newSFTPClient();
             own(sftp);
-            int folders = 0, videos = 0;
-            for (RemoteResourceInfo file : sftp.ls(draft.folder))
-            {
-                checkpoint();
-                if (dot(file.getName()))
-                    continue;
-                if (file.isDirectory())
-                    folders++;
-                else if (file.isRegularFile() && video(file.getName()))
-                    videos++;
-            }
-            return success(folders, videos);
+            return count(draft.folder, (folder, leftMs) -> {
+                List<Entry> entries = new ArrayList<>();
+                for (RemoteResourceInfo file : sftp.ls(folder))
+                {
+                    if (file.isDirectory() || file.isRegularFile())
+                        entries.add(new Entry(file.getName(), file.isDirectory()));
+                }
+                return entries;
+            });
         }
         private Result smb() throws Exception
         {
@@ -379,7 +384,7 @@ public final class DraftConnectionTest
             SMBClient client =
                 new SMBClient(SmbConfig.builder().withTimeout(5, TimeUnit.SECONDS).withSoTimeout(5000).build());
             own(client);
-            Connection connection = client.connect(draft.host, port(445));
+            Connection connection = client.connect(draft.host, port());
             own(connection);
             stage = Field.SIGN_IN;
             String user = draft.user, domain = "";
@@ -404,23 +409,20 @@ public final class DraftConnectionTest
             if (!(session.connectShare(shareName) instanceof DiskShare share))
                 throw new Invalid(Field.FOLDER, reason(Field.FOLDER));
             own(share);
-            int folders = 0, videos = 0;
-            for (FileIdBothDirectoryInformation file : share.list(slash < 0 ? "" : path.substring(slash + 1)))
-            {
-                checkpoint();
-                if (dot(file.getFileName()))
-                    continue;
-                if ((file.getFileAttributes() & FileAttributes.FILE_ATTRIBUTE_DIRECTORY.getValue()) != 0)
-                    folders++;
-                else if (video(file.getFileName()))
-                    videos++;
-            }
-            return success(folders, videos);
+            return count(slash < 0 ? "" : path.substring(slash + 1), (folder, leftMs) -> {
+                List<Entry> entries = new ArrayList<>();
+                String inShare = folder.replace('/', '\\').replaceAll("^\\\\+", "");
+                for (FileIdBothDirectoryInformation file : share.list(inShare))
+                {
+                    long directory = FileAttributes.FILE_ATTRIBUTE_DIRECTORY.getValue();
+                    entries.add(new Entry(file.getFileName(), (file.getFileAttributes() & directory) != 0));
+                }
+                return entries;
+            });
         }
         private Result webdav() throws Exception
         {
             String scheme = draft.type == Type.WEBDAVS ? "https" : "http";
-            URI uri = new URI(scheme, null, draft.host, draft.port, draft.folder, null, null);
             OkHttpClient client = new OkHttpClient.Builder()
                                       .connectTimeout(5, TimeUnit.SECONDS)
                                       .readTimeout(5, TimeUnit.SECONDS)
@@ -429,6 +431,13 @@ public final class DraftConnectionTest
                                       .followSslRedirects(false)
                                       .build();
             own(() -> client.connectionPool().evictAll());
+            return count(draft.folder, (folder, leftMs) -> {
+                URI uri = new URI(scheme, null, draft.host, draft.port, folder, null, null);
+                return webdavFolder(client, uri, folder == draft.folder ? 0 : leftMs);
+            });
+        }
+        private List<Entry> webdavFolder(OkHttpClient client, URI uri, long leftMs) throws Exception
+        {
             Request.Builder request =
                 new Request.Builder()
                     .url(uri.toASCIIString())
@@ -440,6 +449,8 @@ public final class DraftConnectionTest
             if (!draft.user.isEmpty())
                 request.header("Authorization", Credentials.basic(draft.user, passwordText()));
             Call call = client.newCall(request.build());
+            if (leftMs > 0)
+                call.timeout().timeout(leftMs, TimeUnit.MILLISECONDS);
             own(call::cancel);
             try (Response response = call.execute())
             {
@@ -463,7 +474,7 @@ public final class DraftConnectionTest
         }
     }
 
-    static Result parseWebdav(byte[] xml, URI root) throws Exception
+    static List<Entry> parseWebdav(byte[] xml, URI root) throws Exception
     {
         DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
         factory.setNamespaceAware(true);
@@ -478,7 +489,7 @@ public final class DraftConnectionTest
         NodeList rows = document.getElementsByTagNameNS("DAV:", "response");
         String base = root.getPath().replaceAll("/+$", "");
         boolean rootFound = false;
-        int folders = 0, videos = 0;
+        List<Entry> entries = new ArrayList<>();
         java.util.Set<String> seen = new java.util.HashSet<>();
         for (int i = 0; i < rows.getLength(); i++)
         {
@@ -512,14 +523,11 @@ public final class DraftConnectionTest
             }
             if (!path.startsWith(base + "/") || path.substring(base.length() + 1).contains("/"))
                 throw new IOException("Folder entry is outside the selected folder");
-            if (directory)
-                folders++;
-            else if (video(path.substring(base.length() + 1)))
-                videos++;
+            entries.add(new Entry(path.substring(base.length() + 1), directory));
         }
         if (!rootFound)
             throw new IOException("Selected folder was not listed");
-        return success(folders, videos);
+        return entries;
     }
     static void validate(Draft draft) throws Invalid
     {
@@ -532,21 +540,36 @@ public final class DraftConnectionTest
             Arrays.asList(draft.folder.split("/", -1)).contains(".."))
             throw new Invalid(Field.FOLDER, reason(Field.FOLDER));
     }
-    static boolean video(String name)
-    {
-        return name.toLowerCase(Locale.ROOT).matches(".*\\.(mkv|mp4|m4v|avi|mov|ts|m2ts|mpeg|mpg|webm|wmv|vob|iso)$");
-    }
-    private static boolean dot(String name)
-    {
-        return name.equals(".") || name.equals("..");
-    }
-    private static Result success(int folders, int videos)
-    {
-        return new Result(Field.NONE, "", folders, videos, false);
-    }
     private static Result failure(Field field, String reason)
     {
-        return new Result(field, reason, 0, 0, false);
+        return new Result(field, reason, 0, 0, false, false);
+    }
+    private static int usualPort(Type type)
+    {
+        return switch (type)
+        {
+            case SMB -> 445;
+            case FTP, FTPS -> 21;
+            case SFTP -> 22;
+            case WEBDAV -> 80;
+            case WEBDAVS -> 443;
+        };
+    }
+    /** 0.162.1 (#328): a port nothing answers on isn't a wrong number. */
+    private static String nothingAnswered(Draft draft)
+    {
+        int usual = usualPort(draft.type);
+        String look = draft.port == usual ? "address" : "port (" + name(draft.type) + " is usually " + usual + ")";
+        return "Nothing answered on port " + draft.port + " · check the " + look + " and that the server is on";
+    }
+    private static String name(Type type)
+    {
+        return switch (type)
+        {
+            case SMB, FTP, FTPS, SFTP -> type.name();
+            case WEBDAV -> "WebDAV without encryption";
+            case WEBDAVS -> "WebDAV";
+        };
     }
     private static String reason(Field field)
     {

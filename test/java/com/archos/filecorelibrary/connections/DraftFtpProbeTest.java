@@ -79,7 +79,8 @@ import org.robolectric.annotation.Config;
                             try (Socket transfer = data.accept())
                             {
                                 transfer.getOutputStream().write(
-                                    ("drwxr-xr-x 1 owner group 0 Nov 05 2026 Shows\r\n"
+                                    ((folder.endsWith("Shows") ? ""
+                                          : "drwxr-xr-x 1 owner group 0 Nov 05 2026 Shows\r\n")
                                      + "-rw-r--r-- 1 owner group 123 Nov 05 2026 One.mkv\r\n"
                                      + "-rw-r--r-- 1 owner group 10 Nov 05 2026 note.txt\r\n")
                                         .getBytes(StandardCharsets.UTF_8));
@@ -109,9 +110,9 @@ import org.robolectric.annotation.Config;
                 {
                     assertTrue(value.succeeded());
                     assertEquals(1, value.folders);
-                    assertEquals(1, value.videos);
+                    assertEquals("one here and one in Shows", 2, value.videos);
                 }
-                assertEquals(reject ? "rejected" : "/Films", serve.get(60, TimeUnit.SECONDS));
+                assertEquals(reject ? "rejected" : "/Films/Shows", serve.get(60, TimeUnit.SECONDS));
             }
         }
     }
@@ -129,6 +130,9 @@ import org.robolectric.annotation.Config;
                 DraftConnectionTest.start(RuntimeEnvironment.getApplication(), draft, Runnable::run, completed::add);
                 Result value = completed.poll(10, TimeUnit.SECONDS);
                 assertEquals(type.name(), Field.PORT, value.field);
+                String usual = type == Type.SMB ? "445" : type == Type.SFTP ? "22" : "21";
+                assertEquals("Nothing answered on port " + port + " · check the port (" + type.name() +
+                                 " is usually " + usual + ") and that the server is on", value.reason);
             }
     }
 }
