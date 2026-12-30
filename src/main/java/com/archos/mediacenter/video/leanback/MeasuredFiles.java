@@ -41,7 +41,8 @@ final class MeasuredFiles extends SQLiteOpenHelper
     private static final String KEY = "135:";
     /** Up to this many files are asked for by number; for more, the table is read through. */
     private static final int FEW = 400;
-    private static final String[] COLUMNS = {"id", "bytes", "modified", "again", "hdr", "profile", "compatibility"};
+    private static final String[] COLUMNS = {"id", "bytes", "modified", "again", "hdr", "profile", "compatibility",
+        "tracks"};
 
     private static MeasuredFiles store;
     private static Context storeFor;
@@ -50,7 +51,7 @@ final class MeasuredFiles extends SQLiteOpenHelper
 
     private MeasuredFiles(Context context)
     {
-        super(context, DATABASE, null, 1);
+        super(context, DATABASE, null, 2);
         this.context = context;
     }
 
@@ -70,7 +71,7 @@ final class MeasuredFiles extends SQLiteOpenHelper
     {
         db.execSQL("CREATE TABLE file(id INTEGER PRIMARY KEY, bytes INTEGER NOT NULL, modified INTEGER NOT NULL, "
                    + "again INTEGER NOT NULL, tries INTEGER NOT NULL, hdr TEXT NOT NULL, profile INTEGER NOT NULL, "
-                   + "compatibility INTEGER NOT NULL)");
+                   + "compatibility INTEGER NOT NULL, tracks TEXT)");
         SharedPreferences old = context.getSharedPreferences(SETTINGS, Context.MODE_PRIVATE);
         for (String name : old.getAll().keySet())
         {
@@ -101,6 +102,7 @@ final class MeasuredFiles extends SQLiteOpenHelper
     @Override
     public void onUpgrade(SQLiteDatabase db, int from, int to)
     {
+        db.execSQL("ALTER TABLE file ADD COLUMN tracks TEXT");
     }
 
     @Override
@@ -158,6 +160,8 @@ final class MeasuredFiles extends SQLiteOpenHelper
                     file.measureAgainAt = row.getLong(3);
                     file.measured = file.measureAgainAt == 0;
                     onto(file, row.getString(4), row.getInt(5), row.getInt(6));
+                    String tracks = row.getString(7);
+                    file.tracks = tracks == null ? null : tracks.intern();
                 }
             }
         }
@@ -185,11 +189,11 @@ final class MeasuredFiles extends SQLiteOpenHelper
             for (Entry file : files)
             {
                 Video video = (Video) file.media;
-                db.insertWithOnConflict("file", null,
-                                        row(number(file), file.bytes, file.modified, 0, 0, file.hdr,
-                                            video.getPreviewDolbyVisionProfile(),
-                                            video.getPreviewDolbyVisionCompatibility()),
-                                        SQLiteDatabase.CONFLICT_REPLACE);
+                ContentValues row = row(number(file), file.bytes, file.modified, 0, 0, file.hdr,
+                                        video.getPreviewDolbyVisionProfile(),
+                                        video.getPreviewDolbyVisionCompatibility());
+                row.put("tracks", file.tracks);
+                db.insertWithOnConflict("file", null, row, SQLiteDatabase.CONFLICT_REPLACE);
             }
             db.setTransactionSuccessful();
         }

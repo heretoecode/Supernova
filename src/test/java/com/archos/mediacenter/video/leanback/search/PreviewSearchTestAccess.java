@@ -1,6 +1,7 @@
 package com.archos.mediacenter.video.leanback.search;
 
 import android.content.Context;
+import android.view.View;
 import com.archos.mediacenter.video.browser.adapters.object.Tvshow;
 import com.archos.mediacenter.video.browser.adapters.object.Video;
 import java.util.ArrayList;
@@ -102,6 +103,44 @@ public final class PreviewSearchTestAccess
         items.add(waiting);
         // R153: the streaming rows have their own list below the library's.
         org.robolectric.util.ReflectionHelpers.callInstanceMethod(search, "streamingChanged");
+    }
+
+    /** Titles to stream under their heading, as the services' answer puts them there. */
+    public static void streams(PreviewSearch search, String heading, String service, String... names)
+    {
+        List<SearchStreaming.Title> titles = new ArrayList<>();
+        for (String name : names)
+        {
+            titles.add(new SearchStreaming.Title(900 + titles.size(), name, 2018, "sequel", service, "", ""));
+        }
+        org.robolectric.util.ReflectionHelpers.callInstanceMethod(
+            search, "fetchOnline",
+            org.robolectric.util.ReflectionHelpers.ClassParameter.from(int.class, search.generation()),
+            org.robolectric.util.ReflectionHelpers.ClassParameter.from(String.class, "related_titles"),
+            org.robolectric.util.ReflectionHelpers.ClassParameter.from(
+                java.util.function.Supplier.class,
+                (java.util.function.Supplier<SearchStreaming.Group>) () -> new SearchStreaming.Group(heading, titles)));
+    }
+
+    /** The rows of a list that stand whole, by their place in it; none is drawn in part (#309). */
+    public static List<Integer> wholeRows(View list)
+    {
+        WholeRowList rows = (WholeRowList) list;
+        List<Integer> whole = new ArrayList<>();
+        for (int i = 0; i < rows.getChildCount(); i++)
+        {
+            if (rows.whole(rows.getChildAt(i)))
+            {
+                whole.add(rows.getChildAdapterPosition(rows.getChildAt(i)));
+            }
+        }
+        java.util.Collections.sort(whole);
+        return whole;
+    }
+
+    public static boolean more(View list, boolean above)
+    {
+        return ((WholeRowList) list).more(above);
     }
 
     /** The services answer the search on show, on their own thread: with nothing, or with no answer at all. */

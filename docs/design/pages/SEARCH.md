@@ -21,12 +21,13 @@ These win over anything older on this sheet.
 - **Results split (`tv/3`–`4`; R153):** **In your library** on top, **three rows**, with the count ("12 titles") on
   the right of its heading; **Stream more from …** below, **three rows** of the same kind (pill: the service's name
   with the open-in-app icon; several groups follow in that list, each under its heading). Each list scrolls on its
-  own with a **fade band and arrow** at its foot (and top once scrolled; RULES §16) while there is more. Right from
+  own **by whole rows** (#309, 0.162.1): a row that wouldn't fit whole isn't drawn, and an arrow in the gap says there
+  is more. The library list is only as tall as its matches, and the streaming list moves up and takes the rest (#310). Right from
   any library row, or Down from its last, goes to the streaming list; Up from its first row returns to the library
   row you left. No library match: no streaming list.
 - **Keyboard bottom row:** `#+=` · microphone · Space · Delete · Clear (RULES §15).
 - **Speed and matching (R150–R152):** the index is built once and kept; results within 300 ms of a key; a title shows
-  only if its title, original title, a person, a genre or a year matches, any match that isn't the title saying why;
+  only if its title, original title, a person, a genre or a year matches, any match that isn't the title saying why (not a genre, #311);
   typos only in words of five letters or more; a single letter matches only the start of a word; the streaming
   lookup is really asked.
 
@@ -35,7 +36,7 @@ These win over anything older on this sheet.
   top bar, which shows Search in its grey box while focus is on the page (RULES §2).
 - **Left, always the same:** the search field ("Movies, TV shows, people…") and the one keyboard, top-aligned (field
   level with the first item on the right); under the keyboard, at all times, **What you can search** (light bulb):
-  plain tips, no lines, rows about 50 px: Titles · People · Genres · Years, and Your services ("related titles you can
+  plain tips, no lines, rows about 50 px, all on the page: Titles ("your movies and TV shows") · People · Genres · Years, and Your services ("related titles you can
   stream") only when Where to Watch is on. Not focusable.
 - **The keyboard:** the one keyboard (RULES §15); bottom row `#+=` · Voice · Space · Delete · Clear; **no Phone key**:
   typing or pasting from the phone app lands in the field as in any other app. Focus starts on **T** and stays on the

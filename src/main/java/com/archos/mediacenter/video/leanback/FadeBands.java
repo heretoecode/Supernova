@@ -37,7 +37,7 @@ public final class FadeBands extends Drawable
     private static final int STEPS = 6;
     private static final Paint ERASE = new Paint();
 
-    /** A list that fades its own content (R268): {@link List}, or a recycler that calls {@link #drawFaded}. */
+    /** A list that fades its own content (R268): {@link List}. */
     public interface Fading
     {
         /** Pixels of the list above its window. */
@@ -88,19 +88,47 @@ public final class FadeBands extends Drawable
     }
 
     private final View scroll;
-    private final Paint arrow = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Chevron arrow;
     private int alpha = 255;
+
+    /** P80 (0.158.21): a small chevron, not a big filled triangle; about 9 px either side of its middle at 1080p. */
+    public static final class Chevron
+    {
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final float size;
+
+        public Chevron(Context context)
+        {
+            float density = context.getResources().getDisplayMetrics().density;
+            size = BAND_DP * density * CHEVRON_SHARE;
+            paint.setColor(0xFFFFFFFF);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(Math.max(1.5f, 1.5f * density));
+            paint.setStrokeCap(Paint.Cap.ROUND);
+            paint.setStrokeJoin(Paint.Join.ROUND);
+        }
+
+        public void draw(Canvas canvas, float centreX, float centreY, boolean up)
+        {
+            draw(canvas, centreX, centreY, size, up);
+        }
+
+        private void draw(Canvas canvas, float centreX, float centreY, float half, boolean up)
+        {
+            float lean = up ? -half / 2 : half / 2;
+            Path path = new Path();
+            path.moveTo(centreX - half, centreY - lean);
+            path.lineTo(centreX, centreY + lean);
+            path.lineTo(centreX + half, centreY - lean);
+            canvas.drawPath(path, paint);
+        }
+    }
 
     /** The arrows alone, for a list that draws them itself. */
     FadeBands(View scroll)
     {
         this.scroll = scroll;
-        arrow.setColor(0xFFFFFFFF);
-        // P80 (0.158.21): a small chevron, not a big filled triangle.
-        arrow.setStyle(Paint.Style.STROKE);
-        arrow.setStrokeWidth(Math.max(1.5f, 1.5f * scroll.getResources().getDisplayMetrics().density));
-        arrow.setStrokeCap(Paint.Cap.ROUND);
-        arrow.setStrokeJoin(Paint.Join.ROUND);
+        arrow = new Chevron(scroll.getContext());
     }
 
     /** Gives a scrolling list its arrows (and no scroll bar); the list itself fades (see {@link Fading}). */
@@ -195,15 +223,8 @@ public final class FadeBands extends Drawable
         {
             return;
         }
-        float size = band * CHEVRON_SHARE;
-        float centreX = scroll.getWidth() / 2f;
-        float lean = up ? -size / 2 : size / 2;
-        Path path = new Path();
-        path.moveTo(centreX - size, centreY - lean);
-        path.lineTo(centreX, centreY + lean);
-        path.lineTo(centreX + size, centreY - lean);
-        arrow.setAlpha(Math.round(alpha * strength));
-        canvas.drawPath(path, arrow);
+        arrow.paint.setAlpha(Math.round(alpha * strength));
+        arrow.draw(canvas, scroll.getWidth() / 2f, centreY, band * CHEVRON_SHARE, up);
     }
 
     @Override
@@ -215,7 +236,7 @@ public final class FadeBands extends Drawable
     @Override
     public void setColorFilter(ColorFilter filter)
     {
-        arrow.setColorFilter(filter);
+        arrow.paint.setColorFilter(filter);
     }
 
     @Override

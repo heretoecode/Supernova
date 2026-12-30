@@ -36,7 +36,6 @@ import com.archos.mediacenter.video.R;
 import com.archos.mediacenter.video.leanback.PreviewHomeRows;
 import com.archos.mediacenter.video.metadata.ForgivingMatchSearch;
 import com.archos.mediacenter.video.people.Rematch;
-import com.archos.mediacenter.video.ui.NovaProgressDialog;
 import com.archos.mediacenter.video.utils.DirectShowLookup;
 import com.archos.mediacenter.video.utils.backup.MediaMatchManualChanges;
 import com.archos.mediaprovider.video.ScraperStore;
@@ -280,20 +279,9 @@ public class FixMatchShowFragment extends FixMatchFragment {
             mEpisodeSaveTask.showResult();
     }
 
-    @Override
-    public void onDestroy() {
-        if (mEpisodeSaveTask != null)
-            mEpisodeSaveTask.closePanel();
-        super.onDestroy();
-    }
-
     private class EpSaveTask {
 
-        final int PROGRESS_ID_MAX = -3;
-        final int PROGRESS_ID_FINALIZING = -2;
-
         final Context mContext;
-        NovaProgressDialog mProgressDialog;
         private final ExecutorService executor = Executors.newSingleThreadExecutor();
         private final Handler handler = new Handler(Looper.getMainLooper());
         private boolean mSaved;
@@ -304,16 +292,7 @@ public class FixMatchShowFragment extends FixMatchFragment {
         }
 
         void execute(ShowTags showTags) {
-            // onPreExecute equivalent — runs on main thread before background work
-            // TODO with progressBar https://stackoverflow.com/questions/56627616/how-to-show-a-progressbar-example-with-percentage-in-android
-            mProgressDialog = new NovaProgressDialog(requireActivity());
-            mProgressDialog.setTitle(R.string.scrap_change_title);
-            mProgressDialog.setMessage(getString(R.string.scrap_change_initializing));
-            mProgressDialog.setProgressStyle(NovaProgressDialog.STYLE_HORIZONTAL);
-            mProgressDialog.setIndeterminate(false);
-            mProgressDialog.setCancelable(false);
-            mProgressDialog.show();
-
+            working(showTags);
             executor.execute(() -> {
                 ShowTags newShow = null;
                 int episodeCount = 0;
@@ -353,36 +332,21 @@ public class FixMatchShowFragment extends FixMatchFragment {
         void showResult() {
             if (!mSaved)
                 return;
-            closePanel();
-            Activity activity = requireActivity();
+            mEpisodeSaveTask = null;
             if (mNewShow != null) {
                 Intent resultIntent = new Intent();
                 resultIntent.putExtra(FixMatchActivity.EXTRA_TVSHOW_ID, mNewShow.getId());
                 resultIntent.putExtra(FixMatchActivity.EXTRA_TVSHOW_NAME, mNewShow.getTitle());
-                activity.setResult(Activity.RESULT_OK, resultIntent);
-            } else {
-                Toast.makeText(activity, R.string.error, Toast.LENGTH_SHORT).show();
+                requireActivity().setResult(Activity.RESULT_OK, resultIntent);
+                mShowId = mNewShow.getId();
             }
-            activity.finish();
+            settled(mNewShow != null);
         }
 
-        void closePanel() {
-            if (mProgressDialog != null)
-                mProgressDialog.dismiss();
-            mProgressDialog = null;
-        }
-
-        private void updateProgress(int... values) {
+        private void updateProgress(int done, int total) {
             handler.post(() -> {
-                if (!isAdded() || mProgressDialog == null) return;
-                if (values[0] == PROGRESS_ID_MAX) {
-                    mProgressDialog.setMax(values[1]);
-                } else if (values[0] == PROGRESS_ID_FINALIZING) {
-                    mProgressDialog.setMessage(getString(R.string.scrap_change_finalizing));
-                } else {
-                    mProgressDialog.setProgress(values[0]);
-                    mProgressDialog.setMessage(getString(R.string.episode_identification, values[1], values[2]));
-                }
+                if (isAdded())
+                    worked(done, total);
             });
         }
 
@@ -402,8 +366,6 @@ public class FixMatchShowFragment extends FixMatchFragment {
          * @return the new show with its ID set up
          */
         private ShowTags handleSave(ShowTags newShow, List<EpisodeTags> targetEpisodesList) {
-            updateProgress(PROGRESS_ID_MAX, targetEpisodesList.size());
-
             // TODO make this nicer
             NfoWriter.ExportContext exportContext = null;
             if (NfoWriter.isNfoAutoExportEnabled(mContext)) {
@@ -490,13 +452,12 @@ public class FixMatchShowFragment extends FixMatchFragment {
                         }
                     }
                 }
-                updateProgress(i, newEpisodeTag.getSeason(), newEpisodeTag.getEpisode());
+                updateProgress(i - 1, size);
             }
             if (exportContext != null) {
                 // drain the queued NFO exports for this batch before returning
                 NfoWriter.awaitPendingExports();
             }
-            updateProgress(PROGRESS_ID_FINALIZING);
             log.info("preparations took:" + t.step());
             if (opList.size() > 0) {
                 try {

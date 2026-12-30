@@ -29,6 +29,26 @@ import java.util.concurrent.Future;
 /** Adds at most a preferred provider and More to the existing Leanback action strip. */
 public final class StreamingActions {
     private static final Map<ObjectAdapter, StreamingActions> BOUND = new WeakHashMap<>();
+    /** The last answers shown, so a title opened again has its service button from its first picture (#305). */
+    private static final Map<String, Answer> SHOWN = new LinkedHashMap<String, Answer>(32, .75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, Answer> eldest) {
+            return size() > 32;
+        }
+    };
+
+    private static final class Answer {
+        final String kind;
+        final long id;
+        final StreamingRepository.Availability found;
+
+        Answer(String kind, long id, StreamingRepository.Availability found) {
+            this.kind = kind;
+            this.id = id;
+            this.found = found;
+        }
+    }
+
     private final WeakReference<SparseArrayObjectAdapter> adapter;
     private final WeakReference<Activity> activity;
     private final Context app;
@@ -149,6 +169,9 @@ public final class StreamingActions {
         }
         final String region = StreamingRepository.country(app);
         final Base target = item;
+        Answer before = SHOWN.get(titleKey(target, region));
+        if (before != null)
+            show(before, target, region);
         // Conditional availability stays absent until a real offer or retry action exists.
         task = StreamingRepository.IO.submit(() -> {
             try {
@@ -177,31 +200,11 @@ public final class StreamingActions {
                 main.post(() -> {
                     if (request != generation || active() == null || !region.equals(StreamingRepository.country(app)))
                         return;
-                    clear();
-                    lookupKind = kind;
-                    lookupId = id;
-                    lookupCountry = region;
-                    lookupAvailability = result;
-                    List<StreamingRepository.Offer> offers = StreamingRepository.filter(
-                        result, StreamingRepository.selected(app), StreamingRepository.preferred(app));
-                    if (offers.isEmpty()) {
-                        action(0, app.getString(R.string.streaming_title),
-                            app.getString(R.string.streaming_no_offers, region), this::setup);
-                        return;
-                    }
-                    StreamingRepository.Offer first = offers.get(0);
-                    SparseArrayObjectAdapter current = adapter.get();
-                    if (current != null)
-                        current.set(key,
-                            new StreamingActionPresenter.LogoAction(
-                                first.provider, () -> openOffer(first, result.watchUrl, target.getName())));
-                    if (offers.size() > 1)
-                        action(1, "•••", "",
-                            () -> more(offers.subList(1, offers.size()), result.watchUrl, target.getName(), region));
+                    show(remember(target, app, kind, id, result), target, region);
                 });
             } catch (Exception e) {
                 main.post(() -> {
-                    if (request == generation && active() != null) {
+                    if (request == generation && active() != null && before == null) {
                         clear();
                         action(0, app.getString(R.string.streaming_retry),
                             app.getString(R.string.streaming_lookup_error), this::load);
@@ -209,6 +212,56 @@ public final class StreamingActions {
                 });
             }
         });
+    }
+
+    /** A film by its number online, which a new match changes; a show and an episode by their own in the library. */
+    private static String titleKey(Base target, String region) {
+        String which = target instanceof Movie ? "movie " + ((Movie) target).getOnlineId()
+            : target instanceof Tvshow ? "show " + ((Tvshow) target).getTvshowId()
+            : target instanceof Video ? "video " + ((Video) target).getId() : target.getName();
+        return region + " " + which;
+    }
+
+    static Answer remember(Base target, Context context, String kind, long id, StreamingRepository.Availability found) {
+        Answer answer = new Answer(kind, id, found);
+        SHOWN.put(titleKey(target, StreamingRepository.country(context)), answer);
+        return answer;
+    }
+
+    /** With StreamingRepository's own answers: the country or the services changed. */
+    static void forget() {
+        SHOWN.clear();
+    }
+
+    private void show(Answer answer, Base target, String region) {
+        lookupKind = answer.kind;
+        lookupId = answer.id;
+        lookupCountry = region;
+        lookupAvailability = answer.found;
+        StreamingRepository.Availability result = answer.found;
+        List<StreamingRepository.Offer> offers = StreamingRepository.filter(
+            result, StreamingRepository.selected(app), StreamingRepository.preferred(app));
+        if (offers.size() < 2)
+            clear(1);
+        if (offers.isEmpty()) {
+            action(0, app.getString(R.string.streaming_title),
+                app.getString(R.string.streaming_no_offers, region), this::setup);
+            return;
+        }
+        StreamingRepository.Offer first = offers.get(0);
+        SparseArrayObjectAdapter current = adapter.get();
+        if (current != null)
+            current.set(key, new StreamingActionPresenter.LogoAction(
+                first.provider, () -> openOffer(first, result.watchUrl, target.getName())));
+        if (offers.size() > 1)
+            action(1, "•••", "",
+                () -> more(offers.subList(1, offers.size()), result.watchUrl, target.getName(), region));
+    }
+
+    private void clear(int offset) {
+        SparseArrayObjectAdapter a = adapter.get();
+        if (a != null)
+            a.clear(key + offset);
     }
 
     private void more(List<StreamingRepository.Offer> offers, String watchUrl, String title, String region) {

@@ -23,7 +23,7 @@ something visible moved. On waking: carry on from the first row that says "not s
 | Item | Test | Render | Status |
 | --- | --- | --- | --- |
 | #321 the open tab's grey box, no underline | `TabGreyBoxTest.filesOpenTabWearsTheGreyBox`, `TabGreyBoxTest.settingsOpenTabWearsTheGreyBox` | `tab-grey-box-files`, `tab-grey-box-settings` | done |
-| #320 rows that run on; one gap; card caption; plain YouTube stills | `WholeRowsTest.downAndUpEveryRowIsWhole`, `WholeRowsTest.whatFitsNeitherScrollsNorFades` | `dt3-show-episodes`, `dt3-show-extras`, `dt3-show-more-like-this` | done |
+| #320 rows that run on; one gap; card caption; plain YouTube stills | `WholeRowsTest.downAndUpEveryRowIsWhole`, `WholeRowsTest.whatFitsNeitherScrollsNorFades` | `dt3-show-episodes` | done |
 | #322 focused row ink | `FocusedRowInkTest.settingsRowUnderItsHeading` | `focused-row-settings` | done |
 | #325 headings about 19 px above their first row | `FocusedRowInkTest.settingsRowUnderItsHeading` | `focused-row-settings` | done |
 | #330 the shared notice | `CopyMenuTest.aNoticeIsAsWideAsItsWordsAndButtons`, `CopyMenuTest.aFolderGoesByItsMatchedTitle` | `notice-as-wide-as-its-words` | done |
@@ -49,15 +49,15 @@ something visible moved. On waking: carry on from the first row that says "not s
 | #303 Player: the Skip button | `NextHudTest.theSkipButtonStandsOnTheControlsLineWhetherTheyShowOrNot`, `SkipButtonDrainTest.theTimeLeftIsAThinLineAlongItsFoot` | `player-skip-with-controls` | done |
 | #306 Player: no crackle on Audio boost | — | — | not proven (sound, not a picture; tested in the engine itself, `test_audio_boost.py`: no sample jumps further than the ramp allows; the old library jumped the gain by 2 between two samples) |
 | #307 Player: Watch without …? padding | `PeopleOnPagesTest.aGroupsFilmStartedAloneAsksFirst` | `people-14-watch-without` | done |
-| #308 Search: the owner's icon | — | — | not started |
-| #309 Search: whole rows only | — | — | not started |
-| #310 Search: the streaming list moves up | — | — | not started |
-| #311 Search: button wording, genre, stray arrow | — | — | not started |
+| #308 Search: the owner's icon | `PeopleOnPagesTest.searchFindsEverythingAndSaysWhoseItIs` | `people-12-search` | done |
+| #309 Search: whole rows only | `SearchWholeRowsTest.everyRowThatShowsIsWholeAllTheWayDownAndUp` | `search-whole-rows` | done |
+| #310 Search: the streaming list moves up | `SearchWholeRowsTest.withOneMatchTheStreamingListMovesUpAndTakesTheRest` | `search-one-match` | done |
+| #311 Search: button wording, genre, stray arrow | `SearchWholeRowsTest.aGenreIsntSaidAgainAndTheButtonNamesTheService` | `search-whole-rows` | done |
 | #304 Details: Restart for an episode and a film | `ShowPageTest.moreStartsTheEpisodeAgain`, `ShowPageTest.aSeasonOffersItTooAndNothingBegunOffersNothing` | `details-more-restart-episode` | done |
-| #305 Fix match without NOVA's progress box | — | — | not started |
-| #317 Details: the Details tab never moves | — | — | not started |
-| #318 Details: a show's facts | — | — | not started |
-| #319 Details: a row already on screen never scrolls the page | — | — | not started |
+| #305 Fix match without NOVA's progress box | `R104R112FixMatchTest.theChosenRowShowsTheWorkInItsPlace`, `NoOldScreensTest.noProgressBoxOpensAnywhere`, `ServiceButtonAtOnceTest.whatWasFoundBeforeIsThereAtOnce` | `fix-match-refreshing` | done |
+| #317 Details: the Details tab never moves | `Details139AcceptanceTest.fullHdPhysicalViewportFitsSixRegions` | `show-technical-facts` | done |
+| #318 Details: a show's facts | `ShowFactsTest.aShowSaysWhatItsEpisodesFilesAre`, `EpisodeFilesTest.theStatusSaysItsSeasonsOnce`, `LookingIntoFilesTest.aFileWithoutItsLanguagesIsLookedIntoAgainWhenAPageWantsThem` | `show-technical-facts` | done |
+| #319 Details: a row already on screen never scrolls the page | `ShowFactsTest.downToASeasonAlreadyOnScreenLeavesThePageWhereItIs` | `episodes-second-season` | done |
 | #299 Home: the hero while Right is held | — | — | not started |
 | #323 Files: Include adds in one press | `IncludeInOnePressTest.includeAddsTheFolder` | — | not proven (no picture; the press and its result are tested) |
 | #324 Files: one scan status | — | — | not started |

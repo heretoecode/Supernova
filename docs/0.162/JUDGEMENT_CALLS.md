@@ -45,3 +45,14 @@ Things decided without asking, each with its reason, so they can be changed late
 - **#306:** the crackle was NOVA's compressor library, which forgot how loud the film was at each step and then yanked the
   gain back. The engine has its own gain now, with the same levels. It knows the last three seconds' loudest sound and
   moves over 80 ms. The engine is rebuilt for this.
+- **#309, #310, Search:** with plenty in both lists each shows three whole rows. Arrows stand in the gaps, with no fade.
+  **Also spotted:** the last tip under "What you can search" was cut at the foot of the page. The Titles tip is shorter
+  now, and all of them fit.
+- **#305, Fix match:** films show the work in place too, not only shows. While it runs the remote stays on the card, Back
+  included. If it fails a notice says so and the page stays. "Refresh and stay" keeps the page open.
+- **The late Netflix button:** an answer is remembered while the app runs, so a title opened again has its button at
+  once. The very first look at a title still waits for TMDB.
+- **#317:** nothing on the Details tab takes the remote, so Down there does nothing and Up goes straight to the hero.
+- **#318:** "and 2 more" counts other kinds of video, not episodes. A frame rate reads "23.976 fps", as on films. HDR says
+  "SDR" when the files were looked into and have none. Episodes looked into by an older version have no languages
+  written down, so they are looked into once more when their show is opened. Films' Location lost its raw path too.

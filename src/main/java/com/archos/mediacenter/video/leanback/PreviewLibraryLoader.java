@@ -101,6 +101,13 @@ public final class PreviewLibraryLoader extends CursorLoader {
         /** Looked into, for what the library's database doesn't keep; else not again before the time that follows. */
         boolean measured;
         long measureAgainAt;
+        /** Its frame rate and languages ({@link TrackFacts}); null until a look has said so. */
+        public String tracks;
+
+        /** Looked into: what it doesn't say of its picture, the file doesn't have. */
+        public boolean looked() {
+            return measured;
+        }
 
         public Entry(Base media, long added, long show, String genres) {
             this.media = media;

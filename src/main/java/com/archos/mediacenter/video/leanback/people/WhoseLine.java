@@ -1,10 +1,12 @@
 package com.archos.mediacenter.video.leanback.people;
 
 import android.content.Context;
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
+import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
@@ -61,11 +63,32 @@ public final class WhoseLine
     /** An icon the height of the words, in their colour whatever the row's focus makes it. */
     private static final class Mark extends ReplacementSpan
     {
+        private static final int SAMPLE = 64;
         private final Drawable icon;
+        private final Rect ink;
 
         Mark(Drawable icon)
         {
             this.icon = icon;
+            ink = inkOf(icon);
+        }
+
+        /** Where an icon draws something, in a box of {@link #SAMPLE}. */
+        private static Rect inkOf(Drawable icon)
+        {
+            Bitmap drawn = Bitmap.createBitmap(SAMPLE, SAMPLE, Bitmap.Config.ARGB_8888);
+            icon.setBounds(0, 0, SAMPLE, SAMPLE);
+            icon.draw(new Canvas(drawn));
+            Rect found = new Rect(SAMPLE, SAMPLE, 0, 0);
+            for (int at = 0; at < SAMPLE * SAMPLE; at++)
+            {
+                if (drawn.getPixel(at % SAMPLE, at / SAMPLE) >>> 24 > 64)
+                {
+                    found.union(at % SAMPLE, at / SAMPLE, at % SAMPLE + 1, at / SAMPLE + 1);
+                }
+            }
+            drawn.recycle();
+            return found.top < found.bottom ? found : new Rect(0, 0, SAMPLE, SAMPLE);
         }
 
         @Override
@@ -78,10 +101,12 @@ public final class WhoseLine
         public void draw(Canvas canvas, CharSequence text, int start, int end, float x, int top, int y, int bottom,
                          Paint paint)
         {
-            int size = Math.round(paint.getTextSize() * .9f);
-            float middle = y + (paint.ascent() + paint.descent()) / 2f;
-            int left = Math.round(x);
-            int above = Math.round(middle - size / 2f);
+            // #308: what is drawn of the icon, not its empty box, is as tall as the capitals and level with them.
+            Rect capital = new Rect();
+            paint.getTextBounds("H", 0, 1, capital);
+            int size = Math.round(capital.height() * SAMPLE / (float) ink.height());
+            int above = Math.round(y + capital.exactCenterY() - size * ink.exactCenterY() / SAMPLE);
+            int left = Math.round(x + (getSize(paint, text, start, end, null) - size) / 2f);
             icon.setBounds(left, above, left + size, above + size);
             icon.setColorFilter(new PorterDuffColorFilter(paint.getColor(), PorterDuff.Mode.SRC_IN));
             icon.draw(canvas);

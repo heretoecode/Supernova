@@ -55,6 +55,12 @@ public final class CopyRows
         return !local ? 2 : PlaceName.onDrive(file) ? 1 : 0;
     }
 
+    /** What tells its drive or its server from another; null for this device itself. */
+    public static String drive(Uri file)
+    {
+        return kind(file) == 2 ? file.getScheme() + "://" + file.getAuthority() : PlaceName.drive(file);
+    }
+
     /** Where each file lives: "On this Shield", a drive or a connection by its name. */
     public static List<String> places(Context context, List<Uri> files)
     {

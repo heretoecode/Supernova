@@ -63,6 +63,13 @@ final class PreviewMetadata
     private static final Map<Entry, ContentProviderOperation> found = new LinkedHashMap<>();
     private static long foundSince;
     private static boolean tidied;
+    /** How many files have been looked into since the app began. The main thread's. */
+    private static int looks;
+
+    static int looks()
+    {
+        return looks;
+    }
 
     private PreviewMetadata()
     {
@@ -81,6 +88,36 @@ final class PreviewMetadata
             jobs.clear();
             jobs.putAll(waiting(snapshot, tab));
             found.keySet().forEach(file -> jobs.remove(number(file)));
+            if (!looking)
+            {
+                book(app, 0);
+            }
+        });
+    }
+
+    /**
+     * These files' tracks are wanted on a page: those looked into before {@link TrackFacts} were kept are looked into
+     * once more, ahead of the rest.
+     */
+    static void tracks(Context context, List<Entry> files)
+    {
+        Context app = context.getApplicationContext();
+        queue.execute(() -> {
+            Map<Long, Entry> first = new LinkedHashMap<>();
+            for (Entry file : files)
+            {
+                if (file.tracks == null && ((Video) file.media).isIndexed() && !found.containsKey(file))
+                {
+                    first.put(number(file), file);
+                }
+            }
+            if (first.isEmpty() || jobs.keySet().containsAll(first.keySet()))
+            {
+                return;
+            }
+            jobs.forEach(first::putIfAbsent);
+            jobs.clear();
+            jobs.putAll(first);
             if (!looking)
             {
                 book(app, 0);
@@ -199,7 +236,7 @@ final class PreviewMetadata
     {
         // The library may have been read before this file's last look was written down.
         MeasuredFiles.onto(app, List.of(file));
-        boolean known = file.measured || pause(app, file, System.currentTimeMillis()) > 0;
+        boolean known = file.measured && file.tracks != null || pause(app, file, System.currentTimeMillis()) > 0;
         VideoMetadata facts = known ? null : read(app, file);
         Entry shown = facts == null ? null : inMemory(file);
         new Handler(Looper.getMainLooper()).post(() -> {
@@ -210,6 +247,10 @@ final class PreviewMetadata
             if (shown != null)
             {
                 apply(shown, facts);
+            }
+            if (facts != null)
+            {
+                looks++;
             }
             queue.execute(() -> looked(app, file, facts, known ? 0 : PAUSE_MS));
         });
@@ -298,6 +339,7 @@ final class PreviewMetadata
             entry.bitrate = 1000L * Math.max(0, track.bitRate);
             MeasuredFiles.onto(entry, track.dynamicRange(), track.dolbyVisionProfile, track.dolbyVisionCompatibility);
         }
+        entry.tracks = TrackFacts.of(metadata).intern();
         int width = metadata.getVideoWidth();
         int height = metadata.getVideoHeight();
         if (width > 0 && height > 0)

@@ -233,14 +233,11 @@ public final class PreviewSearchText
             return year(needle) ? 200 : 0;
         }
 
-        /** R151: why a title that isn't matched by its title is shown: "Drama · genre" or "Released 2019". */
+        /** R151: why a title is shown for its year alone ("Released 2019"); a genre says nothing more (#311). */
         public String reason(String needle)
         {
-            if (titleRank(needle) > 0 || peopleRank(needle) > 0)
+            if (titleRank(needle) > 0 || peopleRank(needle) > 0 || !genre(needle).isEmpty())
                 return "";
-            String genre = genre(needle);
-            if (!genre.isEmpty())
-                return genre + " · genre";
             return year(needle) ? "Released " + year : "";
         }
     }

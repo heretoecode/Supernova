@@ -189,6 +189,67 @@ public final class PreviewMatchSearch extends LinearLayout {
         }
     }
 
+    private boolean isCurrent(BaseTags tags) {
+        return currentOnlineId > 0 && tags.getOnlineId() == currentOnlineId;
+    }
+
+    /** The match being fetched and saved, whose row shows it (#305); null at rest. */
+    private BaseTags working;
+    /** Refresh and stay: the page stays when it is done. */
+    private boolean staysHere;
+
+    /** The chosen match is being saved: its row says so in place of its buttons, and the rest stays as it is. */
+    public void working(BaseTags tags) {
+        working = tags;
+        MatchWork line = workLine(tags);
+        if (line == null)
+            return;
+        ((ViewGroup) line.getParent()).getChildAt(1).setVisibility(GONE);
+        line.start(isCurrent(tags) ? "Refreshing" : "Matching");
+    }
+
+    /** So many of a show's episodes are done. */
+    public void worked(int done, int total) {
+        MatchWork line = working == null ? null : workLine(working);
+        if (line != null)
+            line.show(done, total);
+    }
+
+    /** The save has ended: true when the page stays, with the match marked Current (Refresh and stay). */
+    public boolean settled(boolean saved) {
+        BaseTags done = working;
+        working = null;
+        if (done == null || saved && !staysHere)
+            return false;
+        if (saved)
+            currentOnlineId = done.getOnlineId();
+        else
+            stayOnFiles = false;
+        List<BaseTags> shown = new ArrayList<>(rendered);
+        int at = rendered.indexOf(done);
+        rows.removeAllViews();
+        rendered.clear();
+        for (int i = 0; i < shown.size(); i++) {
+            rows.addView(resultRow(shown.get(i), i), resultSize());
+            rendered.add(shown.get(i));
+        }
+        ruleRows();
+        if (at >= 0)
+            rows.getChildAt(at).requestFocus();
+        return true;
+    }
+
+    private MatchWork workLine(BaseTags tags) {
+        int at = rendered.indexOf(tags);
+        return at < 0 ? null : rows.getChildAt(at).findViewWithTag(MatchWork.TAG);
+    }
+
+    /** The remote rests on the row while its match is saved, as the notice over the page held it before. */
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        return working != null || super.dispatchKeyEvent(event);
+    }
+
     /** The two buttons on a match opened from a title; none when opened from Library Care itself. */
     private TextView[] matchButtons(LinearLayout row, boolean current) {
         if (fromTitle.isEmpty())
@@ -576,7 +637,7 @@ public final class PreviewMatchSearch extends LinearLayout {
         LayoutParams columnSize = new LayoutParams(0, -2, 1);
         columnSize.leftMargin = dp(12);
         row.addView(column, columnSize);
-        boolean current = currentOnlineId > 0 && tags.getOnlineId() == currentOnlineId;
+        boolean current = isCurrent(tags);
         TextView pill = null;
         if (current || index == 0) {
             pill = text(current ? "Current" : "Best match", 13);
@@ -613,10 +674,13 @@ public final class PreviewMatchSearch extends LinearLayout {
             if (focusPlot != null)
                 focusPlot.setVisibility(focused ? VISIBLE : GONE);
             paintMatchButtons(actions, focused, choice[0]);
-            buttonLine.setVisibility(focused && actions.length > 0 ? VISIBLE : GONE);
+            buttonLine.setVisibility(focused && actions.length > 0 && working != tags ? VISIBLE : GONE);
         });
+        column.addView(new MatchWork(getContext()), new LayoutParams(-1, -2));
         row.setOnClickListener(v -> {
-            stayOnFiles = !fromTitle.isEmpty() && choice[0] == 1;
+            boolean stay = !fromTitle.isEmpty() && choice[0] == 1;
+            staysHere = stay && isCurrent(tags);
+            stayOnFiles = stay && !staysHere;
             choose.accept(tags);
         });
         row.setOnKeyListener((v, key, event) -> moveFromRow(row, key, event, actions, choice));

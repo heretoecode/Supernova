@@ -84,7 +84,7 @@ public class R145R153SearchTest
             Collections.singletonList("Harbour Lights"), Collections.singletonList("Jo Hart"),
             Arrays.asList("Drama", "Crime"), 2019);
         assertTrue(fields.rank(PreviewSearchText.prepare("crime")) > 0);
-        assertEquals("Crime · genre", fields.reason(PreviewSearchText.prepare("crime")));
+        assertEquals("#311: the genre isn't said again on every row", "", fields.reason(PreviewSearchText.prepare("crime")));
         assertEquals("Released 2019", fields.reason(PreviewSearchText.prepare("2019")));
         assertEquals("No partial years", 0, fields.rank(PreviewSearchText.prepare("201")));
         List<String> titles = List.of("Harbour Lights");

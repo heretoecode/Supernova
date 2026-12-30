@@ -14,7 +14,6 @@
 
 package com.archos.mediacenter.video.leanback.scrapping;
 
-import android.app.Dialog;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
@@ -346,8 +345,7 @@ public class FixMatchTitleFragment extends FixMatchFragment {
         if (accepted == null || !isAdded() || previewEpisode && !(accepted instanceof EpisodeTags))
             return;
         final Context app = requireContext().getApplicationContext();
-        final Dialog progress = PreviewOperationDialog.waiting(
-            requireContext(), "Find a Match", "Saving the selected match…");
+        working(accepted);
         ExecutorService worker = Executors.newSingleThreadExecutor();
         worker.execute(() -> {
             boolean saved = false;
@@ -384,16 +382,9 @@ public class FixMatchTitleFragment extends FixMatchFragment {
             }
             final boolean complete = saved;
             new Handler(Looper.getMainLooper()).post(() -> {
-                progress.dismiss();
                 if (!isAdded() || getActivity() == null || getActivity().isFinishing() || getActivity().isDestroyed())
                     return;
-                if (complete)
-                    getActivity().finish();
-                else
-                    PreviewOperationDialog.notice(requireContext(),
-                        "Find a Match", "The match could not be saved. Check the current match and try again.",
-                        () -> {
-                        });
+                settled(complete);
             });
         });
     }

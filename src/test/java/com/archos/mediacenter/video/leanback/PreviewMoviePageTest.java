@@ -95,13 +95,13 @@ public class PreviewMoviePageTest {
                 assertNotNull(panel);
                 assertNotNull(PreviewPagesTest.findText(panel, "Size"));
                 if (complete) {
-                    assertNull(PreviewPagesTest.findText(panel, "≥ "));
+                    assertNull(PreviewPagesTest.findText(panel, "At least "));
                     assertNotNull(PreviewPagesTest.findText(
                         panel, Formatter.formatShortFileSize(host.get(), 2000)));
-                    assertNotNull(PreviewPagesTest.findText(panel, "avg "));
+                    assertNotNull(PreviewPagesTest.findText(panel, "Average "));
                 } else {
-                    assertNotNull(PreviewPagesTest.findText(panel, "≥ "));
-                    assertNull(PreviewPagesTest.findText(panel, "avg "));
+                    assertNotNull(PreviewPagesTest.findText(panel, "At least "));
+                    assertNull(PreviewPagesTest.findText(panel, "Average "));
                 }
             }
         } finally {

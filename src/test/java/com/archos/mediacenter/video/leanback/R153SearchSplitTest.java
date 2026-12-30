@@ -2,6 +2,7 @@ package com.archos.mediacenter.video.leanback;
 
 import android.app.Application;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.TextView;
 import androidx.preference.PreferenceManager;
 import com.archos.mediacenter.video.browser.adapters.object.Movie;
@@ -88,7 +89,8 @@ public class R153SearchSplitTest
             assertEquals(View.VISIBLE, library.getVisibility());
             assertEquals("R153: streaming has its own part below", View.VISIBLE, streaming.getVisibility());
             assertTrue("Library above streaming", library.getBottom() <= streaming.getTop() + 1);
-            assertTrue("The library takes about two-thirds", library.getHeight() > streaming.getHeight());
+            assertEquals("three rows of the library, and none cut", 3,
+                         PreviewSearchTestAccess.wholeRows(((ViewGroup) library).getChildAt(1)).size());
             TextView count = (TextView) search.findViewWithTag("search.library.count");
             assertEquals("4 titles", count.getText().toString());
             assertNotNull("R146: a real heading", Review0158Fixture.anyText(search, "In your library"));

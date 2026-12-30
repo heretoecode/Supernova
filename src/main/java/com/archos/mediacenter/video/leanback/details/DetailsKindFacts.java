@@ -75,9 +75,10 @@ final class DetailsKindFacts
             }
             runtime(key, lengths, total);
             String status = key.get("Status");
-            if (status != null && !status.isEmpty() && seasonCount > 0)
+            String seasonsLong = seasonCount + (seasonCount == 1 ? " season" : " seasons");
+            if (status != null && !status.isEmpty() && seasonCount > 0 && !status.contains(seasonsLong))
             {
-                key.put("Status", status + " · " + seasonCount + (seasonCount == 1 ? " season" : " seasons"));
+                key.put("Status", status + " · " + seasonsLong);
             }
             technical.put("Files", localEpisodes + (localEpisodes == 1 ? " episode" : " episodes"));
             break;

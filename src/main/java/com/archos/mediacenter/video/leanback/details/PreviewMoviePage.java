@@ -850,11 +850,6 @@ public final class PreviewMoviePage extends ScrollView {
         if (focused == moreButton && key == KeyEvent.KEYCODE_DPAD_RIGHT)
             return true;
         if (tag.startsWith("section:")) {
-            // Details tab (v20; owner, 5 Nov): Down scrolls to cast and crew, Up scrolls back, one more Up leaves.
-            if (key == KeyEvent.KEYCODE_DPAD_UP && activeSection.equals("Details") && reading.getScrollY() > 0) {
-                reading.scrollTo(0, 0);
-                return true;
-            }
             if (key == KeyEvent.KEYCODE_DPAD_UP) {
                 focusPrimary();
                 scrollTo(0, 0);
@@ -863,16 +858,10 @@ public final class PreviewMoviePage extends ScrollView {
                 return true;
             }
             if (key == KeyEvent.KEYCODE_DPAD_DOWN) {
-                if (activeSection.equals("Details")) {
-                    int target = expandedScrollTarget();
-                    int before = getScrollY();
-                    scrollTo(0, target);
-                    if (before == getScrollY() && reading.getChildCount() > 0) {
-                        int end = Math.max(0, reading.getChildAt(0).getHeight() - reading.getHeight()
-                                              + reading.getPaddingTop() + reading.getPaddingBottom());
-                        reading.scrollTo(0, end);
-                    }
-                } else
+                // #317: the Details tab is all on the page, and nothing on it takes the remote: it stays where it is.
+                if (activeSection.equals("Details"))
+                    scrollTo(0, expandedScrollTarget());
+                else
                     showSection(tag.substring(8), true);
                 return true;
             }
@@ -1374,6 +1363,8 @@ public final class PreviewMoviePage extends ScrollView {
         return seasons;
     }
 
+    /** What its files say of their tracks, for the Details tab's sums (#318). */
+    private final TracksWanted tracks = new TracksWanted(this, () -> renderDetails("tracks_read"));
     /** The library's files of this show, as its page was given them; null on a page that wasn't. */
     private List<Entry> given;
     /** The episode of a show, or a season of it, that Play plays. */
@@ -1623,7 +1614,7 @@ public final class PreviewMoviePage extends ScrollView {
                 fact(technical, "File size",
                      Formatter.formatShortFileSize(getContext(), movie.getSize()));
             fact(technical, "Selected file", movie.getFilenameNonCryptic());
-            fact(technical, "Location", PreviewVariants.safeLocation(movie.getFileUri()));
+            fact(technical, "Location", EpisodeFiles.location(getContext(), movie.getFileUri()));
             String filename = movie.getFilenameNonCryptic();
             int extension = filename == null ? -1 : filename.lastIndexOf('.');
             if (extension >= 0 && filename.length() - extension <= 6)
@@ -1682,62 +1673,26 @@ public final class PreviewMoviePage extends ScrollView {
             }
         } else if (show != null) {
             if (given != null || library() != null) {
-                Set<Long> physical = new HashSet<>();
-                long bytes = 0;
-                int specials = 0, knownSizes = 0;
-                Set<String> locations = new TreeSet<>(), audioFormats = new TreeSet<>(), containers = new TreeSet<>();
+                List<Entry> held = files();
+                tracks.of(held);
+                Set<String> audioFormats = new TreeSet<>(), containers = new TreeSet<>();
                 long firstAdded = Long.MAX_VALUE;
-                Map<String, Integer> formats = new TreeMap<>();
-                for (Entry entry : files()) {
+                for (Entry entry : held) {
                     if (!entry.audio.isEmpty())
                         audioFormats.add(entry.audio);
                     if (!entry.container.isEmpty())
                         containers.add(entry.container);
                     if (entry.added > 0)
                         firstAdded = Math.min(firstAdded, entry.added);
-                    Episode episode = (Episode)entry.media;
-                    if (physical.add(episode.getId())) {
-                        bytes += Math.max(0, episode.getSize());
-                        if (episode.getSize() > 0)
-                            knownSizes++;
-                        if (episode.getSeasonNumber() == 0)
-                            specials++;
-                        Uri uri = episode.getFileUri();
-                        if (uri != null) {
-                            String path = uri.getPath();
-                            int slash = path == null ? -1 : path.lastIndexOf('/');
-                            locations.add(
-                                PreviewVariants.safeLocation(uri.buildUpon()
-                                                                 .path(slash >= 0 ? path.substring(0, slash) : "")
-                                                                 .clearQuery()
-                                                                 .fragment(null)
-                                                                 .build()));
-                        }
-                        String format = (entry.resolution + " " + entry.codec + " " + entry.hdr).trim();
-                        if (!format.isEmpty())
-                            formats.put(format, formats.getOrDefault(format, 0) + 1);
-                    }
                 }
-                fact(technical, "Local episodes", String.valueOf(episodeCount()));
-                fact(technical, "Local seasons", String.valueOf(seasonCount()));
-                if (bytes > 0)
-                    fact(technical, "Library size",
-                         (knownSizes < physical.size() ? "≥ " : "") +
-                             Formatter.formatShortFileSize(getContext(), bytes));
-                if (!physical.isEmpty() && knownSizes == physical.size())
-                    fact(technical, "Average file size",
-                         Formatter.formatShortFileSize(getContext(), bytes / physical.size()));
-                if (specials > 0)
-                    fact(technical, "Specials (files)", String.valueOf(specials));
-                if (enriched != null && enriched.optInt("number_of_episodes") > 0)
-                    fact(technical, "Series episodes (metadata)",
-                         String.valueOf(enriched.optInt("number_of_episodes")));
-                List<String> formatCounts = new ArrayList<>();
-                for (Map.Entry<String, Integer> format : formats.entrySet())
-                    formatCounts.add(format.getKey() + ": " + format.getValue() + " files");
-                fact(technical, "File formats", TextUtils.join(", ", formatCounts));
-                fact(technical, "Storage locations", TextUtils.join("\n", locations));
-                fact(technical, "Location", TextUtils.join(", ", locations));
+                fact(technical, "Resolution", EpisodeFiles.resolution(held));
+                fact(technical, "File formats", EpisodeFiles.video(held));
+                fact(technical, "Dynamic range", EpisodeFiles.range(held));
+                fact(technical, "Frame rate", EpisodeFiles.frameRate(held));
+                fact(technical, "Audio languages", EpisodeFiles.languages(held, TrackFacts.AUDIO));
+                fact(technical, "Subtitles", EpisodeFiles.languages(held, TrackFacts.SUBTITLES));
+                fact(technical, "Library size", EpisodeFiles.size(getContext(), held));
+                fact(technical, "Location", EpisodeFiles.location(getContext(), held, seasonNumber >= 0));
                 fact(technical, "Audio", TextUtils.join(", ", audioFormats));
                 fact(technical, "Container", TextUtils.join(", ", containers));
                 if (firstAdded != Long.MAX_VALUE)
@@ -1775,9 +1730,6 @@ public final class PreviewMoviePage extends ScrollView {
         }
         // Each technical fact has its own row on the Details tab (v20), so nothing is merged here.
         Map<String, String> technicalFacts = DetailsBlueprintPanel.facts(technical);
-        if (technicalFacts.containsKey("Average file size"))
-            technicalFacts.put("Library size", technicalFacts.get("Library size") + " · avg " +
-                                                   technicalFacts.get("Average file size"));
         Map<String, String> keyFacts = DetailsBlueprintPanel.facts(key), receptionFacts =
                                                                              DetailsBlueprintPanel.facts(reception);
         // DETAILS.md › Details tab: each kind's own rows.

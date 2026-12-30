@@ -107,6 +107,13 @@ final class DetailsBlueprintPanel extends LinearLayout {
         {"Location", "Location"}
     };
 
+    /** A season's and a show's: many files, not one. */
+    static final String[][] SERIES_TECH = KIND_TECH.clone();
+
+    static {
+        SERIES_TECH[8] = new String[] {"Files", "Files"};
+    }
+
     /** "movie", "episode", "season" or "show": which rows the Details tab shows; anything else keeps the old set. */
     static String[][] keyFields(String kind) {
         switch (kind == null ? "" : kind) {
@@ -124,7 +131,8 @@ final class DetailsBlueprintPanel extends LinearLayout {
     }
 
     static String[][] techFields(String kind) {
-        return keyFields(kind) == KEY_FIELDS ? TECH_FIELDS : KIND_TECH;
+        return keyFields(kind) == KEY_FIELDS ? TECH_FIELDS
+            : "season".equals(kind) || "show".equals(kind) ? SERIES_TECH : KIND_TECH;
     }
 
     private String[][] keyFields = KEY_FIELDS, techFields = TECH_FIELDS;

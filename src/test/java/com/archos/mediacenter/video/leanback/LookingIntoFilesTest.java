@@ -1,6 +1,7 @@
 package com.archos.mediacenter.video.leanback;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Application;
@@ -115,6 +116,19 @@ public final class LookingIntoFilesTest
             Thread.sleep(10);
         }
         return true;
+    }
+
+    /** #318: looked into before the languages were kept, a file is looked into again once a page wants them. */
+    @Test
+    public void aFileWithoutItsLanguagesIsLookedIntoAgainWhenAPageWantsThem() throws Exception
+    {
+        Entry file = files.get(0);
+        file.measured = true;
+        assertFalse("not by itself", PreviewMetadata.waiting(library, 0).containsValue(file));
+        int before = PreviewMetadata.looks();
+        PreviewMetadata.tracks(app, java.util.List.of(file));
+        assertTrue(within(5000, () -> file.tracks != null));
+        assertEquals(before + 1, PreviewMetadata.looks());
     }
 
     @Test

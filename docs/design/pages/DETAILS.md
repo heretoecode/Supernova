@@ -62,7 +62,12 @@ on the open tab; Down goes to the tab's first row.
 - Then **Cast** and **Crew** side by side, seven each, 2:3 portraits 112 × 168 with the artwork edge, name and role
   under (show: "Main cast"; season: "Season cast"; episode: guests included).
 - **Long lists** (studios, countries, languages, subtitles, mixed formats): at most two, then "and N more"; mixed
-  technical values across files: the most common, then "· n files differ" (or "1080p · 2 in 2160p"). Never a full line.
+  technical values across files: the most common first. Never a full line. **A show and a season (#318, 0.162.1)** sum
+  up their episodes' files: Video "1080p HEVC · 14 episodes, and 2 more" (2 more kinds), Size "Average 493 MB · total
+  9.9 GB" ("At least 9.9 GB" while a size isn't known), Files "20 episodes", Location "USB drive · Harbour Lights";
+  the Status row says the seasons once. A film's and an episode's Location reads the same way, never a path.
+- **The tab never moves (#317):** Down on it does nothing, Up goes back to the hero. On the tabs with rows, a row
+  already whole on screen never scrolls the page (#319); the page scrolls only by whole rows (#320).
 
 | Row | Movie | Episode | Season | Show |
 | --- | --- | --- | --- | --- |

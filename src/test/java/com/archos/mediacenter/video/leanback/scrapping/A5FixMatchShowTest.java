@@ -1,12 +1,13 @@
 package com.archos.mediacenter.video.leanback.scrapping;
 
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Application;
-import android.app.Dialog;
 import android.content.Intent;
 import android.os.Looper;
+import android.view.KeyEvent;
 import com.archos.mediascraper.ShowTags;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -36,15 +37,17 @@ public class A5FixMatchShowTest
         ShowTags chosen = new ShowTags();
         chosen.setTitle("Harbour Lights");
         fragment.saveTagsAndFinish(chosen);
-        Dialog panel = ShadowDialog.getLatestDialog();
-        assertTrue(panel.isShowing());
+        assertNull("#305: nothing opens over the page", ShadowDialog.getLatestDialog());
         page.pause().stop();
         settle(3000);
         assertFalse("nothing opens over another app", page.get().isFinishing());
         page.start().resume();
         settle(500);
-        assertFalse("the panel has closed", panel.isShowing());
-        assertTrue("the page is done", page.get().isFinishing());
+        assertFalse("not saved, so the page is still there to choose again", page.get().isFinishing());
+        ShadowDialog.getLatestDialog().dismiss();
+        page.get().dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BACK));
+        page.get().dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_BACK));
+        assertTrue("and Back leaves it", page.get().isFinishing());
     }
 
     private static void settle(long forMs) throws InterruptedException

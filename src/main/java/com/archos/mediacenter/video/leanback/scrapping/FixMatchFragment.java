@@ -11,6 +11,7 @@ import android.widget.FrameLayout;
 import androidx.fragment.app.Fragment;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.PreviewMatchSearch;
+import com.archos.mediacenter.video.leanback.PreviewOperationDialog;
 import com.archos.mediacenter.video.leanback.TopNavigation;
 import com.archos.mediacenter.video.metadata.ForgivingMatchSearch;
 import com.archos.mediascraper.BaseTags;
@@ -155,6 +156,28 @@ public abstract class FixMatchFragment extends Fragment {
 
     /** Saves the chosen match, then closes the page when the save is done. */
     abstract protected void saveTagsAndFinish(BaseTags tags);
+
+    /** The chosen match's row shows the work, in place (#305). */
+    protected void working(BaseTags tags) {
+        if (page != null)
+            page.working(tags);
+    }
+
+    protected void worked(int done, int total) {
+        if (page != null)
+            page.worked(done, total);
+    }
+
+    /** The save has ended: back to where the page was opened from, unless it stays (Refresh and stay) or it failed. */
+    protected void settled(boolean saved) {
+        boolean stays = page != null && page.settled(saved);
+        if (saved && !stays)
+            requireActivity().finish();
+        if (!saved)
+            PreviewOperationDialog.notice(requireContext(), "Fix match",
+                "The match could not be saved. Check the current match and try again.", () -> {
+                });
+    }
 
     /** The match an information file beside the video gives, or null; runs on the page's worker. */
     protected abstract BaseTags getNfoTags();

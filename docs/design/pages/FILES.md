@@ -196,6 +196,8 @@ and backup-nas.local found on the network; empty folders; long file and title na
 | OK on a recent scan, or on a scan in Show all scans | **Scan details** (`tv/24`) |
 | Show all scans | The last ten scans, same rows |
 
+- **Fix match works in its place (#305, 0.162.1):** the pressed card's button says "Refreshing 3 of 12…" or "Matching…"
+  over a thin line that fills; the remote rests there until it is done. No progress box opens anywhere.
 - **Fix match page** (approved 12 Dec 2026, `fix-match-0158-25/tv/01`–`03`; replaces `tv/18`), "Library Care ›
   Fix match · <title>", right: "From <page> · Back returns there". One layout, three kinds:
   - **Left:** a section **This movie / This show / This episode** (icon heading): artwork, the title, "Matched now as

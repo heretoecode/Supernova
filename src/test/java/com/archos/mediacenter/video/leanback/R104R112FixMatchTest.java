@@ -171,6 +171,52 @@ public class R104R112FixMatchTest
         }
     }
 
+    private static void press(View root, int key)
+    {
+        root.dispatchKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, key));
+        root.dispatchKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_UP, key));
+        Review0158Fixture.settle(root);
+    }
+
+    /** #305: the chosen row shows the work in its buttons' place; Refresh and stay then leaves it marked Current. */
+    @Test
+    public void theChosenRowShowsTheWorkInItsPlace() throws Exception
+    {
+        ActivityController<TopNavigationTest.Host> host = Robolectric.buildActivity(TopNavigationTest.Host.class);
+        host.setup();
+        PreviewMatchSearch search = page(host, "Lantern Hill");
+        BaseTags current = movie("Lantern Hill", 2026, 100234);
+        search.setCurrentOnlineId(100234);
+        search.setResults(new ArrayList<>(Arrays.asList(current, movie("Lantern Hill Road", 1994, 4242))));
+        View root = host.get().getWindow().getDecorView();
+        Review0158Fixture.settle(root);
+        root.findViewWithTag("semantic:match.result:0").requestFocus();
+        press(root, android.view.KeyEvent.KEYCODE_DPAD_RIGHT);
+        press(root, android.view.KeyEvent.KEYCODE_DPAD_CENTER);
+        search.working(current);
+        Review0158Fixture.settle(root);
+        View row = root.findViewWithTag("semantic:match.result:0");
+        assertNotNull(Review0158Fixture.anyText(row, "Refreshing…"));
+        assertFalse("in the buttons' place", row.findViewWithTag("semantic:match.stay").isShown());
+        search.worked(3, 12);
+        Review0158Fixture.settle(root);
+        assertNotNull(Review0158Fixture.anyText(row, "Refreshing 3 of 12…"));
+        PreviewPagesTest.capture(root, "fix-match-refreshing");
+        press(root, android.view.KeyEvent.KEYCODE_DPAD_DOWN);
+        assertTrue("the remote rests on it", row.isFocused());
+        assertTrue("the page stays", search.settled(true));
+        Review0158Fixture.settle(root);
+        row = root.findViewWithTag("semantic:match.result:0");
+        assertTrue(row.isFocused());
+        assertNotNull(row.findViewWithTag("semantic:match.current"));
+        assertTrue("its buttons are back", row.findViewWithTag("semantic:match.stay").isShown());
+        assertFalse(PreviewMatchSearch.stayOnFiles);
+        press(root, android.view.KeyEvent.KEYCODE_DPAD_CENTER);
+        search.working(current);
+        assertFalse("Refresh and return leaves the page", search.settled(true));
+        host.pause().stop().destroy();
+    }
+
     @Test
     public void r108AShowMatchesAsAWholeShow() throws Exception
     {

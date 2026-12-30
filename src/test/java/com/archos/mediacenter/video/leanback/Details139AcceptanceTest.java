@@ -264,13 +264,23 @@ public class Details139AcceptanceTest {
             assertEquals("The description is in the hero, not repeated on the tab", View.GONE, full.getVisibility());
             for (String people : List.of("Cast", "Crew"))
                 assertNotNull(people, page.findViewWithTag("details.region." + people));
-            for (int n = 0; n < 5; n++)
+            List<Integer> still = places(page);
+            assertEquals("the whole tab is on the page", 0, reading.getScrollY());
+            View people = page.findViewWithTag("details.region.Cast");
+            assertTrue("Cast ends at " + bounds(people).bottom + " of " + bounds(frame).bottom,
+                bounds(people).bottom <= bounds(frame).bottom);
+            for (int n = 0; n < 5; n++) {
                 key(root, KeyEvent.KEYCODE_DPAD_DOWN);
+                layout(root);
+                assertEquals("#317: Down leaves every section where it was", still, places(page));
+            }
             assertSame("Nothing on the tab takes focus", tab, page.findFocus());
             key(root, KeyEvent.KEYCODE_DPAD_UP);
             layout(root);
-            assertEquals("Up scrolls back to the top of the tab", 0, reading.getScrollY());
+            key(root, KeyEvent.KEYCODE_DPAD_DOWN);
+            layout(root);
             assertSame(tab, page.findFocus());
+            assertEquals("and Down finds it all as it was", still, places(page));
             assertFalse(root.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BACK)));
             PreviewPagesTest.capture(
                 root, "0140-details-fixed-" + root.getWidth() + "-" + root.getResources().getConfiguration().fontScale);
@@ -300,5 +310,15 @@ public class Details139AcceptanceTest {
         } finally {
             host.pause().stop().destroy();
         }
+    }
+
+    /** Where the Details tab's sections stand on the screen. */
+    private List<Integer> places(View page) {
+        List<Integer> tops = new java.util.ArrayList<>();
+        for (String region : List.of("semantic:details.panel.reception", "semantic:details.panel.key.information",
+                                     "semantic:details.panel.technical.information", "details.region.Cast",
+                                     "details.region.Crew"))
+            tops.add(bounds(page.findViewWithTag(region)).top);
+        return tops;
     }
 }

@@ -113,6 +113,22 @@ public class NoOldScreensTest
         assertTrue("Old screens reachable from About: " + found, found.isEmpty());
     }
 
+    /** #305: work shows on the page it was asked for on; no NOVA or Android progress box opens anywhere. */
+    @Test
+    public void noProgressBoxOpensAnywhere() throws IOException
+    {
+        List<String> found = new ArrayList<>();
+        try (Stream<Path> sources = Files.walk(Path.of("src/main/java")))
+        {
+            for (Path source : (Iterable<Path>) sources.filter(file -> file.toString().endsWith(".java"))::iterator)
+            {
+                check(source.getFileName().toString(), read(source),
+                      new String[] {"NovaProgressDialog", "new ProgressDialog", "ProgressDialog.show"}, found);
+            }
+        }
+        assertTrue("Progress boxes: " + found, found.isEmpty());
+    }
+
     /** Never opens from Details (DETAILS.md), including a streaming title's own Supernova page (RULES §18). */
     static final String[] NEVER_FROM_DETAILS = {
         "PreviewRemoteDetailsActivity", "InputMethodManager", "showSoftInput", "LibraryHealthActivity",

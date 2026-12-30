@@ -941,6 +941,7 @@ public final class StreamingRepository
         {
             CACHE.clear();
         }
+        StreamingActions.forget();
     }
 
     /** Read only public duration metadata for an already authorised YouTube Extra. */

@@ -59,10 +59,12 @@ public final class MeasuredFilesTest
     {
         Entry file = file(7, 1000, 50);
         MeasuredFiles.onto(file, "Dolby Vision", 8, 1);
+        file.tracks = "23.976|en,fr|en";
         MeasuredFiles.found(app, List.of(file));
         Entry same = readAgain(7, 1000, 50);
         assertTrue(same.measured);
         assertEquals("Dolby Vision", same.hdr);
+        assertEquals("#318: its frame rate and languages too", "23.976|en,fr|en", same.tracks);
         assertEquals("Dolby Vision", ((Video) same.media).getPreviewDynamicRange());
         assertEquals(8, ((Video) same.media).getPreviewDolbyVisionProfile());
         assertEquals(1, ((Video) same.media).getPreviewDolbyVisionCompatibility());

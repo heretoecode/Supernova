@@ -45,7 +45,7 @@ public final class PreviewSearch extends LinearLayout {
     private final EditText query;
     private PreviewKeyboard keyboard;
     private final TextView status;
-    private final PreviewFocusRecycler results;
+    private final WholeRowList results;
     private final LinearLayoutManager layout;
     private final ResultAdapter adapter = new ResultAdapter(false);
     /**
@@ -54,6 +54,7 @@ public final class PreviewSearch extends LinearLayout {
      */
     private final ResultAdapter streamAdapter = new ResultAdapter(true);
     private PreviewFocusRecycler streamResults;
+    private ResultLists split;
     private LinearLayout libraryPart;
     private LinearLayout streamPart;
     private TextView libraryHeading;
@@ -260,15 +261,12 @@ public final class PreviewSearch extends LinearLayout {
         resultColumn.addView(top, new LayoutParams(-1, -2));
         resultColumn.addView(searchingLine(), new LayoutParams(-1, -2));
         filters.setVisibility(GONE);
-        results = new com.archos.mediacenter.video.leanback.FadingRecycler(activity);
+        results = new WholeRowList(activity);
         results.setId(View.generateViewId());
         query.setNextFocusRightId(results.getId());
         layout = new LinearLayoutManager(activity);
         results.setLayoutManager(layout);
         results.setAdapter(adapter);
-        results.setPadding(0, dp(4), 0, dp(8));
-        results.setClipToPadding(false);
-        // R148: the fade band and arrow at the top and foot, full width, never a hard edge or a scroll bar.
         FrameLayout resultArea = new FrameLayout(activity);
         resultColumn.addView(resultArea, new LayoutParams(-1, 0, 1));
         resultArea.addView(splitLists(), new FrameLayout.LayoutParams(-1, -1));
@@ -686,10 +684,10 @@ public final class PreviewSearch extends LinearLayout {
         tips.setOrientation(VERTICAL);
         tips.setTag("search.tips");
         tips.setFocusable(false);
-        tips.setPadding(0, dp(24), 0, 0);
+        tips.setPadding(0, dp(20), 0, 0);
         tips.addView(heading("What you can search", "info"));
         List<String[]> features = new ArrayList<>(Arrays.asList(
-            new String[] {"film", "Titles", "movies and TV shows in your library"},
+            new String[] {"film", "Titles", "your movies and TV shows"},
             new String[] {"people", "People", "actors, directors and writers"},
             new String[] {"genre", "Genres", "e.g. \"comedy\" or \"crime drama\""},
             new String[] {"year", "Years", "e.g. \"1994\" or \"1990s\""}));
@@ -699,7 +697,7 @@ public final class PreviewSearch extends LinearLayout {
         for (String[] feature : features) {
             LinearLayout row = new LinearLayout(activity);
             row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setPadding(dp(12), dp(6), 0, dp(6));
+            row.setPadding(dp(12), dp(3), 0, dp(3));
             ImageView glyph = new ImageView(activity);
             glyph.setImageDrawable(new PreviewIcon(feature[0]));
             row.addView(glyph, new LayoutParams(dp(16), dp(16)));
@@ -845,13 +843,11 @@ public final class PreviewSearch extends LinearLayout {
     }
 
     /**
-     * R153 (owner, 12 Dec; `search-0158-25/tv/3`–`4`): In your library above (two-thirds, its count on the right of
-     * its heading), Stream more from … below (a third, two rows showing), each list scrolling on its own with RULES
-     * §16's fade bands and arrows. With no streaming titles the library takes the whole height.
+     * R153 (owner, 12 Dec; `search-0158-25/tv/3`–`4`): In your library above, its count on the right of its heading,
+     * Stream more from … below, each list scrolling on its own by whole rows ({@link ResultLists} shares the room).
      */
     private View splitLists() {
-        LinearLayout split = new LinearLayout(activity);
-        split.setOrientation(VERTICAL);
+        split = new ResultLists(activity);
         split.setTag("search.split");
         libraryPart = new LinearLayout(activity);
         libraryPart.setOrientation(VERTICAL);
@@ -865,30 +861,23 @@ public final class PreviewSearch extends LinearLayout {
         libraryCount.setTag("search.library.count");
         libraryCount.setTextColor(SupernovaStyle.TEXT_SECONDARY);
         headingLine.addView(libraryCount, new LayoutParams(-2, -2));
-        LayoutParams headingSize = new LayoutParams(-1, -2);
-        headingSize.bottomMargin = dp(7);
-        libraryPart.addView(headingLine, headingSize);
-        libraryPart.addView(results, new LayoutParams(-1, 0, 1));
-        split.addView(libraryPart, new LayoutParams(-1, 0, 2));
+        libraryPart.addView(headingLine, new LayoutParams(-1, -2));
+        libraryPart.addView(results, new LayoutParams(-1, -2));
         streamPart = new LinearLayout(activity);
         streamPart.setOrientation(VERTICAL);
         streamPart.setTag("search.streaming");
         streamTitle = heading("", "cloud");
         streamTitle.setTag("search.streaming.heading");
-        LayoutParams streamHeadingSize = new LayoutParams(-1, -2);
-        streamHeadingSize.topMargin = dp(20);
-        streamHeadingSize.bottomMargin = dp(7);
-        streamPart.addView(streamTitle, streamHeadingSize);
-        streamResults = new com.archos.mediacenter.video.leanback.FadingRecycler(activity);
+        streamPart.addView(streamTitle, new LayoutParams(-1, -2));
+        WholeRowList streams = new WholeRowList(activity);
+        streamResults = streams;
         streamResults.setId(View.generateViewId());
         streamResults.setTag("search.streaming.list");
         streamResults.setLayoutManager(new LinearLayoutManager(activity));
         streamResults.setAdapter(streamAdapter);
-        streamResults.setPadding(0, dp(4), 0, dp(8));
-        streamResults.setClipToPadding(false);
         streamResults.addItemDecoration(new GroupHeadings());
-        streamPart.addView(streamResults, new LayoutParams(-1, 0, 1));
-        split.addView(streamPart, new LayoutParams(-1, 0, 1));
+        streamPart.addView(streamResults, new LayoutParams(-1, -2));
+        split.hold(libraryPart, results, streamPart, streams);
         libraryPart.setVisibility(GONE);
         streamPart.setVisibility(GONE);
         return split;
@@ -913,13 +902,7 @@ public final class PreviewSearch extends LinearLayout {
         libraryCount.setText(titlesCount(library.size()));
         streamPart.setVisibility(streaming.isEmpty() ? GONE : VISIBLE);
         streamTitle.setText(streaming.isEmpty() ? "" : streaming.get(0).streamHeading);
-        // Alone, the streaming list takes the whole height; beside the library, a third.
-        LayoutParams streamSize = (LayoutParams) streamPart.getLayoutParams();
-        float weight = library.isEmpty() ? 3 : 1;
-        if (streamSize.weight != weight) {
-            streamSize.weight = weight;
-            streamPart.setLayoutParams(streamSize);
-        }
+        split.requestLayout();
     }
 
     /** "1 title", "243 titles". */
@@ -2296,7 +2279,7 @@ public final class PreviewSearch extends LinearLayout {
             for (int i = 0; i < parent.getChildCount(); i++) {
                 View child = parent.getChildAt(i);
                 String text = heading(parent.getChildAdapterPosition(child));
-                if (text != null) {
+                if (text != null && ((WholeRowList)parent).whole(child)) {
                     int alpha = Math.round(255 * child.getAlpha());
                     paint.setAlpha(alpha);
                     PreviewIcon books = new PreviewIcon(text.startsWith("Stream") ? "cloud" : "library");
@@ -2335,8 +2318,8 @@ public final class PreviewSearch extends LinearLayout {
             row.setFocusableInTouchMode(true);
             row.setDescendantFocusability(FOCUS_BLOCK_DESCENDANTS);
             row.setBackground(SupernovaStyle.rowFocus(activity));
-            RecyclerView.LayoutParams lp = new RecyclerView.LayoutParams(-1, dp(48));
-            lp.bottomMargin = dp(2);
+            RecyclerView.LayoutParams lp = new RecyclerView.LayoutParams(-1, dp(WholeRowList.ROW_DP));
+            lp.bottomMargin = dp(WholeRowList.BETWEEN_DP);
             row.setLayoutParams(lp);
             return new Holder(row);
         }
