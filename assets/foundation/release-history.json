@@ -144,6 +144,18 @@
         "Trakt asks you to sign in again only when it has really signed you out",
         "A name with a web address in it no longer stops a backup",
         "The diagnostics report leaves out whole file names and your own servers' names"
+      ],
+      "source_sha": "d4c462fe305604a3077e955c963a476a270faaec",
+      "run_id": 51730680204,
+      "artifact_id": 17826838578,
+      "archive_sha256": "6934f6d106bf080cc3e39567dad6d65647c83e384e70343c0f6fe7126069c668",
+      "archive_digest_verified": true,
+      "apks": [
+        {
+          "sha256": "e5875ca1c0ca2f75ec6fc39717ab716a8502b1c0461515153f98bbeeab180c38",
+          "size": 30665350,
+          "filename": "Supernova_0.161.2.apk"
+        }
       ]
     },
     {
