@@ -245,6 +245,7 @@ public class ConnectionFoldersTest
         assertFalse(described(page, "Remove, " + HOME + "media").isShown());
         View last = described(page, "Remove, " + HOME + "media2");
         assertTrue("inside its row", last.getRight() < ((View) last.getParent()).getWidth());
+        assertTrue("An arrow says there is more below", saying(page, "▼").isShown());
         PreviewPagesTest.capture(page, "connection-folders");
     }
 

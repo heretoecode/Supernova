@@ -11,6 +11,7 @@ import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -77,6 +78,8 @@ public final class ConnectionFormPage extends LinearLayout
     private FilesPage.Connection connection;
     private ConnectionFolders folders;
 
+    private static final int GAP_DP = 24;
+
     /** {@code saved} gets the new connection's address and name once it is saved (then it is browsed). */
     public ConnectionFormPage(Context context, BiConsumer<Uri, String> saved)
     {
@@ -99,11 +102,19 @@ public final class ConnectionFormPage extends LinearLayout
         // FL4 (owner, 18 Nov 2026): the whole form on one screen, Remember password, Test and Save included.
         fields.setPadding(0, dp(6), 0, dp(8));
         scroll.addView(fields);
-        left.addView(scroll, new LayoutParams(-1, 0, 1));
+        // A connection with several folders is longer than the screen: the arrows stand in the gap before the keyboard.
+        FrameLayout list = new FrameLayout(context);
+        list.setClipChildren(false);
+        left.setClipChildren(false);
+        list.addView(scroll, new FrameLayout.LayoutParams(-1, -1));
+        FrameLayout.LayoutParams arrows = new FrameLayout.LayoutParams(dp(GAP_DP), -1, Gravity.END);
+        arrows.rightMargin = -dp(GAP_DP);
+        list.addView(new ScrollArrows(context, scroll, dp(GAP_DP)), arrows);
+        left.addView(list, new LayoutParams(-1, 0, 1));
         addView(left, new LayoutParams(0, -1, 0.48f));
         LinearLayout right = new LinearLayout(context);
         right.setOrientation(VERTICAL);
-        right.setPadding(dp(24), dp(34), 0, 0);
+        right.setPadding(dp(GAP_DP), dp(34), 0, 0);
         buffer = new KeyboardInput(context);
         buffer.setVisibility(GONE);
         right.addView(buffer);

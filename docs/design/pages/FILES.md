@@ -131,6 +131,7 @@ and backup-nas.local found on the network; empty folders; long file and title na
 
 - **Connection form** (`tv/12`, `12b`, `12c`, `13`), a page in the tab, "Connections › New connection" / "Edit ·
   <name>"; form left, the one keyboard right (RULES §15) with a help line for the chosen type. Every row has an icon.
+  With several folders the form is longer than the screen: it scrolls, with the arrows in the gap before the keyboard.
   - **Type** first: OK opens a short menu under the row with the four kinds, each with its line, the current one
     ticked (`tv/12c`): SMB "Shared folders on a Windows PC, Mac or NAS" · WebDAV "Cloud storage and web servers" ·
     SFTP "A computer or server you sign in to over SSH" · FTP "Older file servers; FTPS when encrypted". Back closes it.
