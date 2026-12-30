@@ -8,7 +8,12 @@ import com.archos.mediacenter.video.utils.backup.*;
 import com.archos.mediaprovider.video.VideoStore;
 import java.io.*;
 import java.util.*;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.BooleanSupplier;
 import org.junit.*;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
@@ -57,9 +62,35 @@ public class RestorePublicationTest {
         PreviewLibraryLoader.cached = null;
     }
 
+    /** As in the app, where a restore never runs on the main thread: its notices have gone out when it returns. */
+    private static <T> T offTheMainThread(Callable<T> work) throws Exception {
+        FutureTask<T> task = new FutureTask<>(work);
+        new Thread(task, "Restore").start();
+        try {
+            return task.get(60, TimeUnit.SECONDS);
+        } catch (ExecutionException failed) {
+            if (failed.getCause() instanceof Error)
+                throw (Error) failed.getCause();
+            throw (Exception) failed.getCause();
+        }
+    }
+
+    private void restore(PreferenceRestoreTransaction.Plan plan, BooleanSupplier cancel) throws Exception {
+        restore(plan, cancel, at -> {
+        });
+    }
+
+    private void restore(PreferenceRestoreTransaction.Plan plan, BooleanSupplier cancel,
+                         PreferenceRestoreTransaction.Observer observer) throws Exception {
+        offTheMainThread(() -> {
+            fixture.transaction.apply(plan, cancel, observer);
+            return null;
+        });
+    }
+
     @Test
     public void selectedRestorePublishesOnceOnlyAfterAllParticipantsAndCompletionAreDurable() throws Exception {
-        fixture.transaction.apply(
+        restore(
             fixture.transaction.prepare(source.all(), null, fixture.physical()), () -> false, at -> {
                 assertSame(at.toString(), original, PreviewLibraryLoader.memoryCache());
                 assertTrue(at.toString(), cache.exists());
@@ -75,7 +106,7 @@ public class RestorePublicationTest {
     @Test
     public void preDecisionRollbackAndCommittedStartupRecoveryPublishTheirActualFinalState() throws Exception {
         try {
-            fixture.transaction.apply(
+            restore(
                 fixture.transaction.prepare(source.all(), null, fixture.physical()), () -> false, at -> {
                     if (at == PreferenceRestoreTransaction.Checkpoint.PREFERENCES_DURABLE)
                         throw new ProcessDeath();
@@ -85,7 +116,7 @@ public class RestorePublicationTest {
         }
         assertSame(original, PreviewLibraryLoader.memoryCache());
         assertEquals(0, notified.get());
-        assertEquals(PreferenceRestoreTransaction.Recovery.ROLLED_BACK, fixture.transaction.recover());
+        assertEquals(PreferenceRestoreTransaction.Recovery.ROLLED_BACK, offTheMainThread(fixture.transaction::recover));
         assertEquals(1, notified.get());
         assertNull(PreviewLibraryLoader.memoryCache());
         assertFalse(cache.exists());
@@ -96,7 +127,7 @@ public class RestorePublicationTest {
             output.writeObject(original);
         }
         try {
-            fixture.transaction.apply(
+            restore(
                 fixture.transaction.prepare(source.all(), null, fixture.physical()), () -> false, at -> {
                     if (at == PreferenceRestoreTransaction.Checkpoint.COMMIT_MARKER_DURABLE)
                         throw new ProcessDeath();
@@ -106,7 +137,10 @@ public class RestorePublicationTest {
         }
         assertSame(original, PreviewLibraryLoader.memoryCache());
         assertEquals(1, notified.get());
-        PreferenceRestoreTransaction.recoverAtStartup(fixture.app);
+        offTheMainThread(() -> {
+            PreferenceRestoreTransaction.recoverAtStartup(fixture.app);
+            return null;
+        });
         assertEquals(2, notified.get());
         assertNull(PreviewLibraryLoader.memoryCache());
         assertFalse(cache.exists());
@@ -124,10 +158,10 @@ public class RestorePublicationTest {
         };
         fixture.app.getContentResolver().registerContentObserver(
             VideoStore.Video.Media.EXTERNAL_CONTENT_URI, true, observer);
-        fixture.transaction.apply(fixture.transaction.prepare(source.all(), null, fixture.physical()), () -> false);
+        restore(fixture.transaction.prepare(source.all(), null, fixture.physical()), () -> false);
         assertTrue(fixture.transaction.refreshFailed());
         assertFalse(fixture.journal.exists());
-        assertEquals(PreferenceRestoreTransaction.Recovery.NONE, fixture.transaction.recover());
+        assertEquals(PreferenceRestoreTransaction.Recovery.NONE, offTheMainThread(fixture.transaction::recover));
         source.assertNew();
     }
 }

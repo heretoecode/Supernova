@@ -589,7 +589,7 @@ public class SettingsMockupPairsTest {
         PreviewSettings.testStreamingLinks(fragment);
         Shadows.shadowOf(Looper.getMainLooper()).idle();
         View list = ShadowDialog.getLatestDialog().getWindow().getDecorView();
-        assertTrue(containsText(list, "Amazon Prime Video · The Boys"));
+        assertTrue(containsText(list, "Prime Video · The Boys"));
         assertTrue(containsText(list, "Disney+ · The Mandalorian"));
         org.junit.Assert.assertFalse("not chosen", containsText(list, "Netflix"));
         for (int row = 0; row < 2; row++) {

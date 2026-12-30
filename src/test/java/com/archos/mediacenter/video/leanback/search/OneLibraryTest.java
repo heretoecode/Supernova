@@ -22,6 +22,7 @@ import com.archos.mediacenter.video.leanback.RealLibrary;
 import com.archos.mediacenter.video.leanback.TopNavigationTest;
 import com.archos.mediacenter.video.people.People;
 
+import com.archos.mediaprovider.video.LibraryCount;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -115,14 +116,19 @@ public final class OneLibraryTest
     }
 
     @Test
-    public void aReadThatFindsNothingNewKeepsTheLibraryThatIsThere()
+    public void aReadThatFindsNothingNewKeepsTheLibraryThatIsThere() throws Exception
     {
         Snapshot first = read();
-        LibraryChanges.changed();
         int reads = reads();
-        Snapshot again = read();
+        LibraryChanges.changed();
+        assertSame("a notice, and nothing in the library is different (#333)", first, read());
+        assertEquals("it wasn't read", reads, reads());
+        Thread worker = new Thread(() -> LibraryCount.raise(RuntimeEnvironment.getApplication()));
+        worker.start();
+        worker.join();
+        LibraryChanges.changed();
+        assertSame("something was counted, and it reads the same", first, read());
         assertEquals("it was read", reads + 1, reads());
-        assertSame(first, again);
         RealLibrary.stopped(FILM, 5_400_000, 1_800_000);
         LibraryChanges.changed();
         assertNotSame("a film was begun", first, read());

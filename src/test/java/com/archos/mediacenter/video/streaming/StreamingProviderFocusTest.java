@@ -58,7 +58,7 @@ public class StreamingProviderFocusTest {
             assertTrue(play.requestFocus());
             page.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT));
             View provider = page.findFocus();
-            assertEquals("Open Amazon Prime Video", provider.getContentDescription());
+            assertEquals("Open Prime Video", provider.getContentDescription());
             assertEquals(play.getHeight(), provider.getHeight());
             provider.performClick();
             assertEquals(1, launched.get());
