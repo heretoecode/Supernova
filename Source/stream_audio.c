@@ -2111,8 +2111,9 @@ serprintf(" ae! ");
 					// Apply PCM transforms before the AC3 encoder.
 					// 1. Compression/boost filter
 					if( s->audio_filter_compress && audio_frame.size > 0 ) {
-						// For multichannel audio, skip compression if both boost and night mode are disabled.
-						if( frame_channels > 2 && s->audio_filter_level == 0 && !s->audio_filter_night_on ) {
+						// Nothing is opened for a boost that has not been asked for. Once open it sees every frame,
+						// so turning it off eases out and turning it on knows how loud the film is (#306).
+						if( !s->audio_filter_compress->priv && s->audio_filter_level == 0 && !s->audio_filter_night_on ) {
 							DBG serprintf("stream_audio: skipping compress filter -- level=%d night_on=%d channels=%d\n",
 								s->audio_filter_level, s->audio_filter_night_on, frame_channels);
 						} else {
@@ -2137,6 +2138,8 @@ serprintf(" ae! ");
 										s->audio_filter_compress = NULL;
 									} else {
 										DBG serprintf("stream_audio: compress filter lazy init complete\n");
+										s->audio_filter_compress->set_param( s->audio_filter_compress,
+											&s->audio_filter_level, &s->audio_filter_night_on );
 									}
 								}
 
