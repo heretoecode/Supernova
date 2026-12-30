@@ -78,12 +78,12 @@ something visible moved. On waking: carry on from the first row that says "not s
 
 | Item | Test | Render | Status |
 | --- | --- | --- | --- |
-| Network options shows the newer SFTP and SMB methods as they are | — | — | not started |
-| The subtitle sample shows the chosen font | — | — | not started |
-| A test for R371 (Settings and Search in Fix match) | — | — | not started |
-| A test for Search after a title is marked or removed | — | — | not started |
+| Network options shows the newer SFTP and SMB methods as they are | `SettingsWorkspaceTest.aLookInSettingsLeavesTheNewerConnectionMethodsOn` | — | not proven (no picture; the file library now reads both as on until they are switched off, as the page shows them; the connection itself needs a real server) |
+| The subtitle sample shows the chosen font | `SettingsWorkspaceTest.theSubtitleSampleIsInTheChosenFont` | `subtitle-sample-chosen-font` | done |
+| A test for R371 (Settings and Search in Fix match) | `FixMatchTopBarTest.settingsAndSearchOpenOverIt`, `FixMatchTopBarTest.homeClosesItAndFilesIsWhereItIs` | — | not proven (no picture; both pass: it was right already) |
+| A test for Search after a title is marked or removed | `SearchFollowsTheLibraryTest.aTitleMarkedOnItsOwnPageIsMarkedInSearch`, `SearchFollowsTheLibraryTest.aTitleRemovedGoesFromSearchAndUndoBringsItBack` | `search-after-marking-watched`, `search-after-removing` | done |
 | A real 0.159.3 backup restored on the new code | — | — | not started |
-| R350 (the real TMDB), R396 (a real Windows share) | — | — | not started |
+| R350 (the real TMDB), R396 (a real Windows share) | — | — | not proven (can't test here: neither can be reached from where the tests run) |
 
 ## 6. Speed (audit check 4) and the end
 

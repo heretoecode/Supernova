@@ -14,11 +14,14 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import androidx.appcompat.widget.SwitchCompat;
 import androidx.preference.PreferenceManager;
+import com.archos.mediacenter.video.data.BackgroundWork;
 import com.archos.mediacenter.video.leanback.PreviewIcon;
 import com.archos.mediacenter.video.leanback.SharedThreePanel;
 import com.archos.mediacenter.video.leanback.SupernovaStyle;
+import com.archos.mediacenter.video.player.SubtitleFont;
 import com.archos.mediacenter.video.player.SubtitleManager;
 import com.archos.mediacenter.video.player.SubtitleStyleControls;
+import com.archos.mediacenter.video.utils.VideoPreferencesCommon;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -35,6 +38,14 @@ final class SubtitleStyleBlock extends LinearLayout
     private final FrameLayout.LayoutParams sampleSize;
     private final FrameLayout stage;
     private final List<Runnable> bindings = new ArrayList<>();
+    /** The sample is in the font chosen above it, and follows it. */
+    private final SharedPreferences.OnSharedPreferenceChangeListener fontChanged = (saved, key) -> {
+        if (VideoPreferencesCommon.KEY_SUBTITLE_DEFAULT_FONT.equals(key)
+            || VideoPreferencesCommon.KEY_SUBTITLE_FONTS_FOLDER.equals(key))
+        {
+            readFont();
+        }
+    };
 
     SubtitleStyleBlock(Context context)
     {
@@ -60,6 +71,7 @@ final class SubtitleStyleBlock extends LinearLayout
         sample.setText("This is how your subtitles look.");
         sample.setGravity(Gravity.CENTER);
         sample.setTag("settings.subtitle.sample");
+        sample.setTypeface(SubtitleFont.USUAL);
         sampleSize = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
         stage.addView(sample, sampleSize);
         LayoutParams stageSize = new LayoutParams(-1, dp(120));
@@ -87,6 +99,32 @@ final class SubtitleStyleBlock extends LinearLayout
             () -> SubtitleStyleControls.nameOf(SubtitleStyleControls.OPACITY, SubtitleStyleControls.OPACITY_NAMES,
                                                get("opacity"), "Custom"));
         refresh();
+    }
+
+    @Override
+    protected void onAttachedToWindow()
+    {
+        super.onAttachedToWindow();
+        prefs.registerOnSharedPreferenceChangeListener(fontChanged);
+        readFont();
+    }
+
+    @Override
+    protected void onDetachedFromWindow()
+    {
+        prefs.unregisterOnSharedPreferenceChangeListener(fontChanged);
+        super.onDetachedFromWindow();
+    }
+
+    private void readFont()
+    {
+        if (sample == null)
+            return;
+        Context app = getContext().getApplicationContext();
+        BackgroundWork.run(() -> {
+            Typeface font = SubtitleFont.chosen(app);
+            sample.post(() -> sample.setTypeface(font));
+        });
     }
 
     private interface Next

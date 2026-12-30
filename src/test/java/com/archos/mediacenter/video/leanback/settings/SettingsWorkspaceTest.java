@@ -8,6 +8,7 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.os.*;
 import android.view.*;
@@ -15,6 +16,8 @@ import android.widget.*;
 import androidx.appcompat.widget.SwitchCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.*;
+import com.archos.mediacenter.video.player.SubtitleFont;
+import com.archos.mediacenter.video.utils.SubtitleFontsFolderSync;
 import com.archos.mediaprovider.video.VideoStore;
 import com.archos.environment.ArchosUtils;
 import com.archos.mediacenter.utils.trakt.Trakt;
@@ -26,6 +29,9 @@ import com.archos.mediacenter.video.utils.VideoPreferencesCommon;
 import com.squareup.picasso.Picasso;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.time.Duration;
 import java.util.HashSet;
 import java.util.List;
@@ -1282,6 +1288,44 @@ public class SettingsWorkspaceTest {
             return; // a block taller than the screen (the subtitle style block) starts on screen; its rows scroll
         assertTrue("tab " + category + ": " + row.getTag() + " ends on screen",
                    rowAt[1] + row.getHeight() <= scrollAt[1] + scroll.getHeight() + 1);
+    }
+
+    /** The audit's loose end: the sample was in the usual font whatever was chosen above it. */
+    @Test
+    public void theSubtitleSampleIsInTheChosenFont() throws Exception {
+        workspace.open(2, null);
+        layout();
+        TextView sample = (TextView) tagged("settings.subtitle.sample");
+        assertSame(SubtitleFont.USUAL, sample.getTypeface());
+        File store = SubtitleFontsFolderSync.getFontsStoreDir(host.get());
+        store.mkdirs();
+        try (InputStream font = getClass().getResourceAsStream("/subtitle-font/blocks.ttf")) {
+            Files.copy(font, new File(store, "blocks.ttf").toPath(), StandardCopyOption.REPLACE_EXISTING);
+        }
+        float usual = sample.getPaint().measureText("iiii");
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(host.get());
+        prefs.edit().putString(VideoPreferencesCommon.KEY_SUBTITLE_FONTS_FOLDER_URI, "/storage/Fonts").commit();
+        float step = sample.getTextSize() / 2;
+        prefs.edit().putString(VideoPreferencesCommon.KEY_SUBTITLE_DEFAULT_FONT, "blocks.ttf").commit();
+        inFont(sample, 4 * step);
+        assertTrue("another width than the usual font's", Math.abs(usual - 4 * step) > 4);
+        sample.requestRectangleOnScreen(new Rect(0, 0, sample.getWidth(), sample.getHeight()), true);
+        layout();
+        com.archos.mediacenter.video.leanback.PreviewPagesTest.capture(root, "subtitle-sample-chosen-font");
+        prefs.edit().putString(VideoPreferencesCommon.KEY_SUBTITLE_DEFAULT_FONT, "blocks.ttf#0.2").commit();
+        inFont(sample, 8 * step);
+        prefs.edit().putString(VideoPreferencesCommon.KEY_SUBTITLE_DEFAULT_FONT, "gone.ttf").commit();
+        inFont(sample, usual);
+    }
+
+    /** The test's letters are half their size wide, and as wide as their size in its second style; whole pixels each. */
+    private void inFont(TextView sample, float wide) throws Exception {
+        long until = System.nanoTime() + 20_000_000_000L;
+        while (Math.abs(sample.getPaint().measureText("iiii") - wide) > 4) {
+            assertTrue(wide + " but " + sample.getPaint().measureText("iiii"), System.nanoTime() < until);
+            Thread.sleep(5);
+            layout();
+        }
     }
 
     /** R130 + R141 + R142 (owner, 12 Dec): Default appearance as standard rows; sentence case; plain wording. */
