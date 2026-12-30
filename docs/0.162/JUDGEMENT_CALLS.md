@@ -115,3 +115,6 @@ stay in memory for the library pages and 28 for Home's rows, without their pictu
 
 **Signing waits for the Search freeze (owner, 30 December: "take the time to get it fixed properly").** #340 is fixed
 before 0.162.1 is signed, though 0.161.2 stops answering at the same place. `tools/health/searches.py` was made to catch it.
+So far (30 December): searching a freshly opened app eight times on each version never froze it, so preparing the list to
+search is not the cause by itself. In all three freezes the last key was answered, and the app went quiet as the check
+asked Android for its memory. Run 52865752225 repeats the evening before the search, with and without that question.
