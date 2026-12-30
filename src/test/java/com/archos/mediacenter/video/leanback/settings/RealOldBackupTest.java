@@ -22,7 +22,6 @@ import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
-import org.robolectric.annotation.SQLiteMode;
 
 import java.io.InputStream;
 import java.util.Set;
@@ -33,7 +32,6 @@ import java.util.Set;
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(application = Application.class, sdk = 28)
-@SQLiteMode(SQLiteMode.Mode.NATIVE)
 public final class RealOldBackupTest
 {
     private static final String[] FILMS = {"Harbour Lights", "The Salt Road", "Paper Boats"};

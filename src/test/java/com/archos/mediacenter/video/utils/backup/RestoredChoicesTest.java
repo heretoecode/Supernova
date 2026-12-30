@@ -22,14 +22,12 @@ import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
-import org.robolectric.annotation.SQLiteMode;
 
 import java.util.List;
 
 /** A backup restored into an empty Supernova: its files are found by a later scan (found with R386's old backup). */
 @RunWith(RobolectricTestRunner.class)
 @Config(application = Application.class, sdk = 28)
-@SQLiteMode(SQLiteMode.Mode.NATIVE)
 public final class RestoredChoicesTest
 {
     private static final String HIDDEN = "smb://nas/films/Paper Boats (2001).mkv";

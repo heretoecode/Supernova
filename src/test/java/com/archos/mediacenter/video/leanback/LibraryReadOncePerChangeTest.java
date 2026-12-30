@@ -36,7 +36,6 @@ import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
-import org.robolectric.annotation.SQLiteMode;
 
 /**
  * #333 (29 Dec report): 33 library reads for 14 page visits. A scan that found nothing, a thumbnail or a restart
@@ -44,7 +43,6 @@ import org.robolectric.annotation.SQLiteMode;
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(application = Application.class, sdk = 30)
-@SQLiteMode(SQLiteMode.Mode.NATIVE)
 public class LibraryReadOncePerChangeTest
 {
     private static final Uri FILES = VideoStore.Video.Media.EXTERNAL_CONTENT_URI;

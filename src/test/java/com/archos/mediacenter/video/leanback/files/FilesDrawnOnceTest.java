@@ -165,7 +165,8 @@ public final class FilesDrawnOnceTest
         }
         MismatchStore.workOutNow(films);
         ReflectionHelpers.setField(page, "counts", LibraryCareCounts.count(films, false, film -> false));
-        ((List<Base>) ReflectionHelpers.getField(page, "media")).addAll(films);
+        List<Base> media = ReflectionHelpers.getField(page, "media");
+        media.addAll(films);
         Asked.numbers = 0;
         for (int i = 0; i < 3; i++)
         {
