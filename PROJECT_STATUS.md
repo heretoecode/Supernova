@@ -1,5 +1,11 @@
 # Supernova — project status
 
+**30 December 2026: 0.162.1 (code 1622) CODED, being tested; not signed yet.** Every item of `docs/0.162/BRIEF_0162.md`
+is built and pushed (proof `docs/0.162/DONE_CHECKLIST.md`). GitHub's build machines gave none of our jobs a turn from
+17:34 UTC on, so the whole test suite ran on Claude's side first. **Still to come, in this order:** (1) engine run 52803696552 green, its
+run, source commit and SHA-256 into `.github/build/engine-supernova159.release.json`; (2) changed page pictures approved;
+(3) the emulator's speed run 52816898020 read for audit check 4; (4) conformance, signing, `main`, README, issues, final report.
+
 **25 December 2026: 0.161.2 (code 1621) SIGNED** by run 51730680204 from conformance run 51723384715 (every test
 passed, lint and ratchets within their counts; artifact `supernova-0157-signed-qa`). The capped job
 (`docs/0.159/BRIEF_FESTIVE_RUN.md`): the owner's notes of 25 December on 0.161.1 (#272 to #288) and the audit's last 28
