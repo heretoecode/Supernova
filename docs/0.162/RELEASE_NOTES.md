@@ -11,6 +11,7 @@ judgement calls in `JUDGEMENT_CALLS.md`; what to look at in `WALKTHROUGH_0162_1.
 - Copies wait for scans and films instead of stopping every half minute; they arrive matched, with their picture, and
   the network copy goes later if the match came late (#314)
 - Home reads the library once for a change, not once for every file (#333); Settings reads nothing while it draws (#334)
+- Movies, TV Shows and Home's rows open with less work: their cards are used again (audit check 4, `SPEED.md`)
 - A restored backup hides again what was hidden, and remembers the copies picked by hand (R438, #339)
 
 **Everywhere**
