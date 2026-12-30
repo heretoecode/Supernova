@@ -380,9 +380,34 @@ public final class FilesPageData
     /** Turned off in Files (FL3): the connection stays listed, and Supernova doesn't look in it. */
     static boolean switchedOff(android.content.Context context, Uri root)
     {
-        return androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
+        return off(context).contains(com.archos.mediaprovider.video.SupernovaLibraryPolicy.canonical(root));
+    }
+
+    private static java.util.Set<String> off(android.content.Context context)
+    {
+        return new java.util.HashSet<>(androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
             .getStringSet(com.archos.mediaprovider.video.SupernovaLibraryPolicy.CONNECTIONS_OFF,
-                          java.util.Collections.emptySet())
-            .contains(com.archos.mediaprovider.video.SupernovaLibraryPolicy.canonical(root));
+                          java.util.Collections.emptySet()));
+    }
+
+    /**
+     * Turns these folders off, or on again; false when they already were. All of a connection's folders go together
+     * (0.162.1: only the first of them did, so the others' titles stayed).
+     */
+    static boolean switchOff(android.content.Context context, java.util.Collection<Uri> folders, boolean off)
+    {
+        java.util.Set<String> now = off(context);
+        boolean changed = false;
+        for (Uri folder : folders)
+        {
+            String key = com.archos.mediaprovider.video.SupernovaLibraryPolicy.canonical(folder);
+            changed |= off ? now.add(key) : now.remove(key);
+        }
+        if (changed)
+        {
+            androidx.preference.PreferenceManager.getDefaultSharedPreferences(context).edit()
+                .putStringSet(com.archos.mediaprovider.video.SupernovaLibraryPolicy.CONNECTIONS_OFF, now).apply();
+        }
+        return changed;
     }
 }

@@ -11,11 +11,21 @@ public final class ConnectionTestWords
     {
     }
 
+    public static final String OFF = "\nSwitched off, so Supernova isn't looking in it";
+
     /** {@code off}: the connection is switched off in Supernova; the server still answers, so both are said. */
     public static String message(DraftConnectionTest.Result result, boolean off)
     {
         return message(result.cancelled, result.field, result.reason, result.folders, result.videos, result.whole)
-            + (off && result.succeeded() ? "\nSwitched off, so Supernova isn't looking in it" : "");
+            + (off && result.succeeded() ? OFF : "");
+    }
+
+    /** What one of several folders holds: "179 videos", "empty, nothing to play", or its folders while none is known. */
+    public static String holds(DraftConnectionTest.Result result)
+    {
+        if (result.videos == 0)
+            return result.whole ? "empty, nothing to play" : count(result.folders, "folder");
+        return videos(result.videos, result.whole).substring(" · ".length());
     }
 
     static String message(boolean cancelled, DraftConnectionTest.Field field, String reason, int folders, int videos,

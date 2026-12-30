@@ -72,3 +72,13 @@ Things decided without asking, each with its reason, so they can be changed late
   up one folder at a time as far as where the picker opened, then closes it. Other names hidden: folders that begin with a
   full stop or "$", lost+found, RECYCLER, @eaDir and #recycle; "Android" only on this device and its drives, as a server
   may have a real folder of that name.
+- **#212, a connection's folders:** while the remote is on a folder's row its count steps aside and the path is cut from
+  its left ("…media2"), as Change and Remove need the room; for the same reason those two are words without icons. The
+  last folder has no Remove: that is Remove on the connection. Remove works at once, with Undo; a changed or added folder
+  joins with Save, and says "new, joins with Save" until then. Choose a folder is a page over the form (the folder rules'
+  own page, on the server) and opens in the folder that holds the connection's; Back goes up as far as the server's top.
+  Its second line says what the library has from there; how big a folder is isn't asked for, as a server would have to
+  be read right through to know. Test's answer stays under the help, where the form's other answers are. Editing saves
+  back to Connections instead of opening the folder. A new connection still has its one folder typed.
+- **#212, found on the way:** Turn off reached only the first folder of a connection, so the others' titles stayed. All
+  its folders go together now. Choosing another Type could send the remote to the first tab; it stays on the form.

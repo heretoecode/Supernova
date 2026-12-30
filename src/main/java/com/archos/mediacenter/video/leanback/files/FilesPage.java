@@ -187,7 +187,7 @@ public final class FilesPage extends LinearLayout
     {
         tabs.select(CONNECTIONS);
         if (match != null)
-            openForm(match.root, match.name);
+            openForm(match);
         else if (orNew != null)
             openFoundForm(orNew);
         else
@@ -2174,7 +2174,7 @@ public final class FilesPage extends LinearLayout
             {
                 actions.add(new Action("Open", "folder", () -> openServer(connection)));
             }
-            actions.add(new Action("Edit", "edit", () -> openForm(connection.root, connection.name)));
+            actions.add(new Action("Edit", "edit", () -> openForm(connection)));
             if (!off)
             {
                 actions.add(new Action("Test", "done", () -> {
@@ -2201,7 +2201,7 @@ public final class FilesPage extends LinearLayout
             }
         }
         // Add a connection: the row itself opens the form (F39).
-        rows.row(column, "plus", "Add a connection", "SMB, WebDAV, SFTP or FTP", null, () -> openForm(null, null),
+        rows.row(column, "plus", "Add a connection", "SMB, WebDAV, SFTP or FTP", null, () -> openForm(null),
             column.findViewWithTag("files.row.first") == null);
         if (!found.isEmpty())
         {
@@ -2295,7 +2295,10 @@ public final class FilesPage extends LinearLayout
                       out ? "Excluded" : "Included", actions);
         }
         rows.row(column, "plus", "Add a folder", "Another folder on this connection",
-            null, () -> openForm(connection.root, connection.name), false);
+            null, () -> {
+                openForm(connection);
+                form.addFolder();
+            }, false);
         TextView note = rows.text("Each top folder is looked in on its own. Exclude keeps a folder out without "
                                   + "removing it from the connection.", 14, SECOND_LINE);
         note.setSingleLine(false);
@@ -2440,12 +2443,12 @@ public final class FilesPage extends LinearLayout
         browse(root, name, player, folderActions);
     }
 
-    private void openForm(android.net.Uri editing, String name)
+    private void openForm(Connection editing)
     {
         form = new ConnectionFormPage(getContext(), this::connectionSaved);
         if (editing != null)
         {
-            form.startEdit(editing, name);
+            form.startEdit(editing);
         }
         else
         {
@@ -2474,7 +2477,18 @@ public final class FilesPage extends LinearLayout
     /** Save and browse: the connection joins Your connections and opens (a found device leaves that list). */
     private void connectionSaved(android.net.Uri uri, String name)
     {
+        Connection edited = form == null ? null : form.edited();
         form = null;
+        if (edited != null)
+        {
+            // Edit's button says Save (P61): back to Connections, with the new name at once.
+            connections.replaceAll(one -> one != edited ? one : new Connection(
+                name, one.root, one.reachable, one.videos, one.lastSeenMs, one.account, one.folders, one.folderVideos));
+            topFolders = null;
+            show(CONNECTIONS);
+            focusContent();
+            return;
+        }
         Connection added = new Connection(name, uri, null, 0, 0);
         boolean known = false;
         for (Connection connection : connections)
@@ -2580,16 +2594,10 @@ public final class FilesPage extends LinearLayout
         {
             return;
         }
-        android.content.SharedPreferences prefs =
-            androidx.preference.PreferenceManager.getDefaultSharedPreferences(getContext());
-        java.util.Set<String> roots = new java.util.HashSet<>(prefs.getStringSet(
-            com.archos.mediaprovider.video.SupernovaLibraryPolicy.CONNECTIONS_OFF, java.util.Collections.emptySet()));
-        String root = com.archos.mediaprovider.video.SupernovaLibraryPolicy.canonical(connection.root);
-        if (off ? !roots.add(root) : !roots.remove(root))
+        if (!FilesPageData.switchOff(getContext(), connection.folders, off))
         {
             return;
         }
-        prefs.edit().putStringSet(com.archos.mediaprovider.video.SupernovaLibraryPolicy.CONNECTIONS_OFF, roots).apply();
         LibraryCount.raise(getContext());
         UndoNotice.started(getContext(), iconOf(connection), connection.name + (off ? " is off" : " is on again"),
                            off ? "Its titles are hidden." : null, () -> setConnectionOff(connection, !off));

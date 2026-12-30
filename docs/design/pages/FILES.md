@@ -146,7 +146,9 @@ and backup-nas.local found on the network; empty folders; long file and title na
     folder**. Change and Add a folder open **Choose a folder**, the connection's own folders as browse rows (pill "In
     this connection"), focused row **Open · Use this folder**. Remove: the row goes at once; notice "/media2 removed
     from Seedbox · It was empty, so nothing leaves your library. Nothing is deleted on the server." (or "179 titles
-    leave your library") with Understood · Undo. **Test** answers per folder on one line under the buttons, within the
+    leave your library") with Understood · Undo. (0.162.1, #212: built. The focused row drops its count so that
+    the buttons fit; the last folder has Change only; "new, joins with Save" until a changed or added one is saved; the
+    button is **Save**, back to Connections. Top Folders' Add a folder goes straight to Choose a folder.) **Test** answers per folder on one line under the buttons, within the
     form's width: "✓ Connected · /media: 179 videos · /media2: empty, nothing to play".
   - **Renaming must save** and show at once everywhere the connection is named (bug M6).
 - **Sign-in for a found device** (`tv/14`): "MEDIA-PC asks you to sign in · Windows computer · SMB"; Username,

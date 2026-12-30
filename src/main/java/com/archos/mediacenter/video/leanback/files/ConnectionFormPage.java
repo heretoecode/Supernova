@@ -27,6 +27,7 @@ import com.archos.mediacenter.video.leanback.SupernovaStyle;
 import com.archos.mediacenter.video.leanback.filebrowsing.ConnectionTestWords;
 import com.archos.mediacenter.video.leanback.filebrowsing.SavedConnection;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.function.BiConsumer;
 
@@ -72,6 +73,9 @@ public final class ConnectionFormPage extends LinearLayout
     private String before = "";
     private Uri editingUri;
     private DraftConnectionTest.Job test;
+    /** The saved connection being edited and its folders' rows; null for a new one, whose one folder is typed. */
+    private FilesPage.Connection connection;
+    private ConnectionFolders folders;
 
     /** {@code saved} gets the new connection's address and name once it is saved (then it is browsed). */
     public ConnectionFormPage(Context context, BiConsumer<Uri, String> saved)
@@ -155,7 +159,7 @@ public final class ConnectionFormPage extends LinearLayout
     {
         editingUri = null;
         lookFor = 0;
-        title.setText("New connection");
+        title.setText(crumb("New connection"));
         if (found != null)
         {
             int index = SavedConnection.protocolIndex(found.getScheme());
@@ -166,11 +170,97 @@ public final class ConnectionFormPage extends LinearLayout
         build();
     }
 
+    /** "Connections  ›  Edit · Seedbox": where you came from, quieter. */
+    private static CharSequence crumb(String here)
+    {
+        String way = "Connections  ›  ";
+        android.text.SpannableString words = new android.text.SpannableString(way + here);
+        words.setSpan(new android.text.style.ForegroundColorSpan(SupernovaStyle.TEXT_SECONDARY), 0, way.length(), 0);
+        return words;
+    }
+
+    /** The connection being edited, or null for a new one. */
+    FilesPage.Connection edited()
+    {
+        return connection;
+    }
+
+    /** A saved connection with all of its folders (P61). */
+    void startEdit(FilesPage.Connection saved)
+    {
+        connection = saved;
+        folders = new ConnectionFolders(getContext(), new FolderRows(), saved);
+        startEdit(saved.root, saved.name);
+    }
+
+    /** Add a folder, from Top Folders: straight to choosing it. */
+    void addFolder()
+    {
+        folders.choose(-1);
+    }
+
+    /** What the folders' rows need of this form. */
+    private final class FolderRows implements ConnectionFolders.Form
+    {
+        @Override
+        public LinearLayout row(String label)
+        {
+            return formRow(label);
+        }
+
+        @Override
+        public void add(View row)
+        {
+            line();
+            fields.addView(row, new LayoutParams(-1, dp(ROW_DP)));
+        }
+
+        @Override
+        public void style(LinearLayout row, boolean focused)
+        {
+            restyle(row, focused);
+        }
+
+        @Override
+        public Uri server()
+        {
+            String wrong = wrongAddress();
+            if (wrong != null)
+            {
+                status.setText(wrong);
+                return null;
+            }
+            Uri typed = address("/");
+            // The library's own spelling of the server, so that a folder's videos are found under it.
+            boolean same = ConnectionIdentity.key(typed).equals(
+                ConnectionIdentity.key(editingUri.buildUpon().path("/").build()));
+            return same ? editingUri.buildUpon().path("/").build() : typed;
+        }
+
+        @Override
+        public String name()
+        {
+            return values[NAME].trim();
+        }
+
+        @Override
+        public String[] login()
+        {
+            return new String[] {values[USER], values[PASSWORD]};
+        }
+
+        @Override
+        public void rebuild(String focused)
+        {
+            ConnectionFormPage.this.rebuild(focused);
+        }
+    }
+
     /** The saved connection's form, filled in (F32); the password stays hidden. */
     public void startEdit(Uri uri, String name)
     {
         editingUri = uri;
-        title.setText("Edit " + name);
+        title.setText(crumb("Edit · " + name));
         int index = SavedConnection.protocolIndex(uri.getScheme());
         type = index == 0 ? 0 : index == 3 ? 2 : index >= 4 ? 3 : 1;
         encryption = index == 1 || index == 5 || index == 3;
@@ -287,7 +377,8 @@ public final class ConnectionFormPage extends LinearLayout
     private void build()
     {
         fields.removeAllViews();
-        help.setText(helpLine(type));
+        help.setText(helpLine(type) + (folders == null ? ""
+            : "\nEach folder is looked in on its own; Add a folder for another one. Back leaves without saving."));
         typeRow();
         // Encryption straight under Type, always (FILES.md, tv/12): a switch for WebDAV and FTP; greyed for the
         // others, saying why, and focus skips it. Rows never jump when the type changes.
@@ -306,17 +397,26 @@ public final class ConnectionFormPage extends LinearLayout
         field(NAME);
         field(ADDRESS);
         field(PORT);
-        field(FOLDER);
+        if (folders == null)
+        {
+            field(FOLDER);
+        }
+        else
+        {
+            shown[FOLDER] = null;
+            folders.rows();
+        }
         field(USER);
         field(PASSWORD);
         toggle("Remember password", () -> remember, () -> remember = !remember);
         lookForRow();
         LinearLayout buttons = new LinearLayout(getContext());
         buttons.setGravity(Gravity.CENTER_VERTICAL);
-        buttons.addView(button("Test connection", "done", this::testConnection));
+        buttons.addView(button("Test connection", "health", this::testConnection));
         LayoutParams gap = new LayoutParams(-2, -2);
         gap.leftMargin = dp(12);
-        buttons.addView(button("Save and browse", "right", this::save), gap);
+        buttons.addView(folders == null ? button("Save and browse", "right", this::save)
+                                        : button("Save", "check", this::save), gap);
         LayoutParams buttonsSize = new LayoutParams(-1, -2);
         buttonsSize.topMargin = dp(10);
         fields.addView(buttons, buttonsSize);
@@ -435,12 +535,25 @@ public final class ConnectionFormPage extends LinearLayout
         }
         type = index;
         encryption = true;
+        rebuild("files.form.type");
+    }
+
+    /**
+     * The rows again, with the remote on this one. It waits on the rows' own column meanwhile: with its row gone, it
+     * would be sent to the first tab, which would open.
+     */
+    private void rebuild(String focused)
+    {
+        fields.setFocusable(true);
+        fields.setFocusableInTouchMode(true);
+        fields.requestFocus();
         build();
-        View again = fields.findViewWithTag("files.form.type");
-        if (again != null)
+        View row = fields.findViewWithTag(focused);
+        if (row != null)
         {
-            again.requestFocus();
+            row.requestFocus();
         }
+        fields.setFocusable(false);
     }
 
     /** "Always on with SFTP" / "Set by the server" (SMB), greyed, not focusable. */
@@ -552,6 +665,11 @@ public final class ConnectionFormPage extends LinearLayout
         }
         switch (label)
         {
+            case "":
+            case "Folders":
+                return "folder";
+            case "Add a folder":
+                return "plus";
             case "Type":
                 return "network";
             case "Name":
@@ -743,17 +861,35 @@ public final class ConnectionFormPage extends LinearLayout
             test.close();
         }
         status.setText("Testing " + address + "…");
-        String folder = values[FOLDER].startsWith("/") ? values[FOLDER] : "/" + values[FOLDER];
+        List<String> paths = folders == null ? List.of(path(values[FOLDER])) : folders.paths();
+        test(address, port, paths, new java.util.ArrayList<>());
+    }
+
+    private static String path(String typed)
+    {
+        return typed.startsWith("/") ? typed : "/" + typed;
+    }
+
+    /** Each folder in turn; the words come when all have answered, or at once when the server doesn't. */
+    private void test(String address, int port, List<String> paths, List<DraftConnectionTest.Result> results)
+    {
         char[] password = values[PASSWORD].toCharArray();
         // Step 5 (NOVA de01f7a): an IPv6 address is tested bare, with or without the brackets typed.
         try (DraftConnectionTest.Draft draft = new DraftConnectionTest.Draft(
                  SavedConnection.type(protocolIndex()), com.archos.filecorelibrary.NetworkHost.normalize(address),
-                 port, folder, values[USER], password))
+                 port, paths.get(results.size()), values[USER], password))
         {
             test = DraftConnectionTest.start(getContext(), draft, this::post, result -> {
                 test = null;
-                status.setText(ConnectionTestWords.message(
-                    result, editingUri != null && FilesPageData.switchedOff(getContext(), editingUri)));
+                results.add(result);
+                boolean goesOn = result.succeeded() || result.field == DraftConnectionTest.Field.FOLDER;
+                if (goesOn && !result.cancelled && results.size() < paths.size())
+                {
+                    test(address, port, paths, results);
+                    return;
+                }
+                status.setText(ConnectionFolders.tested(
+                    paths, results, editingUri != null && FilesPageData.switchedOff(getContext(), editingUri)));
             });
         }
         catch (RuntimeException failed)
@@ -769,81 +905,134 @@ public final class ConnectionFormPage extends LinearLayout
     /** Saves the login and the connection (it joins the library), then browses it (F34). */
     private void save()
     {
-        String address = values[ADDRESS].trim();
-        if (address.isEmpty() || address.contains("/") || address.contains("@") || address.contains("?"))
+        String wrong = wrongAddress();
+        if (wrong != null)
         {
-            status.setText("Enter a server name or IP address, without a protocol or a login.");
+            status.setText(wrong);
             return;
         }
-        // Step 5 (NOVA de01f7a, 694fc34): IPv6 and long host names are accepted; a refused one says why, once.
-        if (!com.archos.filecorelibrary.NetworkHost.isValid(address))
+        List<Uri> inLibrary = LibraryChanges.inLibrary(getContext());
+        List<Uri> wanted = new java.util.ArrayList<>();
+        List<Uri> gone = new java.util.ArrayList<>();
+        for (String folder : folders == null ? List.of(path(values[FOLDER])) : folders.paths())
         {
-            status.setText(addressRefused(address));
-            return;
-        }
-        int port;
-        try
-        {
-            port = values[PORT].isEmpty() ? -1 : Integer.parseInt(values[PORT].trim());
-        }
-        catch (NumberFormatException wrong)
-        {
-            port = 0;
-        }
-        if (port != -1 && (port < 1 || port > 65535))
-        {
-            status.setText("Enter a port between 1 and 65535.");
-            return;
-        }
-        android.content.SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
-        int index = protocolIndex();
-        String scheme = new String[] {
-            preferences.getBoolean("pref_smbj", true) ? "smbj" : "smb", "webdavs", "webdav",
-            preferences.getBoolean("pref_sshj", true) ? "sshj" : "sftp", "ftp", "ftps"
-        }[index];
-        String authority = authority(address, port);
-        String folder = values[FOLDER].startsWith("/") ? values[FOLDER] : "/" + values[FOLDER];
-        // P2: a place already in the library keeps the library's own spelling, so reconnecting re-links, never copies.
-        Uri uri = ConnectionIdentity.preferExisting(LibraryChanges.inLibrary(getContext()),
-                                                    new Uri.Builder().scheme(scheme).encodedAuthority(authority)
-                                                        .path(folder).build());
-        try
-        {
-            NetworkCredentialsDatabase database = NetworkCredentialsDatabase.getInstance();
-            boolean anonymous = (index == 1 || index == 2) && values[USER].isEmpty() && values[PASSWORD].isEmpty();
-            NetworkCredentialsDatabase.Credential credential = new NetworkCredentialsDatabase.Credential(
-                anonymous ? "anonymous" : values[USER], values[PASSWORD], uri.toString(), "", !remember);
-            if (remember)
+            Uri before = folders == null ? editingUri : folders.saved(wanted.size());
+            // P2: a place already in the library keeps the library's own spelling, so reconnecting re-links, never
+            // copies.
+            Uri uri = ConnectionIdentity.preferExisting(inLibrary, address(folder));
+            if (before != null && ConnectionIdentity.key(before).equals(ConnectionIdentity.key(uri)))
             {
-                database.saveCredential(credential);
+                uri = before;
             }
-            database.addCredential(credential);
+            else if (before != null)
+            {
+                gone.add(before);
+            }
+            wanted.add(uri);
+        }
+        if (folders != null)
+        {
+            gone.addAll(folders.replaced());
+        }
+        gone.removeAll(wanted);
+        try
+        {
+            wanted.forEach(this::saveLogin);
         }
         catch (RuntimeException failed)
         {
             status.setText("The login could not be saved.");
             return;
         }
-        Uri replaced = editingUri;
+        boolean off = editingUri != null && FilesPageData.switchedOff(getContext(), editingUri);
         boolean changed = LibraryChanges.apply(getContext(), selection -> {
-            if (replaced != null && !replaced.equals(uri))
+            gone.forEach(selection::remove);
+            for (Uri uri : wanted)
             {
-                selection.remove(replaced);
+                // A folder that was the connection's already stays as it is, left out ones included.
+                if (connection == null || !connection.folders.contains(uri))
+                {
+                    selection.include(uri);
+                }
             }
-            selection.include(uri);
         });
         if (!changed)
         {
             status.setText("The connection could not be saved. Try again in a moment.");
             return;
         }
-        preferences.edit()
-            .putString(lookForKey(uri), com.archos.mediaprovider.video.ScanRules.CONNECTION_VALUES[lookFor])
-            .apply();
-                String name = values[NAME].trim().isEmpty() ? suggestedName(address) : values[NAME].trim();
-        FilesPageData.rename(getContext(), uri, name);
+        if (off)
+        {
+            FilesPageData.switchOff(getContext(), gone, false);
+            FilesPageData.switchOff(getContext(), wanted, true);
+        }
+        android.content.SharedPreferences.Editor rules =
+            PreferenceManager.getDefaultSharedPreferences(getContext()).edit();
+        for (Uri uri : wanted)
+        {
+            rules.putString(lookForKey(uri), com.archos.mediaprovider.video.ScanRules.CONNECTION_VALUES[lookFor]);
+        }
+        rules.apply();
+        String name = values[NAME].trim().isEmpty() ? suggestedName(values[ADDRESS].trim()) : values[NAME].trim();
+        FilesPageData.rename(getContext(), wanted.get(0), name);
         values[PASSWORD] = "";
-        saved.accept(uri, name);
+        saved.accept(wanted.get(0), name);
+    }
+
+    /** What is wrong with the address or the port, or null when both will do. */
+    private String wrongAddress()
+    {
+        String address = values[ADDRESS].trim();
+        if (address.isEmpty() || address.contains("/") || address.contains("@") || address.contains("?"))
+        {
+            return "Enter a server name or IP address, without a protocol or a login.";
+        }
+        // Step 5 (NOVA de01f7a, 694fc34): IPv6 and long host names are accepted; a refused one says why, once.
+        if (!com.archos.filecorelibrary.NetworkHost.isValid(address))
+        {
+            return addressRefused(address);
+        }
+        int port = port();
+        return port == -1 || port >= 1 && port <= 65535 ? null : "Enter a port between 1 and 65535.";
+    }
+
+    /** The port typed, -1 for the usual one, 0 for something that is no number. */
+    private int port()
+    {
+        try
+        {
+            return values[PORT].isEmpty() ? -1 : Integer.parseInt(values[PORT].trim());
+        }
+        catch (NumberFormatException wrong)
+        {
+            return 0;
+        }
+    }
+
+    /** A folder on the server the form describes. */
+    private Uri address(String folder)
+    {
+        android.content.SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
+        String scheme = new String[] {
+            preferences.getBoolean("pref_smbj", true) ? "smbj" : "smb", "webdavs", "webdav",
+            preferences.getBoolean("pref_sshj", true) ? "sshj" : "sftp", "ftp", "ftps"
+        }[protocolIndex()];
+        return new Uri.Builder().scheme(scheme).encodedAuthority(authority(values[ADDRESS].trim(), port())).path(folder)
+            .build();
+    }
+
+    private void saveLogin(Uri uri)
+    {
+        NetworkCredentialsDatabase database = NetworkCredentialsDatabase.getInstance();
+        boolean web = protocolIndex() == 1 || protocolIndex() == 2;
+        boolean anonymous = web && values[USER].isEmpty() && values[PASSWORD].isEmpty();
+        NetworkCredentialsDatabase.Credential credential = new NetworkCredentialsDatabase.Credential(
+            anonymous ? "anonymous" : values[USER], values[PASSWORD], uri.toString(), "", !remember);
+        if (remember)
+        {
+            database.saveCredential(credential);
+        }
+        database.addCredential(credential);
     }
 
     private TextView button(String label, String icon, Runnable action)

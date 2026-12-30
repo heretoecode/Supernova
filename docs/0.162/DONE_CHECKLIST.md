@@ -65,7 +65,7 @@ something visible moved. On waking: carry on from the first row that says "not s
 | #327 Files: one pill column; Finished in order | `TransfersTabTest.thePillStaysInItsColumn`, `TransfersTabTest.finishedCopiesAreListedByTheTimeTheyFinished` | `transfers-03-tab` | done |
 | #328 Files: a port nothing answers on | `ConnectionTestWordsTest.aPortSaysOnlyWhatIsWrongWithIt` | `connection-test-off` | done |
 | #332 Files: the folder picker | `FolderChooserTest.onlyFoldersForVideosWithTheirOwnIconsAndAWholeHeading`, `FolderChooserTest.aPressOpensAFolderAndUseThisFolderTakesTheOneYouAreIn`, `FolderChooserTest.backLeavesAFolderAndThenThePicker`, `FolderChooserTest.aLongPathLosesItsBeginning` | `folder-picker-for-copies` | done |
-| #212 Files: a connection's folders as rows of their own | — | — | not started |
+| #212 Files: a connection's folders as rows of their own | `ConnectionFoldersTest.eachFolderIsARowWithItsVideosAndItsButtons`, `ConnectionFoldersTest.removeTakesItsRowAtOnceAndUndoPutsItBack`, `ConnectionFoldersTest.aFolderIsAddedFromTheOnesBesideItAndJoinsWithSave`, `ConnectionFoldersTest.changeMovesOneFolderAndLeavesTheOther`, `ConnectionFoldersTest.testAnswersForEachFolder`, `ConnectionFoldersTest.turnOffIsForAllOfItsFolders` | `connection-folders`, `connection-choose-a-folder`, `connection-folders-tested` | done |
 
 ## 4. Small features
 

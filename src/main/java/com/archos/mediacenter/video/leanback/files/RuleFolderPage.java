@@ -91,13 +91,17 @@ public final class RuleFolderPage
     /** The folders opened to get here, the deepest last; empty on the library's own folders. */
     private final Deque<Uri> path = new ArrayDeque<>();
     private int asked;
+    /** A connection's folders being chosen on its server (`refine-0158-19/tv/07`): its name; null for the library's. */
+    private String server;
+    private List<String> inUse = Collections.emptyList();
 
-    private RuleFolderPage(Context context, String title, Consumer<Place> chosen, Runnable back)
+    private RuleFolderPage(Context context, String title, List<Uri> tops, Consumer<Place> chosen,
+                           Runnable back)
     {
         this.context = context;
         this.chosen = chosen;
+        this.tops = tops;
         rows = new FileRows(context);
-        tops = tops(context);
         drives = PlaceName.drives();
         dialog = PreviewDialog.create(context, "picker");
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
@@ -138,17 +142,50 @@ public final class RuleFolderPage
      */
     public static void show(Context context, String title, Consumer<Place> chosen, Runnable back)
     {
-        RuleFolderPage page = new RuleFolderPage(context, title, chosen, back);
-        page.dialog.show();
-        Window window = page.dialog.getWindow();
+        new RuleFolderPage(context, title, tops(context), chosen, back).show(null);
+    }
+
+    /**
+     * A folder of a connection, from the folder that holds {@code near}, up as far as the server's own top.
+     *
+     * @param inUse the paths that are the connection's already
+     */
+    static void show(Context context, Uri server, String name, String near, List<String> inUse,
+                     Consumer<Place> chosen, Runnable back)
+    {
+        RuleFolderPage page = new RuleFolderPage(context, "Connections  ›  Edit · " + name + "  ›  Choose a folder",
+                                                 Collections.singletonList(server), chosen, back);
+        page.server = name;
+        page.inUse = inUse;
+        Uri at = server;
+        page.path.addLast(server);
+        List<String> steps = Uri.parse(near).getPathSegments();
+        for (int i = 0; i < steps.size() - 1; i++)
+        {
+            at = inside(at, steps.get(i));
+            page.path.addLast(at);
+        }
+        page.show(steps.isEmpty() ? null : inside(at, steps.get(steps.size() - 1)));
+    }
+
+    private static Uri inside(Uri folder, String name)
+    {
+        String at = folder.toString();
+        return Uri.parse((at.endsWith("/") ? at : at + "/") + Uri.encode(name) + "/");
+    }
+
+    private void show(Uri from)
+    {
+        dialog.show();
+        Window window = dialog.getWindow();
         window.setBackgroundDrawableResource(android.R.color.transparent);
         window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
         window.setLayout(-1, -1);
-        if (page.tops.size() == 1)
+        if (path.isEmpty() && tops.size() == 1)
         {
-            page.path.addLast(page.tops.get(0));
+            path.addLast(tops.get(0));
         }
-        page.open(null);
+        open(from);
     }
 
     private static List<Uri> tops(Context context)
@@ -278,7 +315,7 @@ public final class RuleFolderPage
     {
         int now = ++asked;
         Uri at = path.peekLast();
-        crumb.setText(at == null ? "The folders your library uses" : where(context, at, drives));
+        crumb.setText(server != null ? "On " + server + ": " + ConnectionFolders.plain(at) : at == null ? "The folders your library uses" : where(context, at, drives));
         main.postDelayed(() -> {
             if (now == asked && dialog.isShowing())
             {
@@ -358,12 +395,19 @@ public final class RuleFolderPage
 
     private void row(FoldersPicker.Folder folder, String line)
     {
-        rows.actionRow(column, "folder", folder.name, line, null, Arrays.asList(
-            new FileRows.Action("Use this folder", "check", () -> use(folder.place)),
-            new FileRows.Action("Open", "folder", () -> {
-                path.addLast(folder.place);
-                open(null);
-            })), true);
+        FileRows.Action use = new FileRows.Action("Use this folder", "check", () -> use(folder.place));
+        FileRows.Action open = new FileRows.Action("Open", "folder", () -> {
+            path.addLast(folder.place);
+            open(null);
+        });
+        if (server == null)
+        {
+            rows.actionRow(column, "folder", folder.name, line, null, Arrays.asList(use, open), true);
+            return;
+        }
+        boolean already = inUse.contains(ConnectionFolders.plain(folder.place));
+        rows.actionRow(column, "folder", folder.name, line, already ? "In this connection" : null,
+                       already ? Collections.singletonList(open) : Arrays.asList(open, use), true);
     }
 
     private void note(String words)
