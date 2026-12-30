@@ -18,7 +18,7 @@ features get a delta audit: `git diff <last audited commit>..HEAD` with the same
 | 1 | Scope | done |
 | 2 | Bug hunt | done |
 | 3 | Memory and leaks | done |
-| 4 | Speed | taken up in 0.162.1: causes read and fixed; the emulator's figures to follow |
+| 4 | Speed | done in 0.162.1: causes read and fixed; Files still over the limit on the emulator (#341), Search with 10,000 films (#340) |
 | 5 | Simplify | done |
 | 6 | Security and privacy | done |
 | 7 | Soak | done |
@@ -105,7 +105,7 @@ to a delta row.
    Files), `PreviewVariants`, `OfficialTitleArtwork`, `LibraryStatistics`. `PreviewDiscovery.similar` is quick now.
 3. **In the evening walk with 10,000 films, one OK on Play in three did nothing** (Details stayed in front); not with an
    ordinary library. Not looked into; the checker now says where the remote was.
-4. **4 Speed** (0.162.1: causes fixed, see `docs/0.162/SPEED.md`; figures to follow). Files › This Device 425 ms on its first opening, 650 with 10,000 films, on the emulator (limit 400).
+4. **4 Speed** (0.162.1: causes fixed, see `docs/0.162/SPEED.md` for the figures; left open: #340, #341). Files › This Device 425 ms on its first opening, 650 with 10,000 films, on the emulator (limit 400).
 5. **14 Second opinion** (on hold), over the whole change including 0.161.1 and 0.161.2.
 
 ## Loose ends of 0.161.1

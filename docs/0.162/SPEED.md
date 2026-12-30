@@ -12,6 +12,23 @@ is judged by the emulator speed run.
 | A new reading of the library, on Files | 23 ms | 11 to 20 ms |
 | Files, first opening | 333 ms | 332 to 690 ms: no change to be seen, the figure swings too much |
 
+## The emulator's figures, 30 December
+
+Files › This Device, first opening; the limit is 400 ms.
+
+| App | Ordinary library | 10,000 films and 50,000 episodes |
+| --- | --- | --- |
+| 0.162.1 | 624 and 1,271 ms | 821, 534 and 616 ms |
+| 0.161.2 on the same machines | not run | 595 ms |
+| 0.161.2 on 25 December | 425 ms | 650 ms |
+
+**Over the limit, and no gain or loss to be seen:** the same app took 624 and then 1,271 ms. The Shield's next
+diagnostics report gives the figure that counts (R440, #341).
+
+**Search stopped answering with the big library** in two goes of three on 0.162.1, and Android closed the app; 0.161.2
+stopped answering at the same place on the same machines, but came back. So it is not new; whether it is worse now is
+not known, nor is the cause (R439, #340). With an ordinary library both walks went through every page without a problem.
+
 ## Fixed
 
 1. **Files drew its tab with old figures, then again with the new ones,** each time it opened. It waits for the figures.
@@ -32,7 +49,7 @@ is judged by the emulator speed run.
 
 ## Left, with the reason
 
-- **The first opening of Files** is mostly the page being made for the first time. If the emulator still says more than
-  400 ms, the next step is to make the page quietly while Home is up; that costs memory, so it is not done unmeasured.
+- **The first opening of Files** is mostly the page being made for the first time. The next
+  step is to make the page quietly while Home is up; that costs memory, so it waits for the Shield's own figure.
 - **Home's charts** (Trending and Popular in the hero) go through the library once per reading, 5 to 9 ms.
 - **The library page's toolbar** is built again at each visit, about 18 ms.
