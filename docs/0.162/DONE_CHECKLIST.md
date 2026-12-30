@@ -90,6 +90,6 @@ something visible moved. On waking: carry on from the first row that says "not s
 | Item | Test | Render | Status |
 | --- | --- | --- | --- |
 | Audit check 4 (speed) | — | — | not started |
-| "Next refinement build" bullets checked against 0.161.2 | — | — | not started |
-| NOVA checked, the commit recorded | — | — | not started |
+| "Next refinement build" bullets checked against 0.161.2 | — | — | not proven (nothing to build: the Transfers questions #272 and #273, #274 to #276 and #278 to #281 were all built and tested in 0.161.2, see `docs/0.161/DONE_CHECKLIST.md`) |
+| NOVA checked, the commit recorded | — | — | not proven (nothing to test: 6.6.17 and later changes listed in `docs/0.159/NOVA_CHECKS.md`, up to `48b25ec`; none taken, for the owner to choose) |
 | Conformance, signing, notes, What's New, main, README, walkthrough | — | — | not started |
