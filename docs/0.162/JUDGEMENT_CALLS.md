@@ -109,3 +109,6 @@ worked out in the background.
 under your 10%"; a connection's port says "443 · the usual port", as the switch above it already says whether it is
 encrypted; and About says "8 pages changed" once a version changes more than four, instead of a list that stops
 mid-word. The connection form also shows the small arrows other pages have when there are more rows below.
+
+**Speed (check 4).** Read for causes and fixed what was small; `SPEED.md` has the list. The one trade: up to 28 empty cards
+stay in memory for the library pages and 28 for Home's rows, without their pictures.

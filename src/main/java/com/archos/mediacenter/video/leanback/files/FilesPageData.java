@@ -359,6 +359,7 @@ public final class FilesPageData
         {
             return 0;
         }
+        boolean here = root.startsWith("file:");
         long count = 0;
         for (Base item : media)
         {
@@ -368,9 +369,10 @@ public final class FilesPageData
             }
             Video video = (Video) item;
             String path = video.getFilePath();
-            // Check 4 (speed): an address is as it is written; only a plain path has another form, "file:///…".
+            // Check 4 (speed): an address is as it is written; only a plain path has another form, "file:///…", and
+            // that can only be in a folder written the same way, never in a connection's.
             boolean address = path != null && path.contains("://");
-            Uri uri = address || !root.contains("://") ? null : video.getFileUri();
+            Uri uri = address || !here ? null : video.getFileUri();
             if (path != null && path.startsWith(root) || uri != null && uri.toString().startsWith(root))
             {
                 count++;

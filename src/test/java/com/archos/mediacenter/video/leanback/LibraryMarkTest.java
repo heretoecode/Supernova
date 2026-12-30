@@ -110,6 +110,48 @@ public final class LibraryMarkTest
         assertEquals("nothing of before is left", 0, page.count("S1 E2"));
     }
 
+    /** An episode that says how often its facts were gone through. */
+    private static final class Read extends Episode
+    {
+        private int times;
+
+        Read()
+        {
+            super(90, 90, 1, 9, "Chapter 9", 0, 0, "", "", "Harbour Lights", "/fixture/S1E9.mkv", null, null, 1800000,
+                  0, 0, 0, false, false, false, false, 1, 0, 1920, 1080, "AAC", "h264", null, null, 0, 1, 1000);
+        }
+
+        @Override
+        public String getDescriptionBody()
+        {
+            times++;
+            return super.getDescriptionBody();
+        }
+    }
+
+    /** Check 4 (speed): ten thousand titles were summed up a second time, on the screen's own thread. */
+    @Test
+    public void aNewReadingBringsItsOwnSumAndAChangeOnTheSameOneIsStillSeen() throws Exception
+    {
+        page = new PeopleScreen("tv", harbourLights(1));
+        Snapshot next = harbourLights(2);
+        Read episode = new Read();
+        next.technical.add(new Entry(episode, 1, 8, "Drama"));
+        next.mark = LibraryMark.of(next);
+        episode.times = 0;
+        page.pages.setSnapshot(next);
+        assertEquals("summed up as it was read, and not again", 0, episode.times);
+        page.settle();
+        assertEquals(1, page.count("S1 E3 · 2 of 4 left"));
+
+        next.shows.get(0).sortTitle = "Lights, Harbour";
+        episode.times = 0;
+        page.pages.setSnapshot(next);
+        assertTrue("one changed where it stands is looked through", episode.times > 0);
+        long now = ReflectionHelpers.getField(page.pages, "snapshotMark");
+        assertNotEquals("and the page has noticed", next.mark, now);
+    }
+
     @Test
     public void everyFactOnACardCounts()
     {

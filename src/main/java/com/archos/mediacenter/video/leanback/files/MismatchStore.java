@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * R13 (0.158.20): "looks mismatched" worked out once per title, off the main thread, and stored. The Library Care
@@ -26,6 +27,9 @@ public final class MismatchStore
         thread.setDaemon(true);
         return thread;
     });
+
+    /** Another number once there are new answers: what was read from the old ones is out of date. */
+    private static final AtomicInteger VERSION = new AtomicInteger();
 
     private MismatchStore()
     {
@@ -71,6 +75,11 @@ public final class MismatchStore
         return answer.wrong && answer.from.equals(key(video));
     }
 
+    static int version()
+    {
+        return VERSION.get();
+    }
+
     /** Works out the answers missing or out of date, on the worker; {@code done} runs there if there were any. */
     public static void workOut(List<Base> media, Runnable done)
     {
@@ -98,6 +107,8 @@ public final class MismatchStore
             ANSWERS.put(video.getId(), new Answer(from, MatchSanity.looksWrong(written[0], written[1], written[2])));
             checked++;
         }
+        if (checked > 0)
+            VERSION.incrementAndGet();
         return checked;
     }
 
@@ -105,5 +116,6 @@ public final class MismatchStore
     static void clear()
     {
         ANSWERS.clear();
+        VERSION.incrementAndGet();
     }
 }

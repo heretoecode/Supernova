@@ -131,8 +131,18 @@ public final class FilesPage extends LinearLayout
                 lastFocused = after;
             }
         });
-        // Files opens on This Device every time (F2).
+        openAtStart();
+    }
+
+    /**
+     * Files opens on This Device every time (F2). Check 4 (speed): it isn't drawn yet, as its figures follow at once
+     * (together) and it would be drawn a second time.
+     */
+    private void openAtStart()
+    {
+        gathering = true;
         tabs.select(THIS_DEVICE);
+        gathering = false;
     }
 
     /** Opening Files from the top bar: This Device, at its start (F2, F12). */
@@ -145,7 +155,7 @@ public final class FilesPage extends LinearLayout
         topFolders = null;
         lastFocused = null;
         leftAt = null;
-        tabs.select(THIS_DEVICE);
+        openAtStart();
         openPendingLogin(false);
     }
 
@@ -1234,11 +1244,30 @@ public final class FilesPage extends LinearLayout
         focusContent();
     }
 
-    /** The library's unmatched videos, leaving out the ones marked "Not a movie". */
+    /** What notMatched last found, and all that it went by; null once the library has changed. */
+    private List<com.archos.mediacenter.video.browser.adapters.object.Video> notMatchedFound;
+    private List<Object> notMatchedFrom;
+
+    /**
+     * The library's unmatched videos, leaving out the ones marked "Not a movie". Check 4 (speed): the badge asks three
+     * times as Files opens, and each time the whole library was looked through.
+     */
     private List<com.archos.mediacenter.video.browser.adapters.object.Video> notMatched()
     {
         java.util.Set<String> skipped = getContext().getSharedPreferences(CARE, Context.MODE_PRIVATE)
             .getStringSet("not_a_movie", java.util.Collections.emptySet());
+        List<Object> from = List.of(new java.util.HashSet<>(skipped), new java.util.HashSet<>(acceptedIds),
+                                    MismatchStore.version());
+        if (notMatchedFound == null || !from.equals(notMatchedFrom))
+        {
+            notMatchedFound = java.util.Collections.unmodifiableList(notMatched(skipped));
+            notMatchedFrom = from;
+        }
+        return notMatchedFound;
+    }
+
+    private List<com.archos.mediacenter.video.browser.adapters.object.Video> notMatched(java.util.Set<String> skipped)
+    {
         List<com.archos.mediacenter.video.browser.adapters.object.Video> found = new java.util.ArrayList<>();
         for (com.archos.mediacenter.video.browser.adapters.object.Base item : media)
         {
@@ -2662,6 +2691,7 @@ public final class FilesPage extends LinearLayout
     {
         media.clear();
         media.addAll(latest);
+        notMatchedFound = null;
         // R13: "looks mismatched" is worked out in the background; the badge and the list follow when it ends.
         MismatchStore.workOut(media, () -> post(this::mismatchesWorkedOut));
     }

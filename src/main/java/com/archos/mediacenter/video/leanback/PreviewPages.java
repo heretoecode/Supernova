@@ -1285,6 +1285,17 @@ public final class PreviewPages extends FrameLayout {
             open(e, v);
     }
 
+    /** Four rows of seven: what a library page shows at once, and the row it is about to. */
+    private static final int KEPT_CARDS = 28;
+    /**
+     * Check 4 (speed; #333): the cards of a row that leaves the screen wait here, without their pictures, for the next
+     * row, so moving down Home makes no new ones. Android would empty it each time no row is left.
+     */
+    private final RecyclerView.RecycledViewPool rowCards = new RecyclerView.RecycledViewPool() {
+        @Override
+        public void clear() {
+        }
+    };
     private static final int HEADER = 0, POSTER = 1, RAIL = 2, HERO = 4, NOTICE = 5, LIST = 6, CUSTOMISE = 8,
                              NETWORK = 10, PLACEHOLDERS = 12, SET_UP = 13, STREAM_RAIL = 14;
 
@@ -1379,6 +1390,10 @@ public final class PreviewPages extends FrameLayout {
         });
         list.setLayoutManager(layout);
         list.setAdapter(adapter);
+        // Check 4 (speed): the cards of a page you leave wait, without their pictures, for the next one. Android keeps
+        // five; the rest were made again each time, which was half of what opening Movies took.
+        list.getRecycledViewPool().setMaxRecycledViews(POSTER, KEPT_CARDS);
+        rowCards.setMaxRecycledViews(0, KEPT_CARDS);
         list.setItemAnimator(null);
         Diagnostics.uiRebuild(list, "library.adapter", "adapter_created", 0,
                                                                        adapter.getItemCount(), true);
@@ -1598,7 +1613,9 @@ public final class PreviewPages extends FrameLayout {
         Snapshot s = UserViews.of(getContext(), library);
         if (s == null)
             return;
-        long mark = LibraryMark.of(s);
+        // Check 4 (speed): a new reading with another number is known to differ; its titles aren't gone through again on
+        // the screen's own thread. The same one is, as its titles may have changed where they stand.
+        long mark = s != snapshot && s.mark != 0 && s.mark != snapshotMark ? s.mark : LibraryMark.of(s);
         if (loaded && mark == snapshotMark) {
             // A scan that changed nothing (e.g. Put.io's frequent checks) must not rebuild or re-lay out the page:
             // that caused the stalls and the page "jumping" seen in the 13 Nov diagnostics.
@@ -3478,6 +3495,8 @@ public final class PreviewPages extends FrameLayout {
                 rail.setClipToPadding(false);
                 rail.setPadding(list.getPaddingLeft(), dp(10), list.getPaddingRight(), dp(10));
                 rail.setItemAnimator(null);
+                if (c.type == RAIL)
+                    rail.setRecycledViewPool(rowCards);
                 rail.setAdapter(c.type == STREAM_RAIL
                                     ? new TraktStreamRail(streams(c), () -> editTraktRow(c.homeRowId))
                                     : new RailAdapter((List<Entry>)c.value, "Continue Watching".equals(c.title)));
