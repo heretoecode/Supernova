@@ -752,7 +752,7 @@ public final class PreferenceRestoreTransaction
                 var references =
                     physical == null ? new PortablePhysicalReferences(destination, Collections.emptyList()) : physical;
                 var hidden = PortableHiddenItems.prepare(
-                    item.getValue(), MediaStateRecovery.hiddenInventory(mediaBefore), references, false);
+                    item.getValue(), MediaStateRecovery.hiddenInventory(mediaBefore), references, true);
                 mediaAfter = MediaStateRecovery.hiddenAfter(mediaAfter, hidden);
                 keys.add(PortableHiddenItems.PENDING);
                 after.put(PortableHiddenItems.PENDING, hidden.pending);

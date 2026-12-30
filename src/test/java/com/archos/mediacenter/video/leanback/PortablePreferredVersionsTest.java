@@ -52,7 +52,7 @@ public class PortablePreferredVersionsTest {
     }
 
     @Test
-    public void actualManualChoiceRoundTripsOnlyWithValidatedMatchingAndPreservesUnrelatedState() throws Exception {
+    public void aCopyPickedByHandComesBackAndNothingElseChanges() throws Exception {
         Context source = scope("source"), target = scope("target");
         var original = movie(10, 123, "file:///storage/FILE_CANARY.mkv");
         PreviewVariants.remember(source, original);
@@ -65,11 +65,9 @@ public class PortablePreferredVersionsTest {
         var prefs = PreferenceManager.getDefaultSharedPreferences(target);
         prefs.edit().putString("oauth_token", "AUTH_CANARY").putInt("resume_canary", 333).commit();
         Map<String, ?> before = prefs.getAll();
-        var blocked = PortablePreferredVersions.prepare(target, payload, references);
-        assertEquals(1, blocked.unresolved);
-        assertFalse(blocked.values.containsKey("preview_version_choice:movie:123"));
-        assertEquals(before, prefs.getAll());
-        var prepared = PortablePreferredVersions.prepare(target, payload, references, true);
+        // 0.162.1: this waited for a second step that nobody took, so the choice never came back.
+        var prepared = PortablePreferredVersions.prepare(target, payload, references);
+        assertEquals("nothing is changed yet", before, prefs.getAll());
         assertEquals(0, prepared.unresolved);
         apply(target, prepared);
         assertEquals("700|file:///storage/FILE_CANARY.mkv", prefs.getString("preview_version_choice:movie:123", null));

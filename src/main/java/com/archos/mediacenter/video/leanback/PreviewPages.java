@@ -3550,52 +3550,55 @@ public final class PreviewPages extends FrameLayout {
             List<com.archos.mediacenter.video.leanback.files.FilesPage.Device> devices =
                 com.archos.mediacenter.video.leanback.files.FilesPageData.devicesNow(
                     files, media, filesPage::refreshDevices);
-            filesPage.update(counts, com.archos.mediacenter.video.leanback.files.FilesPageData.videoCount(media),
-                             lastScan, scanning);
-            filesPage.setDevices(devices, device -> {
-                for (Box box : files)
-                    // P115 shows a drive as "label · model": match it the same way, or no drive opens.
-                    if (device.removable && device.name.equals(
-                            com.archos.mediacenter.video.leanback.files.DeviceLine.driveName(box.getName()))
-                        || device.name.equals(box.getName())
-                        || !device.removable && box.getBoxId() == Box.ID.FOLDERS) {
-                        Uri root = storageRoot(box);
-                        // A drive without a folder to open stays where it is: never the old browser.
-                        if (root == null)
+            filesPage.together(() -> {
+                filesPage.update(counts, com.archos.mediacenter.video.leanback.files.FilesPageData.videoCount(media),
+                                 lastScan, scanning);
+                filesPage.setDevices(devices, device -> {
+                    for (Box box : files)
+                        // P115 shows a drive as "label · model": match it the same way, or no drive opens.
+                        if (device.removable && device.name.equals(
+                                com.archos.mediacenter.video.leanback.files.DeviceLine.driveName(box.getName()))
+                            || device.name.equals(box.getName())
+                            || !device.removable && box.getBoxId() == Box.ID.FOLDERS) {
+                            Uri root = storageRoot(box);
+                            // A drive without a folder to open stays where it is: never the old browser.
+                            if (root == null)
+                                return;
+                            // Browsing stays in Files (page sheet, Browsing a drive).
+                            filesPage.browse(root, device.name, (file, inLibrary) -> playFile(file, inLibrary));
                             return;
-                        // Browsing stays in Files (page sheet, Browsing a drive).
-                        filesPage.browse(root, device.name, (file, inLibrary) -> playFile(file, inLibrary));
-                        return;
-                    }
-            });
-            filesPage.setConnections(
-                com.archos.mediacenter.video.leanback.files.FilesPageData.byServer(withReachability(
-                    com.archos.mediacenter.video.leanback.files.FilesPageData.connections(
-                        getContext(), librarySources, media))),
-                // Every connection action now happens on the Files page itself (F31–F35, F40): no route leads to
-                // NOVA's network screens or the three-panel browser.
-                null);
-            filesPage.setSources(
-                com.archos.mediacenter.video.leanback.files.FilesPageData.sources(devices, librarySources),
-                source -> {
-                    if (source.local)
-                        PreviewLibraryScan.request(getContext());
-                    else
-                        for (Uri folder : source.roots)
-                            com.archos.mediaprovider.video.NetworkAutoRefresh.forceRescan(getContext(), folder);
+                        }
                 });
-            filesPage.setMedia(media);
-            filesPage.setPlayer((file, inLibrary) -> playFile(file, inLibrary));
-            filesPage.setFolderActions(new com.archos.mediacenter.video.leanback.files.FolderBrowser.Actions() {
-                @Override public void details(Base item) {
-                    click.open(new Presenter.ViewHolder(container), item);
-                }
+                filesPage.setConnections(
+                    com.archos.mediacenter.video.leanback.files.FilesPageData.byServer(withReachability(
+                        com.archos.mediacenter.video.leanback.files.FilesPageData.connections(
+                            getContext(), librarySources, media))),
+                    // Every connection action now happens on the Files page itself (F31–F35, F40): no route leads to
+                    // NOVA's network screens or the three-panel browser.
+                    null);
+                filesPage.setSources(
+                    com.archos.mediacenter.video.leanback.files.FilesPageData.sources(devices, librarySources),
+                    source -> {
+                        if (source.local)
+                            PreviewLibraryScan.request(getContext());
+                        else
+                            for (Uri folder : source.roots)
+                                com.archos.mediaprovider.video.NetworkAutoRefresh.forceRescan(getContext(), folder);
+                    });
+                filesPage.setMedia(media);
+                filesPage.setPlayer((file, inLibrary) -> playFile(file, inLibrary));
+                filesPage.setFolderActions(new com.archos.mediacenter.video.leanback.files.FolderBrowser.Actions() {
+                    @Override public void details(Base item) {
+                        click.open(new Presenter.ViewHolder(container), item);
+                    }
 
-                @Override public void fixMatch(Base item) {
-                    openFixMatch(item);
-                }
+                    @Override public void fixMatch(Base item) {
+                        openFixMatch(item);
+                    }
+                });
+                Snapshot shown = snapshot;
+                filesPage.setStats(() -> libraryStats(shown));
             });
-            filesPage.setStats(libraryStats());
             filesPage.setTagger(PreviewPages.this::tagTitles);
             filesPage.setScanActions(() -> PreviewLibraryScan.request(getContext()),
                                      () -> PreviewLibraryScan.stop(getContext()));
@@ -3649,7 +3652,7 @@ public final class PreviewPages extends FrameLayout {
         }
 
         /** Files › Your Library: one line per video in the library snapshot (mock-up network-files-tabs/44). */
-        private com.archos.mediacenter.video.leanback.files.LibraryStats libraryStats() {
+        private com.archos.mediacenter.video.leanback.files.LibraryStats libraryStats(Snapshot snapshot) {
             List<com.archos.mediacenter.video.leanback.files.LibraryStats.Item> items = new ArrayList<>();
             for (Entry entry : snapshot.technical) {
                 if (!(entry.media instanceof Video))

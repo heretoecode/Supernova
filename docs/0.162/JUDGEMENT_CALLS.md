@@ -95,3 +95,12 @@ Things decided without asking, each with its reason, so they can be changed late
   menu keeps its short list. The two rows for a show have icons of their own, as Bring new episodes has the arrow.
 - **The subtitle sample in Settings:** with no font chosen it is in the player's own usual font (a shade bolder than
   the page's), so the sample is what a film shows either way.
+
+**A 0.159.3 backup on today's code (R438, #339).** Restoring one showed that hidden titles and copies picked by hand never
+came back: both waited for a step nobody took. They now come back at once for files already in the library, and as each file
+turns up for the rest. It is matched by the file's exact place, never by its name. The video decoder choice is still not in
+backups (it depends on the box), and restored choices for playing one film apply when it is next played.
+
+**Files draws once (check 4).** Opening Files drew its tab up to four times, once for each set of figures, and added up
+the whole library for Your Library though another tab was opening. Now it is drawn once, and Your Library's figures are
+worked out in the background.

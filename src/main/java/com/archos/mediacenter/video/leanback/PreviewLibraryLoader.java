@@ -844,6 +844,12 @@ public final class PreviewLibraryLoader extends CursorLoader {
                 loadWarning = "Some restored title choices are still pending. Refresh after source setup to retry.";
                 Diagnostics.error("title_restore_pending", pending);
             }
+            try {
+                com.archos.mediacenter.video.utils.backup.RestoredChoices.apply(getContext());
+            } catch (IOException pending) {
+                loadWarning = "Some restored title choices are still pending. Refresh after source setup to retry.";
+                Diagnostics.error("restored_choices_pending", pending);
+            }
             long waited = SystemClock.elapsedRealtime() - waitStarted;
             // R46: a read that started after this request arrived has finished: its answer is this one's.
             if (LIBRARY_READ.servedSince(ticket) && memoryCache() != null) {

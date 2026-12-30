@@ -40,6 +40,8 @@ public final class FilesPage extends LinearLayout
     public static final int TRANSFERS = 3;
     public static final int YOUR_LIBRARY = 4;
     private LibraryStats stats;
+    /** Works out the figures of Your Library; null once they are worked out. */
+    private java.util.function.Supplier<LibraryStats> statsToCome;
 
     static final int SECOND_LINE = 0xFFC9D3E6;
     static final int LINE = 0x1FFFFFFF;
@@ -609,7 +611,7 @@ public final class FilesPage extends LinearLayout
             // P118: a page left with one folder after a Remove stays until Back; Open then browses it at once.
             topFolders = same != null && !same.folders.isEmpty() ? same : null;
         }
-        if (openPendingLogin(true))
+        if (gathering || openPendingLogin(true))
             return;
         show(tabs.openTab());
     }
@@ -622,6 +624,21 @@ public final class FilesPage extends LinearLayout
     {
         View open = tabs.tab(tabs.openTab());
         return open != null && open.requestFocus();
+    }
+
+    /** While the page is being given its figures one after another: they are drawn once, when all are here. */
+    private boolean gathering;
+
+    /** Check 4 (speed): each of the figures drew the open tab anew, four times over as Files opened. */
+    public void together(Runnable figures)
+    {
+        gathering = true;
+        figures.run();
+        gathering = false;
+        if (!openPendingLogin(true))
+        {
+            show(tabs.openTab());
+        }
     }
 
     /** New figures from the library; the open tab and the summary redraw. */
@@ -666,6 +683,10 @@ public final class FilesPage extends LinearLayout
 
     private void show(int tab)
     {
+        if (gathering)
+        {
+            return;
+        }
         if (tab == TRANSFERS && shownTab == TRANSFERS && transfers != null && isInside(body, transfers))
         {
             scanControl.look();
@@ -828,13 +849,32 @@ public final class FilesPage extends LinearLayout
     }
 
     /** The library's figures for Files › Your Library. */
-    public void setStats(LibraryStats latest)
+    public void setStats(java.util.function.Supplier<LibraryStats> latest)
     {
-        stats = latest;
+        statsToCome = latest;
         if (tabs.openTab() == YOUR_LIBRARY)
         {
             show(YOUR_LIBRARY);
+            return;
         }
+        // Check 4 (speed): the whole library is added up for them, so not while Files opens on another tab.
+        com.archos.mediacenter.video.data.BackgroundWork.read(latest, worked -> {
+            if (statsToCome == latest)
+            {
+                stats = worked;
+                statsToCome = null;
+            }
+        });
+    }
+
+    private LibraryStats stats()
+    {
+        if (statsToCome != null)
+        {
+            stats = statsToCome.get();
+            statsToCome = null;
+        }
+        return stats == null ? LibraryStats.of(new java.util.ArrayList<>(), 0) : stats;
     }
 
     /**
@@ -843,7 +883,7 @@ public final class FilesPage extends LinearLayout
      */
     private void yourLibrary(LinearLayout column)
     {
-        LibraryStats s = stats == null ? LibraryStats.of(new java.util.ArrayList<>(), 0) : stats;
+        LibraryStats s = stats();
         rows.heading(column, "Total Library", "chart", false);
         rows.statRow(column, "list", s.all.name, places(s.all), size(s.all.bytes()),
                 joinDot(count(s.all.titles, "title"), count(s.all.videos, "video")), true);

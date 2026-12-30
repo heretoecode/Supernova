@@ -78,3 +78,26 @@ Branch heads on v6.6 unchanged: aos-Video `6db5e58`, aos-MediaLib `a97ec07`, aos
 
 Branch heads on v6.6 unchanged: aos-Video `6db5e58`, aos-MediaLib `a97ec07`, aos-avos `1d30a44`, aos-FileCoreLibrary
 `2825569`, aos-AVP `2ddd650`; newest tag still 6.6.16. Nothing new to take.
+
+## 30 Dec 2026 (the 0.162.1 run): NOVA 6.6.17 and 40-odd changes since
+
+Reached: aos-Video `48b25ec`, aos-MediaLib `8112944`, aos-avos `2796986`, aos-FileCoreLibrary `ce15b92` (all v6.6, up to
+30 Dec), aos-AVP `2ddd650` (unchanged). New since 22 Dec: release **6.6.17** (28 Dec) and work every day since. **Nothing
+taken into 0.162.1:** its engine and libraries were built already, and the owner picks what comes over (11 Dec).
+
+| NOVA change | What it fixes | Recommendation |
+| --- | --- | --- |
+| aos-MediaLib `b0c2b1f` "Preserve network library entries and TV episode identity during rescans" | A scan of a network folder could lose or re-match episodes already in the library | **Take first** (large: compare with Supernova's own scan fixes) |
+| aos-avos `48565c8` "Keep other episodes out of external subtitle discovery" | "Film 1" also picked up "Film 10.srt" | **Take** (small; engine) |
+| aos-avos `01fb2f9` "Preserve file order for simultaneous external SRT cues" | Two lines shown at the same moment came out upside down | **Take** (small; engine) |
+| aos-Video `f1e6c32` "Load libavos at normal priority to reduce cold-start stalls" | The engine loads too slowly at a cold start | **Take** (a few lines; measure the start before and after) |
+| aos-Video `3efbe72` "bound display mode verification" | A film could wait for ever if the TV goes away while its refresh rate changes | **Take** (compare with our own refresh-rate switch) |
+| aos-FileCoreLibrary `ce15b92` jcifs-ng nova16 | Playing from old SMB1 shares | Take (one line; only matters with an SMB1 share) |
+| aos-avos `9070a33`, `4a98f55` | Hebrew, Arabic, Chinese, Japanese and Korean subtitles in the right letters and direction | Take if those languages matter |
+| aos-MediaLib `78912ff`, `0694ceb`, `daf72b2`; aos-Video `480bc33`, `6641499` | Scans pause while a film plays | Compare: Supernova pauses its scans already |
+| aos-MediaLib `fd140ce`, `6d2a24d`, `1eaeed1` | Files on the device missed when Android's own list isn't ready | Compare with Supernova's own import first |
+| aos-Video `09d3213`, aos-FileCoreLibrary `6808009` | A network subtitle that arrives after the film has begun | Compare with "Have subtitles ready" first |
+| aos-avos `457341d`, `f8acd7b`, `5e136bf`, `895e0a4` | Some AV1 files never start | Later (the Shield has no AV1 decoder of its own) |
+| aos-MediaLib `dbab6cc`, `8112944`; aos-Video `48b25ec`, `9e2a89b` | NOVA's Trakt lists sync | Leave (Supernova has its own Trakt lists) |
+| Language codes (`2f45927`, `ec5f071`, `8542260`) | Hebrew, Indonesian and Yiddish under their old codes | Leave unless needed |
+| TCL, macOS, ChromeOS, R8 keeps, Croatian, translations | Other devices and NOVA's own build | Leave |

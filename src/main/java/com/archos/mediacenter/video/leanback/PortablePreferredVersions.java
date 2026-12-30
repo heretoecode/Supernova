@@ -144,7 +144,7 @@ public final class PortablePreferredVersions {
 
     public static Prepared prepare(Context destination, JSONObject payload, PortablePhysicalReferences references)
         throws JSONException {
-        return prepare(destination, payload, references, false);
+        return prepare(destination, payload, references, true);
     }
 
     /** Only a validated media-matching dependency may enable physical version binding; privacy choices stay unchanged. */

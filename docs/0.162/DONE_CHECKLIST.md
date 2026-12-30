@@ -82,7 +82,7 @@ something visible moved. On waking: carry on from the first row that says "not s
 | The subtitle sample shows the chosen font | `SettingsWorkspaceTest.theSubtitleSampleIsInTheChosenFont` | `subtitle-sample-chosen-font` | done |
 | A test for R371 (Settings and Search in Fix match) | `FixMatchTopBarTest.settingsAndSearchOpenOverIt`, `FixMatchTopBarTest.homeClosesItAndFilesIsWhereItIs` | — | not proven (no picture; both pass: it was right already) |
 | A test for Search after a title is marked or removed | `SearchFollowsTheLibraryTest.aTitleMarkedOnItsOwnPageIsMarkedInSearch`, `SearchFollowsTheLibraryTest.aTitleRemovedGoesFromSearchAndUndoBringsItBack` | `search-after-marking-watched`, `search-after-removing` | done |
-| A real 0.159.3 backup restored on the new code | — | — | not started |
+| A real 0.159.3 backup restored on the new code | `RealOldBackupTest`, `RestoredChoicesTest` | `src/test/resources/backup-0.159.3/README.md` | done (the backup was written by 0.159.3's own code; found on the way and fixed: R438, hidden titles and copies picked by hand never came back) |
 | R350 (the real TMDB), R396 (a real Windows share) | — | — | not proven (can't test here: neither can be reached from where the tests run) |
 
 ## 6. Speed (audit check 4) and the end
