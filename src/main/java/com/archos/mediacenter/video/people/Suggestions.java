@@ -32,6 +32,7 @@ public final class Suggestions
     private static final int LEARN_FROM = 5;
     /** Where skipped new tags are kept, in place of a title. */
     public static final String NEW = "new tag";
+    private static final String NONE_YET = ", none tagged yet";
 
     /** One title and the tag or user that would suit it, with the reason in a line. */
     public static final class Suggestion
@@ -76,16 +77,19 @@ public final class Suggestions
         public final String name;
         public final String icon;
         public final String why;
+        /** Without the icon it would get, which a row that shows the icon needn't say. */
+        public final String reason;
         /** What a skip remembers: "studio:Studio Ghibli". */
         public final String what;
         public final List<TitleFacts> titles;
         final int strength;
 
-        NewTag(String name, String icon, String why, String what, List<TitleFacts> titles, int strength)
+        NewTag(String name, String icon, String reason, String what, List<TitleFacts> titles, int strength)
         {
             this.name = name;
             this.icon = icon;
-            this.why = why;
+            this.reason = reason;
+            why = reason + " · icon: " + icon;
             this.what = what;
             this.titles = titles;
             this.strength = strength;
@@ -96,11 +100,20 @@ public final class Suggestions
         {
             return Suggestions.count(titles);
         }
+
+        /** "The other 8 Studio Ghibli films", once one of them has the tag. */
+        public String others()
+        {
+            String shared = reason.substring(reason.indexOf(' '));
+            return "The other " + (titles.size() - 1) + shared.replace(NONE_YET, "");
+        }
     }
 
     /** Every suggestion a title has, the strongest first; titles with the strongest first. */
     public final Map<String, List<Suggestion>> byTitle = new LinkedHashMap<>();
     public final List<NewTag> newTags;
+    /** Every new tag there could be, the clearest first; those about the same titles included. */
+    private final List<NewTag> anyNew;
     private final People people;
     private final List<TitleFacts> titles;
     private final Map<String, List<TitleFacts>> everyStudio;
@@ -135,6 +148,7 @@ public final class Suggestions
         usualYear = percentile(titles, one -> one.year, 50);
         mostForChildren = most(titles, one -> one.forChildren);
         List<Suggestion> all = new ArrayList<>();
+        namesakes(all);
         for (Tag tag : people.tags())
         {
             forGroup(tag, null, people.titlesWith(tag.id), all);
@@ -158,7 +172,45 @@ public final class Suggestions
                 has.add(one);
             }
         }
-        newTags = newTags(titles);
+        anyNew = everyNew(titles);
+        newTags = apart(anyNew, NEW_TAGS);
+    }
+
+    /**
+     * The strongest few for one title, for its Tags list: each a {@link Suggestion} or a {@link NewTag} (USERS_TAGS.md
+     * `06`).
+     */
+    public List<Object> forTitle(String title, int most)
+    {
+        List<Object> found = new ArrayList<>(byTitle.getOrDefault(title, Collections.emptyList()));
+        List<NewTag> about = new ArrayList<>(anyNew);
+        about.removeIf(one -> one.titles.stream().noneMatch(has -> has.title.equals(title)));
+        found.addAll(apart(about, most));
+        found.sort(Comparator.comparingInt(one -> -(one instanceof NewTag ? ((NewTag) one).strength
+            : ((Suggestion) one).strength)));
+        return new ArrayList<>(found.subList(0, Math.min(most, found.size())));
+    }
+
+    /**
+     * The titles a tag was offered for before it was there: with Ghibli made for one of nine films, the other eight are
+     * still suggested.
+     */
+    private void namesakes(List<Suggestion> all)
+    {
+        shared(titles, (what, name, why, icon, has, strength) -> {
+            Tag tag = people.tag(name);
+            if (tag == null)
+            {
+                return;
+            }
+            for (TitleFacts one : has)
+            {
+                if (!people.tagsOf(one.title).contains(tag.id) && !people.skipped(one.title, "tag:" + tag.id))
+                {
+                    all.add(new Suggestion(one, tag, null, "one of " + why, strength));
+                }
+            }
+        });
     }
 
     private static boolean says(List<Suggestion> suggestions, String what)
@@ -401,30 +453,52 @@ public final class Suggestions
      */
     public List<NewTag> newTags(List<TitleFacts> among)
     {
+        return apart(everyNew(among), NEW_TAGS);
+    }
+
+    private List<NewTag> everyNew(List<TitleFacts> among)
+    {
         List<NewTag> found = new ArrayList<>();
+        shared(among, (what, name, why, icon, has, strength) -> offer(found, what, name, why, icon, has, strength));
+        found.sort(Comparator.<NewTag>comparingInt(one -> -one.strength - Math.min(20, one.titles.size()))
+                       .thenComparing(one -> one.name));
+        return found;
+    }
+
+    private interface Shared
+    {
+        void by(String what, String name, String why, String icon, List<TitleFacts> has, int strength);
+    }
+
+    /** Whatever enough of these titles have in common, with the name a tag for it would have. */
+    private void shared(List<TitleFacts> among, Shared then)
+    {
         enough(among, one -> one.collection.isEmpty() ? Collections.emptyList()
                                                       : Collections.singletonList(one.collection))
-            .forEach((name, has) -> offer(found, "collection:" + name, TagTopics.shorter(name),
-                                          count(has) + " from " + name, null, has, 60));
+            .forEach((name, has) -> then.by("collection:" + name, TagTopics.shorter(name),
+                                            count(has) + " from " + name, null, has, 60));
         enough(among, one -> one.studios).forEach((name, has) -> {
             if (!TagTopics.large(name))
             {
-                offer(found, "studio:" + name, TagTopics.shorter(name), has.size() + " " + name + " "
-                          + TitleFacts.kind(has), name.contains("Ghibli") ? "Cat" : null, has, 55);
+                then.by("studio:" + name, TagTopics.shorter(name), has.size() + " " + name + " "
+                            + TitleFacts.kind(has), name.contains("Ghibli") ? "Cat" : null, has, 55);
             }
         });
-        enough(among, one -> one.directors).forEach((name, has) -> offer(
-            found, "director:" + name, name, has.size() + " " + name + " " + TitleFacts.kind(has), null, has, 45));
-        enough(among, this::subjects).forEach((subject, has) -> offer(
-            found, "keyword:" + subject, TagTopics.capital(subject),
+        enough(among, one -> one.directors).forEach((name, has) -> then.by(
+            "director:" + name, name, has.size() + " " + name + " " + TitleFacts.kind(has), null, has, 45));
+        enough(among, this::subjects).forEach((subject, has) -> then.by(
+            "keyword:" + subject, TagTopics.capital(subject),
             count(has) + " with \"" + subject + "\" in their TMDB keywords",
             TagTopics.icon(subject), has, TagTopics.icon(subject) == null ? 40 : 58));
-        found.sort(Comparator.<NewTag>comparingInt(one -> -one.strength - Math.min(20, one.titles.size()))
-                       .thenComparing(one -> one.name));
+    }
+
+    /** The first few, each about different titles. */
+    private static List<NewTag> apart(List<NewTag> found, int most)
+    {
         List<NewTag> kept = new ArrayList<>();
         for (NewTag one : found)
         {
-            if (kept.size() < NEW_TAGS && kept.stream().noneMatch(other -> overlap(one, other)))
+            if (kept.size() < most && kept.stream().noneMatch(other -> overlap(one, other)))
             {
                 kept.add(one);
             }
@@ -479,8 +553,7 @@ public final class Suggestions
             return;
         }
         String mark = icon != null ? icon : icon(has);
-        found.add(new NewTag(name, mark, why + (tagged.isEmpty() ? ", none tagged yet" : "") + " · icon: " + mark, what,
-                             has, strength));
+        found.add(new NewTag(name, mark, why + (tagged.isEmpty() ? NONE_YET : ""), what, has, strength));
     }
 
     /** The genre most of them share, else a film reel. */

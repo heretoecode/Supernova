@@ -271,6 +271,46 @@ public final class SuggestionsTest
         assertTrue("skipped, it stays away", look().newTags.isEmpty());
     }
 
+    /** #316: a title's own list has what suits it, the strongest first, new tags among them. */
+    @Test
+    public void oneTitlesStrongestFew()
+    {
+        List<TitleFacts> heron = films("Heron", 9);
+        heron.forEach(one -> one.studios.add("Heron Studios"));
+        TitleFacts first = heron.get(0);
+        people.addTag("Christmas", "Christmas tree", 1);
+        people.addTag("Rainy", "Star", 1);
+        first.keywords.add("christmas eve");
+        first.folders.add("Rainy");
+        first.folders.add("Alex");
+        List<Object> found = look().forTitle(first.title, 3);
+        assertEquals(3, found.size());
+        assertEquals("Christmas", ((Suggestions.Suggestion) found.get(0)).name());
+        List<Object> all = look().forTitle(first.title, 9);
+        assertEquals("the weakest of four", "Heron", ((Suggestions.NewTag) all.get(3)).name);
+        assertEquals("only the new tag suits this one", 1, look().forTitle(heron.get(4).title, 3).size());
+        people.skip(first.title, "user:" + alex.id, true);
+        assertEquals("a skipped one stays skipped", 3, look().forTitle(first.title, 9).size());
+        assertTrue(look().forTitle("tmdb:movie:none", 3).isEmpty());
+    }
+
+    /** #316: with the tag made for one of nine, the others are still suggested. */
+    @Test
+    public void theOthersOfATagMadeForOneAreStillSuggested()
+    {
+        List<TitleFacts> heron = films("Heron", 9);
+        heron.forEach(one -> one.studios.add("Heron Studios"));
+        Suggestions.NewTag offered = look().newTags.get(0);
+        assertEquals("The other 8 Heron Studios films", offered.others());
+        Tag made = people.addTag(offered.name, offered.icon, 1);
+        people.tag(List.of(heron.get(0).title), made.id, true);
+        assertNull(line(look(), heron.get(0)));
+        assertEquals("Heron: one of 9 Heron Studios films", line(look(), heron.get(8)));
+        assertEquals(8, look().strongest().size());
+        people.skip(heron.get(8).title, "tag:" + made.id, true);
+        assertNull(line(look(), heron.get(8)));
+    }
+
     @Test
     public void noNewTagForWhatATagAlreadyGathers()
     {

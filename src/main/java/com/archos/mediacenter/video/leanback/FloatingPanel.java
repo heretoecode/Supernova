@@ -1117,4 +1117,9 @@ public final class FloatingPanel
     {
         dialog.dismiss();
     }
+
+    public boolean isShowing()
+    {
+        return dialog.isShowing();
+    }
 }

@@ -82,3 +82,10 @@ Things decided without asking, each with its reason, so they can be changed late
   back to Connections instead of opening the folder. A new connection still has its one folder typed.
 - **#212, found on the way:** Turn off reached only the first folder of a connection, so the others' titles stayed. All
   its folders go together now. Choosing another Type could send the remote to the first tab; it stays on the form.
+- **#316, suggested tags in the Tags list:** the three strongest, in order of strength (a new tag isn't always first). For
+  several titles at once (select mode) there is no Suggested section: Add suggested tags does that. A suggested user
+  counts too, and is then not repeated under Users. A fourth suggestion doesn't move up when one is ticked. The menu
+  that holds the Tags row has them looked up in the meantime; if they are still not ready, the list opens without and
+  the section joins at the top, the remote staying on its row. Library Care only knew tags with three titles or more, so
+  the eight films left after "New: Ghibli" would have gone from it: a tag named after what titles share is now
+  suggested for all of them ("one of 9 Studio Ghibli films").

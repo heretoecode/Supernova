@@ -24,6 +24,7 @@ import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Snapshot;
 import com.archos.mediacenter.video.leanback.details.PreviewMoviePage;
 import com.archos.mediacenter.video.leanback.files.FilesPage;
 import com.archos.mediacenter.video.leanback.people.HeroPeople;
+import com.archos.mediacenter.video.leanback.people.TagsList;
 import com.archos.mediacenter.video.leanback.people.WatchWithout;
 import com.archos.mediacenter.video.leanback.search.PreviewSearch;
 import com.archos.mediacenter.video.leanback.search.PreviewSearchTestAccess;
@@ -384,6 +385,44 @@ public final class PeopleOnPagesTest
         picture("people-26-preview");
         page.press("suggested.choice.0");
         assertTrue("applied to every title at once", people.tagsOf(films.get(4)).contains(christmas.id));
+    }
+
+    /** #316, `suggested-tags-list/01`, `02`. */
+    @Test
+    public void theTagsListSuggestsAndStaysOpenForAsManyAsYouLike() throws Exception
+    {
+        suggestions();
+        String film = films.get(9);
+        library.movies.get(9).collection = "The Lantern Collection";
+        Tag quiet = people.addTag("Quiet", "Star", Person.FIRST);
+        open("home");
+        TagsList.forAll(page.activity(), List.of(film), () -> {
+        });
+        String offered = "tags.suggested:studio:Studio Ghibli";
+        page.waitFor(() -> page.find(offered) != null);
+        assertNotNull(page.text("Suggested"));
+        assertNotNull("with the reason", page.text("Same collection as 3 you tagged Christmas"));
+        assertNotNull(page.text("6 Studio Ghibli films, none tagged yet"));
+        assertNull("not again under Tags", page.find("tags.tag:" + christmas.id));
+        page.focus("New: Ghibli");
+        picture("tags-list-suggested");
+        page.press(offered);
+        Tag made = people.tag("Ghibli");
+        assertEquals("this title only", Set.of(film), people.titlesWith(made.id));
+        assertNotNull(page.text("The other 5 Studio Ghibli films are in Library Care › Suggested tags."));
+        picture("tags-list-new-tag-made");
+        page.pressText("Undo");
+        assertNull(people.tag("Ghibli"));
+        assertEquals("suggested again, the remote on it", offered, page.focused());
+        page.press("tags.suggested:tag:" + christmas.id);
+        assertEquals(Set.of(christmas.id), people.tagsOf(film));
+        assertNull(page.find("tags.suggested:tag:" + christmas.id));
+        assertEquals("the next one is where it was", offered, page.focused());
+        page.press("tags.tag:" + quiet.id);
+        page.press("tags.user:" + alex.id);
+        assertEquals("still open, two tags and a user ticked", Set.of(christmas.id, quiet.id), people.tagsOf(film));
+        assertEquals(Set.of(alex.id), people.usersOf(film));
+        assertNotNull(page.row("tags.new"));
     }
 
     // 08 Details.

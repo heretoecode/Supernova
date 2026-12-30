@@ -71,7 +71,7 @@ something visible moved. On waking: carry on from the first row that says "not s
 
 | Item | Test | Render | Status |
 | --- | --- | --- | --- |
-| #316 suggested tags in the Tags list | — | — | not started |
+| #316 suggested tags in the Tags list | `PeopleOnPagesTest.theTagsListSuggestsAndStaysOpenForAsManyAsYouLike`, `SuggestionsTest.oneTitlesStrongestFew`, `SuggestionsTest.theOthersOfATagMadeForOneAreStillSuggested` | `tags-list-suggested`, `tags-list-new-tag-made` | done |
 | #329 Copy to this device from posters and Details | — | — | not started |
 
 ## 5. The audit's loose ends

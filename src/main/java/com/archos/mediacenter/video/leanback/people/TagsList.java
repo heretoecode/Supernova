@@ -2,6 +2,7 @@ package com.archos.mediacenter.video.leanback.people;
 
 import android.app.Dialog;
 import android.content.Context;
+import android.graphics.Rect;
 import android.view.View;
 import android.widget.TextView;
 
@@ -10,10 +11,16 @@ import com.archos.mediacenter.video.leanback.FloatingPanel;
 import com.archos.mediacenter.video.leanback.LibraryItemMenu;
 import com.archos.mediacenter.video.leanback.PickerIcons;
 import com.archos.mediacenter.video.leanback.PreviewDialog;
+import com.archos.mediacenter.video.leanback.PreviewLibraryLoader;
 import com.archos.mediacenter.video.leanback.PreviewTextInput;
+import com.archos.mediacenter.video.leanback.TvLayout;
+import com.archos.mediacenter.video.leanback.UndoNotice;
 import com.archos.mediacenter.video.people.People;
 import com.archos.mediacenter.video.people.Person;
+import com.archos.mediacenter.video.people.SuggestionReader;
+import com.archos.mediacenter.video.people.Suggestions;
 import com.archos.mediacenter.video.people.Tag;
+import com.archos.mediacenter.video.people.TitleFacts;
 import com.archos.mediacenter.video.people.Viewer;
 
 import java.util.ArrayList;
@@ -30,6 +37,9 @@ public final class TagsList
     public static final String ICON = "tag";
     private static final int WIDTH_DP = 260;
     private static final int TYPING_DP = 320;
+    /** 660 px at 1080p. */
+    private static final int REASONS_DP = 330;
+    private static final int SUGGESTED = 3;
     private final Context context;
     private final People people;
     private final List<String> titles;
@@ -37,6 +47,9 @@ public final class TagsList
     /** The menu it is on top of; null in select mode. */
     private final Dialog menu;
     private FloatingPanel list;
+    /** What is suggested for the one title, as it was when the list opened, less what has been ticked since. */
+    private final List<Object> suggested = new ArrayList<>();
+    private boolean typing;
 
     private TagsList(Context context, Dialog menu, Collection<String> titles, Runnable changed)
     {
@@ -83,6 +96,9 @@ public final class TagsList
     /** What the row does: the list on top of its menu, whose row keeps up with every tick. */
     public static Runnable opener(Context context, String title)
     {
+        // The list is one press away now: what it suggests is looked up in the meantime.
+        suggestions(context, found -> {
+        });
         return () -> {
             if (GuestNotice.locks(context))
             {
@@ -96,14 +112,14 @@ public final class TagsList
                 {
                     value.setText(held(context, title));
                 }
-            }).show(null);
+            }).open();
         };
     }
 
     /** For several titles, on top of nothing (select mode, Tag them). */
     public static void forAll(Context context, Collection<String> titles, Runnable changed)
     {
-        new TagsList(context, null, titles, changed).show(null);
+        new TagsList(context, null, titles, changed).open();
     }
 
     /** The value of the row the remote is on. */
@@ -113,13 +129,142 @@ public final class TagsList
         return row == null || row.getTag() == null ? null : row.findViewWithTag("preview-value:" + row.getTag());
     }
 
+    private static void suggestions(Context context, java.util.function.Consumer<Suggestions> then)
+    {
+        PreviewLibraryLoader.Snapshot library = PreviewLibraryLoader.memoryCache();
+        if (library != null && !Viewer.guest(context))
+        {
+            SuggestionReader.read(context, library, then);
+        }
+    }
+
+    /** For one title up to three suggestions come first; several at once have Add suggested tags for that. */
+    private void open()
+    {
+        boolean[] shown = {false};
+        if (titles.size() == 1)
+        {
+            suggestions(context, found -> {
+                suggested.addAll(found.forTitle(titles.get(0), SUGGESTED));
+                if (shown[0] && !suggested.isEmpty() && !typing && list.isShowing())
+                {
+                    // They took their time: the section goes in at the top, and the remote stays on its row.
+                    View at = list.body.findFocus();
+                    again(at == null ? null : (String) at.getTag());
+                }
+            });
+        }
+        show(null);
+        shown[0] = true;
+    }
+
+    /** The list as it is now, in place of the one on the screen. */
+    private void again(String focus)
+    {
+        FloatingPanel old = list;
+        show(focus);
+        old.dismiss();
+    }
+
+    private static String mark(Object one)
+    {
+        return "tags.suggested:" + (one instanceof Suggestions.NewTag ? ((Suggestions.NewTag) one).what
+            : ((Suggestions.Suggestion) one).what());
+    }
+
+    private void suggestion(Object one)
+    {
+        boolean fresh = one instanceof Suggestions.NewTag;
+        Suggestions.NewTag tag = fresh ? (Suggestions.NewTag) one : null;
+        Suggestions.Suggestion known = fresh ? null : (Suggestions.Suggestion) one;
+        String why = fresh ? tag.reason : known.why;
+        list.choice(mark(one), PickerIcons.mark(fresh ? tag.icon : known.icon()),
+                    fresh ? "New: " + tag.name : known.name(),
+                    why.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + why.substring(1), false, () -> take(one));
+    }
+
+    /** Ticked: it joins the tags below, and the remote stays where it is, on what is there now. */
+    private void take(Object one)
+    {
+        int at = suggested.indexOf(one);
+        suggested.remove(one);
+        Runnable notice = null;
+        if (one instanceof Suggestions.NewTag)
+        {
+            notice = make((Suggestions.NewTag) one, at);
+        }
+        else if (((Suggestions.Suggestion) one).tag != null)
+        {
+            people.tag(titles, ((Suggestions.Suggestion) one).tag.id, true);
+        }
+        else
+        {
+            people.giveTo(titles, ((Suggestions.Suggestion) one).user.id, true);
+        }
+        Diagnostics.event("suggestion_added", "kind", one instanceof Suggestions.NewTag ? "new_tag" : "tag", "list",
+                          true);
+        changed.run();
+        again(at < suggested.size() ? mark(suggested.get(at)) : firstUser());
+        if (notice != null)
+        {
+            notice.run();
+        }
+    }
+
+    private String firstUser()
+    {
+        for (Person user : people.users())
+        {
+            if (!user.guest() && !suggests("user:" + user.id))
+            {
+                return "tags.user:" + user.id;
+            }
+        }
+        return null;
+    }
+
+    /** `suggested-tags-list/02`: made, for this title only; the others it would suit wait in Library Care. */
+    private Runnable make(Suggestions.NewTag wanted, int at)
+    {
+        Tag made = people.addTag(wanted.name, wanted.icon, Viewer.id(context));
+        people.tag(titles, made.id, true);
+        String title = "it";
+        for (TitleFacts one : wanted.titles)
+        {
+            title = one.title.equals(titles.get(0)) ? one.name : title;
+        }
+        String said = wanted.name + " made · " + title + " tagged";
+        return () -> UndoNotice.started(
+            context, PickerIcons.mark(wanted.icon), said,
+            wanted.others() + " are in Library Care › Suggested tags.", () -> {
+                people.deleteTag(made.id);
+                suggested.add(Math.min(at, suggested.size()), wanted);
+                changed.run();
+                if (list.isShowing())
+                {
+                    again(mark(wanted));
+                }
+            });
+    }
+
+    private boolean suggests(String what)
+    {
+        return suggested.stream().anyMatch(one -> one instanceof Suggestions.Suggestion
+            && ((Suggestions.Suggestion) one).what().equals(what));
+    }
+
     private void show(String focus)
     {
         list = new FloatingPanel(context, "Tags");
+        if (!suggested.isEmpty())
+        {
+            list.heading("Suggested");
+            suggested.forEach(this::suggestion);
+        }
         list.heading("Users");
         for (Person user : people.users())
         {
-            if (!user.guest())
+            if (!user.guest() && !suggests("user:" + user.id))
             {
                 row("tags.user:" + user.id, user.icon, user.name, title -> people.usersOf(title).contains(user.id),
                     on -> people.giveTo(titles, user.id, on));
@@ -128,20 +273,36 @@ public final class TagsList
         list.heading("Tags");
         for (Tag tag : people.tags())
         {
-            row("tags.tag:" + tag.id, tag.icon, tag.name, title -> people.tagsOf(title).contains(tag.id),
-                on -> people.tag(titles, tag.id, on));
+            if (!suggests("tag:" + tag.id))
+            {
+                row("tags.tag:" + tag.id, tag.icon, tag.name, title -> people.tagsOf(title).contains(tag.id),
+                    on -> people.tag(titles, tag.id, on));
+            }
         }
         View[] add = {null};
         add[0] = list.action("tags.new", "plus", "New tag", () -> type(add[0]));
         if (menu != null)
         {
-            list.over(PreviewDialog.frameOf(menu));
+            list.over(suggested.isEmpty() ? PreviewDialog.frameOf(menu) : roomy(PreviewDialog.frameOf(menu)));
         }
         else
         {
-            list.fixedWidth(WIDTH_DP);
+            list.fixedWidth(suggested.isEmpty() ? WIDTH_DP : REASONS_DP);
         }
         list.show(focus == null ? null : list.body.findViewWithTag(focus));
+    }
+
+    /** Over the menu, but with room for the reasons. */
+    private Rect roomy(Rect menu)
+    {
+        if (menu == null)
+        {
+            return null;
+        }
+        int width = Math.max(menu.width(), list.dp(REASONS_DP));
+        int most = context.getResources().getDisplayMetrics().widthPixels - TvLayout.sideMargin(context);
+        int left = Math.max(0, Math.min(menu.left, most - width));
+        return new Rect(left, menu.top, left + width, menu.bottom);
     }
 
     private interface Has
@@ -189,6 +350,7 @@ public final class TagsList
     /** `07`: the row becomes the box, the one keyboard under it; Back makes the tag, ticked, or nothing when empty. */
     private void type(View row)
     {
+        typing = true;
         list.widen(TYPING_DP);
         TextView name = row.findViewWithTag("label");
         String[] wanted = {""};
@@ -203,6 +365,7 @@ public final class TagsList
 
     private void made(String name)
     {
+        typing = false;
         String focus = "tags.new";
         if (!name.isEmpty())
         {
@@ -212,8 +375,6 @@ public final class TagsList
             focus = "tags.tag:" + tag.id;
             Diagnostics.event("tag_made", "titles", titles.size());
         }
-        FloatingPanel old = list;
-        show(focus);
-        old.dismiss();
+        again(focus);
     }
 }
