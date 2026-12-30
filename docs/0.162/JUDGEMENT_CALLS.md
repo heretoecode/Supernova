@@ -112,3 +112,6 @@ mid-word. The connection form also shows the small arrows other pages have when 
 
 **Speed (check 4).** Read for causes and fixed what was small; `SPEED.md` has the list. The one trade: up to 28 empty cards
 stay in memory for the library pages and 28 for Home's rows, without their pictures.
+
+**Signing waits for the Search freeze (owner, 30 December: "take the time to get it fixed properly").** #340 is fixed
+before 0.162.1 is signed, though 0.161.2 stops answering at the same place. `tools/health/searches.py` was made to catch it.
