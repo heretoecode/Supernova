@@ -21,6 +21,8 @@ final class HeroPictures
     private static final int AHEAD = 8;
 
     private final Set<Uri> held = new HashSet<>();
+    /** Pictures downloaded ahead since the page was made. */
+    private final Set<Uri> asked = new HashSet<>();
 
     static Uri of(Entry hero)
     {
@@ -46,6 +48,31 @@ final class HeroPictures
                 fetch(context, hero);
             else
                 download(context, hero);
+        }
+    }
+
+    /**
+     * #299: the pictures of the heroes the remote is on its way to: the nearest decoded, those after it downloaded,
+     * each asked for once.
+     */
+    void ahead(Context context, List<Entry> heroes, int current, int direction)
+    {
+        if (heroes.size() < 2)
+        {
+            return;
+        }
+        for (int i = 1; i <= ArtworkMemory.HEROES_EITHER_SIDE; i++)
+        {
+            fetch(context, heroes.get(Math.floorMod(current + i * direction, heroes.size())));
+        }
+        for (int i = ArtworkMemory.HEROES_EITHER_SIDE + 1; i <= AHEAD; i++)
+        {
+            Entry hero = heroes.get(Math.floorMod(current + i * direction, heroes.size()));
+            if (asked.add(of(hero)))
+            {
+                OfficialTitleArtwork.prefetch(context, hero.media);
+                download(context, hero);
+            }
         }
     }
 

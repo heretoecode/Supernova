@@ -1822,72 +1822,9 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
 
     /** #303: where the Skip button stands, and the room the line makes for it. Null without this line. */
     PreviewUpNext.ControlsLine controlsLine() {
-        if (!experimentalUi() || mControllerViewLeft == null || mControlBar == null)
-            return null;
-        View transport = mControllerViewLeft.findViewById(R.id.preview_transport);
-        View settings = mControllerViewLeft.findViewById(R.id.preview_more_group);
-        if (transport == null || settings == null)
-            return null;
-        return new PreviewUpNext.ControlsLine() {
-            @Override
-            public Rect place() {
-                return linePlace(transport, settings);
-            }
-
-            @Override
-            public void leaveRoom(int pixels) {
-                if (transport.getPaddingRight() != pixels)
-                    transport.setPadding(transport.getPaddingLeft(), transport.getPaddingTop(), pixels,
-                                         transport.getPaddingBottom());
-            }
-
-            @Override
-            public boolean seeking() {
-                return mPreviewKeySeeking || mDragging;
-            }
-
-            @Override
-            public View settings() {
-                return mControllerViewLeft.findViewById(R.id.preview_more);
-            }
-
-            @Override
-            public View bar() {
-                return mProgress;
-            }
-
-            @Override
-            public void inUse() {
-                keepControlsShowing();
-            }
-        };
-    }
-
-    private Rect linePlace(View transport, View settings) {
-        int[] at = new int[2];
-        if (mControlBarShowing && mControlBar.getVisibility() == View.VISIBLE && transport.isLaidOut()
-            && !transport.isLayoutRequested()) {
-            transport.getLocationOnScreen(at);
-            int right = at[0] + transport.getWidth();
-            settings.getLocationOnScreen(at);
-            return new Rect(right - settings.getWidth(), at[1], right, at[1] + settings.getHeight());
-        }
-        // Hidden: laid out in thought, with the tabs that wait under the line, so nothing jumps when it comes up.
-        if (partsStrip != null)
-            partsStrip.refresh();
-        ViewGroup.MarginLayoutParams margins = (ViewGroup.MarginLayoutParams)mControlBar.getLayoutParams();
-        int width = mControllerViewLeft.getWidth() - margins.leftMargin - margins.rightMargin;
-        if (width <= 0)
-            return null;
-        mControlBar.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
-                            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
-        mControllerViewLeft.getLocationOnScreen(at);
-        int foot = at[1] + mControllerViewLeft.getHeight() - margins.bottomMargin;
-        int middle = foot - mControlBar.getMeasuredHeight() + mControlBar.getPaddingTop()
-            + transport.getMeasuredHeight() / 2;
-        int right = at[0] + margins.leftMargin + width - mControlBar.getPaddingRight();
-        int size = settings.getMeasuredHeight();
-        return new Rect(right - size, middle - size / 2, right, middle - size / 2 + size);
+        return experimentalUi() ? SkipButtonLine.on(mControllerViewLeft, mControlBar, mProgress,
+                                                    () -> mControlBarShowing, () -> mPreviewKeySeeking || mDragging,
+                                                    partsStrip, this::keepControlsShowing) : null;
     }
 
     static final float SCRUB_BUBBLE_GAP_DP = 18f;

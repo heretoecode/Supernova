@@ -1,8 +1,16 @@
 package com.archos.mediacenter.video.player;
 
+import android.net.Uri;
+
+import com.archos.filecorelibrary.FileUtils;
+import com.archos.mediacenter.video.browser.adapters.object.Video;
+import com.archos.mediacenter.video.leanback.PreviewLibraryLoader;
 import com.archos.mediacenter.video.utils.VideoMetadata;
+import com.archos.mediacenter.utils.videodb.VideoDbInfo;
+
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 /** Feeds the Chapters · Episodes strip from the running player, using the engine hooks from Codex's Part B. */
 final class PlayerStripSource implements PlayerPartsStrip.Source
@@ -57,10 +65,30 @@ final class PlayerStripSource implements PlayerPartsStrip.Source
     }
 
     @Override
-    public android.net.Uri backdrop()
+    public Uri backdrop()
     {
         PlayerService service = PlayerService.sPlayerService;
-        return service == null ? null : service.backdropOfWhatPlays();
+        VideoDbInfo plays = service == null ? null : service.getVideoInfo();
+        PreviewLibraryLoader.Snapshot library = PreviewLibraryLoader.memoryCache();
+        if (plays == null || library == null)
+        {
+            return null;
+        }
+        for (PreviewLibraryLoader.Entry entry : plays.isShow ? library.episodes : library.movies)
+        {
+            if (entry.media instanceof Video && ((Video) entry.media).getId() == plays.id)
+            {
+                return ((Video) entry.media).getPreviewBackdrop();
+            }
+        }
+        return null;
+    }
+
+    /** One file, whichever way its address is written (#292). */
+    static boolean samePlace(Uri one, Uri other)
+    {
+        return one != null && other != null
+            && Objects.equals(FileUtils.getMediaDbPath(one), FileUtils.getMediaDbPath(other));
     }
 
     @Override

@@ -27,9 +27,25 @@ final class HeroChange
     /** R241: the hero holder sliding now. */
     private View sliding;
 
+    /** #299: the key is held, and when the hero last changed under it. */
+    private boolean held;
+    private long changedAt;
+
     HeroChange(Runnable late)
     {
         this.late = late;
+    }
+
+    /** #299: true for a repeat of a held key that comes before the hero on its way in has arrived. */
+    boolean waits(int repeat, long now)
+    {
+        if (repeat > 0 && now - changedAt < HeroSlide.HELD_MS)
+        {
+            return true;
+        }
+        held = repeat > 0;
+        changedAt = now;
+        return false;
     }
 
     /** R241: true when this binding should wait for the slide's end. */
@@ -167,12 +183,16 @@ final class HeroChange
         incoming.setTranslationX(HeroSlide.incoming(0f, step, direction));
         moveDot.run();
         ValueAnimator slide = ValueAnimator.ofFloat(0f, 1f);
-        slide.setDuration(HeroSlide.DURATION_MS);
+        boolean running = held;
+        held = false;
+        slide.setDuration(running ? HeroSlide.HELD_MS : HeroSlide.DURATION_MS);
         slide.setInterpolator(new LinearInterpolator());
         slide.addUpdateListener(frame -> {
             float t = frame.getAnimatedFraction();
-            incoming.setTranslationX(HeroSlide.incoming(t, step, direction));
-            int left = HeroSlide.outgoing(t, step, direction);
+            int at = running ? Math.round(step * Integer.signum(direction) * (1 - t))
+                : HeroSlide.incoming(t, step, direction);
+            incoming.setTranslationX(at);
+            int left = at - step * Integer.signum(direction);
             outgoing.setBounds(left, 0, left + width, height);
             if (outgoingWords != null)
             {

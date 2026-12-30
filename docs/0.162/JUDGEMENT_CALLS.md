@@ -56,3 +56,6 @@ Things decided without asking, each with its reason, so they can be changed late
 - **#318:** "and 2 more" counts other kinds of video, not episodes. A frame rate reads "23.976 fps", as on films. HDR says
   "SDR" when the files were looked into and have none. Episodes looked into by an older version have no languages
   written down, so they are looked into once more when their show is opened. Films' Location lost its raw path too.
+- **#299, the jumping hero:** the hero itself never changed size. The page had been left 183 px down (the height that
+  shows the first row whole), and nothing brought it back up while the remote was on the hero. It always goes to its top
+  now. A held key moves one hero every 200 ms instead of as fast as the remote repeats, so that pictures keep up.

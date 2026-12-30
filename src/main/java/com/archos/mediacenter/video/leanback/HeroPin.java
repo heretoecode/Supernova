@@ -1,5 +1,8 @@
 package com.archos.mediacenter.video.leanback;
 
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
@@ -61,6 +64,17 @@ final class HeroPin
             holder.setMinimumHeight(size.height);
             holder.setLayoutParams(size);
         }
+    }
+
+    /**
+     * #299: the page back at its top, and any scroll still on its way there stopped. A page left a little way down
+     * kept its hero up behind the top bar for as long as Right was held.
+     */
+    static void stand(RecyclerView list)
+    {
+        list.stopScroll();
+        if (list.canScrollVertically(-1))
+            ((LinearLayoutManager) list.getLayoutManager()).scrollToPositionWithOffset(0, 0);
     }
 
     /**

@@ -36,6 +36,9 @@ underline, this sheet wins.
   focus stays on More, which arrives with the new card; dots glide; presses during a change finish it at once; automatic changes
   pause while focus is on the hero and never happen while a row is focused; the first comes one interval (8 s by
   default) after the last key press, not 30 s (owner, 10 Dec; R40; RULES §14); follows "remove animations".
+- **Held Right or Left (#299, 0.162.1):** one hero follows another every 200 ms at an even speed. The page stands at its
+  top for as long as the remote is on the hero, so the hero never changes size or place. Pictures are asked for eight
+  heroes ahead; one that still comes late fades in.
 - Going into Details from the hero, the card stays exactly where it is (the Home-to-Details glide).
 
 ## Rows

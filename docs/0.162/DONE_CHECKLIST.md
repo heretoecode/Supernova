@@ -58,7 +58,7 @@ something visible moved. On waking: carry on from the first row that says "not s
 | #317 Details: the Details tab never moves | `Details139AcceptanceTest.fullHdPhysicalViewportFitsSixRegions` | `show-technical-facts` | done |
 | #318 Details: a show's facts | `ShowFactsTest.aShowSaysWhatItsEpisodesFilesAre`, `EpisodeFilesTest.theStatusSaysItsSeasonsOnce`, `LookingIntoFilesTest.aFileWithoutItsLanguagesIsLookedIntoAgainWhenAPageWantsThem` | `show-technical-facts` | done |
 | #319 Details: a row already on screen never scrolls the page | `ShowFactsTest.downToASeasonAlreadyOnScreenLeavesThePageWhereItIs` | `episodes-second-season` | done |
-| #299 Home: the hero while Right is held | — | — | not started |
+| #299 Home: the hero while Right is held | `HeldHeroTest.aPageLeftPartWayDownComesBackToItsTop`, `HeldHeroTest.theHeroKeepsItsSizeAndPlaceWhileRightIsHeld`, `HeldHeroTest.aHeldKeyGoesThroughThemAtAnEvenPace` | `hero-held-right` | done |
 | #323 Files: Include adds in one press | `IncludeInOnePressTest.includeAddsTheFolder` | — | not proven (no picture; the press and its result are tested) |
 | #324 Files: one scan status | — | — | not started |
 | #326 Files: Test connection counts through subfolders | — | — | not started |

@@ -2613,7 +2613,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
             return;
         }
         // #292: kept under the address that plays; the library's own way of writing it may differ.
-        final Uri uri = samePlace(mVideoInfo.uri, mUri) ? mUri : mVideoInfo.uri;
+        final Uri uri = PlayerStripSource.samePlace(mVideoInfo.uri, mUri) ? mUri : mVideoInfo.uri;
         if (uri == null)
             return;
         // Cache and in-flight ownership belong to this exact video.
@@ -2658,17 +2658,10 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                     mIntroSegments = segments;
                     keepCreditsMarker(segments);
                     if (segments != null && log.isTraceEnabled())
-                        showIntroDbDebugToast(segments.toDebugString(introLabels(getApplicationContext())));
+                        log.trace(segments.toDebugString(introLabels(getApplicationContext())));
                 });
             }
         }.start();
-    }
-
-    private static boolean samePlace(Uri one, Uri other)
-    {
-        return one != null && other != null
-            && Objects.equals(com.archos.filecorelibrary.FileUtils.getMediaDbPath(one),
-                              com.archos.filecorelibrary.FileUtils.getMediaDbPath(other));
     }
 
     IntroSegments fetchIntroSegments(IntroDbQueryParams query)
@@ -2723,17 +2716,6 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
     public IntroSegments getIntroSegments()
     {
         return Objects.equals(mUri, mIntroDbFetchedUri) ? mIntroSegments : null;
-    }
-
-    /**
-     * Trace-only: surface the consolidated segment timings on screen once when TRACE logging is
-     * enabled. Safe to call from a background fetch thread (posts to the main handler).
-     */
-    private void showIntroDbDebugToast(final String message)
-    {
-        if (!log.isTraceEnabled() || message == null || message.isEmpty())
-            return;
-        mHandler.post(() -> Toast.makeText(getUiContext(), message, Toast.LENGTH_LONG).show());
     }
 
     /**
@@ -3097,18 +3079,6 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
         if (mVideoInfo == null || !mVideoInfo.isShow)
             return null;
         return PlaybackEpisodes.adjacent(playerEpisodes(), mVideoInfo.id, direction);
-    }
-
-    /** The film's or show's own picture (#293). */
-    Uri backdropOfWhatPlays()
-    {
-        PreviewLibraryLoader.Snapshot snapshot = PreviewLibraryLoader.memoryCache();
-        if (mVideoInfo == null || snapshot == null)
-            return null;
-        for (PreviewLibraryLoader.Entry entry : mVideoInfo.isShow ? snapshot.episodes : snapshot.movies)
-            if (entry.media instanceof Video && ((Video) entry.media).getId() == mVideoInfo.id)
-                return ((Video) entry.media).getPreviewBackdrop();
-        return null;
     }
 
     public List<PlaybackEpisodes.Item> previewSeasonEpisodes()

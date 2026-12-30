@@ -228,7 +228,8 @@ final class PreviewFeaturedCard extends FrameLayout {
     }
 
     private void loadArtwork(ImageView image, Uri uri, boolean backdrop) {
-        RequestCreator request = heroArtwork(getContext(), uri, backdrop).noFade();
+        // #299: at once when it is in memory; one that comes late fades in.
+        RequestCreator request = heroArtwork(getContext(), uri, backdrop);
         ArtworkRequest.load(
             image, uri, 0, "home.featured", backdrop ? "backdrop" : "poster", request, true);
     }

@@ -685,23 +685,6 @@ public final class PreviewPages extends FrameLayout {
     private boolean heroOwnsHorizontal;
     private int carouselGeneration;
 
-    /**
-     * P28 (owner, 27 Nov): the next hero's artwork is fetched while the dot fills, so the change never waits on the
-     * network or shows an empty frame. (The cross-fade itself is not built yet.)
-     */
-    private void prefetchNextHero() {
-        List<Entry> candidates = featuredCandidates();
-        if (candidates.size() < 2)
-            return;
-        Entry next = candidates.get(Math.floorMod(featuredIndex + 1, candidates.size()));
-        if (next.backdrop != null)
-            try {
-                HeroPictures.fetch(getContext(), next);
-            } catch (RuntimeException unavailable) {
-                // Prefetching is best effort; the change still loads the picture as before.
-            }
-    }
-
     private void changeFeatured(int direction) {
         changeFeatured(direction, true);
     }
@@ -717,7 +700,9 @@ public final class PreviewPages extends FrameLayout {
         featuredMoving = false;
         featuredIndex += direction;
         featuredDirection = direction;
+        HeroPin.stand(list);
         renderFeatured();
+        heroPictures.ahead(getContext(), featuredCandidates(), featuredIndex, direction);
     }
 
     private final Map<String, String> featuredReasons = new HashMap<>();
@@ -879,7 +864,7 @@ public final class PreviewPages extends FrameLayout {
                     if (changed)
                         featuredIndicators.resetFill();
                     featuredIndicators.fillOver(heroClock.delay(now));
-                    prefetchNextHero();
+                    heroPictures.ahead(getContext(), featuredCandidates(), featuredIndex, 1);
                 } else
                     featuredIndicators.pauseFill();
             }
@@ -1342,6 +1327,11 @@ public final class PreviewPages extends FrameLayout {
             public boolean onRequestChildFocus(RecyclerView parent, RecyclerView.State state, View child,
                                                View focused) {
                 int position = parent.getChildAdapterPosition(child);
+                // #299: the hero stands at the page's top whenever the remote is on it.
+                if (tab == 0 && position == 0 && cells.get(0).type == HERO && !parent.isComputingLayout()) {
+                    HeroPin.stand(parent);
+                    return true;
+                }
                 // RecyclerView calls the layout manager directly for focus scrolling. Keep
                 // the read-only statistics above Filters when entering either library.
                 if ((tab == 1 || tab == 2) && position >= 0 && position < cells.size()) {
@@ -1953,7 +1943,9 @@ public final class PreviewPages extends FrameLayout {
                 restoringFocus && anchors[0] != null && anchors[0].cell.equals(HERO + ":Featured")) {
                 if (event.getAction() == KeyEvent.ACTION_DOWN) {
                     heroOwnsHorizontal = true;
-                    changeFeatured(remoteKey == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 1);
+                    recordRemoteInput();
+                    if (!heroChange.waits(event.getRepeatCount(), event.getEventTime()))
+                        changeFeatured(remoteKey == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 1);
                 }
                 if (event.getAction() == KeyEvent.ACTION_UP)
                     heroOwnsHorizontal = false;

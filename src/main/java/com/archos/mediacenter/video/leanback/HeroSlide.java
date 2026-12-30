@@ -10,6 +10,8 @@ package com.archos.mediacenter.video.leanback;
 public final class HeroSlide
 {
     public static final int DURATION_MS = 600;
+    /** #299: while Right or Left is held, one hero follows another at this even pace, never stopping between them. */
+    static final int HELD_MS = 200;
     /** The gap between the two cards while they move, at 1080p (the sliver of the next hero shows past it). */
     public static final int GAP_1080P = 24;
 
