@@ -22,8 +22,10 @@ and backup-nas.local found on the network; empty folders; long file and title na
   nothing. The slot never shifts anything (RULES §2). (`tv/01`, `tv/21`)
 - Opens on **This Device** every time (F2). Re-choosing the open tab returns it to its start (F12). Reopening Supernova
   within 30 minutes (RULES §16) comes back to the tab you left, the remote on the same row (R362, 0.161.1).
+- **Drawn once as it opens (0.162.1):** the page is given all its figures and then drawn; Your Library is added up in the
+  background until its tab is opened.
 - **Tab row:** This Device · Connections · Library Care (count badge) · Transfers (0.161, TRANSFERS.md) · Your Library. Focused tab = the white box; the
-  open tab keeps a white underline (RULES focus and path). Moving along the tabs switches the page at once. Up into the
+  open tab stands in the grey box (#321, RULES §3). Moving along the tabs switches the page at once. Up into the
   tab row lands on the open tab (F17); Up again reaches the top bar (F1). Focus never jumps to the top bar by itself.
   **Same tab row as Settings, to the pixel (owner, 12 Dec; RULES §4):** same height on the page, word and icon
   sizes, boxes and gaps. **Line under the tab row (owner, 12 Dec):** the library toolbar line (LIBRARY.md, `LiftedPenLine`): margin to margin, white at 35%, about 2 px in the middle,
@@ -42,6 +44,9 @@ and backup-nas.local found on the network; empty folders; long file and title na
 - **Rows:** icon, name, second line, pill in one fixed column, buttons on the focused row only, › only when OK opens a
   page; everything on the row's centre line; black ink on the white focus, icons included. Long names stop a clear
   40 px before the pill column and end "…". Lines only between selectable rows, never under the last.
+- **Buttons on the focused row (#331, 0.162.1):** two actions and **More**, when a row has more than two (connections:
+  Open · Edit · More; finished copies and files: Play · Details · More; a folder not added: Open · Add to library ·
+  More). More opens the same menu as the remote's Menu button. **One pill column** on every tab (#327).
 - **Pills never wobble:** one fixed width; while working, the ring is pinned at the pill's left inset with the words
   after it and fixed-width digits ("Adding · 40%", "Scanning · 100%" fit).
 - **Menus** reserve the tick column on every row; the current choice is ticked; each item has its own icon.

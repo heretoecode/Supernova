@@ -9,6 +9,8 @@ import android.database.Cursor;
 import android.net.Uri;
 import androidx.preference.PreferenceManager;
 import com.archos.environment.ArchosUtils;
+import com.archos.filecorelibrary.NetworkInitialization;
+import com.archos.filecorelibrary.samba.NetworkCredentialsDatabase;
 import com.archos.filecorelibrary.webdav.WebdavUtils;
 import com.archos.mediaprovider.video.NetworkScannerServiceVideo;
 import com.archos.mediaprovider.video.SupernovaLibraryPolicy;
@@ -19,6 +21,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.concurrent.ConcurrentHashMap;
+import javax.crypto.spec.SecretKeySpec;
 import okhttp3.mockwebserver.Dispatcher;
 import okhttp3.mockwebserver.MockResponse;
 import okhttp3.mockwebserver.MockWebServer;
@@ -62,6 +65,21 @@ public class ScanOfAShareTest
             .commit();
         Robolectric.setupContentProvider(VideoProvider.class, VideoStore.AUTHORITY);
         WebdavUtils.getInstance(app);
+        // As when the app starts: the logins are read before any share is (#313); a scan of the app's waits for them.
+        SecretKeySpec key = new SecretKeySpec(new byte[32], "AES");
+        NetworkCredentialsDatabase.setKeysForTest(() -> key);
+        Thread logins = new Thread(() -> {
+            try
+            {
+                NetworkInitialization.awaitReady(app);
+            }
+            catch (Exception failed)
+            {
+                throw new AssertionError(failed);
+            }
+        });
+        logins.start();
+        logins.join();
         server = new MockWebServer();
         server.setDispatcher(new Dispatcher() {
             @Override public MockResponse dispatch(RecordedRequest request)

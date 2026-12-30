@@ -279,3 +279,8 @@ These win over anything older on this sheet.
 The old Settings tiles and side panels (`SettingsLayout`'s grid), Android's preference screens, Android's folder
 picker, Android's "Open with" chooser, Android's on-screen keyboard, the Issues Digest, NOVA's
 old About and licence screens. Add them to the no-old-screens test.
+
+## Changed in 0.162.1
+- **Subtitles › the sample** is in the chosen font, and in the player's own usual font while none is chosen.
+- **System › Network options:** the newer SFTP and SMB methods show as on until switched off, which is how the file
+  library reads them.

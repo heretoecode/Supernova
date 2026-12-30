@@ -8,6 +8,7 @@ import androidx.preference.PreferenceManager;
 import com.archos.mediacenter.video.browser.adapters.object.Video;
 import com.archos.mediacenter.video.leanback.PortablePreferredVersions;
 import com.archos.mediacenter.video.utils.DbUtils;
+import com.archos.mediaprovider.video.LibraryCount;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -22,6 +23,9 @@ import java.io.IOException;
  */
 public final class RestoredChoices
 {
+    /** What was waiting, and the library's own count, when it was last gone through: nothing new, nothing to do. */
+    private static String gone;
+
     private RestoredChoices()
     {
     }
@@ -35,6 +39,12 @@ public final class RestoredChoices
             JSONObject hidden = waiting(prefs, PortableHiddenItems.PENDING);
             JSONObject versions = waiting(prefs, PortablePreferredVersions.PENDING);
             if (hidden == null && versions == null)
+            {
+                return;
+            }
+            long library = LibraryCount.of(context);
+            String now = library + " " + hidden + versions;
+            if (library != LibraryCount.UNKNOWN && now.equals(gone))
             {
                 return;
             }
@@ -54,6 +64,7 @@ public final class RestoredChoices
                 }
             }
             edit.apply();
+            gone = now;
         }
         catch (JSONException unreadable)
         {
