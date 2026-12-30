@@ -74,7 +74,7 @@ public class R128OneSwitchTest
         assertTrue(panel.contains("StandardSwitchDrawable.knob(on, focused)"));
         String settings = read("src/main/java/com/archos/mediacenter/video/leanback/settings/SettingsWorkspace.java");
         assertTrue("Settings tells the switch its row is focused",
-                   settings.contains("PreviewSettings.focusSwitch(toggle, focused)"));
+                   settings.contains("PreviewSettings.focusSwitch(toggle, hasFocus())"));
     }
 
     private static String read(String path) throws IOException
