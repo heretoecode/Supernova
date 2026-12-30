@@ -91,6 +91,10 @@ public class OnboardingHomeTest
         {
             host.pause().stop().destroy();
         }
+        // Finish asks for a scan; one that never begins is given up after 15 seconds. Until then the ring beside Files
+        // would turn in the next test's pictures too.
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(20));
+        assertFalse("A scan is still asked for", PreviewLibraryScan.active());
         PreviewAsyncFixtures.drain();
         OnboardingTestAccess.appStarted();
     }

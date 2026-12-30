@@ -2663,10 +2663,7 @@ public final class FilesPage extends LinearLayout
         media.clear();
         media.addAll(latest);
         // R13: "looks mismatched" is worked out in the background; the badge and the list follow when it ends.
-        if (!MismatchStore.upToDate(media))
-        {
-            MismatchStore.workOut(media, () -> post(this::mismatchesWorkedOut));
-        }
+        MismatchStore.workOut(media, () -> post(this::mismatchesWorkedOut));
     }
 
     /** R13: new stored answers: the badge, and Library Care if it is open, show them. */

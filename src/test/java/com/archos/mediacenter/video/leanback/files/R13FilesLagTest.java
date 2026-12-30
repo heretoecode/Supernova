@@ -97,6 +97,5 @@ public class R13FilesLagTest
                 wrong++;
         // Episodes 250, 500, 750 and 1000 are matched as Surfside 6.
         assertEquals(4, wrong);
-        assertTrue(MismatchStore.upToDate(media));
     }
 }

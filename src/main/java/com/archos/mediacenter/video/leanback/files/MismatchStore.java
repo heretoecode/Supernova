@@ -59,7 +59,7 @@ public final class MismatchStore
     private static String key(Video video)
     {
         String matched = video instanceof Episode ? ((Episode) video).getShowName() : video.getName();
-        return video.getFileUri() + "\u0000" + matched;
+        return video.getFilePath() + "\u0000" + matched;
     }
 
     /** The stored answer; false while it hasn't been worked out yet (it is, in the background). */
@@ -71,26 +71,12 @@ public final class MismatchStore
         return answer.wrong && answer.from.equals(key(video));
     }
 
-    /** True when every matched title has a current answer. */
-    static boolean upToDate(List<Base> media)
-    {
-        for (Base item : media)
-            if (item instanceof Movie || item instanceof Episode)
-            {
-                Answer answer = ANSWERS.get(((Video) item).getId());
-                if (answer == null || !answer.from.equals(key((Video) item)))
-                    return false;
-            }
-        return true;
-    }
-
-    /** Works out the answers missing or out of date, on the worker; {@code done} runs there when it ends. */
+    /** Works out the answers missing or out of date, on the worker; {@code done} runs there if there were any. */
     public static void workOut(List<Base> media, Runnable done)
     {
         List<Base> library = new ArrayList<>(media);
         WORKER.execute(() -> {
-            workOutNow(library);
-            if (done != null)
+            if (workOutNow(library) > 0)
                 done.run();
         });
     }
