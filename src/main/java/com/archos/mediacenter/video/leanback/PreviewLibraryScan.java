@@ -22,6 +22,7 @@ import com.archos.mediaprovider.video.SupernovaLibraryPolicy;
 import com.archos.mediaprovider.video.VideoStoreImportService;
 import com.archos.mediaprovider.ArchosMediaIntent;
 import com.archos.mediaprovider.ImportState;
+import com.archos.mediacenter.video.leanback.overlay.LocalImportActivity;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.homescreen.HomeScreen;
 import com.archos.mediacenter.video.utils.OwnBroadcasts;
@@ -43,8 +44,9 @@ public final class PreviewLibraryScan
     private static long requestedAt;
     private static boolean installed;
     private static boolean selectionScanPending;
-    private static boolean operationEnded = true;
-    private static String operation = "", phase = "", trigger = "unknown", sourceLocation = "", sourceId = "";
+    private static volatile boolean operationEnded = true;
+    private static volatile String phase = "";
+    private static String operation = "", trigger = "unknown", sourceLocation = "", sourceId = "";
     private static long checked, added, updated, completed;
     private static int sourcesTotal = -1;
     private static String metadataOutcome = "unknown";
@@ -345,10 +347,14 @@ public final class PreviewLibraryScan
         Diagnostics.finishOperation(operation, "library_scan", requestedAt);
     }
 
-    public static synchronized boolean active()
+    /**
+     * #324: the one answer to "is Supernova looking for videos?", for the ring in the top bar and Files' words alike:
+     * a scan asked for or running on a connection or in this device's folders. No lock, so the bar can ask at any time.
+     */
+    public static boolean active()
     {
         return !operationEnded && phase.equals("queued") || NetworkScannerServiceVideo.isScannerAlive() ||
-            AutoScrapeService.getNetworkScanCount() > 0;
+            AutoScrapeService.getNetworkScanCount() > 0 || LocalImportActivity.moving();
     }
 
     public static boolean building()

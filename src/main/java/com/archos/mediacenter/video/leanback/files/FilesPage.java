@@ -50,7 +50,7 @@ public final class FilesPage extends LinearLayout
     private final FileRows rows;
     private final PageTabs tabs;
     private final LinearLayout top;
-    private final LinearLayout summary;
+    private final FilesScanControl scanControl;
     private final FrameLayout body;
     /** Holds focus for a moment while a tab's content is rebuilt, so it never jumps to the top bar (F9). */
     private final View holder;
@@ -85,13 +85,13 @@ public final class FilesPage extends LinearLayout
         tabsAt.gravity = Gravity.TOP;
         top.addView(tabs, tabsAt);
         top.addView(new View(context), new LayoutParams(0, 1, 1));
-        summary = new LinearLayout(context);
-        summary.setGravity(Gravity.CENTER_VERTICAL);
+        scanControl = new FilesScanControl(context, rows, () -> waiting.size(), this::scanTurned,
+                                           name -> openLogin(FilesLogin.named(connections, name), null));
         // R181 (owner, 14 Dec): Scan library on the tabs' centre line: both keep to the row's top, so the boxes'
         // tops (and, being the one 66 px shape, their centres) line up.
         LayoutParams summaryAt = new LayoutParams(-2, -2);
         summaryAt.gravity = Gravity.TOP;
-        top.addView(summary, summaryAt);
+        top.addView(scanControl, summaryAt);
         holder = new View(context);
         holder.setFocusable(false);
         top.addView(holder, new LayoutParams(1, 1));
@@ -191,7 +191,7 @@ public final class FilesPage extends LinearLayout
         else if (orNew != null)
             openFoundForm(orNew);
         else
-            showSummary();
+            scanControl.look();
     }
 
     /** True when the remote is in the tab row, so Up goes on to the top bar (F1). */
@@ -630,16 +630,32 @@ public final class FilesPage extends LinearLayout
         counts = latest;
         videos = videoCount;
         lastScanMs = lastScan;
-        if (checkingMissing && scanning && !scanRunning)
+        scanning(scanRunning);
+        publishBadge();
+        nextWaiting();
+        show(tabs.openTab());
+    }
+
+    private void scanning(boolean now)
+    {
+        if (checkingMissing && scanning && !now)
         {
             // P5: Check now's scan has ended; the row says "Done · none missing" (or shows the count) for a moment.
             checkingMissing = false;
             checkedMissingAt = System.currentTimeMillis();
         }
-        scanning = scanRunning;
-        publishBadge();
+        scanning = now;
+    }
+
+    /** The scan control saw a scan start or end between two updates (#324). */
+    private void scanTurned(boolean now)
+    {
+        scanning(now);
         nextWaiting();
-        show(tabs.openTab());
+        if (tabs.openTab() == LIBRARY_CARE)
+        {
+            show(LIBRARY_CARE);
+        }
     }
 
     /** G6: the tab shown last, so each switch is logged from one tab to the next. */
@@ -652,7 +668,7 @@ public final class FilesPage extends LinearLayout
     {
         if (tab == TRANSFERS && shownTab == TRANSFERS && transfers != null && isInside(body, transfers))
         {
-            showSummary();
+            scanControl.look();
             transfers.look();
             return;
         }
@@ -679,7 +695,7 @@ public final class FilesPage extends LinearLayout
         rows.drawnAgain(stood);
         boolean parked = park();
         body.removeAllViews();
-        showSummary();
+        scanControl.look();
         browser = browsers.get(tab);
         if (browser == null && tab == CONNECTIONS && form != null)
         {
@@ -1003,132 +1019,16 @@ public final class FilesPage extends LinearLayout
         return start.getTime();
     }
 
-    /**
-     * The tab row's right end (F18, approved 17 Nov 2026): only "⟳ Scan library" (OK scans every source), or
-     * "Scanning · 42%" while a scan runs (OK stops). No facts: the badge, Library Health and Your Library say them.
-     */
-    private void showSummary()
-    {
-        summary.removeAllViews();
-        ScanProgress progress = currentProgress();
-        // R212 (owner, 17 Dec): a scan refused for its login stays as "Log in again to Seedbox" until the login is
-        // opened or another scan starts; OK on it opens that connection's login.
-        loginNeeded = FilesLogin.loginNeeded(progress, scanning) ? progress.sourceLabel : null;
-        String words = progress != null && (scanning || progress.running || loginNeeded != null
-                                                || System.currentTimeMillis() - finishedAt(progress) < DONE_SHOWS_MS)
-            ? narrate(progress) + (waiting.isEmpty() ? "" : " · " + waiting.size() + " more waiting")
-            : scanLabel(scanning, scanPercent());
-        // R210 (owner, 17 Dec): in the tab words' size and weight, so the tab row reads as one row (its capitals
-        // were 6 px taller); the same 66 px box as the tabs, so the centres line up.
-        TextView control = rows.text(words, com.archos.mediacenter.video.leanback.PageTabs.TEXT_SP, Color.WHITE);
-        control.setTypeface(android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.NORMAL));
-        control.setIncludeFontPadding(false);
-        // Fixed-width digits, so the words never jiggle as numbers change (FILES.md).
-        control.setFontFeatureSettings("tnum");
-        control.setSingleLine(true);
-        // After setSingleLine, which would put back a one-line maximum height.
-        control.setHeight(com.archos.mediacenter.video.leanback.PageTabs.boxHeight(getContext()));
-        control.setEllipsize(TextUtils.TruncateAt.MIDDLE);
-        PreviewIcon.apply(control, "scan", com.archos.mediacenter.video.leanback.PageTabs.ICON);
-        // R33 (owner, 10 Dec; FILES.md): the ⟳ is pinned at the right margin and the words grow leftwards from it.
-        android.graphics.drawable.Drawable icon = control.getCompoundDrawables()[0];
-        control.setCompoundDrawables(null, null, icon, null);
-        control.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
-        summary.addView(control);
-        scanControl(control);
-    }
-
-    /** How long "Done · 3 new · 1 missing" stays before "Scan library" comes back. */
-    static final long DONE_SHOWS_MS = 5000;
-    /** About 45 characters at most; long source names end "…". */
-    static final int NARRATION_MAX = 45;
-
-    private static ScanProgress currentProgress()
-    {
-        try
-        {
-            return com.archos.mediacenter.video.leanback.PreviewLibraryScan.progress();
-        }
-        catch (RuntimeException unavailable)
-        {
-            return null;
-        }
-    }
-
-    private static long finishedAt(ScanProgress progress)
-    {
-        return progress.startedUtcMs + Math.max(0, progress.durationMs);
-    }
-
     /** Scan library's words for each step (FilesScanWords; FILES.md, `tv/23`). Pure, for tests. */
     public static String narrate(ScanProgress p)
     {
         return FilesScanWords.narrate(p);
     }
 
-    /** "Scan library", or "Scanning · 42%" (just "Scanning" until the size is known). Pure, for tests. */
-    public static String scanLabel(boolean running, int percent)
-    {
-        if (!running)
-        {
-            return "Scan library";
-        }
-        return percent >= 0 ? "Scanning · " + percent + "%" : "Scanning";
-    }
-
-    private static int scanPercent()
-    {
-        try
-        {
-            ScanProgress progress = com.archos.mediacenter.video.leanback.PreviewLibraryScan.progress();
-            if (progress == null || progress.total <= 0)
-            {
-                return -1;
-            }
-            return (int) Math.max(0, Math.min(100, progress.checked * 100 / progress.total));
-        }
-        catch (RuntimeException unavailable)
-        {
-            return -1;
-        }
-    }
-
-    private Runnable scanNow = () -> { };
-    private Runnable stopScan = () -> { };
-    /** R212: the source whose last scan was refused for its login, while the control says so; else null. */
-    private String loginNeeded;
-
     /** What the tab row's scan control does: OK scans now, or stops the scan that is running. */
     public void setScanActions(Runnable now, Runnable stop)
     {
-        scanNow = now;
-        stopScan = stop;
-    }
-
-    /** The last fact is the scan control on every Files tab (owner, 12 Nov 2026): Right from the last tab. */
-    private void scanControl(TextView fact)
-    {
-        int pad = SupernovaStyle.dp(getContext(), 10);
-        fact.setPadding(pad, SupernovaStyle.dp(getContext(), 4), pad, SupernovaStyle.dp(getContext(), 4));
-        fact.setFocusable(true);
-        fact.setFocusableInTouchMode(true);
-        fact.setTag("files.scan.control");
-        fact.setContentDescription(scanning ? "Scanning. Press OK to stop" : fact.getText() + ". Press OK to scan now");
-        String login = loginNeeded;
-        fact.setOnClickListener(view -> {
-            if (login != null && !scanning)
-            {
-                FilesLogin.opened();
-                openLogin(FilesLogin.named(connections, login), null);
-                return;
-            }
-            (scanning ? stopScan : scanNow).run();
-        });
-        fact.setOnFocusChangeListener((view, focused) -> {
-            fact.setTextColor(focused ? SupernovaStyle.FOCUS_TEXT : Color.WHITE);
-            SupernovaStyle.tintIcons(fact);
-            fact.setBackground(focused ? rows.box(SupernovaStyle.FOCUS_FILL) : null);
-        });
+        scanControl.actions(now, stop);
     }
 
     // ---- Library Care (page sheet FILES.md; F43–F51) ------------------------------------------------------------
@@ -1141,6 +1041,8 @@ public final class FilesPage extends LinearLayout
 
     /** P5: Check now was pressed and its scan is running. */
     private boolean checkingMissing;
+    /** P5: how long "Done · none missing" stays. */
+    private static final long DONE_SHOWS_MS = 5000;
     /** P5: when the last Check now finished (0 = none yet), for "Done · none missing". */
     private long checkedMissingAt;
 
@@ -1161,7 +1063,7 @@ public final class FilesPage extends LinearLayout
         if (scanning)
             return;
         checkingMissing = true;
-        scanNow.run();
+        scanControl.scan();
     }
 
     private void libraryCare(LinearLayout column)
@@ -1872,8 +1774,8 @@ public final class FilesPage extends LinearLayout
         }
         // Scan one source › (FILES.md, tv/21): OK opens a menu of every source with where it stands on the right;
         // OK queues it; several can wait their turn. While scanning, the row says what the tab bar says.
-        ScanProgress now = currentProgress();
-        String second = scanning && now != null ? narrate(now)
+        ScanProgress now = FilesScanControl.progress();
+        String second = scanning ? now != null && now.running ? narrate(now) : "Looking for new videos…"
             + (waiting.isEmpty() ? "" : " · " + waiting.size() + " waiting")
             : waiting.isEmpty() ? "One drive, server or folder only"
             : TextUtils.join(", ", waiting) + (waiting.size() == 1 ? " is" : " are") + " waiting for its turn";
@@ -1884,7 +1786,7 @@ public final class FilesPage extends LinearLayout
     private void scanOneSourceMenu()
     {
         List<ScanProgress> recent = LibraryScanController.recentScans();
-        ScanProgress now = currentProgress();
+        ScanProgress now = FilesScanControl.progress();
         String[] labels = new String[sources.size()];
         String[] icons = new String[labels.length];
         java.text.DateFormat clock = new java.text.SimpleDateFormat("d MMM HH:mm", java.util.Locale.UK);
@@ -2668,14 +2570,7 @@ public final class FilesPage extends LinearLayout
 
     private boolean connectionOff(Connection connection)
     {
-        if (connection.root == null)
-        {
-            return false;
-        }
-        return androidx.preference.PreferenceManager.getDefaultSharedPreferences(getContext())
-            .getStringSet(com.archos.mediaprovider.video.SupernovaLibraryPolicy.CONNECTIONS_OFF,
-                          java.util.Collections.emptySet())
-            .contains(com.archos.mediaprovider.video.SupernovaLibraryPolicy.canonical(connection.root));
+        return connection.root != null && FilesPageData.switchedOff(getContext(), connection.root);
     }
 
     /** Turn off / Turn on (FL3): the connection's titles leave or return to the library; its settings stay. */

@@ -60,10 +60,10 @@ something visible moved. On waking: carry on from the first row that says "not s
 | #319 Details: a row already on screen never scrolls the page | `ShowFactsTest.downToASeasonAlreadyOnScreenLeavesThePageWhereItIs` | `episodes-second-season` | done |
 | #299 Home: the hero while Right is held | `HeldHeroTest.aPageLeftPartWayDownComesBackToItsTop`, `HeldHeroTest.theHeroKeepsItsSizeAndPlaceWhileRightIsHeld`, `HeldHeroTest.aHeldKeyGoesThroughThemAtAnEvenPace` | `hero-held-right` | done |
 | #323 Files: Include adds in one press | `IncludeInOnePressTest.includeAddsTheFolder` | — | not proven (no picture; the press and its result are tested) |
-| #324 Files: one scan status | — | — | not started |
-| #326 Files: Test connection counts through subfolders | — | — | not started |
+| #324 Files: one scan status | `ScanStatusAgreesTest.theyAgreeFromTheStartOfAScanToItsEnd`, `ScanStatusAgreesTest.onlyAFailureStaysAndNamesItsPlace`, `ScanStatusAgreesTest.anEndThatWasNeverHeardLeavesNoRingTurning` | `files-looking-for-videos` | done |
+| #326 Files: Test connection counts through subfolders | `ConnectionTestAnswerTest.theFormCountsBelowAndSaysWhenTheConnectionIsOff`, `ConnectionTestWordsTest.successCountsFoldersAndTheVideosBelowThem` | `connection-test-off` | done |
 | #327 Files: one pill column; Finished in order | `TransfersTabTest.thePillStaysInItsColumn`, `TransfersTabTest.finishedCopiesAreListedByTheTimeTheyFinished` | `transfers-03-tab` | done |
-| #328 Files: a port nothing answers on | — | — | not started |
+| #328 Files: a port nothing answers on | `ConnectionTestWordsTest.aPortSaysOnlyWhatIsWrongWithIt` | `connection-test-off` | done |
 | #332 Files: the folder picker | — | — | not started |
 | #212 Files: a connection's folders as rows of their own | — | — | not started |
 

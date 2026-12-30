@@ -29,12 +29,11 @@ and backup-nas.local found on the network; empty folders; long file and title na
   sizes, boxes and gaps. **Line under the tab row (owner, 12 Dec):** the library toolbar line (LIBRARY.md, `LiftedPenLine`): margin to margin, white at 35%, about 2 px in the middle,
   thinning and fading out towards both ends like a lifted pen, exactly as on the library pages and Details (RULES §4); not a
   flat line of even width.
-- **Scan library** (right end of the tab row): OK scans every source; OK while running stops it. **It narrates every
-  step, never a bare "Scanning"** (`tv/23`):
-  Connecting to Seedbox… → Looking in Seedbox › TV · 42% → Found 3 new videos → Matching 2 of 3 · Blue Planet III →
-  Fetching artwork · 5 of 12 → Checking for missing files · Seedbox → Done · 3 new · 1 missing · 1 not matched (a few
-  seconds), then "Scan library" again. "· 2 more waiting" when sources queue. A failure says so in place ("Couldn't
-  connect to Living-room NAS") and the scan moves on to the next source. Steps shorter than a second are skipped.
+- **Scan library** (right end of the tab row): OK scans every source; OK while running stops it. **One scan status
+  (owner, 27 Dec, #324; replaces the step-by-step narration of `tv/23` here):** "Looking for new videos…" exactly while
+  the ring turns in the top bar (both ask `PreviewLibraryScan.active()`), "· 2 more waiting" when sources queue;
+  "Couldn't look on Seedbox" after a failure, "Log in again to Seedbox" after a refused login, each until the next scan;
+  otherwise just "Scan library". The steps ("Looking in Seedbox › TV · 42%") are on Library Care › Scan one source.
   **Nothing jiggles:** the ⟳ icon is pinned at the right margin; the words grow leftwards into the empty space, about
   45 characters at most, long names end "…"; numbers use fixed-width digits.
 - **No scroll bars:** a down arrow in the right margin at the foot when there is more; an up arrow at the top once
@@ -135,6 +134,11 @@ and backup-nas.local found on the network; empty folders; long file and title na
     Rows never jump when the type changes.
   - Then Name (suggested from the address, change any time) · Address · Port (only where it isn't standard; "443 ·
     the usual port with encryption") · Folder / Folders · Username · Password (eye) · Remember password.
+  - **What Test says (owner, 27 Dec, #326, #328):** it looks through the folders below for about four seconds:
+    "Connected · 3 folders · 1,200+ videos" ("+" when it stopped early), "Connected · 3 folders" when none turned up in
+    that time, "0 videos" only when every folder was looked in; on a connection that is off, a second line "Switched
+    off, so Supernova isn't looking in it". A silent port: "Nothing answered on port 225 · check the port (SFTP is
+    usually 22) and that the server is on"; "Enter a port between 1 and 65535" only for a number outside that.
   - Height follows the type; buttons **Test connection · Save and browse** (Edit: **Test connection · Save**) sit
     straight under the last field. Test answers under the buttons. Back leaves without saving.
   - **Folders (owner, 4 Dec, P61; `refine-0158-19/tv/05`-`07`):** each folder of the connection is its own row
@@ -157,7 +161,7 @@ and backup-nas.local found on the network; empty folders; long file and title na
 - **Kept by you:** Excluded from hero ("46 titles").
 - **Tags** (0.161, USERS_TAGS.md `10`, `16`): New titles without a user · Suggested tags.
 - **Scanning:** **Scan one source ›**, second line "One drive, server or folder only", or while scanning the same
-  narration as the tab bar ("Seedbox: Scanning · 42% · 1 waiting").
+  steps ("Looking in Seedbox › TV · 42% · 1 waiting").
 - **Recent scans:** the three latest, **each focusable with ›** (`tv/23`): source, "Today 18:28 · 3 new · 1 missing ·
   1 folder held back", pill Finished / Failed (second line soft red, with the reason) / Stopped; then **Show all
   scans** ("The last ten").

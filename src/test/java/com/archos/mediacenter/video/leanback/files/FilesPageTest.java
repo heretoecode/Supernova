@@ -42,8 +42,8 @@ public class FilesPageTest
         assertEquals("Missing files, Check now", String.valueOf(first.getContentDescription()));
         assertTrue(first.hasOnClickListeners());
         // The tab row's right end is only the scan control (F18).
-        assertEquals("Scan library", FilesPage.scanLabel(false, -1));
-        assertEquals("Scanning · 42%", FilesPage.scanLabel(true, 42));
+        assertEquals("Scan library", FilesScanWords.status(false, null, 0));
+        assertEquals("Looking for new videos…", FilesScanWords.status(true, null, 0));
     }
 
     @Test

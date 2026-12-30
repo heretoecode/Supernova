@@ -59,3 +59,12 @@ Things decided without asking, each with its reason, so they can be changed late
 - **#299, the jumping hero:** the hero itself never changed size. The page had been left 183 px down (the height that
   shows the first row whole), and nothing brought it back up while the remote was on the hero. It always goes to its top
   now. A held key moves one hero every 200 ms instead of as fast as the remote repeats, so that pictures keep up.
+- **#324, the scan status:** the scan was still running; the words were wrong. Three places each had their own idea of
+  "scanning"; there is one now. "Scan library" stays as the button when nothing runs (nothing is said about a scan). A
+  failure stays until the next scan instead of five seconds. While a stop is being carried out it says "Stopping…". The
+  steps ("Looking in SFTP 1 · 42%") are kept on Library Care › Scan one source only.
+- **#326, Test connection:** the folders counted are the ones straight in the connection's folder; the videos are those
+  and everything below. When it stops early the number is rounded down ("1,200+", not "1,237+"). The switched-off line
+  leaves out a second "Connected". The Test button on a connection's row still only says whether it can be reached.
+- **#328:** the same words for SMB, FTP and WebDAV with their own usual ports. If the port already is the usual one, it
+  says to check the address instead.

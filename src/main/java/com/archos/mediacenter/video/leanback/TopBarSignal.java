@@ -6,8 +6,6 @@ import android.graphics.Paint;
 import android.view.View;
 
 import com.archos.mediacenter.video.foundation.DoubleRingDrawable;
-import com.archos.mediacenter.video.leanback.overlay.LocalImportActivity;
-import com.archos.mediaprovider.video.NetworkScannerReceiver;
 
 /**
  * The one signal slot on the left of "Files" in the top bar (owner, 12 Nov 2026; RULES §2): the spinning ring while
@@ -73,9 +71,10 @@ public final class TopBarSignal extends View
         return androidx.preference.PreferenceManager.getDefaultSharedPreferences(context).getInt(BADGE, 0);
     }
 
+    /** #324: the same answer as Files' words. */
     static boolean scanning()
     {
-        return NetworkScannerReceiver.isScannerWorking() || LocalImportActivity.moving();
+        return PreviewLibraryScan.active();
     }
 
     boolean turning()

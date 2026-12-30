@@ -147,6 +147,7 @@ final class ScanProgressTracker
         ScanProgress selected = latest;
         Source selectedSource = null;
         ScanProgress.Failure failure = latest.failure;
+        ScanProgress failed = null;
         for (Source source : sources.values())
         {
             ScanProgress item = source.value;
@@ -165,16 +166,34 @@ final class ScanProgressTracker
                     selectedSource = source;
                 }
             }
-            if (item.failure != ScanProgress.Failure.NONE &&
-                (failure == ScanProgress.Failure.NONE || failure == ScanProgress.Failure.UNAVAILABLE))
+            if (weight(item.failure) > weight(failure))
+            {
                 failure = item.failure;
+                failed = item;
+            }
         }
+        // #324: with nothing running, the words name the source that failed, not the last one to end.
+        if (!running && failed != null)
+            selected = failed;
         if (!running)
             stopping = false;
         ScanActivitySignal.LIBRARY.set("library_lifecycle", running);
         return new ScanProgress(selected.batchId, selected.sourceId, selected.sourceLabel, checked, total, added,
                                 removed, updated, selected.startedUtcMs, selected.durationMs, running, stopping,
                                 failure);
+    }
+
+    /** One source stopped, or already being scanned, never hides that another couldn't be looked on. */
+    private static int weight(ScanProgress.Failure failure)
+    {
+        return switch (failure)
+        {
+            case NONE -> 0;
+            case BUSY -> 1;
+            case CANCELLED -> 2;
+            case UNAVAILABLE -> 3;
+            default -> 4;
+        };
     }
 
     private static int priority(Source source)

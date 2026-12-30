@@ -1,22 +1,22 @@
 package com.archos.mediacenter.video.leanback.files;
 
-import android.text.TextUtils;
 
 import com.archos.mediacenter.video.scanning.ScanProgress;
 
-import java.util.List;
 
 /** Scan library's words for each step, moved from FilesPage (whose size may only shrink, RATCHETS.json). */
 final class FilesScanWords
 {
+    /** About 45 characters at most; long source names end "…". */
+    private static final int NARRATION_MAX = 45;
+
     private FilesScanWords()
     {
     }
 
     /**
-     * Scan library narrates every step, never a bare "Scanning" (FILES.md, `tv/23`): Connecting to Seedbox… →
-     * Looking in Seedbox · 42% → Found 3 new videos → Done · 3 new · 1 missing; a failure says so in place
-     * ("Couldn't connect to Living-room NAS"). Pure, for tests.
+     * Library Care's Scan one source narrates every step (FILES.md, `tv/23`): Connecting to Seedbox… → Looking in
+     * Seedbox · 42% → Found 3 new videos; then nothing, unless it failed ("Couldn't look on Living-room NAS").
      */
     static String narrate(ScanProgress p)
     {
@@ -42,40 +42,39 @@ final class FilesScanWords
             }
             return "Looking in " + source;
         }
-        switch (p.failure)
+        if (p.failure == ScanProgress.Failure.SIGN_IN)
         {
-        case NONE:
-            List<String> parts = new java.util.ArrayList<>();
-            parts.add("Done");
-            parts.add(p.added + " new");
-            if (p.removed > 0)
-            {
-                parts.add(p.removed + " missing");
-            }
-            if (p.updated > 0)
-            {
-                parts.add(p.updated + " updated");
-            }
-            return TextUtils.join(" · ", parts);
-        case CANCELLED:
-            return "Stopped";
-        case SIGN_IN:
             return "Log in again to " + source;
-        case TIMEOUT:
-            return source + " took too long to answer";
-        case PERMISSION:
-            return source + " didn't allow Supernova in";
-        case STORAGE:
-            return "Couldn't read " + source;
-        default:
-            return "Couldn't connect to " + source;
         }
+        return failed(p) ? "Couldn't look on " + source : "";
+    }
+
+    /** Stopping a scan, or asking for one that already runs, is no failure. */
+    private static boolean failed(ScanProgress p)
+    {
+        return !p.running && p.failure != ScanProgress.Failure.NONE && p.failure != ScanProgress.Failure.CANCELLED
+            && p.failure != ScanProgress.Failure.BUSY;
+    }
+
+    /**
+     * Beside Files' tabs (RULES › Scan status; #324): "Looking for new videos…" while the top bar's ring turns,
+     * "Couldn't look on Seedbox" when a scan has failed, until the next one; else the button's own "Scan library".
+     */
+    static String status(boolean looking, ScanProgress p, int waiting)
+    {
+        if (looking)
+        {
+            return p != null && p.stopping ? "Stopping…"
+                : "Looking for new videos…" + (waiting == 0 ? "" : " · " + waiting + " more waiting");
+        }
+        String failure = p == null || p.running ? "" : narrate(p);
+        return failure.isEmpty() ? "Scan library" : failure;
     }
 
     /** A source name short enough for the narration (the rest of the line stays). */
     static String shortName(String name)
     {
-        int room = FilesPage.NARRATION_MAX - 22;
+        int room = NARRATION_MAX - 22;
         return name.length() <= room ? name : name.substring(0, room - 1) + "…";
     }
 }

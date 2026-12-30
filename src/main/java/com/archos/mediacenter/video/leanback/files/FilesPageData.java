@@ -376,4 +376,13 @@ public final class FilesPageData
         }
         return count;
     }
+
+    /** Turned off in Files (FL3): the connection stays listed, and Supernova doesn't look in it. */
+    static boolean switchedOff(android.content.Context context, Uri root)
+    {
+        return androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
+            .getStringSet(com.archos.mediaprovider.video.SupernovaLibraryPolicy.CONNECTIONS_OFF,
+                          java.util.Collections.emptySet())
+            .contains(com.archos.mediaprovider.video.SupernovaLibraryPolicy.canonical(root));
+    }
 }

@@ -735,7 +735,7 @@ public final class ConnectionFormPage extends LinearLayout
         }
         catch (NumberFormatException wrong)
         {
-            status.setText("Enter a port from 1 to 65535.");
+            status.setText("Enter a port between 1 and 65535.");
             return;
         }
         if (test != null)
@@ -752,8 +752,8 @@ public final class ConnectionFormPage extends LinearLayout
         {
             test = DraftConnectionTest.start(getContext(), draft, this::post, result -> {
                 test = null;
-                status.setText(ConnectionTestWords.message(result.cancelled, result.field, result.reason,
-                                                           result.folders, result.videos));
+                status.setText(ConnectionTestWords.message(
+                    result, editingUri != null && FilesPageData.switchedOff(getContext(), editingUri)));
             });
         }
         catch (RuntimeException failed)
@@ -792,7 +792,7 @@ public final class ConnectionFormPage extends LinearLayout
         }
         if (port != -1 && (port < 1 || port > 65535))
         {
-            status.setText("Enter a port from 1 to 65535.");
+            status.setText("Enter a port between 1 and 65535.");
             return;
         }
         android.content.SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());

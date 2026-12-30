@@ -27,9 +27,11 @@ public class ScanNarrationTest
         assertEquals("Looking in Seedbox · 42%",
                      FilesPage.narrate(p(42, 100, 0, 0, true, ScanProgress.Failure.NONE)));
         assertEquals("Found 3 new videos", FilesPage.narrate(p(100, 100, 3, 0, true, ScanProgress.Failure.NONE)));
-        assertEquals("Done · 3 new · 1 missing",
+        assertEquals("#324: nothing once it is over", "",
                      FilesPage.narrate(p(100, 100, 3, 1, false, ScanProgress.Failure.NONE)));
-        assertEquals("Couldn't connect to Seedbox",
+        assertEquals("nor when it was stopped", "",
+                     FilesPage.narrate(p(10, 100, 0, 0, false, ScanProgress.Failure.CANCELLED)));
+        assertEquals("Couldn't look on Seedbox",
                      FilesPage.narrate(p(0, 0, 0, 0, false, ScanProgress.Failure.UNAVAILABLE)));
     }
 }
