@@ -94,7 +94,7 @@ Left / Right (RULES §8); two choices are chips.
 
 ## Long-press (or Menu) on a poster — beside the poster (`30`; reviewed by the owner 19–20 Nov, mock-ups `rows-captions/tv/11`, `12`)
 - Movie: **Playback** Play (started: Resume · 42 min left, then Play from the start) · **Library** Mark as watched · Fix
-  match · Remove from library · **Files & Media** Delete file.
+  match · Remove from library · **Files & Media** Copy to this device (0.162.1, #329, TRANSFERS.md) · Delete file.
 - TV show: **Playback** Resume S1 E2 · Play from the start (not started: Play) · **Library** Mark show as watched · Fix
   match · Remove from library · **Files & Media** Delete all episode files.
 - **Users and tags (when built, USERS_TAGS.md):** both menus gain **Tags** in the Library group (the shared Tags list).

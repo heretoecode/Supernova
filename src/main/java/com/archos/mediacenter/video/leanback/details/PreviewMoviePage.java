@@ -31,6 +31,7 @@ import com.archos.mediacenter.video.diagnostics.ArtworkRequest;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.*;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.*;
+import com.archos.mediacenter.video.leanback.files.TitleCopy;
 import com.archos.mediacenter.video.leanback.people.GuestNotice;
 import com.archos.mediacenter.video.leanback.people.TagsList;
 import com.archos.mediacenter.video.leanback.presenter.PreviewCardPresenter;
@@ -3292,6 +3293,8 @@ public final class PreviewMoviePage extends ScrollView {
             }
         }
         moreItem(labels, icons, commands, "— Files & Media", null, null);
+        TitleCopy.addTo(labels, icons, commands, getContext(), movie != null ? movie : show,
+                        seasonNumber >= 0 || next == null ? seasonNumber : next.getSeasonNumber());
         if (show != null)
             SeriesCopies.addTo(labels, icons, commands, getContext(), metadataIdentity(), show.getName(), artworkUri);
         if (movie != null)

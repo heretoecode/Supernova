@@ -82,7 +82,7 @@ final class CopyMenu
     }
 
     /** Just the folder ("Movies"), so the menu is no wider than its own items (#331); Transfers shows the whole way. */
-    private String place(boolean episodes)
+    String place(boolean episodes)
     {
         String[] way = FolderChooser.label(queue.settings().folder(episodes), drives).split(" › ");
         return way[way.length - 1];
@@ -110,7 +110,7 @@ final class CopyMenu
             Transfer copy = NewCopy.of(context, file, known);
             if (queue.add(copy))
             {
-                started(tidy(copy.title).replace(" · ", " "), "Follow it in Files › Transfers.", List.of(copy));
+                one(copy);
             }
             return;
         }
@@ -127,9 +127,32 @@ final class CopyMenu
                 : "Nothing to copy: this folder has no videos that aren't on this device or on their way already.");
             return;
         }
+        several(called(folder, added), added);
+    }
+
+    private void several(String what, List<Transfer> added)
+    {
         String videos = added.size() == 1 ? "1 video" : added.size() + " videos";
         String follow = added.size() == 1 ? " · follow it" : " · follow them";
-        started(called(folder, added), videos + follow + " in Files › Transfers.", added);
+        started(what, videos + follow + " in Files › Transfers.", added);
+    }
+
+    /** The notice for titles of the library (#329); {@code what} is null for the title they are of. */
+    void queued(String what, List<Transfer> added)
+    {
+        if (added.size() == 1)
+        {
+            one(added.get(0));
+        }
+        else if (!added.isEmpty())
+        {
+            several(what != null ? what : called("", added), added);
+        }
+    }
+
+    private void one(Transfer copy)
+    {
+        started(tidy(copy.title).replace(" · ", " "), "Follow it in Files › Transfers.", List.of(copy));
     }
 
     /**

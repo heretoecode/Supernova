@@ -9,6 +9,7 @@ import com.archos.mediacenter.video.leanback.LibraryItemMenu;
 import com.archos.mediacenter.video.leanback.PlayWords;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader;
 import com.archos.mediacenter.video.leanback.PreviewSeriesJourney;
+import com.archos.mediacenter.video.leanback.files.TitleCopy;
 import com.archos.mediacenter.video.leanback.people.TagsList;
 import com.archos.mediacenter.video.people.Titles;
 import com.archos.mediacenter.video.player.PlayerActivity;
@@ -69,6 +70,7 @@ public final class TitleMenu
         spec.markWatched = () -> LibraryActions.markWatched(activity, media, true);
         spec.resetWatch = () -> LibraryActions.markWatched(activity, media, false);
         TagsList.into(activity, spec, Titles.of(media));
+        TitleCopy.into(activity, spec, media);
         return spec;
     }
 

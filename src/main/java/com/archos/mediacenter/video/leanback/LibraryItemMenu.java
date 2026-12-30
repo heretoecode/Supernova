@@ -38,6 +38,9 @@ public final class LibraryItemMenu
         public Runnable fixMatch;
         public Runnable remove;
         public Runnable delete;
+        /** Only for a title on a connection with no copy here (#329): Copy to this device, and where it goes. */
+        public String copyLabel;
+        public Runnable copy;
         /** Home's hero only: This Title › Exclude from hero, in place of the library rows (owner, 21 Nov). */
         public Runnable excludeFromHero;
         /** Users and tags: whose it is and its tags; the row's words ({@link TagsList#label}) and what it opens. */
@@ -117,9 +120,16 @@ public final class LibraryItemMenu
         {
             rows.add("Remove from library", "remove library", spec.remove);
         }
-        if (spec.delete != null)
+        if (spec.copy != null || spec.delete != null)
         {
             rows.group("Files & Media");
+        }
+        if (spec.copy != null)
+        {
+            rows.add(spec.copyLabel, "download", spec.copy);
+        }
+        if (spec.delete != null)
+        {
             rows.add(spec.show ? "Delete all episode files" : "Delete file", "delete", spec.delete);
         }
         return rows;
@@ -163,6 +173,7 @@ public final class LibraryItemMenu
         spec.select = GuestNotice.guard(context, spec.select);
         spec.fixMatch = GuestNotice.guard(context, spec.fixMatch);
         spec.remove = GuestNotice.guard(context, spec.remove);
+        spec.copy = GuestNotice.guard(context, spec.copy);
         spec.delete = GuestNotice.guard(context, spec.delete);
         spec.excludeFromHero = GuestNotice.guard(context, spec.excludeFromHero);
     }

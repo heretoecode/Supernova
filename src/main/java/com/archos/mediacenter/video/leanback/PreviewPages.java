@@ -2903,6 +2903,7 @@ public final class PreviewPages extends FrameLayout {
         if (Deletion.possible(e.media))
             spec.delete = () -> Deletion.of((Activity)getContext(), e.media, Removal.name(e.media));
         TagsList.into(getContext(), spec, Titles.of(e));
+        com.archos.mediacenter.video.leanback.files.TitleCopy.into(getContext(), spec, e.media);
         spec.select = homeRow || spec.tags == null ? null : () -> selection.start(e);
         LibraryItemMenu.show(getContext(), anchor, spec);
     }

@@ -19,6 +19,7 @@ mock-ups `transfers-settings/` v2–v5). **Redrawn on today's rules 22 Dec 2026:
 | `05` | Boosted: "… · boosted until done"; **Stop boost · Pause · Cancel** | Stop boost → back to `03`'s row |
 | `06` | Play pressed during a boost: "Boost is on" / "Copies are running at full speed, so playback may stutter." / "Boost picks up again when you stop watching." | **Slow copies while I watch** (focused) · Keep boost |
 | `07` | Details › More on a series, Files & Media: **Bring new episodes to this device** ("Each new episode is copied and checked"); flips to "Stop bringing new episodes" | Adds the series to Bringing new episodes on `03`; its focused row offers Stop bringing new episodes |
+| — (#329, 28 Dec, built in 0.162.1) | A held poster's menu (library pages, Home rows, Search, More Like This) and Details › More, Files & Media, first: **Copy to this device** ("To Movies · 14 GB"), only for a title on a connection with no copy on this device and none on its way. A show: held, all of it; Details › More has **Copy this season** ("To TV Shows · Season 2 · 21 GB", the season Play plays from) and **Copy the whole show** | As on `01`: queued, the notice with Undo. Episodes that are here already are left out |
 
 ## Behaviour (unchanged from 16 Nov)
 Free-space check before a copy; every copy checked; the copy is the same title (history, progress, matches carry over);

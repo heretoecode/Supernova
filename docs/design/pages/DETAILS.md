@@ -112,7 +112,7 @@ Library (Add to Watch Next, Mark as watched)). Then one row per service, headed 
 Beside the button, sized to its longest item, an icon each (no two alike), centred Title Case headings. Only what
 makes sense (no Restart on an unstarted title).
 Playback: Restart movie / episode (a show and a season: "Restart S1 E1", what Play goes on with, #304) · Library: Mark as watched, Reset watch status (R245), Fix match (pencil icon), Remove from
-library (crossed-off list) · Files & Media: Subtitles, Artwork, Full description, Delete file · foot, after a line:
+library (crossed-off list) · Files & Media: Copy to this device (a show: this season, the whole show; #329, TRANSFERS.md), Subtitles, Artwork, Full description, Delete file · foot, after a line:
 **TMDB page QR code**. **Users and tags (0.161, USERS_TAGS.md):** a Tags row in the Library group opens the shared Tags list; a season's More has it too (Series details · Episodes · Tags · Delete season).
 
 ## Actions and where they lead

@@ -89,3 +89,7 @@ Things decided without asking, each with its reason, so they can be changed late
   the section joins at the top, the remote staying on its row. Library Care only knew tags with three titles or more, so
   the eight films left after "New: Ghibli" would have gone from it: a tag named after what titles share is now
   suggested for all of them ("one of 9 Studio Ghibli films").
+- **#329, Copy to this device on titles:** a film with a copy on this device isn't offered; a show is, for the episodes
+  that aren't here yet, and only those are copied. "This season" on a show's page is the one Play plays from, and its
+  second line names it; a show of one season has only "Copy the whole show". A held show copies all of it. Home's hero
+  menu keeps its short list. The two rows for a show have icons of their own, as Bring new episodes has the arrow.
