@@ -323,9 +323,7 @@ final class PreviewUpNext {
 
         @Override
         protected boolean onStateChange(int[] state) {
-            boolean now = false;
-            for (int one : state)
-                now |= one == android.R.attr.state_focused;
+            boolean now = SupernovaStyle.focused(state);
             if (now == focused)
                 return false;
             focused = now;

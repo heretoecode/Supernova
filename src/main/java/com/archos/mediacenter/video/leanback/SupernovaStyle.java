@@ -751,6 +751,16 @@ public final class SupernovaStyle {
 
     // ---- rows ----------------------------------------------------------------------------------
 
+    /** Whether a drawable's state says the remote is on it, for one that draws its own box in the shared colours. */
+    public static boolean focused(int[] state) {
+        for (int one : state) {
+            if (one == android.R.attr.state_focused) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** The white focus box on a plain row or heading, nothing at rest (RULES §3; D5, P5). */
     public static StateListDrawable focusFill(Context c, float radiusDp) {
         StateListDrawable states = new StateListDrawable();

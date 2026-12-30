@@ -237,7 +237,7 @@ public class TraktListWindowTest
         assertEquals("Right leads nowhere yet", CLASSICS, focused());
         find(CLASSICS).performClick();
         until("the titles on your services", () -> words("trakt.services").contains("21 of 48"));
-        assertTrue(words("trakt.services"), words("trakt.services").contains("Netflix 9 · Prime Video 7 · Disney Plus 5"));
+        assertTrue(words("trakt.services"), words("trakt.services").contains("Netflix 9 · Prime Video 7 · Disney+ 5"));
         assertEquals("trakt.add", focused());
         assertEquals("Christmas Classics", words("trakt.list.name"));
         assertEquals("by holly_j · 48 titles", words("trakt.list.line"));
