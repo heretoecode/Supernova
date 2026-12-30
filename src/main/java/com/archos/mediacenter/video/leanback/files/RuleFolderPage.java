@@ -391,7 +391,7 @@ public final class RuleFolderPage
         button.setFocusableInTouchMode(true);
         SupernovaStyle.applyButton(button, SupernovaStyle.Surface.STANDARD);
         SupernovaStyle.applyPlainButton(button);
-        PreviewIcon.apply(button, "plus", 14);
+        PreviewIcon.apply(button, "folder-plus", 14);
         int side = SupernovaStyle.dp(context, SupernovaStyle.SMALL_BOX_SIDE_DP);
         button.setPadding(side, 0, side, 0);
         button.setOnClickListener(pressed -> PreviewTextInput.show(context, "New folder", "", 60, typed -> {

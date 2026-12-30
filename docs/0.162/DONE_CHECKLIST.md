@@ -64,7 +64,7 @@ something visible moved. On waking: carry on from the first row that says "not s
 | #326 Files: Test connection counts through subfolders | `ConnectionTestAnswerTest.theFormCountsBelowAndSaysWhenTheConnectionIsOff`, `ConnectionTestWordsTest.successCountsFoldersAndTheVideosBelowThem` | `connection-test-off` | done |
 | #327 Files: one pill column; Finished in order | `TransfersTabTest.thePillStaysInItsColumn`, `TransfersTabTest.finishedCopiesAreListedByTheTimeTheyFinished` | `transfers-03-tab` | done |
 | #328 Files: a port nothing answers on | `ConnectionTestWordsTest.aPortSaysOnlyWhatIsWrongWithIt` | `connection-test-off` | done |
-| #332 Files: the folder picker | — | — | not started |
+| #332 Files: the folder picker | `FolderChooserTest.onlyFoldersForVideosWithTheirOwnIconsAndAWholeHeading`, `FolderChooserTest.aPressOpensAFolderAndUseThisFolderTakesTheOneYouAreIn`, `FolderChooserTest.backLeavesAFolderAndThenThePicker`, `FolderChooserTest.aLongPathLosesItsBeginning` | `folder-picker-for-copies` | done |
 | #212 Files: a connection's folders as rows of their own | — | — | not started |
 
 ## 4. Small features

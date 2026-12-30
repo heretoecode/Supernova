@@ -361,6 +361,10 @@ public final class PreviewIcon extends Drawable {
             c.drawArc(new RectF(3, 3, 21, 21), 120, 290, false, p);
             line(c, 3.5f, 7.5f, 4.5f, 12.5f, 9, 10.5f);
             line(c, 10, 8.5f, 15.5f, 12, 10, 15.5f, 10, 8.5f);
+        } else if (kind.equals("folder-plus")) {
+            line(c, 2, 7, 2, 4, 9, 4, 12, 7, 22, 7, 22, 20, 2, 20, 2, 7);
+            line(c, 8, 13.5f, 16, 13.5f);
+            line(c, 12, 9.5f, 12, 17.5f);
         } else if (kind.equals("folder")) {
             line(c, 2, 7, 2, 4, 9, 4, 12, 7, 22, 7, 22, 20, 2, 20, 2, 7);
         } else if (kind.equals("speaker")) {

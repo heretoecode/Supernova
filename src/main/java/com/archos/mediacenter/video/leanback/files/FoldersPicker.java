@@ -42,6 +42,8 @@ public final class FoldersPicker
     /** A folder that answers sooner than this shows no "Looking" line first. */
     private static final long PATIENCE_MS = 300;
 
+    private static final String UP = "Up";
+
     /** One folder found inside another. */
     static final class Folder
     {
@@ -248,7 +250,8 @@ public final class FoldersPicker
         {
             return null;
         }
-        found.removeIf(folder -> folder.name == null || folder.name.startsWith("."));
+        boolean onDrive = "file".equalsIgnoreCase(at.getScheme());
+        found.removeIf(folder -> SystemFolders.hides(folder.name, onDrive));
         found.sort((a, b) -> a.name.toLowerCase(Locale.ROOT).compareTo(b.name.toLowerCase(Locale.ROOT)));
         return found;
     }
@@ -299,7 +302,7 @@ public final class FoldersPicker
         }
         if (!first)
         {
-            labels.add("‹ Up");
+            labels.add(UP);
             icons.add("arrow-up");
         }
         int start = labels.size();
@@ -340,7 +343,7 @@ public final class FoldersPicker
                                              {
                                                  press(inside, index - start, start, add);
                                              }
-                                             else if (labels.get(index).equals("‹ Up"))
+                                             else if (index < start && labels.get(index).equals(UP))
                                              {
                                                  open(parent(at), at);
                                              }

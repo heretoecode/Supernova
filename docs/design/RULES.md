@@ -206,8 +206,11 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
 
 ## 7b. Pickers, warnings and options
 - **One folder picker for the whole app** (Files browser in picking mode): the heading states the task ("Choose a
-  folder for Movies"), one breadcrumb shows the location; "Current" marks the folder in use; the focused folder offers
-  Use this folder · Open; New folder at the bottom (§28).
+  folder for Movies"), one breadcrumb shows the location; "Current" marks the folder in use; New folder at the bottom
+  (§28). **In the pop-up (owner, 28 Dec, #332):** OK on a folder opens it at once; "Use this folder" stands at the top of
+  every level; icons: tick, arrow up, folder (films and TV keep theirs), folder with a plus, drive; the location is never
+  cut at its end (the panel widens, then the path loses its beginning: "… › Films"). On a full page the focused folder
+  offers Open · Use this folder. System and hidden folders (Android, LOST.DIR, System Volume Information …) never show.
 - **Warnings:** left-aligned (heading, name, text, options, buttons); the safe choice has focus first ("Keep file").
   **Delete warnings (owner, 20 Nov; LIBRARY.md › Delete warnings):** "This can't be undone." shows only while the
   Delete button is focused, beside it, with a full stop; options sit under a **Clean Up** heading (history in

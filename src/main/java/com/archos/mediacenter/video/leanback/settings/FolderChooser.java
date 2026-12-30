@@ -1,8 +1,10 @@
 package com.archos.mediacenter.video.leanback.settings;
 
+import android.app.Dialog;
 import android.content.Context;
 import com.archos.mediacenter.video.leanback.PreviewDialog;
 import com.archos.mediacenter.video.leanback.PreviewTextInput;
+import com.archos.mediacenter.video.leanback.files.SystemFolders;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -14,8 +16,9 @@ import java.util.function.Consumer;
 
 /**
  * The one folder picker (RULES §7b), for backups, subtitle fonts and copies: a title that states the task
- * ("Choose a folder for backups"), the location under it, "Current" beside the folder in use; OK on a folder offers
- * Use this folder · Open; New folder at the foot. Android's folder picker never opens from Settings.
+ * ("Choose a folder for backups"), the location under it, "Current" beside the folder in use. OK on a folder opens it
+ * (#332); Use this folder stands at the top of each one, New folder at the foot, and Back goes up again as far as where
+ * the picker opened. Android's folder picker never opens from Settings.
  */
 public final class FolderChooser
 {
@@ -27,6 +30,8 @@ public final class FolderChooser
     private final Consumer<File> chosen;
     /** The drives plugged in, folder to name: Up from a drive's own top leads to them. */
     private final Map<String, String> drives;
+    /** How many folders have been opened since the picker was; Back leaves them one by one. */
+    private int deeper;
 
     private FolderChooser(Context context, String title, File current, Map<String, String> drives,
                           Consumer<File> chosen)
@@ -97,26 +102,6 @@ public final class FolderChooser
         return at;
     }
 
-    /** The rows for one folder: the location, Up, each folder inside (Current marked), then New folder. Pure. */
-    static List<String> rows(File at, List<File> folders, File current, boolean canGoUp)
-    {
-        List<String> rows = new ArrayList<>();
-        rows.add("— " + BackupFolder.label(at));
-        rows.add("Use this folder");
-        if (canGoUp)
-        {
-            rows.add("‹ Up");
-        }
-        for (File folder : folders)
-        {
-            boolean inUse = folder.getPath().equals(current.getPath());
-            rows.add(PreviewDialog.name(folder.getName()) + (inUse ? " · Current" : "") + "   ›");
-        }
-        rows.add("— ");
-        rows.add("New folder");
-        return rows;
-    }
-
     static List<File> folders(File at)
     {
         File[] inside = at.listFiles(File::isDirectory);
@@ -125,78 +110,108 @@ public final class FolderChooser
             return Collections.emptyList();
         }
         List<File> list = new ArrayList<>(Arrays.asList(inside));
-        list.removeIf(file -> file.getName().startsWith("."));
+        list.removeIf(file -> SystemFolders.hides(file.getName(), true));
         list.sort((a, b) -> a.getName().toLowerCase(Locale.ROOT).compareTo(b.getName().toLowerCase(Locale.ROOT)));
         return list;
     }
 
+    /** Films and TV keep the icons they have everywhere else; any other folder is a folder. Pure. */
+    static String icon(String folder)
+    {
+        String name = folder.toLowerCase(Locale.ROOT);
+        if (name.matches("(.*\\b)?(movies?|films?)"))
+        {
+            return "film";
+        }
+        return name.matches("tv( shows?| series)?|(.*\\b)?tv shows") ? "tv" : "folder";
+    }
+
+    /** What one row of the list says, shows and does. */
+    private static final class Row
+    {
+        final String label;
+        final String icon;
+        final Runnable action;
+
+        Row(String label, String icon, Runnable action)
+        {
+            this.label = label;
+            this.icon = icon;
+            this.action = action;
+        }
+    }
+
     private void open(File at)
+    {
+        open(at, null);
+    }
+
+    /** {@code from}: the folder just left with Up or Back, where the remote stays. */
+    private void open(File at, File from)
     {
         File root = android.os.Environment.getExternalStorageDirectory();
         boolean top = at.getPath().equals(root.getPath()) || drives.containsKey(at.getPath());
-        boolean canGoUp = top ? !drives.isEmpty() : at.getParentFile() != null;
-        List<File> folders = folders(at);
-        List<String> rows = rows(at, folders, current, canGoUp);
-        if (!drives.isEmpty())
+        List<Row> rows = new ArrayList<>();
+        rows.add(new Row("— " + (drives.isEmpty() ? BackupFolder.label(at) : label(at, drives)), null, null));
+        rows.add(new Row("Use this folder", "check", () -> chosen.accept(at)));
+        Runnable up = top ? drives.isEmpty() ? null : () -> drives(root, at)
+            : at.getParentFile() == null ? null : () -> open(at.getParentFile(), at);
+        if (up != null)
         {
-            rows.set(0, "— " + label(at, drives));
+            rows.add(new Row("Up", "arrow-up", up));
         }
-        int first = canGoUp ? 3 : 2;
-        PreviewDialog.choose(context, title, rows.toArray(new String[0]), 1, Collections.emptySet(), index -> {
-            String row = rows.get(index);
-            if (row.equals("Use this folder"))
-            {
-                chosen.accept(at);
-            }
-            else if (row.equals("‹ Up") && top)
-            {
-                drives(root);
-            }
-            else if (row.equals("‹ Up"))
-            {
-                open(at.getParentFile());
-            }
-            else if (row.equals("New folder"))
-            {
-                newFolder(at);
-            }
-            else if (index >= first && index - first < folders.size())
-            {
-                folderActions(folders.get(index - first), at);
-            }
-        });
+        int focus = 1;
+        for (File folder : folders(at))
+        {
+            boolean inUse = folder.getPath().equals(current.getPath());
+            focus = folder.equals(from) ? rows.size() : focus;
+            rows.add(new Row(PreviewDialog.name(folder.getName()) + (inUse ? " · Current" : "") + "   ›",
+                             icon(folder.getName()), () -> {
+                deeper++;
+                open(folder);
+            }));
+        }
+        rows.add(new Row("— ", null, null));
+        rows.add(new Row("New folder", "folder-plus", () -> newFolder(at)));
+        Dialog shown = choose(rows, focus);
+        if (shown != null && deeper > 0 && up != null)
+        {
+            shown.setOnCancelListener(back -> {
+                deeper--;
+                up.run();
+            });
+        }
+    }
+
+    private Dialog choose(List<Row> rows, int focus)
+    {
+        String[] labels = new String[rows.size()];
+        String[] icons = new String[rows.size()];
+        for (int index = 0; index < labels.length; index++)
+        {
+            labels[index] = rows.get(index).label;
+            icons[index] = rows.get(index).icon;
+        }
+        return PreviewDialog.choose(context, title, labels, icons, focus, index -> rows.get(index).action.run());
     }
 
     /** This device and the drives plugged into it. */
-    private void drives(File device)
+    private void drives(File device, File from)
     {
+        List<Row> rows = new ArrayList<>();
         List<String> places = new ArrayList<>(drives.keySet());
         places.add(0, device.getPath());
-        String[] names = new String[places.size()];
-        for (int index = 0; index < names.length; index++)
+        for (String place : places)
         {
-            boolean inUse = (current.getPath() + "/").startsWith(places.get(index) + "/");
-            String name = index == 0 ? "This device" : drives.get(places.get(index));
-            names[index] = name + (inUse ? " · Current" : "") + "   ›";
+            boolean inUse = (current.getPath() + "/").startsWith(place + "/");
+            boolean here = place.equals(device.getPath());
+            rows.add(new Row((here ? "This device" : drives.get(place)) + (inUse ? " · Current" : "") + "   ›",
+                             here ? "tv" : "usbdrive", () -> {
+                deeper++;
+                open(new File(place));
+            }));
         }
-        PreviewDialog.choose(context, title, names, 0, Collections.emptySet(),
-                             index -> open(new File(places.get(index))));
-    }
-
-    /** OK on a folder: Use this folder · Open. */
-    private void folderActions(File folder, File at)
-    {
-        String[] actions = {"Use this folder", "Open"};
-        PreviewDialog.choose(context, folder.getName(), actions, 0, Collections.emptySet(), index -> {
-            if (index == 0)
-            {
-                chosen.accept(folder);
-            }
-            else
-            {
-                open(folder);
-            }
-        });
+        choose(rows, Math.max(0, places.indexOf(from.getPath())));
     }
 
     private void newFolder(File at)
@@ -206,6 +221,7 @@ public final class FolderChooser
             File made = new File(at, clean);
             if (!clean.isEmpty() && (made.isDirectory() || made.mkdirs()))
             {
+                deeper++;
                 open(made);
             }
             else

@@ -662,6 +662,7 @@ public final class PreviewDialog {
         View initial = null;
         int height = search == null ? 60 : 97;
         int footerHeight = 0;
+        java.util.List<ViewGroup> paths = new java.util.ArrayList<>();
         boolean[] opens = new boolean[labels.length];
         for (int i = 0; i < labels.length; i++) {
             opens[i] = labels[i].startsWith(OPENS);
@@ -701,6 +702,8 @@ public final class PreviewDialog {
             if (group) {
                 View heading = SupernovaStyle.groupHeading(c, labels[i].substring(2), 11);
                 heading.setTag(i);
+                if (MenuPath.is(labels[i]))
+                    paths.add((ViewGroup)heading);
                 rows.addView(i == 0 ? SupernovaStyle.topHeading(heading) : heading);
                 height += i == 0 ? SupernovaStyle.TOP_HEADING_DP : SupernovaStyle.HEADING_DP;
                 continue;
@@ -846,7 +849,10 @@ public final class PreviewDialog {
                                        (int)Math.ceil(measure.measureText(line.replace("\t", "      ")) * share));
                 }
         // Approved global rule: width = longest item (icon + text + tick) + breathing room, between 360px and 40% of the screen.
-        int width = SupernovaStyle.menuWidth(c, longest + dp(c, 18 + 10 + 18 + 6), pad + Math.round(pad * 1.2f));
+        int sides = pad + Math.round(pad * 1.2f);
+        int width = SupernovaStyle.menuWidth(c, Math.max(longest + dp(c, 18 + 10 + 18 + 6), MenuPath.wanted(paths)),
+                                             sides);
+        MenuPath.fit(paths, width - sides);
         int chrome = pad * 2;
         int maxHeight = c.getResources().getDisplayMetrics().heightPixels - dp(c, 48);
         // P98 (owner, 6 Dec; RULES §11): sized to what it holds, measured, so the space under the last line is the

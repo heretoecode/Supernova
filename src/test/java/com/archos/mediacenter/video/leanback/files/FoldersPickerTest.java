@@ -243,7 +243,7 @@ public class FoldersPickerTest
         right("Films   ›");
         until("—  › Films");
         press("Tides   ›");
-        press("‹ Up");
+        press("Up");
         until("— ");
         assertNotNull("Says some of it is used: " + all(), row("Films · 1 inside   ›"));
         assertTrue(row("Films · 1 inside   ›").isFocused());

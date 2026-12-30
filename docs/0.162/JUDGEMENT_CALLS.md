@@ -68,3 +68,7 @@ Things decided without asking, each with its reason, so they can be changed late
   leaves out a second "Connected". The Test button on a connection's row still only says whether it can be reached.
 - **#328:** the same words for SMB, FTP and WebDAV with their own usual ports. If the port already is the usual one, it
   says to check the address instead.
+- **#332, the folder picker:** backups, subtitle fonts and set-up use the same pop-up, so they changed with it. Back goes
+  up one folder at a time as far as where the picker opened, then closes it. Other names hidden: folders that begin with a
+  full stop or "$", lost+found, RECYCLER, @eaDir and #recycle; "Android" only on this device and its drives, as a server
+  may have a real folder of that name.
