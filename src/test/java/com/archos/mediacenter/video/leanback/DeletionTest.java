@@ -407,7 +407,7 @@ public final class DeletionTest
         show(first);
         View card = page.find(card(first));
         hold(card, "Delete episode file");
-        assertNotNull(page.text("You have 2 versions. Tick the ones to delete."));
+        assertNotNull(page.text("You have 2 copies. Tick the ones to delete."));
         page.press("delete.confirm");
         waitForNotice("Deleted");
         assertEquals(List.of("Greenwood S01E02.mkv"), server.in("TV"));

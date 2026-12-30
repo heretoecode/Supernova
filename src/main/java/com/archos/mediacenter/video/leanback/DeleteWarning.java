@@ -186,7 +186,7 @@ final class DeleteWarning
         if (several())
         {
             panel.addView(spaced(text(asked.show() ? "Tick the episodes to delete, including any not yet in your library."
-                                                   : bold("You have ", files.size() + " versions",
+                                                   : bold("You have ", files.size() + " copies",
                                                           ". Tick the ones to delete."), 13), 8));
             selectAll = switchRow("delete.select.all", null, "Select all", true, on -> {
                 selectAllOn = on;
@@ -197,6 +197,10 @@ final class DeleteWarning
                 refresh();
             });
             panel.addView(spaced(selectAll, 6));
+            if (!asked.show())
+            {
+                panel.addView(SupernovaStyle.groupHeading(context, "Delete Which Copy?", 12));
+            }
             panel.addView(spaced(list(), 4));
         }
         else
@@ -512,6 +516,9 @@ final class DeleteWarning
         rows.setTag("delete.rows");
         int lastSeason = Integer.MIN_VALUE;
         boolean previousRow = false;
+        List<Uri> places = new ArrayList<>();
+        files.forEach(file -> places.add(file.uri));
+        List<String> icons = asked.show() ? List.of() : CopyRows.icons(places);
         for (File file : files)
         {
             if (asked.show() && file.season != lastSeason)
@@ -524,7 +531,7 @@ final class DeleteWarning
             {
                 rows.addView(line());
             }
-            rows.addView(fileRow(file));
+            rows.addView(fileRow(file, icons.isEmpty() ? null : icons.get(files.indexOf(file))));
             previousRow = true;
         }
         if (!asked.show())
@@ -564,22 +571,38 @@ final class DeleteWarning
         return spaced(heading, topDp);
     }
 
-    private View fileRow(File file)
+    /** A second copy of an episode in the list: its place tells it from the other. */
+    private boolean twin(File file)
+    {
+        return files.stream().filter(other -> other.episode.equals(file.episode)).count() > 1;
+    }
+
+    /** @param place the icon of where a copy lives (#315); null in a show's list */
+    private View fileRow(File file, String place)
     {
         LinearLayout row = row("delete.file:" + file.name);
         row.setPadding(dp(ROW_PAD_DP), dp(3), dp(ROW_PAD_DP), dp(3));
+        if (place != null)
+        {
+            ImageView mark = new ImageView(context);
+            mark.setTag("place");
+            mark.setContentDescription(place);
+            row.addView(mark, new LinearLayout.LayoutParams(dp(ROW_ICON_DP), dp(ROW_ICON_DP)));
+        }
         LinearLayout words = new LinearLayout(context);
         words.setOrientation(LinearLayout.VERTICAL);
         String first = asked.show() ? file.episode : file.facts.isEmpty() ? file.name : file.facts;
-        String second = asked.show() ? joined(file.facts, size(file.bytes))
-                                     : joined(file.facts.isEmpty() ? "" : file.name, file.place, size(file.bytes));
+        String second = asked.show() ? joined(file.facts, size(file.bytes), twin(file) ? file.place : "")
+                                     : joined(size(file.bytes), file.place);
         TextView line1 = text(first, 13);
         line1.setTag("first");
         TextView line2 = text(second, 10);
         line2.setTag("second");
         words.addView(line1);
         words.addView(line2);
-        row.addView(words, new LinearLayout.LayoutParams(0, -2, 1));
+        LinearLayout.LayoutParams beside = new LinearLayout.LayoutParams(0, -2, 1);
+        beside.leftMargin = place == null ? 0 : dp(ROW_GAP_DP);
+        row.addView(words, beside);
         if (!file.inLibrary)
         {
             // LIBRARY.md: files the library doesn't know carry a Not in library pill between the text and the tick
@@ -622,6 +645,11 @@ final class DeleteWarning
         TextView second = row.findViewWithTag("second");
         first.setTextColor(ink);
         second.setTextColor(row.isFocused() ? SupernovaStyle.TEXT_SECONDARY_ON_FOCUS : SupernovaStyle.TEXT_SECONDARY);
+        ImageView place = row.findViewWithTag("place");
+        if (place != null)
+        {
+            place.setImageDrawable(icon(place.getContentDescription().toString(), ink));
+        }
         ImageView tick = row.findViewWithTag("tick");
         tick.setImageDrawable(ticked ? icon("check", ink) : null);
         row.setContentDescription(first.getText() + (ticked ? ", ticked" : ", not ticked"));

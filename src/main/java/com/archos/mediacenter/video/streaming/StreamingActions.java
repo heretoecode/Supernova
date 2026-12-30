@@ -217,7 +217,7 @@ public final class StreamingActions {
             return;
         CharSequence[] labels = new CharSequence[offers.size()];
         for (int i = 0; i < offers.size(); i++)
-            labels[i] = offers.get(i).provider.name;
+            labels[i] = StreamingLinks.shown(offers.get(i).provider.name);
         String[] names = new String[labels.length];
         for (int i = 0; i < labels.length; i++)
             names[i] = labels[i].toString();
@@ -239,7 +239,8 @@ public final class StreamingActions {
         final String kind = lookupKind, country = lookupCountry;
         final long id = lookupId;
         final StreamingRepository.Availability availability = lookupAvailability;
-        Toast.makeText(a, app.getString(R.string.streaming_open_provider, offer.provider.name), Toast.LENGTH_SHORT)
+        Toast.makeText(a, app.getString(R.string.streaming_open_provider,
+                                         StreamingLinks.shown(offer.provider.name)), Toast.LENGTH_SHORT)
             .show();
         task = StreamingRepository.IO.submit(() -> {
             String link = availability == null
@@ -267,7 +268,7 @@ public final class StreamingActions {
             if (packages(offer.provider.name).length == 0 && start(a, new Intent(Intent.ACTION_VIEW, Uri.parse(url))))
                 return;
         }
-        PreviewDialog.choose(a, offer.provider.name,
+        PreviewDialog.choose(a, StreamingLinks.shown(offer.provider.name),
             new String[] {
                 app.getString(R.string.streaming_open_app), app.getString(R.string.streaming_watch_page),
                 app.getString(android.R.string.cancel)
@@ -407,7 +408,7 @@ public final class StreamingActions {
                     return;
                 if (!launchTitle(activity, service, resolved, title))
                     com.archos.mediacenter.video.leanback.PreviewNotice.show(
-                        activity, "The " + service + " app isn't on this device", true);
+                        activity, "The " + StreamingLinks.shown(service) + " app isn't on this device", true);
             });
         });
     }
@@ -460,7 +461,7 @@ public final class StreamingActions {
     /** R230: what the notice says when a service's app could only be opened at its home page. */
     static String homeNotice(String service, String title) {
         String name = title == null || title.trim().isEmpty() ? "the title" : title.trim();
-        return service + " opened at its home page: it wouldn't go straight to " + name;
+        return StreamingLinks.shown(service) + " opened at its home page: it wouldn't go straight to " + name;
     }
 
     /** R230: the title's address as a browsable app link for the service's own app. */

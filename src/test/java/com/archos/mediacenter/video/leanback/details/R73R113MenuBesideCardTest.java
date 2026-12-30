@@ -103,4 +103,16 @@ public class R73R113MenuBesideCardTest
                      View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY));
         page.layout(0, 0, 1920, 1080);
     }
+
+    /** #331: under a row as wide as the screen the menu was cut and scrolled; it moves up and shows whole. */
+    @Test
+    public void aMenuFromAWideRowShowsWhole()
+    {
+        int[] at = PreviewMenuPlacement.place(500, 600, 52, 520, 1868, 616, 1920, 1080, 28, 24);
+        assertEquals(500, at[2]);
+        assertEquals("whole", 600, at[3]);
+        assertTrue("on the screen", at[1] >= 28 && at[1] + at[3] <= 1080 - 28);
+        int[] tall = PreviewMenuPlacement.place(500, 2000, 52, 520, 1868, 616, 1920, 1080, 28, 24);
+        assertEquals("only one taller than the screen scrolls", 1080 - 56, tall[3]);
+    }
 }

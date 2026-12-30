@@ -158,7 +158,7 @@ public class Review0158TopBarTest
     {
         Drawable background = tab.getBackground();
         assertTrue("Soft grey box on the open page " + tab.getText(), background instanceof GradientDrawable);
-        assertEquals(TopNavigation.OPEN_PAGE_BOX, ((GradientDrawable) background).getColor().getDefaultColor());
-        assertEquals(TopNavigation.OPEN_PAGE_INK, tab.getCurrentTextColor());
+        assertEquals(PageTabs.OPEN_BOX, ((GradientDrawable) background).getColor().getDefaultColor());
+        assertEquals(PageTabs.OPEN_INK, tab.getCurrentTextColor());
     }
 }

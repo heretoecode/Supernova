@@ -339,6 +339,10 @@ public final class Deletion
             // The library's own in their order, then those it doesn't know, season by season
             files.sort(Comparator.comparingInt(file -> file.season));
         }
+        else
+        {
+            files.sort(Comparator.comparingInt(file -> CopyRows.here(file.uri) ? 0 : 1));
+        }
         List<EarlierEpisodes.Step> earlier =
             offersEarlier && show > 0 ? EarlierEpisodes.steps(earlier(places)) : List.of();
         List<DeleteWarning.File> all = new ArrayList<>(files);
@@ -361,7 +365,8 @@ public final class Deletion
                 continue;
             }
             DeleteWarning.File file = new DeleteWarning.File(copy.uri(), video.getFilenameNonCryptic(),
-                                                             PreviewVariants.facts(video), places.of(copy.uri()),
+                                                             PreviewVariants.facts(video),
+                                                             CopyRows.place(places, copy.uri()),
                                                              video.getSize());
             file.video = video;
             if (video instanceof Episode)

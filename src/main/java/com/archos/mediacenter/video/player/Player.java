@@ -18,6 +18,7 @@ package com.archos.mediacenter.video.player;
 import android.annotation.SuppressLint;
 
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
+import com.archos.mediacenter.video.diagnostics.ScreenRate;
 import com.archos.mediacenter.video.diagnostics.PlaybackDiagnosticState;
 import static com.archos.mediacenter.video.utils.CodecDiscovery.displaySupportsDoVi;
 import static com.archos.mediacenter.video.utils.CodecDiscovery.displaySupportsHdr10;
@@ -584,6 +585,7 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
                 if (log.isDebugEnabled())
                     log.debug("CONFIG modeId before video start is {}", currentModeId);
                 mCurrentRefreshRate = d.getRefreshRate();
+                ScreenRate.is(mCurrentRefreshRate);
                 // P121: every switch attempt and how it ended.
                 Diagnostics.event("refresh_rate_switch_result", "outcome", "switched", "refresh_hz",
                                   d.getRefreshRate(), "retries_left", numberRetries);
@@ -2558,6 +2560,7 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
                             mWaitForNewRate = true;
                             numberRetries = NUMBER_RETRIES;
                             beginHdmiSwitch();
+                            ScreenRate.changeAskedForFilm();
                             lp.preferredDisplayModeId = wantedModeId;
                             mWindow.setAttributes(lp);
                         }

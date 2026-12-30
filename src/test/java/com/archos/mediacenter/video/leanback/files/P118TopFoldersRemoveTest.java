@@ -85,12 +85,12 @@ public class P118TopFoldersRemoveTest
         settle(page);
         assertNotNull("several folders: Top Folders", byText(page, "Top Folders"));
         assertNull("not browsing yet", ReflectionHelpers.getField(page, "browser"));
-        View remove = byDescription(page, "Remove, media2");
-        assertNotNull("the focused row's Remove", remove);
-        remove.requestFocus();
+        View more = byDescription(page, "More, media2");
+        assertNotNull("the focused row's More", more);
+        more.requestFocus();
         settle(page);
         PreviewPagesTest.capture(page, "p118-top-folders-remove");
-        remove.performClick();
+        MorePress.choose(more, "Remove");
         settle(page);
         assertNull("the row goes at once", byDescription(page, "media2, Included"));
         assertNotNull(byDescription(page, "media, Included"));

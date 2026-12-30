@@ -89,8 +89,8 @@ public final class StreamingActionPresenter extends Presenter {
     public void onBindViewHolder(ViewHolder viewHolder, Object item) {
         Holder h = (Holder)viewHolder;
         LogoAction a = (LogoAction)item;
-        h.view.setContentDescription("Open " + a.provider.name);
-        h.fallback.setText(a.provider.name);
+        h.view.setContentDescription("Open " + StreamingLinks.shown(a.provider.name));
+        h.fallback.setText(StreamingLinks.shown(a.provider.name));
         h.fallback.setVisibility(View.VISIBLE);
         h.view.setOnClickListener(v -> a.click.run());
         PreviewProviderIcons.bindProvider(h.image, a.provider, 0, "details.actions");

@@ -13,56 +13,56 @@ something visible moved. On waking: carry on from the first row that says "not s
 | #314 copies: pauses, matches, metadata handoff, figures, the server copy removed later | `TransfersTest.aScanSlowsWhatIsUnderWayAndNeverStopsIt`, `TransfersTest.theReportHasEachCopysOwnFigures`, `TransfersTest.aNetworkCopyKeptForTheLibraryGoesOnceTheLibraryHasTheCopy`, `TransfersTabTest.networkCopiesThatMayGoNowAreOfferedOnce` | `transfers-10-still-there` | not proven (tested, and in the library itself, `OneFileListedTest`, `ScanMetadataHandoffTest`; a night of copies with the TV off needs the Shield) |
 | #333 Home: one reading of the library per change; nothing read on the main thread | `LibraryReadOncePerChangeTest`, `HomeIsMadeReadyTest.homeFindsItAllInMemory` | — | not proven (no picture; tested, and in the library itself, `LibraryCountTest`; the next report counts the reads) |
 | #334 Settings: nothing read on the main thread | `SettingsWorkspaceTest.aTabKeepsItsRowsAndAPressMovesOnlyTheFocus`, `SettingsWorkspaceTest.settingsAsksNothingOfTheLibraryItself` | — | not proven (nothing visible changes; the next report has the slow frames) |
-| #312 the player judged at the screen's own rate | — | — | not started |
-| #336 why artwork failed; closing records grouped | — | — | not started |
-| #337 focus after an action on Files; the report names each slip | — | — | not started |
-| #338 the six diagnostics improvements | — | — | not started |
+| #312 the player judged at the screen's own rate | `Report0162Test.picturesAreJudgedByTheScreensOwnRate`, `Report0162Test.theTvsModeChangeIsItsOwnLine` | — | not proven (no picture; the next report shows it) |
+| #336 why artwork failed; closing records grouped | `Report0162Test.aFailedPictureSaysWhy`, `Report0162Test.closesOfTheSameMinuteAreOneLine` | — | not proven (no picture; the next report says why a picture failed) |
+| #337 focus after an action on Files; the report names each slip | `PreviewDialogStackTest.theRowThatTookItsPlaceHasTheRemote`, `Report0162Test.eachSlipIsNamed` | — | not proven (no picture; tested, and the next report names any slip left) |
+| #338 the six diagnostics improvements | `Report0162Test` | — | not proven (no picture; each improvement tested on a made-up report) |
 
 ## 2. Everywhere
 
 | Item | Test | Render | Status |
 | --- | --- | --- | --- |
-| #321 the open tab's grey box, no underline | — | — | not started |
-| #320 rows that run on; one gap; card caption; plain YouTube stills | — | — | not started |
-| #322 focused row ink | — | — | not started |
-| #325 headings about 19 px above their first row | — | — | not started |
-| #330 the shared notice | — | — | not started |
-| #331 menus whole and as wide as their content; More on every Files row | — | — | not started |
-| #315 choosing between copies | — | — | not started |
+| #321 the open tab's grey box, no underline | `TabGreyBoxTest.filesOpenTabWearsTheGreyBox`, `TabGreyBoxTest.settingsOpenTabWearsTheGreyBox` | `tab-grey-box-files`, `tab-grey-box-settings` | done |
+| #320 rows that run on; one gap; card caption; plain YouTube stills | `WholeRowsTest.downAndUpEveryRowIsWhole`, `WholeRowsTest.whatFitsNeitherScrollsNorFades` | `dt3-show-episodes`, `dt3-show-extras`, `dt3-show-more-like-this` | done |
+| #322 focused row ink | `FocusedRowInkTest.settingsRowUnderItsHeading` | `focused-row-settings` | done |
+| #325 headings about 19 px above their first row | `FocusedRowInkTest.settingsRowUnderItsHeading` | `focused-row-settings` | done |
+| #330 the shared notice | `CopyMenuTest.aNoticeIsAsWideAsItsWordsAndButtons`, `CopyMenuTest.aFolderGoesByItsMatchedTitle` | `notice-as-wide-as-its-words` | done |
+| #331 menus whole and as wide as their content; More on every Files row | `R73R113MenuBesideCardTest.aMenuFromAWideRowShowsWhole`, `R155R157RowButtonsTest.folderButtonsOfferOnlyWhatApplies` | `transfers-03-tab` | done |
+| #315 choosing between copies | `J2PlayWhichCopyTest.theListAsDrawn`, `PreviewVersionsDialogTest.choosingAnotherCopyShowsIt` | `j2-play-which-copy` | done |
 
 ## 3. Page by page
 
 | Item | Test | Render | Status |
 | --- | --- | --- | --- |
-| #289 Player: Download subtitles in the panel's place | — | — | not started |
-| #290 Player: the shadow fades | — | — | not started |
-| #291 Player: titles and equal padding on a panel's lists | — | — | not started |
-| #292 Player: Chapters and Episodes tabs always there | — | — | not started |
-| #293 Player: chapter pictures for named parts | — | — | not started |
-| #294 Player: the logo on Preparing playback | — | — | not started |
-| #295 Player: Episodes strip | — | — | not started |
-| #296 Player: settings the device can't do are hidden | — | — | not started |
-| #297 Player: the panel clear of the clock and the cog | — | — | not started |
-| #298 Player: the panel behind stays solid | — | — | not started |
-| #301 Player: Subtitles on finds the best match | — | — | not started |
-| #302 Player: a downloaded subtitle keeps its flag and SDH | — | — | not started |
-| #303 Player: the Skip button | — | — | not started |
-| #306 Player: no crackle on Audio boost | — | — | not started |
-| #307 Player: Watch without …? padding | — | — | not started |
+| #289 Player: Download subtitles in the panel's place | `PlaybackSubtitlePanelTest.downloadSubtitlesTakesThePanelsPlace` | `playback-download-subtitles` | done |
+| #290 Player: the shadow fades | `PlaybackSubtitlePanelTest.theShadowFadesOutWithNoEdge` | `player-panel-shadow` | done |
+| #291 Player: titles and equal padding on a panel's lists | `PlaybackSubtitlePanelTest.aListHasItsRowsNameAndEqualRoom`, `PlaybackSubtitlePanelTest.aListStartsAtItsSectionOverThePanel`, `PlaybackSubtitlePanelTest.theAudioListStartsAtItsSectionToo` | `r215-list-below-its-row`, `playback-subtitle-track-list` | done |
+| #292 Player: Chapters and Episodes tabs always there | `NextHudTest.theControlsGoOnLookingWhilePaused`, `PlaybackOwnership157Test.aPreviousVisitToTheSameUriCannotPublishSegmentsIntoANewerSession` | — | not proven (no picture; what made the tabs miss a showing is fixed and tested, the Shield has the last word) |
+| #293 Player: chapter pictures for named parts | `PlayerPartsStripTest.aPartIsNeverLeftBlank`, `PartPicturesP124Test.theFirstFrameIsShownWhileALivelierOneIsLookedFor` | — | not proven (no picture; tested with made-up frames, real ones come from the engine) |
+| #294 Player: the logo on Preparing playback | `R218PreparingLogoTest.theNameNeverStandsInForALogoStillOnItsWay` | — | not proven (no picture; tested with a slow made-up server) |
+| #295 Player: Episodes strip | `PlayerPartsStripTest.everyEpisodeCardReadsTheSameWay`, `PlayerPartsStripTest.episodesOpenWithThePlayingCardWholeAtTheMargin`, `PlayerPartsStripTest.anEpisodeWithNoStillShowsTheShowsPicture` | `r184-strip-cards-no-bar` | done |
+| #296 Player: settings the device can't do are hidden | `PlaybackSubtitlePanelTest.unavailableRowsAreNotShown` | — | not proven (no picture; an absent row is hard to photograph) |
+| #297 Player: the panel clear of the clock and the cog | `PlaybackSubtitlePanelTest.sidePanelIsOneThirdWideTopRightAndFittedToItsRows`, `PlaybackSubtitlePanelTest.onlySubtitlesScrollsToKeepClearOfTheCog` | `playback-subtitles-tab` | done |
+| #298 Player: the panel behind stays solid | `PlaybackSubtitlePanelTest.thePanelBehindAListNeverTurnsSeeThrough` | `r215-list-below-its-row` | done |
+| #301 Player: Subtitles on finds the best match | `PlaybackSubtitlePanelTest.turningSubtitlesOnFindsSomeWhenThereAreNone`, `R213OnlineSubtitlesListTest.theSwitchTakesTheBestMatch` | — | not proven (no picture; tested with made-up results, not with the real service) |
+| #302 Player: a downloaded subtitle keeps its flag and SDH | `SubtitleFlagAndSdhTest.theFilesNameSaysItsLanguage`, `SubtitleFlagAndSdhTest.oneWithSoundsAndSpeakersSaysSdh` | — | not proven (no picture; tested by the words and flag chosen) |
+| #303 Player: the Skip button | `NextHudTest.theSkipButtonStandsOnTheControlsLineWhetherTheyShowOrNot`, `SkipButtonDrainTest.theTimeLeftIsAThinLineAlongItsFoot` | `player-skip-with-controls` | done |
+| #306 Player: no crackle on Audio boost | — | — | not proven (sound, not a picture; tested in the engine itself, `test_audio_boost.py`: no sample jumps further than the ramp allows; the old library jumped the gain by 2 between two samples) |
+| #307 Player: Watch without …? padding | `PeopleOnPagesTest.aGroupsFilmStartedAloneAsksFirst` | `people-14-watch-without` | done |
 | #308 Search: the owner's icon | — | — | not started |
 | #309 Search: whole rows only | — | — | not started |
 | #310 Search: the streaming list moves up | — | — | not started |
 | #311 Search: button wording, genre, stray arrow | — | — | not started |
-| #304 Details: Restart for an episode and a film | — | — | not started |
+| #304 Details: Restart for an episode and a film | `ShowPageTest.moreStartsTheEpisodeAgain`, `ShowPageTest.aSeasonOffersItTooAndNothingBegunOffersNothing` | `details-more-restart-episode` | done |
 | #305 Fix match without NOVA's progress box | — | — | not started |
 | #317 Details: the Details tab never moves | — | — | not started |
 | #318 Details: a show's facts | — | — | not started |
 | #319 Details: a row already on screen never scrolls the page | — | — | not started |
 | #299 Home: the hero while Right is held | — | — | not started |
-| #323 Files: Include adds in one press | — | — | not started |
+| #323 Files: Include adds in one press | `IncludeInOnePressTest.includeAddsTheFolder` | — | not proven (no picture; the press and its result are tested) |
 | #324 Files: one scan status | — | — | not started |
 | #326 Files: Test connection counts through subfolders | — | — | not started |
-| #327 Files: one pill column; Finished in order | — | — | not started |
+| #327 Files: one pill column; Finished in order | `TransfersTabTest.thePillStaysInItsColumn`, `TransfersTabTest.finishedCopiesAreListedByTheTimeTheyFinished` | `transfers-03-tab` | done |
 | #328 Files: a port nothing answers on | — | — | not started |
 | #332 Files: the folder picker | — | — | not started |
 | #212 Files: a connection's folders as rows of their own | — | — | not started |

@@ -495,10 +495,12 @@ final class SettingsLayout {
             return "Sign in to Trakt first";
         if (key.startsWith(HomeScreen.ON))
             return "Turn on Supernova on the home screen first";
-        if (key.equals("player_spatialization_enabled"))
-            return "Needs an amplifier that decodes surround";
-        if (key.equals("subtitle_default_font"))
-            return "Only the default font is on this TV";
+        // #296: these wait for another setting; what the device can't do isn't shown at all.
+        if (key.equals("player_spatialization_enabled") || key.equals("enable_downmix_androidtv")
+            || key.equals("enable_dynamic_audio_delay"))
+            return "Not used while Surround sound is on";
+        if (key.equals("force_audio_passthrough_multiple"))
+            return "Needs an amplifier or TV that takes surround sound";
         return "Not available on this TV";
     }
 

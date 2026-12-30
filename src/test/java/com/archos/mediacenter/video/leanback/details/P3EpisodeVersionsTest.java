@@ -61,16 +61,16 @@ public class P3EpisodeVersionsTest
     public void anUnavailableCopyIsGreyedSayingWhy() throws Exception
     {
         assertEquals("4K", PreviewEpisodeMenu.versionLabel("4K", null));
-        String gone = PreviewEpisodeMenu.versionLabel("1080p · Old server", "connection removed");
-        assertEquals("1080p · Old server · connection removed — unavailable", gone);
+        String gone = PreviewEpisodeMenu.versionLabel("1080p · H.264\n6.1 GB · Old server", "connection removed");
+        assertEquals("1080p · H.264\n6.1 GB · Old server · connection removed — unavailable", gone);
         var host = org.robolectric.Robolectric.buildActivity(androidx.fragment.app.FragmentActivity.class)
                        .setup()
                        .visible();
         try
         {
             android.app.Dialog menu = com.archos.mediacenter.video.leanback.PreviewDialog.menu(
-                host.get(), null, "Play", new String[] {"4K · Fixture server", gone},
-                new String[] {"play", "film"}, 0, n -> {
+                host.get(), null, "Play", new String[] {"4K · HDR10\n18.2 GB · Fixture server", gone},
+                new String[] {"network", "integration"}, 0, n -> {
                 });
             android.view.View decor = menu.getWindow().getDecorView();
             android.view.View greyed = decor.findViewWithTag(1);

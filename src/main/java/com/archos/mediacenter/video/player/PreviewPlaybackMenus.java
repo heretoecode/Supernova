@@ -331,6 +331,7 @@ final class PreviewPlaybackMenus {
             subtitlePanel = new PlaybackSubtitlePanel(owner, new SubtitlePlaybackBackend(owner, adapter), shown);
             present(subtitlePanel);
             subtitlePanel.place(current.getWindow());
+            subtitlePanel.clearOf(origin);
             return;
         }
         clear();

@@ -1,21 +1,28 @@
 package com.archos.mediacenter.video.leanback;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import android.app.Activity;
 import android.app.Application;
+import android.app.Dialog;
 import android.net.Uri;
 import android.view.View;
 
+import com.archos.mediacenter.video.browser.adapters.object.Movie;
 import com.archos.mediacenter.video.browser.adapters.object.Video;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -25,71 +32,108 @@ import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
 
 /**
- * J2 Play Which Copy (owner, 6 Dec; versions-and-folders/tv/01): two-line rows (facts; where it is), the last
- * played first and marked so, then "Always play the one I choose".
+ * J2 Play Which Copy, with the rows of #315 (owner, 26 Dec; `versions-315/01`): the facts, then the size and where the
+ * copy lives, the one on this device first; then "Always play the one I choose".
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(application = Application.class, sdk = 28, qualifiers = "w960dp-h540dp")
+@Config(application = Application.class, sdk = 28, qualifiers = "w960dp-h540dp-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class J2PlayWhichCopyTest
 {
+    private static final String HERE = "file:///storage/emulated/0/TV Shows/Lantern Street/S01E02.mkv";
+    private static final String THERE = "sftp://sftp1.example.net/media/TV/Lantern Street/S01E02.mkv";
+    private static final Comparator<Video> BEST_FIRST = Comparator.comparingLong(Video::getId);
+
     @Test
-    public void theLastPlayedCopyComesFirst()
+    public void theCopyOnThisDeviceComesFirst()
     {
-        Video best = copy(1, 0);
-        Video played = copy(2, 5_000L);
-        Comparator<Video> bestFirst = Comparator.comparingLong(Video::getId);
-        List<Video> ordered = PlayWhichCopy.order(Arrays.asList(best, played), bestFirst);
-        assertSame(played, ordered.get(0));
-        assertSame(best, ordered.get(1));
-        List<Video> neverPlayed = PlayWhichCopy.order(Arrays.asList(copy(4, 0), copy(3, 0)), bestFirst);
-        assertEquals("never played: best first, as before", 3, neverPlayed.get(0).getId());
+        Video better = copy(1, THERE, 900_000_000L);
+        Video here = copy(2, HERE, 900_000_000L);
+        List<Video> ordered = CopyRows.order(Arrays.asList(better, here), BEST_FIRST);
+        assertSame(here, ordered.get(0));
+        assertSame(better, ordered.get(1));
+        Video drive = copy(3, "file:///storage/1234-ABCD/a.mkv", 5);
+        assertSame("a drive is not the device", better, CopyRows.order(Arrays.asList(drive, better), BEST_FIRST).get(0));
     }
 
     @Test
-    public void eachRowSaysWhatTheCopyIsAndWhereItLives()
+    public void twoCopiesThatAreAlikeSayWhereEachIs()
     {
-        assertEquals("4K · HDR10 · Dolby Atmos", PlayWhichCopy.facts(2160, "HDR (PQ)", "Dolby Atmos"));
-        assertEquals("1080p · SDR · 5.1", PlayWhichCopy.facts(1080, "", "5.1"));
-        assertEquals("Seedbox · /media/Films · 18.4 GB",
-                     PlayWhichCopy.place("Seedbox", Uri.parse("sftp://seedbox.example.net/media/Films/a.mkv"),
-                                         18_400_000_000L));
-        assertEquals("This device · Movies · 6.1 GB",
-                     PlayWhichCopy.place("This device", Uri.parse("file:///storage/emulated/0/Movies/a.mkv"),
-                                         6_100_000_000L));
-        assertEquals("a\nb\tLast played", PlayWhichCopy.label("a", "b", true));
-        assertEquals("Playing the copy on Seedbox: the copy on This device wasn't found. Your place and history "
-                     + "carry on.", PlayWhichCopy.fellBackNotice("Seedbox", "This device"));
+        Activity activity = activity();
+        List<Video> copies = Arrays.asList(copy(2, HERE, 900_000_000L), copy(1, THERE, 900_000_000L));
+        assertEquals(Arrays.asList("720p · H.264 · AAC 5.1\n900 MB · On this Shield",
+                                   "720p · H.264 · AAC 5.1\n900 MB · sftp1.example.net"),
+                     CopyRows.labels(activity, copies));
+        List<Video> together = Arrays.asList(copy(1, THERE, 900_000_000L),
+                                             copy(4, "sftp://sftp1.example.net/media2/Old/S01E02.mkv", 900_000_000L));
+        List<String> labels = CopyRows.labels(activity, together);
+        assertNotEquals("in one place, the folder tells them apart", labels.get(0), labels.get(1));
+        assertTrue(labels.get(1), labels.get(1).endsWith("sftp1.example.net · Old"));
+    }
+
+    @Test
+    public void noTwoRowsHaveTheSameIcon()
+    {
+        List<Uri> files = new ArrayList<>();
+        for (int i = 0; i < 6; i++)
+        {
+            files.add(Uri.parse(THERE));
+        }
+        files.add(Uri.parse(HERE));
+        files.add(Uri.parse("file:///storage/1234-ABCD/a.mkv"));
+        List<String> icons = CopyRows.icons(files);
+        assertEquals(icons.toString(), icons.size(), new HashSet<>(icons).size());
+        assertEquals("tv", icons.get(6));
+        assertEquals("usbdrive", icons.get(7));
+        assertEquals("network", icons.get(0));
+    }
+
+    @Test
+    public void theNoticeWhenTheChosenCopyIsAway()
+    {
+        assertEquals("Playing the copy on Seedbox: the copy on this device wasn't found. Your place and history "
+                     + "carry on.", PlayWhichCopy.fellBackNotice("Seedbox", "this device"));
     }
 
     @Test
     public void theListAsDrawn() throws Exception
     {
-        Activity activity = Robolectric.buildActivity(Activity.class).setup().visible().get();
+        Activity activity = activity();
         View anchor = new View(activity);
         activity.setContentView(anchor);
-        String[] labels = {
-            PlayWhichCopy.label(PlayWhichCopy.facts(2160, "HDR (PQ)", "Dolby Atmos"),
-                                "Seedbox · /media/Films · 18.4 GB", true),
-            PlayWhichCopy.label(PlayWhichCopy.facts(1080, "", "5.1"), "This device · Movies · 6.1 GB", false),
-            PlayWhichCopy.alwaysLabel()};
-        android.app.Dialog menu = PreviewDialog.menu(activity, anchor, "Play Which Copy", labels,
-                                                     new String[] {"film", "film", "check"}, -1, n -> { });
-        assertNotNull(PreviewPagesTest.findText(menu.getWindow().getDecorView(), "Last played"));
-        assertNotNull(PreviewPagesTest.findText(menu.getWindow().getDecorView(), "Always play the one I choose"));
-        capture(menu, "j2-play-which-copy");
+        List<Video> copies = Arrays.asList(copy(2, HERE, 1_900_000_000L), copy(1, THERE, 1_900_000_000L));
+        List<String> labels = new ArrayList<>(List.of(CopyRows.HEADING));
+        labels.addAll(CopyRows.labels(activity, copies));
+        labels.set(2, labels.get(2).replace("sftp1.example.net", "SFTP 1"));
+        labels.add(PlayWhichCopy.alwaysLabel());
+        List<String> icons = new ArrayList<>(List.of(""));
+        icons.addAll(CopyRows.icons(CopyRows.files(copies)));
+        icons.add("pin");
+        Dialog menu = PreviewDialog.menu(activity, anchor, "Choose a Copy", labels.toArray(new String[0]),
+                                         icons.toArray(new String[0]), 1, Set.of(1), n -> { });
+        View shown = menu.getWindow().getDecorView();
+        assertNotNull(PreviewPagesTest.findText(shown, "Choose a Copy"));
+        assertNotNull(PreviewPagesTest.findText(shown, "1.9 GB · On this Shield"));
+        assertNotNull(PreviewPagesTest.findText(shown, "Always play the one I choose"));
+        assertTrue("the first has the remote", shown.findViewWithTag(1).isFocused());
+        PreviewPagesTest.captureMenu(menu, "j2-play-which-copy");
     }
 
-    private static void capture(android.app.Dialog dialog, String name) throws Exception
+    private static Activity activity()
     {
-        PreviewPagesTest.captureMenu(dialog, name);
+        return Robolectric.buildActivity(Activity.class).setup().visible().get();
     }
 
-    private static Video copy(long id, long lastPlayed)
+    private static Video copy(long id, String file, long bytes)
     {
-        Video video = mock(Video.class);
+        Movie video = mock(Movie.class);
         when(video.getId()).thenReturn(id);
-        when(video.getLastPlayed()).thenReturn(lastPlayed);
+        when(video.getFileUri()).thenReturn(Uri.parse(file));
+        when(video.getSize()).thenReturn(bytes);
+        when(video.getMeasuredWidth()).thenReturn(1280);
+        when(video.getMeasuredHeight()).thenReturn(720);
+        when(video.getCalculatedVideoFormat()).thenReturn("H.264");
+        when(video.getCalculatedBestAudioFormat()).thenReturn("AAC 5.1");
         return video;
     }
 }

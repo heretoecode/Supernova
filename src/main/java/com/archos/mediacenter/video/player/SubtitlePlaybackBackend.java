@@ -95,7 +95,7 @@ final class SubtitlePlaybackBackend implements PlaybackSubtitlePanel.Backend {
             String label = plain(item);
             List<String> pills = java.util.Collections.emptyList();
             if (details && i >= offset) {
-                TrackDetails track = subtitles ? TrackDetails.subtitle(metadata.getSubtitleTrack(i - offset))
+                TrackDetails track = subtitles ? subtitle(metadata, metadata.getSubtitleTrack(i - offset))
                                                : TrackDetails.audio(metadata.getAudioTrack(i));
                 if (!track.language().isEmpty())
                     label = track.language();
@@ -109,6 +109,11 @@ final class SubtitlePlaybackBackend implements PlaybackSubtitlePanel.Backend {
                                                     }, pills));
         }
         return out;
+    }
+
+    private static TrackDetails subtitle(com.archos.mediacenter.video.utils.VideoMetadata metadata,
+                                         com.archos.mediacenter.video.utils.VideoMetadata.SubtitleTrack track) {
+        return TrackDetails.subtitle(track, PlayerActivity.subtitleLanguage(track, metadata));
     }
 
     // ---- Subtitles -------------------------------------------------------------------------
@@ -309,6 +314,11 @@ final class SubtitlePlaybackBackend implements PlaybackSubtitlePanel.Backend {
     }
 
     @Override
+    public Runnable findSubtitles(java.util.function.Consumer<String> done) {
+        return owner instanceof PlayerActivity ? ((PlayerActivity) owner).findBestSubtitle(done) : null;
+    }
+
+    @Override
     public void download() {
         TVMenuItem item = item(R.string.menu_subtitles, owner.getString(R.string.get_subtitles_online));
         if (item != null)
@@ -378,6 +388,10 @@ final class SubtitlePlaybackBackend implements PlaybackSubtitlePanel.Backend {
 
     @Override
     public Boolean option(String key) {
+        // #296: what this device can't do isn't offered at all.
+        if (key.equals("spatial") && owner instanceof PlayerActivity
+            && !((PlayerActivity) owner).isSpatializationSupportedByPlatform())
+            return null;
         TVMenuItem item = optionItem(key);
         return item == null ? null : item.isChecked();
     }

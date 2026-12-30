@@ -17,10 +17,15 @@ public final class ArtworkRequest {
     }
     public static void load(ImageView view, Uri uri, long media, String surface, String type, RequestCreator request,
         boolean placeholderOnFailure) {
+        load(view, uri, media, surface, type, request, placeholderOnFailure, null);
+    }
+    /** {@code otherwise} runs once the picture couldn't be had, unless the view has moved on to another. */
+    public static void load(ImageView view, Uri uri, long media, String surface, String type, RequestCreator request,
+        boolean placeholderOnFailure, Runnable otherwise) {
         cancel(view);
         ArtworkTrace trace = new ArtworkTrace(media, surface, type, source(uri));
         ACTIVE.put(view, trace);
-        PagePictures.again(view, () -> load(view, uri, media, surface, type, request, placeholderOnFailure));
+        PagePictures.again(view, () -> load(view, uri, media, surface, type, request, placeholderOnFailure, otherwise));
         request.into(view, new Callback() {
             @Override
             public void onSuccess() {
@@ -28,7 +33,9 @@ public final class ArtworkRequest {
             }
             @Override
             public void onError(Exception error) {
-                trace.failed(error == null ? "unknown" : error.getClass().getSimpleName(), placeholderOnFailure);
+                trace.failed(error, placeholderOnFailure);
+                if (otherwise != null && ACTIVE.get(view) == trace)
+                    otherwise.run();
             }
         });
     }

@@ -26,6 +26,8 @@ final class DiagnosticPlays
     private static final class Play
     {
         JSONObject begin;
+        /** #312: which connection the library's file came over. */
+        JSONObject file;
         JSONObject decoder;
         JSONObject frames;
         JSONObject wantedRate;
@@ -79,6 +81,9 @@ final class DiagnosticPlays
         play.ended = Math.max(play.ended, record.optLong("utc_ms"));
         switch (record.optString("event"))
         {
+            case "playback_file":
+                play.file = record;
+                break;
             case "playback_decoder":
                 play.decoder = record;
                 break;
@@ -148,8 +153,9 @@ final class DiagnosticPlays
     {
         List<String> findings = new ArrayList<>();
         StringBuilder line = new StringBuilder(DiagnosticReportWindow.when(play.begin.optLong("utc_ms")));
-        String place = play.begin.optString("place");
-        line.append(" · ").append(place.isEmpty() ? play.begin.optString("source", "unknown") : place).append(" · ");
+        JSONObject from = play.file == null ? play.begin : play.file;
+        String place = from.optString("place");
+        line.append(" · ").append(place.isEmpty() ? from.optString("source", "unknown") : place).append(" · ");
         if (play.decoder == null && play.frames == null && play.firstPictureMs < 0)
             return line.append(neverStarted(play)).toString();
         line.append(Math.max(0, play.ended - play.begin.optLong("utc_ms")) / 60_000).append(" min: ")

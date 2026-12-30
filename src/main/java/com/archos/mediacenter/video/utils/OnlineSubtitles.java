@@ -90,6 +90,8 @@ public final class OnlineSubtitles {
 
     static final String LOGIN_FAILED = "OpenSubtitles refused the login in Settings";
 
+    static final String NOT_SIGNED_IN = "Sign in to OpenSubtitles in Settings first";
+
     static final String QUOTA = "Today's OpenSubtitles downloads are used up";
 
     static final String SAVE_FAILED = "The subtitle couldn't be saved";
@@ -191,7 +193,7 @@ public final class OnlineSubtitles {
     };
 
     /** The reading languages from Settings, cured as NOVA did (zh → zh-cn, pt → pt-pt); the device's if unset. */
-    static List<String> readingLanguages(Context context) {
+    public static List<String> readingLanguages(Context context) {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
         Set<String> chosen = new HashSet<>(prefs.getStringSet("languages_list", new HashSet<>()));
         if (chosen.isEmpty())
@@ -257,17 +259,23 @@ public final class OnlineSubtitles {
             return new Saved(null, QUOTA);
         }
         if (link == null)
-            return new Saved(null, SAVE_FAILED);
+            return new Saved(null, OpenSubtitlesApiHelper.isAuthenticated() ? SAVE_FAILED : NOT_SIGNED_IN);
         OpenSubtitlesApiHelper.persistStatus(app, OpenSubtitlesApiHelper.OS_STATUS_OK);
         // The saved file keeps the video's own name so the player pairs it with the video.
         String name = FileUtils.getFileNameWithoutExtension(Uri.parse(fileUrl));
         try {
-            String path = save(host, link, fileUrl, name, result.getLanguage(), cancelled);
+            String path = save(host, link, fileUrl, name, subtitleLanguage(result),
+                               cancelled);
             return new Saved(path, path == null && !cancelled.getAsBoolean() ? SAVE_FAILED : null);
         } catch (IOException | RuntimeException failure) {
             log.warn("download: save failed ({})", failure.getClass().getSimpleName());
             return new Saved(null, SAVE_FAILED);
         }
+    }
+
+    /** What the saved file says after the video's name: "en", or "en.sdh" for one with sounds and speakers (#302). */
+    static String subtitleLanguage(OpenSubtitlesSearchResult result) {
+        return result.getLanguage() + (Boolean.TRUE.equals(result.getHearingImpaired()) ? ".sdh" : "");
     }
 
     private static String save(Activity host, String link, String fileUrl, String name, String language,

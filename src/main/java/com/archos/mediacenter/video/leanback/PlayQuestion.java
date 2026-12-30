@@ -32,10 +32,17 @@ public final class PlayQuestion
         panel.setTag(tag);
         panel.setOrientation(LinearLayout.VERTICAL);
         int side = SupernovaStyle.dp(context, 20);
-        panel.setPadding(side, side, side, SupernovaStyle.dp(context, 14));
+        panel.setPadding(side, side, side, side);
         panel.setBackground(SupernovaStyle.glass(context));
         TextView title = text(context, heading, 18, Color.WHITE);
         title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        // #307: as much room over the heading's capitals as under the buttons' boxes; the line's own space above the
+        // capitals counts.
+        android.graphics.Rect capital = new android.graphics.Rect();
+        title.getPaint().getTextBounds("H", 0, 1, capital);
+        title.setIncludeFontPadding(false);
+        int above = Math.round(-title.getPaint().getFontMetrics().ascent) + capital.top;
+        panel.setPadding(side, side - above, side, side);
         panel.addView(title);
         panel.addView(text(context, line, 13.5f, Color.WHITE), under(context, 10));
         panel.addView(text(context, second, 11.5f, SupernovaStyle.TEXT_SECONDARY), under(context, 3));

@@ -25,6 +25,7 @@ import com.archos.mediacenter.video.data.LibraryRowsLoader;
 import com.archos.mediacenter.video.data.LibraryRows;
 import com.archos.mediacenter.video.data.LibraryRead;
 import com.archos.mediacenter.video.leanback.Deletion;
+import com.archos.mediacenter.video.leanback.CopyRows;
 import com.archos.mediacenter.video.leanback.PreviewDialog;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader;
 import com.archos.mediacenter.video.leanback.PreviewVariants;
@@ -157,8 +158,8 @@ public class VideoDetailsFragment extends Fragment
 
     /**
      * J2 Play Which Copy (owner, 6 Dec 2026; versions-and-folders/tv/01, 02; replaces R5's one-line menu): Play opens
-     * a list beside it, one two-line row per copy (facts; where it is), the last played first and marked so, then
-     * "Always play the one I choose". With that on, Play plays the chosen copy straight away; if its file can't be
+     * the shared list beside it (#315, {@link CopyRows}): the copy on this device first, the one chosen before or else
+     * the first ticked, then "Always play the one I choose". With that on, Play plays the chosen copy straight away; if its file can't be
      * found, the best other copy plays and a notice says so.
      */
     private void playVersionMenu(View anchor) {
@@ -184,33 +185,27 @@ public class VideoDetailsFragment extends Fragment
                 return;
             }
         }
-        List<Video> variants = PlayWhichCopy.order(copies, PreviewVariants.BEST_FIRST);
-        Video last = PlayWhichCopy.lastPlayed(variants);
-        String[] labels = new String[variants.size() + 1];
-        String[] icons = new String[labels.length];
-        PlaceName places = new PlaceName(requireContext());
-        for (int i = 0; i < variants.size(); i++) {
-            Video copy = variants.get(i);
-            String sound = PreviewMediaInfo.format(copy.getCalculatedBestAudioFormat());
-            labels[i] = PlayWhichCopy.label(
-                PlayWhichCopy.facts(copy.getMeasuredHeight(), PreviewVariants.dynamicRange(requireContext(), copy),
-                                    sound),
-                PlayWhichCopy.place(places.of(copy.getFileUri()), copy.getFileUri(), copy.getSize()),
-                copy == last);
-            icons[i] = "film";
-        }
-        int always = variants.size();
-        labels[always] = PlayWhichCopy.alwaysLabel();
-        icons[always] = "check";
-        int ticked = PlayWhichCopy.always(requireContext()) ? always : -1;
-        PreviewDialog.menu(requireContext(), anchor, "Play Which Copy", labels, icons, ticked, n -> {
+        List<Video> variants = CopyRows.order(copies, PreviewVariants.BEST_FIRST);
+        List<String> labels = new ArrayList<>(List.of(CopyRows.HEADING));
+        List<String> icons = new ArrayList<>(List.of(""));
+        labels.addAll(CopyRows.labels(requireContext(), variants));
+        icons.addAll(CopyRows.icons(CopyRows.files(variants)));
+        int always = labels.size();
+        labels.add(PlayWhichCopy.alwaysLabel());
+        icons.add("pin");
+        int first = Math.max(0, variants.indexOf(picked)) + 1;
+        java.util.Set<Integer> ticked = new java.util.HashSet<>(List.of(first));
+        if (PlayWhichCopy.always(requireContext()))
+            ticked.add(always);
+        PreviewDialog.menu(requireContext(), anchor, "Choose a Copy", labels.toArray(new String[0]),
+                           icons.toArray(new String[0]), first, ticked, n -> {
             if (n == always) {
                 // The switch row: turning it on or off reopens the list with the new state.
                 PlayWhichCopy.setAlways(requireContext(), !PlayWhichCopy.always(requireContext()));
                 anchor.post(() -> playVersionMenu(anchor));
                 return;
             }
-            playCopy(variants.get(n));
+            playCopy(variants.get(n - 1));
         });
     }
 
@@ -224,10 +219,8 @@ public class VideoDetailsFragment extends Fragment
         PlayUtils.startVideo(requireActivity(), chosen, PlayerActivity.RESUME_FROM_LAST_POS, false, -1, null, -1);
     }
 
-    private void showPreviewVersions() {
-        List<Video> variants = new ArrayList<>(mVideoList);
-        variants.sort(PreviewVariants.BEST_FIRST);
-        PreviewVersionsDialog.show(requireActivity(), variants, mVideo, video -> {
+    private void showPreviewVersions(View anchor) {
+        PreviewVersionsDialog.show(requireActivity(), anchor, mVideoList, mVideo, video -> {
             // Switching encode keeps the already selected title's playback position.
             video.setAutomaticResumeMs(mVideo.getResumeMs());
             video.setRemoteResumeMs(mVideo.getRemoteResumeMs());

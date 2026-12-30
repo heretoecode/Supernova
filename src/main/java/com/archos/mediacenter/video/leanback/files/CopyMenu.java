@@ -21,6 +21,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * "Copy to this device" in a file's or folder's menu while browsing a connection (TRANSFERS.md, `transfers-v6/tv/01`,
@@ -30,6 +32,10 @@ final class CopyMenu
 {
     static final String LABEL = "Copy to this device";
     static final String ICON = "download";
+
+    private static final Pattern ID = Pattern.compile("\\s*[\\[{](?:tmdb|tvdb|imdb)(?:id)?[-=]\\w+[]}]",
+                                                      Pattern.CASE_INSENSITIVE);
+    private static final Pattern YEAR = Pattern.compile("\\((?:19|20)\\d\\d\\)");
 
     private final Context context;
     private final Transfers queue;
@@ -75,9 +81,11 @@ final class CopyMenu
         return LABEL + "\nTo " + place(copy.episode) + size;
     }
 
+    /** Just the folder ("Movies"), so the menu is no wider than its own items (#331); Transfers shows the whole way. */
     private String place(boolean episodes)
     {
-        return FolderChooser.label(queue.settings().folder(episodes), drives);
+        String[] way = FolderChooser.label(queue.settings().folder(episodes), drives).split(" › ");
+        return way[way.length - 1];
     }
 
     /** What the library knows of the folder says where it goes and how big it is. */
@@ -92,7 +100,7 @@ final class CopyMenu
         }
         String size = bytes > 0 ? " · " + TransferWords.size(bytes) : "";
         boolean mixed = inside.isEmpty() || episodes > 0 && episodes < inside.size();
-        return (mixed ? "your Movies and TV Shows folders" : place(episodes > 0)) + size;
+        return (mixed ? "Movies and TV Shows" : place(episodes > 0)) + size;
     }
 
     void start(MetaFile2 file, Base known, Function<MetaFile2, Base> library)
@@ -102,7 +110,7 @@ final class CopyMenu
             Transfer copy = NewCopy.of(context, file, known);
             if (queue.add(copy))
             {
-                started(copy.title.replace(" · ", " "), "Follow it in Files › Transfers.", List.of(copy));
+                started(tidy(copy.title).replace(" · ", " "), "Follow it in Files › Transfers.", List.of(copy));
             }
             return;
         }
@@ -120,7 +128,36 @@ final class CopyMenu
             return;
         }
         String videos = added.size() == 1 ? "1 video" : added.size() + " videos";
-        started(folder, videos + " · follow them in Files › Transfers.", added);
+        String follow = added.size() == 1 ? " · follow it" : " · follow them";
+        started(called(folder, added), videos + follow + " in Files › Transfers.", added);
+    }
+
+    /**
+     * #330: the matched title of what a folder holds, with the year its name gives; a folder of several titles goes by
+     * its own name, without the ID in brackets.
+     */
+    static String called(String folder, List<Transfer> copies)
+    {
+        String name = tidy(folder);
+        String title = null;
+        for (Transfer copy : copies)
+        {
+            String one = copy.title.split(" · ", 2)[0];
+            if (copy.video < 0 || title != null && !title.equals(one))
+            {
+                return name;
+            }
+            title = one;
+        }
+        Matcher year = YEAR.matcher(name);
+        return title == null ? name : year.find() && !title.contains(year.group()) ? title + " " + year.group() : title;
+    }
+
+    /** "Little Women (2019) {tmdb-331482}" and "[tmdbid-331482]" without the ID, which is for the scan alone. */
+    static String tidy(String name)
+    {
+        String left = ID.matcher(name).replaceAll("").trim();
+        return left.isEmpty() ? name : left;
     }
 
     private void started(String what, String second, List<Transfer> copies)

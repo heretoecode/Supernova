@@ -32,7 +32,7 @@ public class R230DisneyTitleTest
     @Test
     public void theHomePageSaysSo()
     {
-        assertEquals("Disney Plus opened at its home page: it wouldn't go straight to The Long Tide",
+        assertEquals("Disney+ opened at its home page: it wouldn't go straight to The Long Tide",
                      StreamingActions.homeNotice("Disney Plus", "The Long Tide"));
     }
 }

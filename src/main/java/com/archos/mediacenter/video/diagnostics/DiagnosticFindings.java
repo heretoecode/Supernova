@@ -291,6 +291,12 @@ final class DiagnosticFindings
         if (visits > 0 && reads > visits)
             text.append(" · FINDING: more reads than visits (R18 said one at most)");
         text.append('\n');
+        // #338: what each read was for, so that too many point at their cause.
+        Map<String, Integer> why = new TreeMap<>();
+        for (JSONObject read : named(window, "indexed_library_counts"))
+            why.merge(read.optString("trigger", "not recorded"), 1, Integer::sum);
+        for (Map.Entry<String, Integer> reason : why.entrySet())
+            text.append("    ").append(reason.getValue()).append("×: ").append(reason.getKey()).append('\n');
         text.append("  Settings written while playing: ").append(playingWrites);
         if (playingWrites > 0)
             text.append(" · FINDING: playback should write nothing until it ends");
@@ -409,7 +415,7 @@ final class DiagnosticFindings
         for (JSONObject record : window)
         {
             String event = record.optString("event");
-            if (event.equals("playback_begin"))
+            if (event.equals("playback_begin") || event.equals("playback_file"))
                 source = record.optString("source", "unknown");
             if (event.equals("playback_attempt") && record.optString("operation").equals("OPEN")
                 && record.optString("boundary").equals("FIRST_OUTPUT"))
@@ -427,7 +433,9 @@ final class DiagnosticFindings
         StringBuilder text = new StringBuilder("Playback (").append(plays).append(plays == 1 ? " play)\n" : " plays)\n");
         for (Map.Entry<String, List<Long>> start : starts.entrySet())
             text.append("  Time to start, ").append(start.getKey()).append(": ").append(median(start.getValue()))
-                .append(" ms median, ").append(most(start.getValue())).append(" ms slowest\n");
+                .append(" ms median, ").append(most(start.getValue())).append(" ms slowest")
+                .append(thin(start.getValue().size())).append('\n');
+        text.append(modeChanges(window));
         long stalled = 0;
         for (long stall : stalls)
             stalled += stall;
@@ -443,6 +451,24 @@ final class DiagnosticFindings
         return text.append('\n').toString();
     }
 
+    /** #338: one play that was slow may be the connection's doing: too few are said to be too few. */
+    static String thin(int plays)
+    {
+        return plays >= DiagnosticHealthSummary.ENOUGH_TIMES ? ""
+            : " (" + plays + (plays == 1 ? " play" : " plays") + ": too few to judge)";
+    }
+
+    /** #312: the TV changing its mode for a film: black for a moment, and no fault. */
+    private static String modeChanges(List<JSONObject> window)
+    {
+        List<Long> took = new ArrayList<>();
+        for (JSONObject change : named(window, "tv_mode_change"))
+            if (change.optLong("ms", -1) >= 0)
+                took.add(change.optLong("ms"));
+        return took.isEmpty() ? "" : "  TV mode change: " + median(took) + " ms median, " + most(took) + " ms slowest, "
+            + took.size() + (took.size() == 1 ? " time\n" : " times\n");
+    }
+
     /** Item 11: text cut short or clipped, items out of line, blank pictures, each with its screen outline. */
     static String looks(List<JSONObject> window)
     {
@@ -451,12 +477,23 @@ final class DiagnosticFindings
             return "Looks: nothing measured out of place\n\n";
         Map<String, Integer> kinds = new TreeMap<>();
         for (JSONObject issue : issues)
-            kinds.merge(issue.optString("screen") + " · " + issue.optString("kind") + " · "
-                        + issue.optString("item"), 1, Integer::sum);
+            kinds.merge(issue.optString("screen") + " · " + issue.optString("kind") + " · " + look(issue), 1,
+                        Integer::sum);
         StringBuilder text = new StringBuilder("Looks\n");
         for (Map.Entry<String, Integer> kind : kinds.entrySet())
             text.append("  ").append(kind.getKey()).append(" (").append(kind.getValue()).append("×)\n");
         return text.append('\n').toString();
+    }
+
+    /** #338: which text or picture, what it is there for, the row it is in and where on the screen. */
+    private static String look(JSONObject issue)
+    {
+        String words = issue.optString("words");
+        String row = issue.optString("row");
+        String place = issue.optString("position");
+        return issue.optString("item") + (words.isEmpty() ? "" : " “" + words + "”")
+            + (issue.optString("role").isEmpty() ? "" : " · " + issue.optString("role"))
+            + (row.isEmpty() ? "" : " · under “" + row + "”") + (place.isEmpty() ? "" : " · at " + place);
     }
 
     /** Item 13: the moments the owner marked, each with the screen it was on. */

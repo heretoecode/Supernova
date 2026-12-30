@@ -995,6 +995,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
         {
             if (log.isDebugEnabled())
                 log.debug("onStart: mVideoInfo != null, call mPlayerFrontend.onVideoDb");
+            Diagnostics.playbackFile(mVideoInfo.uri);
             mPlayerFrontend.onVideoDb(mVideoInfo, null);
         }
         if (!PrivateMode.isActive())
@@ -2449,6 +2450,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
             mVideoInfo.lastTimePlayed = Long.valueOf(System.currentTimeMillis() / 1000L);
         }
         mUri = mVideoInfo.uri;
+        Diagnostics.playbackFile(mUri);
         mIntent.setData(mUri);
         if (!PrivateMode.isActive())
         {
@@ -2585,6 +2587,8 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                 mHandler.postDelayed(mAutoSaveTask, AUTO_SAVE_INTERVAL);
             }
             fetchIntroDbIfNeeded();
+            // Read ahead, so the Episodes tab is there the first time the controls come up (#292).
+            playerEpisodes();
             startSeekThumbnails();
             mHandler.removeCallbacks(mAutoSkipTask);
             mHandler.postDelayed(mAutoSkipTask, AUTO_SKIP_INTERVAL);
@@ -2608,7 +2612,8 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                 log.debug("fetchIntroDbIfNeeded: not scraped, skipping");
             return;
         }
-        final Uri uri = mVideoInfo.uri;
+        // #292: kept under the address that plays; the library's own way of writing it may differ.
+        final Uri uri = samePlace(mVideoInfo.uri, mUri) ? mUri : mVideoInfo.uri;
         if (uri == null)
             return;
         // Cache and in-flight ownership belong to this exact video.
@@ -2640,7 +2645,16 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                 mHandler.post(() -> {
                     if (mDestroyed || generation != mSourceRequestGeneration || !Objects.equals(uri, mUri) ||
                         !uri.equals(mIntroDbFetchedUri))
+                    {
+                        // The film was opened again meanwhile: its answer is asked for afresh, not never (#292).
+                        if (!mDestroyed && uri.equals(mIntroDbFetchedUri) && mIntroSegments == null)
+                        {
+                            mIntroDbFetchedUri = null;
+                            if (Objects.equals(uri, mUri))
+                                fetchIntroDbIfNeeded();
+                        }
                         return;
+                    }
                     mIntroSegments = segments;
                     keepCreditsMarker(segments);
                     if (segments != null && log.isTraceEnabled())
@@ -2648,6 +2662,13 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                 });
             }
         }.start();
+    }
+
+    private static boolean samePlace(Uri one, Uri other)
+    {
+        return one != null && other != null
+            && Objects.equals(com.archos.filecorelibrary.FileUtils.getMediaDbPath(one),
+                              com.archos.filecorelibrary.FileUtils.getMediaDbPath(other));
     }
 
     IntroSegments fetchIntroSegments(IntroDbQueryParams query)
@@ -3054,7 +3075,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                     mHandler.post(() -> {
                         if (generation == mSourceRequestGeneration && key.equals(playerEpisodeKey)) {
                             playerEpisodeWork = null;
-                            playerEpisodeRetryAt = android.os.SystemClock.elapsedRealtime() + 30000;
+                            playerEpisodeRetryAt = android.os.SystemClock.elapsedRealtime() + 5000;
                         }
                     });
                 }
@@ -3076,6 +3097,18 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
         if (mVideoInfo == null || !mVideoInfo.isShow)
             return null;
         return PlaybackEpisodes.adjacent(playerEpisodes(), mVideoInfo.id, direction);
+    }
+
+    /** The film's or show's own picture (#293). */
+    Uri backdropOfWhatPlays()
+    {
+        PreviewLibraryLoader.Snapshot snapshot = PreviewLibraryLoader.memoryCache();
+        if (mVideoInfo == null || snapshot == null)
+            return null;
+        for (PreviewLibraryLoader.Entry entry : mVideoInfo.isShow ? snapshot.episodes : snapshot.movies)
+            if (entry.media instanceof Video && ((Video) entry.media).getId() == mVideoInfo.id)
+                return ((Video) entry.media).getPreviewBackdrop();
+        return null;
     }
 
     public List<PlaybackEpisodes.Item> previewSeasonEpisodes()

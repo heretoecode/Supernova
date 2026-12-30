@@ -314,10 +314,19 @@ public final class SeekThumbnails implements PartPictures.FrameSource, AutoClose
             return;
         }
         lastSkip = "";
-        if (clock.getAsLong() < backoffUntil || (!explicit && clock.getAsLong() < nextDue))
+        // #293: a card's own picture is asked for by someone looking at it: a stutter holds up only the rest.
+        if (!asked() && (clock.getAsLong() < backoffUntil || (!explicit && clock.getAsLong() < nextDue)))
             return;
         busy = true;
         io.execute(this::work);
+    }
+
+    private boolean asked()
+    {
+        for (List<Consumer<Bitmap>> waiting : priority.values())
+            if (!waiting.isEmpty())
+                return true;
+        return false;
     }
 
     private void work()

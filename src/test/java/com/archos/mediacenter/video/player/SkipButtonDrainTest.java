@@ -10,20 +10,24 @@ import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.GraphicsMode;
 
-/** Owner-approved Skip button (notes #17, option B): white drains to light grey over 10 seconds. */
+/** #303 (owner, 25 Dec; replaces the draining fill): the box stands still, a thin line along its foot shortens. */
 @RunWith(RobolectricTestRunner.class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class SkipButtonDrainTest {
     @Test
-    public void buttonShowsForTenSecondsAndItsWhiteDrainsFromTheRight() {
+    public void theTimeLeftIsAThinLineAlongItsFoot() {
         assertEquals(10_000, PreviewUpNext.SKIP_SHOWN_MS);
-        PreviewUpNext.SkipDrain drain = new PreviewUpNext.SkipDrain(0);
-        drain.setBounds(0, 0, 200, 40);
-        drain.fraction = .5f;
-        Bitmap image = Bitmap.createBitmap(200, 40, Bitmap.Config.ARGB_8888);
-        drain.draw(new Canvas(image));
-        assertEquals("time left: white", 0xFFF4F6FB, image.getPixel(40, 20));
-        assertEquals("time used: light grey", 0xFFAEB4BF, image.getPixel(160, 20));
+        PreviewUpNext.SkipCountdown box = new PreviewUpNext.SkipCountdown(20, 4);
+        box.setBounds(0, 0, 200, 60);
+        box.setState(new int[] {android.R.attr.state_focused});
+        box.fraction = .5f;
+        Bitmap image = Bitmap.createBitmap(200, 60, Bitmap.Config.ARGB_8888);
+        box.draw(new Canvas(image));
+        assertEquals("white from end to end", 0xFFF4F6FB, image.getPixel(40, 20));
+        assertEquals("white from end to end", 0xFFF4F6FB, image.getPixel(160, 20));
+        assertEquals("time left", com.archos.mediacenter.video.leanback.SupernovaStyle.FOCUS_TEXT,
+                     image.getPixel(60, 54));
+        assertEquals("time used", 0xFFF4F6FB, image.getPixel(140, 54));
         image.recycle();
     }
 }

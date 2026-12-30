@@ -23,7 +23,7 @@ public class R229RuntimeRoundingTest
     public void theTitleLineAndTheEpisodesCardSayTheSameLength()
     {
         String facts = TitleBlockLine.facts(0, LENGTH, Collections.emptyList());
-        String card = PlayerPartsStrip.episodeLine(episode(LENGTH), false);
+        String card = PlayerPartsStrip.episodeLine(episode(LENGTH), false, 0);
         assertEquals("47 min", facts);
         assertTrue(card, card.endsWith("47 min"));
     }

@@ -3,7 +3,6 @@ package com.archos.mediacenter.video.leanback;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
-import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
@@ -18,7 +17,6 @@ public final class PreviewFocusRail extends LinearLayout {
     private final RectF current = new RectF();
     private ValueAnimator movement;
     private boolean visible;
-    private boolean underline;
     private boolean animateMovement = true;
 
     private boolean silent;
@@ -55,11 +53,6 @@ public final class PreviewFocusRail extends LinearLayout {
         next.getDrawingRect(bounds);
         offsetDescendantRectToMyCoords(next, bounds);
         RectF destination = new RectF(bounds);
-        if (underline) {
-            destination.left += next.getPaddingLeft();
-            destination.right -= next.getPaddingRight();
-            destination.top = destination.bottom - 2 * getResources().getDisplayMetrics().density;
-        }
         if (!animateMovement || !visible || current.isEmpty()) {
             current.set(destination);
             visible = true;
@@ -86,13 +79,7 @@ public final class PreviewFocusRail extends LinearLayout {
         if (visible && !silent) {
             boundary.setBounds(Math.round(current.left), Math.round(current.top), Math.round(current.right),
                                Math.round(current.bottom));
-            if (underline) {
-                Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-                paint.setColor(PreviewAccent.color(getContext()));
-                canvas.drawRoundRect(current, getResources().getDisplayMetrics().density,
-                                     getResources().getDisplayMetrics().density, paint);
-            } else
-                boundary.draw(canvas);
+            boundary.draw(canvas);
         }
     }
 

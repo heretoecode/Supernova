@@ -7,6 +7,7 @@ public final class ArtworkTrace {
     private final String operation, surface, type, source;
     private final long media, started = SystemClock.elapsedRealtime();
     private boolean ended;
+    private String reason = "";
     public ArtworkTrace(long media, String surface, String type, String source) {
         this.media = Math.max(0, media);
         this.surface = Diagnostics.uiLabel(surface);
@@ -21,11 +22,14 @@ public final class ArtworkTrace {
         ended = true;
         emit("artwork_ready", cache, "none", false, false);
     }
-    public synchronized void failed(String category, boolean retained) {
+    /** #336: with the reason in words, not only the failure's own name. */
+    public synchronized void failed(Throwable error, boolean retained) {
         if (ended)
             return;
         ended = true;
-        emit("artwork_failed", "unknown", category, retained, retained);
+        reason = ArtworkFault.words(error, source);
+        emit("artwork_failed", "unknown", error == null ? "unknown" : error.getClass().getSimpleName(), retained,
+             retained);
     }
     public synchronized void fallback(String category) {
         if (ended)
@@ -51,7 +55,7 @@ public final class ArtworkTrace {
         Diagnostics.event(event, "operation_id", operation, "media_id", media, "surface", surface, "artwork_type", type,
             "source", source, "cache_layer", Diagnostics.uiLabel(cache), "failure_category",
             Diagnostics.uiLabel(failure), "elapsed_ms", SystemClock.elapsedRealtime() - started, "fallback_attempted",
-            fallbackAttempted, "fallback_succeeded", fallbackSucceeded);
+            fallbackAttempted, "fallback_succeeded", fallbackSucceeded, "reason", reason);
         if (ended)
             Diagnostics.finishOperation(operation, "artwork", started);
     }

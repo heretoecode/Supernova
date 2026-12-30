@@ -2764,7 +2764,7 @@ public final class PreviewPages extends FrameLayout {
                 if (StreamingRepository.knownOn(getContext(), e.media instanceof Movie ? "movie" : "tv", e.onlineId,
                                                 String.valueOf(provider.id)))
                     count++;
-            labels.add(provider.name + " · " + titles(count));
+            labels.add(com.archos.mediacenter.video.streaming.StreamingLinks.shown(provider.name) + " · " + titles(count));
             ids.add(String.valueOf(provider.id));
         }
         Set<String> chosen = new LinkedHashSet<>(PreviewGenres.parse(providers[tab]));

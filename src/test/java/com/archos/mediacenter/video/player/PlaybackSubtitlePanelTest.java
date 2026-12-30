@@ -78,6 +78,14 @@ public class PlaybackSubtitlePanelTest {
             return filesBeside;
         }
 
+        java.util.function.Function<java.util.function.Consumer<String>, Runnable> finder;
+        int stopped;
+
+        @Override
+        public Runnable findSubtitles(java.util.function.Consumer<String> done) {
+            return finder == null ? null : finder.apply(done);
+        }
+
         boolean appearance;
         int samples;
         boolean pictures;
@@ -362,12 +370,16 @@ public class PlaybackSubtitlePanelTest {
         assertEquals(PlaybackSubtitlePanel.PANEL_WIDTH_1080P, a.width);
         assertEquals(ViewGroup.LayoutParams.WRAP_CONTENT, a.height);
         assertEquals(Gravity.TOP | Gravity.END, a.gravity);
-        assertEquals(40, a.x);
-        assertEquals(40, a.y);
+        // #297: the card's right edge is the top bar's (50 px) and its top is under the clock (100 px); the window
+        // reaches 48 px further each way, for the shadow.
+        assertEquals(50 - 48, a.x);
+        assertEquals(100 - 48, a.y);
         assertEquals("No full-screen dim: the film stays visible", 0,
                      a.flags & WindowManager.LayoutParams.FLAG_DIM_BEHIND);
         int height = main.getWindow().getDecorView().getHeight();
         assertTrue("Fitted, not full height: " + height, height <= 1000 && height > 700);
+        int foot = a.y + height - 48 - 18;
+        assertTrue("clear of the cog by 24 px: " + foot, foot <= 880 - 24);
         capture(main, "playback-subtitles-tab");
     }
 
@@ -563,12 +575,141 @@ public class PlaybackSubtitlePanelTest {
     /** P68 (REVIEW_0158_18; RULES §11): the panel has the white outline at 70% and the dark shadow, about 760 px. */
     @Test
     public void p68PanelHasTheOutlineAndShadow() {
-        assertEquals(760, PlaybackSubtitlePanel.PANEL_WIDTH_1080P);
+        assertEquals(722, PlaybackSubtitlePanel.CARD_WIDTH_1080P);
         Object surface = panel.getBackground();
         assertEquals(com.archos.mediacenter.video.leanback.SupernovaStyle.PANEL_EDGE,
                      (int)org.robolectric.util.ReflectionHelpers.getField(surface, "border"));
-        assertTrue("a dark shadow", (int)org.robolectric.util.ReflectionHelpers.getField(surface, "glow") != 0);
-        assertTrue("an outline", (int)org.robolectric.util.ReflectionHelpers.getField(surface, "stroke") > 0);
+        assertEquals("a dark shadow, black at 85%", 0xD9000000, PlaybackSubtitlePanel.SHADOW);
+    }
+
+    /** #290 (owner, 25 Dec): the shadow was a solid slab with a hard edge; it fades out inside its window. */
+    @Test
+    public void theShadowFadesOutWithNoEdge() throws Exception {
+        open(PlaybackSubtitlePanel.TAB_AUDIO);
+        Bitmap shot = Bitmap.createBitmap(panel.getWidth(), panel.getHeight(), Bitmap.Config.ARGB_8888);
+        shot.eraseColor(Color.WHITE);
+        panel.draw(new Canvas(shot));
+        int foot = panel.getHeight() - panel.shadowRoom().bottom;
+        assertFades("below", shot, panel.getWidth() / 2, foot + 2, 0, 1, panel.shadowRoom().bottom - 3);
+        assertFades("to the left", shot, panel.shadowRoom().left - 3, panel.getHeight() / 2, -1, 0,
+                    panel.shadowRoom().left - 4);
+        capture(main, "player-panel-shadow");
+    }
+
+    private static void assertFades(String where, Bitmap shot, int x, int y, int dx, int dy, int steps) {
+        int first = Color.red(shot.getPixel(x, y));
+        assertTrue("dark beside the panel, " + where + ": " + first, first < 175);
+        int before = first;
+        for (int i = 1; i <= steps; i++) {
+            int now = Color.red(shot.getPixel(x + dx * i, y + dy * i));
+            assertTrue("lighter with every step, " + where + " at " + i, now >= before - 2);
+            assertTrue("no edge, " + where + " at " + i + ": " + before + " to " + now, now - before <= 14);
+            before = now;
+        }
+        assertTrue("nothing left of it at the window's edge, " + where + ": " + before, before >= 243);
+    }
+
+    /** #291: a list from the panel has the row's icon and name as its title, with equal room round its rows. */
+    @Test
+    public void aListHasItsRowsNameAndEqualRoom() throws Exception {
+        for (String which : new String[] {"subtitles", "audio"}) {
+            boolean subtitles = which.equals("subtitles");
+            open(subtitles ? PlaybackSubtitlePanel.TAB_SUBTITLES : PlaybackSubtitlePanel.TAB_AUDIO);
+            tagged(which + ".row.track").performClick();
+            layout(main);
+            layout(main);
+            View title = tagged("list.title");
+            assertNotNull(title);
+            assertNotNull("its name", findText(title, subtitles ? "Subtitle track" : "Audio track"));
+            int side = tagged(which + ".track.0").getLeft();
+            int[] at = new int[2];
+            int[] window = new int[2];
+            View last = tagged(which + ".track." + (subtitles ? model.trackCount - 1 : 2));
+            last.getLocationInWindow(at);
+            panel.getLocationInWindow(window);
+            if (!subtitles)
+                assertEquals("as much room under the last row as beside it", PlaybackSubtitlePanel.LIST_GAP,
+                             panel.stackedCardBottom() - (at[1] - window[1] + last.getHeight()), 1);
+            assertEquals(0, side);
+            capture(main, "list-titled-" + which);
+        }
+    }
+
+    /** #298: with a list open, the panel behind stays as solid as it was, however often it is drawn. */
+    @Test
+    public void thePanelBehindAListNeverTurnsSeeThrough() {
+        model.trackCount = 2;
+        row("track").performClick();
+        layout(main);
+        Bitmap shot = Bitmap.createBitmap(panel.getWidth(), panel.getHeight(), Bitmap.Config.ARGB_8888);
+        for (int draw = 1; draw <= 3; draw++) {
+            shot.eraseColor(Color.RED);
+            panel.draw(new Canvas(shot));
+            int behind = shot.getPixel(panel.getWidth() / 2, panel.getHeight() - panel.shadowRoom().bottom - 40);
+            assertTrue("draw " + draw + ": the film shows through, red " + Color.red(behind), Color.red(behind) < 40);
+        }
+    }
+
+    /** #289: Download subtitles sits over the panel's own place, exactly as wide. */
+    @Test
+    public void downloadSubtitlesTakesThePanelsPlace() {
+        Rect card = panel.cardOnScreen();
+        Rect list = panel.listPlace(row("download"));
+        assertEquals(PlaybackSubtitlePanel.CARD_WIDTH_1080P, list.width());
+        assertEquals("never out to its left", card.left, list.left);
+        assertEquals(card.right, list.right);
+        assertTrue("over its section", list.top > card.top && list.top < card.bottom);
+        com.archos.mediacenter.video.leanback.SubtitleResultsPanel.Live live =
+            com.archos.mediacenter.video.leanback.SubtitleResultsPanel.open(host.get(), "Searching…", null, list);
+        WindowManager.LayoutParams at = live.dialog.getWindow().getAttributes();
+        int shadow = (at.width - list.width()) / 2;
+        assertEquals("its right edge is the panel's", 1920 - list.right, at.x + shadow);
+        assertEquals(list.top, at.y + shadow);
+        live.dialog.dismiss();
+    }
+
+    /** #301: with no track in the file, turning Subtitles on finds one online, and says so meanwhile. */
+    @Test
+    public void turningSubtitlesOnFindsSomeWhenThereAreNone() {
+        model.values.put("enabled", 0);
+        model.trackCount = 0;
+        List<java.util.function.Consumer<String>> asked = new ArrayList<>();
+        model.finder = done -> {
+            asked.add(done);
+            return () -> model.stopped++;
+        };
+        panel.refresh();
+        row("enabled").performClick();
+        layout(main);
+        TextView note = (TextView) tagged("subtitles.enabled.note");
+        assertEquals(1, asked.size());
+        assertEquals(PlaybackSubtitlePanel.FINDING, note.getText().toString());
+        assertEquals(View.VISIBLE, note.getVisibility());
+        asked.get(0).accept("No English subtitles found");
+        layout(main);
+        assertEquals("one line says why", "No English subtitles found", note.getText().toString());
+        assertTrue(row("enabled").getContentDescription().toString().startsWith("Subtitles, Off"));
+        row("enabled").performClick();
+        assertEquals("asks again on the next press", 2, asked.size());
+        asked.get(1).accept(null);
+        model.trackCount = 1;
+        model.values.put("enabled", 1);
+        panel.refresh();
+        layout(main);
+        assertEquals("found: the note goes", View.GONE, note.getVisibility());
+        assertTrue(row("enabled").getContentDescription().toString().startsWith("Subtitles, On"));
+    }
+
+    @Test
+    public void turningSubtitlesOffAgainStopsTheSearch() {
+        model.values.put("enabled", 0);
+        model.trackCount = 0;
+        model.finder = done -> () -> model.stopped++;
+        panel.refresh();
+        row("enabled").performClick();
+        row("enabled").performClick();
+        assertEquals(1, model.stopped);
+        assertEquals(View.GONE, tagged("subtitles.enabled.note").getVisibility());
     }
 
     /** P87 (REVIEW_0158_18): row labels in sentence case ("Subtitle track", "Text size"), as the design. */
@@ -675,13 +816,14 @@ public class PlaybackSubtitlePanelTest {
         assertSame("No second pop-up", before, ShadowDialog.getLatestDialog());
         assertTrue(panel.pageOpen());
         assertFalse("Tabs hidden on the list page", tagged("playback.tab:1").isShown());
-        assertFalse("No back header on the list (0.157)", tagged("playback.page.back").isShown());
+        assertNull("No back header on the list (0.157)", tagged("playback.page.back"));
         View selected = tagged("subtitles.track.1");
         assertTrue("Opens on the current track", selected.hasFocus());
         assertEquals(View.VISIBLE, ((ViewGroup)selected).getChildAt(2).getVisibility());
-        TextView more = (TextView)tagged("playback.list.more");
-        assertEquals(View.VISIBLE, more.getVisibility());
-        assertTrue(more.getText().toString().matches("▾ \\d+ more"));
+        android.widget.ScrollView list = findScroll(panel);
+        assertTrue("more below", list.canScrollVertically(1));
+        assertFalse("no scroll bar (RULES §16)", list.isVerticalScrollBarEnabled());
+        assertTrue("the fade band and its arrow", list instanceof com.archos.mediacenter.video.leanback.FadeBands.List);
         capture(main, "playback-subtitle-track-list");
         assertTrue(panel.dismissPopup());
         layout(main);
@@ -859,9 +1001,9 @@ public class PlaybackSubtitlePanelTest {
     }
 
     @Test
-    public void roundTwoEveryTabFitsWithoutScrolling() {
-        for (int tab : new int[] {PlaybackSubtitlePanel.TAB_SUBTITLES, PlaybackSubtitlePanel.TAB_AUDIO,
-                                  PlaybackSubtitlePanel.TAB_PLAYBACK}) {
+    public void onlySubtitlesScrollsToKeepClearOfTheCog() {
+        // #297: the longest tab stops above the cog and scrolls inside, with the fade band; the others fit.
+        for (int tab : new int[] {PlaybackSubtitlePanel.TAB_AUDIO, PlaybackSubtitlePanel.TAB_PLAYBACK}) {
             open(tab);
             android.widget.ScrollView scroll = findScroll(panel);
             assertNotNull(scroll);
@@ -935,38 +1077,38 @@ public class PlaybackSubtitlePanelTest {
     }
 
     /**
-     * R215 (owner, 0.159.2 walkthrough): the panel behind a list keeps its place and size (dimmed once), and the
-     * list sits just below the row it came from, so Subtitle track stays in sight.
+     * #289, #291 (replaces R215's "just below its row"): the list has the row's name as its title and starts where
+     * the row's section starts, over the panel's own place; the panel behind is pushed back to 96% (RULES §11).
      */
     @Test
-    public void r215TheListSitsBelowItsRowAndThePanelBehindKeepsItsSize() throws Exception {
+    public void aListStartsAtItsSectionOverThePanel() throws Exception {
         model.trackCount = 3;
         View origin = row("track");
         int[] at = new int[2];
         int[] panelAt = new int[2];
         origin.getLocationInWindow(at);
         panel.getLocationInWindow(panelAt);
-        int rowBottom = at[1] - panelAt[1] + origin.getHeight();
+        int section = at[1] - panelAt[1] - origin.getTop() + row("enabled").getTop();
         origin.performClick();
         layout(main);
-        assertEquals("the list starts at the row's foot", rowBottom, panel.stackedCardTop(), 2);
-        assertEquals("the panel behind is not pushed back", 1f, panel.stackedBehindScale(), 0.0001f);
+        assertEquals("the list starts at its section's first row", section, panel.stackedCardTop(), 2);
+        assertEquals("the panel behind is pushed back", .96f, panel.stackedBehindScale(), 0.0001f);
         capture(main, "r215-list-below-its-row");
     }
 
-    /** R215: the same for Audio track. */
+    /** The same for Audio track, the first row of its section. */
     @Test
-    public void r215TheAudioListSitsBelowItsRowToo() throws Exception {
+    public void theAudioListStartsAtItsSectionToo() throws Exception {
         open(PlaybackSubtitlePanel.TAB_AUDIO);
         View origin = tagged("audio.row.track");
         int[] at = new int[2];
         int[] panelAt = new int[2];
         origin.getLocationInWindow(at);
         panel.getLocationInWindow(panelAt);
-        int rowBottom = at[1] - panelAt[1] + origin.getHeight();
+        int section = at[1] - panelAt[1];
         origin.performClick();
         layout(main);
-        assertEquals("the list starts at the row's foot", rowBottom, panel.stackedCardTop(), 2);
+        assertEquals("the list starts at its section's first row", section, panel.stackedCardTop(), 2);
     }
 
     /** R216 (owner, 11:18:49): no subtitle files: the list says so in a row; nothing opens; no "…". */

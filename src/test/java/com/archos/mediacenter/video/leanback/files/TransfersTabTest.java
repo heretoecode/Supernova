@@ -173,7 +173,7 @@ public class TransfersTabTest
         assertEquals("Marshals · S1 E5", five.get(0));
         assertEquals("Put.io · 1.4 of 2.1 GB · 67% · slowed while you watch", five.get(1));
         assertEquals("OK does the first; the rest are to its right",
-                     Arrays.asList("Boost this", "Boost all", "Pause", "Cancel"), five.subList(2, five.size()));
+                     Arrays.asList("Boost this", "Pause", "More"), five.subList(2, five.size()));
     }
 
     @Test public void aCopyThatNeedsAnOkShortensItsWordsForItsButtons() throws Exception
@@ -186,7 +186,7 @@ public class TransfersTabTest
         dune.requestFocus();
         settle(1080);
         assertEquals(Arrays.asList("Dune: Part Two · 62 GB", "Paused: would leave 31 GB free", "Needs your OK",
-                                   "Copy anyway", "Choose another folder", "Cancel"), words(dune));
+                                   "Copy anyway", "Another folder", "More"), words(dune));
         PreviewPagesTest.capture(page, "transfers-04-needs-your-ok");
         press("dune", KeyEvent.KEYCODE_DPAD_CENTER);
         assertEquals("allowed, and waiting for its turn", Transfer.State.WAITING,
@@ -213,6 +213,45 @@ public class TransfersTabTest
         assertTrue("the next one comes up", tab().keys().contains("file38"));
         assertTrue(words(tab()).contains("and 261 more, as these are done"));
         assertTrue(tab().rowOf("file1").isFocused());
+    }
+
+    /** #327: focused or not, the pill stands in the column This Device's pills have (856 px). */
+    @Test public void thePillStaysInItsColumn()
+    {
+        show();
+        TransferRow dune = tab().rowOf("dune");
+        assertEquals(856, pillAt(dune), 4);
+        dune.requestFocus();
+        settle(1080);
+        assertEquals(856, pillAt(dune), 4);
+        View last = dune.findViewWithTag(FileRows.MORE);
+        assertTrue("its buttons fit beside it", at(last) + last.getWidth() <= at(dune) + dune.getWidth());
+        assertTrue(at(last) > pillAt(dune) && last.getWidth() > 100);
+    }
+
+    private static int pillAt(View row)
+    {
+        return at(row.findViewWithTag("transfer.pill"));
+    }
+
+    private static int at(View view)
+    {
+        int[] place = new int[2];
+        view.getLocationInWindow(place);
+        return place[0];
+    }
+
+    /** #327. */
+    @Test public void finishedCopiesAreListedByTheTimeTheyFinished()
+    {
+        long now = System.currentTimeMillis();
+        TransferScenes.put(queue, "later", "The Late One", "Seedbox", false, 10).state = Transfer.State.FINISHED;
+        TransferScenes.held(queue, "later").finished = now - 1000;
+        TransferScenes.put(queue, "earlier", "The Early One", "Seedbox", false, 10).state = Transfer.State.FINISHED;
+        TransferScenes.held(queue, "earlier").finished = now - 60_000;
+        show();
+        List<String> keys = tab().keys();
+        assertTrue(keys.toString(), keys.indexOf("later") < keys.indexOf("earlier"));
     }
 
     @Test public void focusStaysWithTheRowWhenItMovesToAnotherSection()
@@ -246,7 +285,7 @@ public class TransfersTabTest
         show();
         TransferRow five = tab().rowOf("five");
         five.requestFocus();
-        press("five", KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_RIGHT);
+        press("five", KeyEvent.KEYCODE_DPAD_RIGHT);
         TransferScenes.held(queue, "five").done = 1_700_000_000L;
         TransferScenes.held(queue, "five").slowed = false;
         TransferScenes.tell(queue);
@@ -268,7 +307,7 @@ public class TransfersTabTest
         settle(1080);
         List<String> five = words(tab().rowOf("five"));
         assertEquals("Put.io · 1.4 of 2.1 GB · 67% · boosted until done", five.get(1));
-        assertEquals(Arrays.asList("Stop boost", "Pause", "Cancel"), five.subList(2, five.size()));
+        assertEquals(Arrays.asList("Stop boost", "Pause", "More"), five.subList(2, five.size()));
         PreviewPagesTest.capture(page, "transfers-05-boosted");
         press("five", KeyEvent.KEYCODE_DPAD_CENTER);
         assertFalse(TransferScenes.held(queue, "five").boosted);
@@ -411,8 +450,9 @@ public class TransfersTabTest
         show();
         tab().rowOf("salt").requestFocus();
         List<String> salt = words(tab().rowOf("salt"));
-        assertEquals(Arrays.asList("Play", "Details", "Remove from list"), salt.subList(salt.size() - 3, salt.size()));
+        assertEquals(Arrays.asList("Play", "Details", "More"), salt.subList(salt.size() - 3, salt.size()));
         press("salt", KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_CENTER);
+        MorePress.chooseOpen(page, "Remove from list");
         settle(1080);
         assertNull(tab().rowOf("salt"));
         assertTrue(words(notice()).toString(), words(notice()).contains("The copied file stays."));

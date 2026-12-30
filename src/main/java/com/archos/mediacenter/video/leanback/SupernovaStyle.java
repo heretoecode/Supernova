@@ -49,7 +49,15 @@ public final class SupernovaStyle {
     public static final int FOCUS_TEXT = 0xFF0B0D12;
     public static final int TEXT = Color.WHITE;
     public static final int TEXT_SECONDARY = 0xFFC9D3E6;
-    public static final int TEXT_SECONDARY_ON_FOCUS = 0xFF3A4256;
+    /**
+     * #325: under a heading whose first row can be selected; with the letters' own foot, they end about 19 px above
+     * that row's focus box at 1080p. A heading over plain figures or pictures keeps its 26 px.
+     */
+    public static final int HEADING_OVER_ROW_DP = 5;
+    /** #322: the same ink as the title; the smaller, thinner letters read as about three quarters of it. */
+    public static final int TEXT_SECONDARY_ON_FOCUS = FOCUS_TEXT;
+    /** #322: the empty part of a bar on the focused row, ink at 20 %; the used part is full ink. */
+    public static final int BAR_EMPTY_ON_FOCUS = 0x330B0D12;
     /** Group headings and their lines: soft grey (0.154; was light blue). */
     public static final int HEADING = 0xFFB7BFCC;
     public static final int HEADING_LINE = 0x38FFFFFF;
@@ -375,6 +383,16 @@ public final class SupernovaStyle {
      * Paints a label's icons in the given ink. For a label inside a focusable row (the row has the focus, not the
      * label), so its icon turns black on the white focus box with the text (0.157 Shield review #20).
      */
+    /**
+     * #322: small thin letters never reach the full ink at 1080p, as the edges of a stroke are blended. A hairline
+     * round the focused row's title brings them there; its width, and so every place in the row, stays.
+     */
+    public static void fullInk(TextView view, boolean focused) {
+        view.getPaint().setStyle(focused ? Paint.Style.FILL_AND_STROKE : Paint.Style.FILL);
+        view.getPaint().setStrokeWidth(focused ? view.getTextSize() * .02f : 0);
+        view.invalidate();
+    }
+
     public static void inkIcons(TextView view, int ink) {
         Drawable[] sets = concat(view.getCompoundDrawables(), view.getCompoundDrawablesRelative());
         for (Drawable d : sets) {
@@ -643,6 +661,37 @@ public final class SupernovaStyle {
         return new RoundShade(colour, radius);
     }
 
+    /** A panel that draws its own shadow inside its bounds says how far in its card stands (#290). */
+    public interface ShadowRoom {
+        android.graphics.Rect shadowRoom();
+
+        float cardRadius();
+    }
+
+    /** The heading of a list opened from a panel (#291): the row's own icon and words, centred, a line either side. */
+    public static LinearLayout listTitle(Context c, String icon, String words, int iconPx, float textPx) {
+        LinearLayout heading = new LinearLayout(c);
+        heading.setGravity(Gravity.CENTER);
+        heading.setFocusable(false);
+        heading.addView(headingLine(c), headingLineSize(c, false));
+        android.widget.ImageView mark = new android.widget.ImageView(c);
+        mark.setImageDrawable(new SubtitlePanelStyle.Icon(icon));
+        mark.setColorFilter(HEADING);
+        LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(iconPx, iconPx);
+        size.rightMargin = iconPx / 2;
+        heading.addView(mark, size);
+        TextView label = new TextView(c);
+        label.setText(words);
+        label.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, textPx);
+        label.setTextColor(HEADING);
+        label.setSingleLine(true);
+        heading.addView(label);
+        heading.addView(headingLine(c), headingLineSize(c, true));
+        heading.setContentDescription(words);
+        heading.setTag("list.title");
+        return heading;
+    }
+
     /** A rounded, filled shade (R82). */
     public static final class RoundShade extends Drawable {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -865,7 +914,9 @@ public final class SupernovaStyle {
         for (int n = 0; n < text.length(); n++) {
             char ch = text.charAt(n);
             if (Character.isLetter(ch)) {
-                out.append(start ? Character.toUpperCase(ch) : ch);
+                // "Choose a Copy": the article stays small inside a heading.
+                boolean article = ch == 'a' && n > 0 && n + 1 < text.length() && text.charAt(n + 1) == ' ';
+                out.append(start && !article ? Character.toUpperCase(ch) : ch);
                 start = false;
             } else {
                 out.append(ch);

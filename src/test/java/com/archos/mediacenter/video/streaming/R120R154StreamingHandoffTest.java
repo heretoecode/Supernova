@@ -45,12 +45,12 @@ public class R120R154StreamingHandoffTest
     }
 
     @Test
-    public void r154ThePillPromisesOnlyWhatTheHandOffDoes()
+    public void thePillIsTheServicesOwnName()
     {
         assertEquals("Netflix", StreamingLinks.pill("Netflix"));
-        assertEquals("Open Disney Plus", StreamingLinks.pill("Disney Plus"));
-        assertEquals("the owner's Shield, 25 Dec", "Amazon Prime Video", StreamingLinks.pill("Amazon Prime Video"));
-        assertEquals("Open MGM Plus Amazon Channel", StreamingLinks.pill("MGM Plus Amazon Channel"));
+        assertEquals("Disney+", StreamingLinks.pill("Disney Plus"));
+        assertEquals("Prime Video", StreamingLinks.pill("Amazon Prime Video"));
+        assertEquals("MGM+ Amazon Channel", StreamingLinks.pill("MGM Plus Amazon Channel"));
     }
 
     @Test

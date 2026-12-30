@@ -66,7 +66,11 @@ public final class OnlineSubtitlesList {
      */
     public static SubtitleResultsPanel.Live open(Activity host, String fileUrl, String name, Rect anchor,
                                                  Consumer<String> saved) {
-        Engine engine = new Engine() {
+        return open(host, engine(host, fileUrl, name), OnlineSubtitles.languages(host), anchor, saved);
+    }
+
+    private static Engine engine(Activity host, String fileUrl, String name) {
+        return new Engine() {
             @Override
             public OnlineSubtitles.Found search(String language) {
                 return OnlineSubtitles.search(host, fileUrl, name, language);
@@ -78,7 +82,6 @@ public final class OnlineSubtitlesList {
                 return OnlineSubtitles.download(host, fileUrl, result, stop);
             }
         };
-        return open(host, engine, OnlineSubtitles.languages(host), anchor, saved);
     }
 
     static SubtitleResultsPanel.Live open(Activity host, Engine engine, List<String> codes, Rect anchor,
@@ -91,6 +94,43 @@ public final class OnlineSubtitlesList {
         return list.live;
     }
 
+    /**
+     * #301: the best match by itself: the one Download subtitles puts first, in the first reading language that has
+     * any. {@code done} hears of it on the main thread; run the result to stop.
+     */
+    public static Runnable best(Activity host, String fileUrl, String name, Consumer<OnlineSubtitles.Saved> done) {
+        return best(engine(host, fileUrl, name), OnlineSubtitles.readingLanguages(host), done);
+    }
+
+    static Runnable best(Engine engine, List<String> codes, Consumer<OnlineSubtitles.Saved> done) {
+        java.util.concurrent.atomic.AtomicBoolean stopped = new java.util.concurrent.atomic.AtomicBoolean();
+        Handler main = new Handler(Looper.getMainLooper());
+        work.execute(() -> {
+            OnlineSubtitles.Saved saved = best(engine, codes, stopped::get);
+            main.post(() -> {
+                if (!stopped.get())
+                    done.accept(saved);
+            });
+        });
+        return () -> stopped.set(true);
+    }
+
+    private static OnlineSubtitles.Saved best(Engine engine, List<String> codes,
+                                              java.util.function.BooleanSupplier stop) {
+        for (String code : codes) {
+            if (stop.getAsBoolean())
+                return new OnlineSubtitles.Saved(null, null);
+            OnlineSubtitles.Found found = engine.search(code);
+            if (found.problem != null)
+                return new OnlineSubtitles.Saved(null, found.problem);
+            if (found.results != null && !found.results.isEmpty())
+                return engine.download(found.results.get(0), stop);
+        }
+        String none = codes.size() == 1 ? OnlineSubtitles.noneFound(OnlineSubtitles.languageName(codes.get(0)))
+            : "No subtitles found online";
+        return new OnlineSubtitles.Saved(null, none);
+    }
+
     /** The screen rectangle of {@code view}, for {@link #open}'s anchor. */
     public static Rect placeOf(View view) {
         if (view == null)
@@ -98,15 +138,6 @@ public final class OnlineSubtitlesList {
         int[] at = new int[2];
         view.getLocationOnScreen(at);
         return new Rect(at[0], at[1], at[0] + view.getWidth(), at[1] + view.getHeight());
-    }
-
-    /** The anchor for a list that sits just below {@code row}, its right edge on the panel's (R215). */
-    public static Rect below(View row, View panel) {
-        Rect rowPlace = placeOf(row);
-        Rect panelPlace = placeOf(panel);
-        if (rowPlace == null || panelPlace == null)
-            return null;
-        return new Rect(panelPlace.left, rowPlace.bottom, panelPlace.right, panelPlace.bottom);
     }
 
     private void close() {

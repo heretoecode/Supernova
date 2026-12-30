@@ -164,7 +164,10 @@ public class Details139AcceptanceTest {
                 assertTrue(name,
                     tab.getLayout().getLineWidth(0)
                         <= tab.getWidth() - tab.getCompoundPaddingLeft() - tab.getCompoundPaddingRight());
-                assertEquals(stable, bounds(frame));
+                // A tab of rows runs to the screen's foot under its fade (#320); nothing else of the frame moves.
+                Rect now = bounds(frame);
+                stable.bottom = now.bottom;
+                assertEquals(stable, now);
             }
             key(root, KeyEvent.KEYCODE_DPAD_RIGHT);
             assertEquals("section:More Like This", page.findFocus().getTag());

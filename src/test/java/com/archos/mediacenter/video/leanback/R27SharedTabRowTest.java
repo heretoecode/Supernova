@@ -180,14 +180,13 @@ public class R27SharedTabRowTest
             assertNotNull("Settings' tabs", tab);
             tab.requestFocus();
             Review0158Fixture.settle(nav);
-            assertTrue("Settings' focus box is the shared face", tab.getBackground() instanceof PageTabs.Face);
+            assertTrue("Settings' focus box is the shared one", tab.getBackground() instanceof GradientDrawable);
             Row row = new Row();
             row.words = tab.getTextSize();
             row.icon = tab.getCompoundDrawables()[0].getBounds().width();
             row.iconGap = tab.getCompoundDrawablePadding();
             row.box = PageTabs.boxHeight(tab.getContext());
-            assertEquals("The tab holds the box and its underline",
-                         row.box + PageTabs.underlineHeight(tab.getContext()), tab.getHeight());
+            assertEquals("The tab is its box", row.box, tab.getHeight());
             row.centre = top(nav, tab) + row.box / 2;
             row.lineBelow = top(nav, nav.findViewWithTag("tabs.row-line")) - (top(nav, tab) + row.box);
             row.left = left(nav, tab);

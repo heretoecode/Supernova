@@ -44,26 +44,25 @@ public final class StreamingLinks
         return url;
     }
 
-    /** True where the table holds a title link the service's TV app is known to open. */
-    public static boolean opensTitle(String service)
-    {
-        return isNetflix(service) || isPrime(service);
-    }
-
     /** False where the app answers a title's address, or a search, with an error of its own: it is only opened. */
     static boolean takesTitles(String service)
     {
         return !named(service, "disney");
     }
 
-    /** The pill's words: the service where it opens the title; "Open <service>" where it can't promise that. */
+    /** #311: the pill's words: the service by its own name, beside the open-in-app icon; never "Open" first. */
     public static String pill(String service)
     {
-        if (service == null || service.isEmpty())
-        {
-            return "";
-        }
-        return opensTitle(service) ? service : "Open " + service;
+        return shown(service);
+    }
+
+    /**
+     * #311: a service's own name, "Disney+" and "Prime Video", where the lists call it "Disney Plus" and "Amazon Prime
+     * Video". For the screen only: the lists' name is the one that finds the service.
+     */
+    public static String shown(String service)
+    {
+        return service == null ? "" : service.replaceAll("(?i) plus\\b", "+").replace("Amazon Prime Video", "Prime Video");
     }
 
     private static boolean isNetflix(String service)

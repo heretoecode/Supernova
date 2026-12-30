@@ -6,3 +6,42 @@ Things decided without asking, each with its reason, so they can be changed late
   simpler, and scans still come first: the copy keeps to a quarter of the time and 2 MB/s.
 - **#314, network copies kept by 0.161.2 are offered, not removed by themselves.** 0.161.2 didn't write down why each was
   kept, so Transfers asks once (Remove them · Keep them). From 0.162.1 on the reason is kept, and they go by themselves.
+- **#333, Home.** The library's count is kept by triggers in the database; a restart shows the kept copy without a second
+  reading when nothing changed. **#334:** Settings makes the other tabs' rows ahead, while nothing is pressed.
+- **#312, the player's limits follow the TV's rate** (100 ms at 60 Hz, 160 ms at 24 Hz). Figures from under 3 times or
+  600 frames are never called "over the limit".
+- **#337:** when a panel closes and its row has gone, the remote takes the row in its place.
+- **#321:** the grey box is white at 16 % everywhere (the top bar's was 15 %). Closed tabs' words are soft grey-blue; the top
+  bar's stay white. The left row of About shows the box in place of its underline.
+- **#322:** a second line on a focused row takes the full ink too, `#0B0D12`; title and icon get a hairline more weight.
+- **#325:** the headings in Playback Settings stay at 12 px, as agreed in #279.
+- **#331:** a Files row shows two actions and More when it has more than two (connections: Open · Edit · More; finished
+  copies and files: Play · Details · More; a folder not added: Open · Add to library · More). Drives gained "Scan this
+  drive" in the menu. Library Care's decision rows and the backup rows keep their own buttons. Transfers' "Choose another
+  folder" is "Another folder", so its row keeps one line.
+- **#323:** Undo after Include excludes the folder again. **#327:** finished copies are listed by when they finished.
+- **#320:** services go by their own names ("Disney+", "Prime Video"), with no "Open …" on pills. More Like This cards
+  carry no service logo. An extra without a plain YouTube still keeps its designed picture under a deeper shade.
+- **#315:** the lists of copies leave out "Last played" and the folder (shown only when two rows would read alike). The tick
+  is the copy chosen by hand before, or else the first. Versions on Details closes once a copy is chosen. Delete asks
+  "Delete Which Copy?".
+- **#291, #298:** a list opens at the start of its row's section, the panel behind at 96 % (replaces R215). Its Back row is
+  gone; the Back key does it.
+- **#297:** the panel is 722 px wide, 100 px from the top. The Subtitles tab scrolls inside (fade and arrow, no bar) so as
+  to stay clear of the cog.
+- **#296:** surround sound stays greyed with its reason, not hidden, since it depends on the amplifier rather than the
+  device. The subtitle font row hides when there is only one font.
+- **#301:** the Subtitles switch tries the reading languages in order and takes the first result of the list. When it finds
+  nothing, one line under the row says why. **#302:** a download for the hard of hearing is saved as `.en.sdh.srt`.
+- **#295:** the playing episode's card says "Playing · 34 min left"; "Watched" is left to the corner tick.
+- **#293:** a chapter's card shows the still or backdrop after 2.5 seconds without its own frame. The first frame shows at
+  once; a livelier one may replace it.
+- **#294:** Preparing playback keeps the title's place empty until the logo comes, asking TMDB if it isn't kept. The plain
+  name shows only when there is no logo.
+- **#303:** with the controls up, Skip is the last stop on their line: Left goes to Settings, Right comes back, Back hides
+  the controls. With them down, Up, Back, Left and Right put it away and Down brings the controls up. It says "Skip intro", as
+  drawn (it was "Skip Intro").
+- **#304:** a season's own More menu offers Restart as well as the show's.
+- **#306:** the crackle was NOVA's compressor library, which forgot how loud the film was at each step and then yanked the
+  gain back. The engine has its own gain now, with the same levels. It knows the last three seconds' loudest sound and
+  moves over 80 ms. The engine is rebuilt for this.

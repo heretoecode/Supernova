@@ -23,6 +23,12 @@ public final class PreviewIcon extends Drawable {
         return PreviewGenres.known(name) ? new PreviewGenres.Icon(name) : new PreviewIcon(name);
     }
 
+    /** #322: a slightly fuller line on the focused (white) row, so it reaches the full ink at 1080p. */
+    public void fullInk(boolean focused) {
+        p.setStrokeWidth(focused ? 2f : 1.6f);
+        invalidateSelf();
+    }
+
     public void focus(boolean focused, int accent) {
         p.setColor(0xffe1e9ef);
         p.clearShadowLayer();

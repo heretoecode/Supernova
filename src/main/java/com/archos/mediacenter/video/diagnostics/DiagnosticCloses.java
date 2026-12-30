@@ -1,7 +1,10 @@
 package com.archos.mediacenter.video.diagnostics;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import org.json.JSONObject;
 
 /**
@@ -30,20 +33,47 @@ final class DiagnosticCloses
         closes.sort((a, b) -> Long.compare(b.optLong("exit_utc_ms"), a.optLong("exit_utc_ms")));
         StringBuilder text = new StringBuilder("Why the app was closed (Android's own records, newest first): ")
             .append(closes.size()).append('\n');
+        // #336: up to nine identical lines in one minute hid the closes that matter.
+        Map<String, Integer> same = new LinkedHashMap<>();
+        Map<String, Integer> memory = new HashMap<>();
         for (JSONObject close : closes)
         {
-            text.append("  ").append(DiagnosticReportWindow.when(close.optLong("exit_utc_ms"))).append("  ")
-                .append(DiagnosticHealthSummary.whyClosed(close));
-            String page = close.optString("last_page");
-            text.append(page.isEmpty() ? " · page not known" : " · on " + page);
-            long peak = close.optLong("last_memory_kb") / 1024;
-            if (peak > 0)
-                text.append(" · ").append(peak).append(" MB when last weighed");
-            if (fault(close))
-                text.append(" · FINDING");
-            text.append('\n');
+            String line = line(close);
+            same.merge(line, Math.max(1, close.optInt("processes", 1)), Integer::sum);
+            memory.merge(line, held(close), Math::max);
+        }
+        for (Map.Entry<String, Integer> line : same.entrySet())
+        {
+            int most = memory.get(line.getKey());
+            text.append("  ").append(String.format(line.getKey(), line.getValue() == 1 ? "" : line.getValue() + " × ",
+                                                   most > 0 ? ", holding " + most + " MB" : "")).append('\n');
         }
         return text.append('\n').toString();
+    }
+
+    private static int held(JSONObject close)
+    {
+        long kb = close.optLong("pss_kb", 0);
+        return (int) ((kb > 0 ? kb : close.optLong("rss_kb", 0)) / 1024);
+    }
+
+    /** One close; how often (%1$s) and the memory held (%2$s) are filled in once the same ones are counted. */
+    private static String line(JSONObject close)
+    {
+        StringBuilder text = new StringBuilder(DiagnosticReportWindow.when(close.optLong("exit_utc_ms")))
+            .append("  %1$s").append(DiagnosticHealthSummary.reasonClosed(close).replace("%", "%%")).append("%2$s");
+        String page = close.optString("last_page");
+        String process = close.optString("process_name");
+        if (process.contains(":"))
+            text.append(" · Supernova’s helper processes, not the app itself");
+        else
+            text.append(page.isEmpty() ? " · page not known" : " · on " + page.replace("%", "%%"));
+        long peak = close.optLong("last_memory_kb") / 1024;
+        if (peak > 0)
+            text.append(" · ").append(peak).append(" MB when last weighed");
+        if (fault(close))
+            text.append(" · FINDING");
+        return text.toString();
     }
 
     /** A crash, no answer or running out of memory: Supernova's to mend. The rest is Android's housekeeping. */

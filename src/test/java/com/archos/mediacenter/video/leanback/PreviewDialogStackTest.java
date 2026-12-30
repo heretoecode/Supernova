@@ -56,6 +56,50 @@ public class PreviewDialogStackTest {
         }
     }
 
+    /**
+     * #337: the row a menu was opened from is gone as the menu closes. Its rows share one tag, so the remote went to
+     * the page's first row, or to the top bar; now the row that took its place has it, and at the end the last one.
+     */
+    @Test
+    public void theRowThatTookItsPlaceHasTheRemote() {
+        ActivityController<Activity> host = Robolectric.buildActivity(Activity.class).setup().visible();
+        try {
+            assertEquals("row 3", afterRemoving(host.get(), 2));
+            assertEquals("row 3", afterRemoving(host.get(), 4));
+        } finally {
+            host.pause().stop().destroy();
+        }
+    }
+
+    private static String afterRemoving(Activity activity, int row) {
+        LinearLayout page = new LinearLayout(activity);
+        page.setOrientation(LinearLayout.VERTICAL);
+        for (int i = 0; i < 5; i++) {
+            Button one = new Button(activity);
+            one.setText("row " + i);
+            one.setTag("files.row");
+            one.setFocusableInTouchMode(true);
+            page.addView(one, new LinearLayout.LayoutParams(400, 60));
+        }
+        activity.setContentView(page);
+        settle();
+        View opener = page.getChildAt(row);
+        opener.requestFocus();
+        Shadows.shadowOf(activity).setCurrentFocus(opener);
+        Dialog menu = PreviewDialog.choose(activity, "Menu", new String[] {"Remove", "Keep"}, 0, n -> {
+        });
+        settle();
+        page.removeView(opener);
+        settle();
+        menu.dismiss();
+        settle();
+        return ((TextView)page.findFocus()).getText().toString();
+    }
+
+    private static void settle() {
+        Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+    }
+
     /** R321: a folder whose name begins as a heading does couldn't be pressed. */
     @Test
     public void aNameThatBeginsLikeAHeadingIsStillARow() {

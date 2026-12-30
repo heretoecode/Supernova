@@ -16,6 +16,7 @@ import com.archos.filecorelibrary.MetaFile2;
 import com.archos.filecorelibrary.localstorage.JavaFile2;
 import com.archos.mediacenter.video.leanback.BoostQuestion;
 import com.archos.mediacenter.video.leanback.PreviewPagesTest;
+import com.archos.mediacenter.video.leanback.UndoNotice;
 import com.archos.mediacenter.video.transfers.Transfer;
 import com.archos.mediacenter.video.transfers.TransferScenes;
 import com.archos.mediacenter.video.transfers.Transfers;
@@ -106,13 +107,13 @@ public class CopyMenuTest
     {
         CopyMenu menu = new CopyMenu(activity);
         MetaFile2 episode = file("smb://nas/tv/Marshals/Marshals.S01E05.mkv", 2_100_000_000L);
-        assertEquals("Copy to this device\nTo This device › TV Shows · 2.1 GB",
+        assertEquals("Copy to this device\nTo TV Shows · 2.1 GB",
                      menu.item(episode, null, Collections.emptyList()));
         MetaFile2 film = file("smb://nas/films/The Salt Road (2023).mkv", 14_800_000_000L);
-        assertEquals("Copy to this device\nTo This device › Movies · 14.8 GB",
+        assertEquals("Copy to this device\nTo Movies · 14.8 GB",
                      menu.item(film, null, Collections.emptyList()));
         assertEquals("a folder nothing is known of may hold either",
-                     "Copy to this device\nTo your Movies and TV Shows folders",
+                     "Copy to this device\nTo Movies and TV Shows",
                      menu.item(new Remote("smb://nas/films", true, 0), null, Collections.emptyList()));
     }
 
@@ -160,6 +161,42 @@ public class CopyMenuTest
         picture(dialog, "transfers-02-notice");
         notice.findViewWithTag("undo.notice.undo").performClick();
         assertTrue("taken back", queue.all().isEmpty());
+    }
+
+    /** #330: Android's own dialog width squeezed Undo to "U…" and Understood to an empty white box. */
+    @Test public void aNoticeIsAsWideAsItsWordsAndButtons() throws Exception
+    {
+        UndoNotice.started(activity, "download", "Copying The Salt Road (2023) to this device",
+                           "1 video · follow it in Files › Transfers.", () -> { });
+        Dialog dialog = ShadowDialog.getLatestDialog();
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+        View notice = dialog.getWindow().getDecorView();
+        for (String button : List.of("undo.notice.understood", "undo.notice.undo", "undo.notice.more"))
+        {
+            TextView shown = notice.findViewWithTag(button);
+            float words = shown.getPaint().measureText(shown.getText().toString());
+            assertTrue(shown.getText() + " is whole: " + shown.getWidth(),
+                       shown.getWidth() >= words + shown.getCompoundPaddingLeft() + shown.getCompoundPaddingRight());
+        }
+        PreviewPagesTest.capture(notice, "notice-as-wide-as-its-words");
+    }
+
+    /** #330: the matched title and its year, never the folder's name with its ID. */
+    @Test public void aFolderGoesByItsMatchedTitle()
+    {
+        Transfer film = known("Little Women", 5);
+        assertEquals("Little Women (2019)", CopyMenu.called("Little Women (2019) {tmdb-331482}", List.of(film)));
+        assertEquals("Marshals", CopyMenu.called("Marshals.S01.1080p",
+                                                 List.of(known("Marshals · S1 E1", 6), known("Marshals · S1 E2", 7))));
+        assertEquals("several titles: the folder's own name", "Films",
+                     CopyMenu.called("Films", List.of(film, known("Conclave", 8))));
+        assertEquals("not matched", "Little Women (2019)",
+                     CopyMenu.called("Little Women (2019) [tmdbid-331482]", List.of(known("little.women.2019", -1))));
+    }
+
+    private static Transfer known(String title, long video)
+    {
+        return new Transfer("t" + video, "smb://nas/" + video, title, "Seedbox", false, "", "a.mkv", video, "", false, 0);
     }
 
     @Test public void playDuringABoostAsksOnceAndPlaysEitherWay() throws Exception

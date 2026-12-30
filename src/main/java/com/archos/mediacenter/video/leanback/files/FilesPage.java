@@ -2157,10 +2157,11 @@ public final class FilesPage extends LinearLayout
         else
         {
             actions.add(new Action("Exclude", "remove", () -> driveChange(device, root, true)));
+            actions.add(new Action("Scan this drive", "scan", () -> FolderBrowser.scanFolder(getContext(), root)));
         }
-        rows.actionRow(column, iconOf(device), device.name,
+        rows.moreRow(column, iconOf(device), device.name,
                   DeviceLine.second(device.kind, device.videos, device.freeBytes, device.totalBytes),
-                  drivePill(added, excluded), actions, true);
+                  drivePill(added, excluded), actions);
     }
 
     /** The drive's pill (R156): In library · Not added · Excluded. Pure, for tests. */
@@ -2184,15 +2185,29 @@ public final class FilesPage extends LinearLayout
             }
             else
             {
-                selection.restore(root);
+                // #323: in the library in one press, not only no longer excluded.
+                selection.include(root);
             }
         });
         if (!saved)
         {
             return;
         }
-        refreshDevices();
         if (out)
+        {
+            drivesAdded.remove(device.path);
+        }
+        else
+        {
+            drivesAdded.add(device.path);
+        }
+        refreshDevices();
+        if (!out)
+        {
+            UndoNotice.started(getContext(), iconOf(device), device.name + " included in your library",
+                               FolderBrowser.LOOKING, () -> driveChange(device, root, true));
+        }
+        else
         {
             UndoNotice.started(getContext(), iconOf(device), device.name + " excluded from your library",
                                FolderBrowser.leavingLine(device.videos, true, false),
@@ -2225,12 +2240,9 @@ public final class FilesPage extends LinearLayout
         {
             return;
         }
-        android.widget.ProgressBar bar =
-            new android.widget.ProgressBar(getContext(), null, android.R.attr.progressBarStyleHorizontal);
-        bar.setMax(1000);
-        bar.setProgress(usedPerThousand);
-        bar.setProgressTintList(android.content.res.ColorStateList.valueOf(0xFFDCE3EE));
-        bar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(0x33FFFFFF));
+        TransferRow.Bar bar = new TransferRow.Bar(getContext());
+        bar.setTag(FileRows.BAR);
+        bar.show(usedPerThousand, false);
         LayoutParams size = new LayoutParams(SupernovaStyle.dp(getContext(), 310), SupernovaStyle.dp(getContext(), 3));
         size.topMargin = SupernovaStyle.dp(getContext(), 6);
         words.addView(bar, size);
@@ -2280,7 +2292,7 @@ public final class FilesPage extends LinearLayout
             boolean paused = !off && pausedFolder(connection);
             String pill = off ? "Off" : paused ? ConnectionLine.NEEDS_A_LOOK
                 : connection.reachable == null ? null : ConnectionLine.pill(connection.reachable);
-            rows.actionRow(column, iconOf(connection), title, second, pill, actions, true);
+            rows.moreRow(column, iconOf(connection), title, second, pill, actions);
             if (off)
             {
                 column.getChildAt(column.getChildCount() - 1).setAlpha(.6f);
@@ -2297,7 +2309,7 @@ public final class FilesPage extends LinearLayout
                 List<Action> actions = new java.util.ArrayList<>();
                 actions.add(new Action("Open", "folder", () -> openConnection(device.uri, device.name)));
                 actions.add(new Action("Add", "plus", () -> openFoundForm(device.uri)));
-                rows.actionRow(column, device.icon, device.name, device.line, "New", actions, true);
+                rows.moreRow(column, device.icon, device.name, device.line, "New", actions);
             }
         }
         // Advanced › Network options, moved here from Settings (FILES.md, tv/15): the last section.
@@ -2377,8 +2389,8 @@ public final class FilesPage extends LinearLayout
                 actions.add(new Action("Exclude", "hero-exclude",
                                        () -> setFolderExcluded(connection, folder, label, true)));
             actions.add(new Action("Remove", "discard", () -> removeTopFolder(connection, folder, label)));
-            rows.actionRow(column, "folder", label, topFolderLine(connection.videosIn(folder), out, lookedInAt()),
-                      out ? "Excluded" : "Included", actions, true);
+            rows.moreRow(column, "folder", label, topFolderLine(connection.videosIn(folder), out, lookedInAt()),
+                      out ? "Excluded" : "Included", actions);
         }
         rows.row(column, "plus", "Add a folder", "Another folder on this connection",
             null, () -> openForm(connection.root, connection.name), false);
@@ -2415,11 +2427,11 @@ public final class FilesPage extends LinearLayout
             if (out)
                 selection.exclude(folder);
             else
-                selection.restore(folder);
+                selection.include(folder);
         });
         if (!saved)
             return;
-        String more = !out ? "It is looked in again at the next scan."
+        String more = !out ? FolderBrowser.LOOKING
             : connection.videosIn(folder) <= 0 ? WAS_EMPTY : "Its videos leave your library, their history kept.";
         UndoNotice.started(getContext(), "folder", label + (out ? " excluded" : " included"), more,
                            () -> setFolderExcluded(connection, folder, label, !out));

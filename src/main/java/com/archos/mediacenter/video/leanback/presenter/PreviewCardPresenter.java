@@ -155,15 +155,14 @@ public final class PreviewCardPresenter extends Presenter {
             title.setTextSize(13);
             title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
             title.setMaxLines(style == Style.CONTINUE ? 1 : 2);
-            if (style == Style.ROW) {
+            if (rowCard()) {
                 // Row design A (RULES §14c): title and one soft line over the artwork's foot on a dark fade.
                 caption.setGravity(Gravity.BOTTOM);
                 title.setLines(1);
                 title.setTextSize(12);
                 title.setIncludeFontPadding(false);
                 caption.setPadding(dp(10), dp(22), dp(10), dp(8));
-                caption.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                                                           new int[] {0x00000000, 0xB3000000, 0xE6000000}));
+                deeperShade(false);
             }
             if (style == Style.POSTER) {
                 // Poster and caption are one card (owner, 13 Nov; RULES §14): a charcoal-grey box under the
@@ -185,7 +184,8 @@ public final class PreviewCardPresenter extends Presenter {
             subtitle.setSingleLine(true);
             subtitle.setEllipsize(TextUtils.TruncateAt.END);
             LinearLayout.LayoutParams secondSize = new LinearLayout.LayoutParams(-1, -2);
-            if (style == Style.ROW) {
+            if (rowCard()) {
+                // #320: about 10 px between the title's letters and the second line's (Details' cards had 4).
                 secondSize.topMargin = dp(4);
                 subtitle.setTextSize(10);
                 subtitle.setTextColor(0xFFDCE3EE);
@@ -241,7 +241,7 @@ public final class PreviewCardPresenter extends Presenter {
             progress.setProgressBackgroundTintList(ColorStateList.valueOf(0xff627386));
             FrameLayout.LayoutParams pp = new FrameLayout.LayoutParams(-1, dp(3), Gravity.BOTTOM);
             // Inset in the caption, never touching the ring (sheet).
-            pp.setMargins(dp(8), 0, dp(8), dp(style == Style.POSTER || style == Style.ROW ? 4 : 5));
+            pp.setMargins(dp(8), 0, dp(8), dp(style == Style.POSTER || rowCard() ? 4 : 5));
             body.addView(progress, pp);
             progress.setVisibility(View.GONE);
             setDescendantFocusability(FOCUS_BLOCK_DESCENDANTS);
@@ -271,6 +271,18 @@ public final class PreviewCardPresenter extends Presenter {
 
         private int dp(int n) {
             return PreviewDialog.dp(getContext(), n);
+        }
+
+        /** #320: one row card everywhere: Home's, and the ones on Details' tabs. */
+        private boolean rowCard() {
+            return style == Style.ROW || style == Style.CONTINUE;
+        }
+
+        /** The dark fade under a row card's words; deeper over a picture that has words of its own. */
+        public void deeperShade(boolean deeper) {
+            int[] shade = deeper ? new int[] {0x00000000, 0xE6000000, 0xFF000000}
+                                 : new int[] {0x00000000, 0xB3000000, 0xE6000000};
+            caption.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, shade));
         }
 
         public TextView titleView() {
@@ -323,7 +335,7 @@ public final class PreviewCardPresenter extends Presenter {
             // One row card size: 400 × 225, focused 440 × 248 (RULES §14).
             float scale = focused ? (style == Style.POSTER ? POSTER_FOCUS_SCALE : FOCUS_SCALE) : 1f;
             unit.animate().scaleX(scale).scaleY(scale).setDuration(140).start();
-            title.setTextColor(style == Style.POSTER || style == Style.ROW || focused ? Color.WHITE : 0xffc0ccd6);
+            title.setTextColor(style == Style.POSTER || rowCard() || focused ? Color.WHITE : 0xffc0ccd6);
             // Poster names remain accessible without permanently covering the artwork.
             caption.setVisibility(View.VISIBLE);
         }
@@ -519,7 +531,7 @@ public final class PreviewCardPresenter extends Presenter {
                     c.requestedArtwork = null;
                     c.hasArtwork = c.image.getDrawable() != null;
                     c.updateFocus();
-                    trace.failed(error == null ? "unknown" : error.getClass().getSimpleName(), c.hasArtwork);
+                    trace.failed(error, c.hasArtwork);
                     // D8: the kept file is gone; fetch it again from its source instead of leaving it blank.
                     ArtworkRecovery.recover(c.getContext(), recoverable, original, found -> {
                         if (generation != c.artworkGeneration || !c.isAttachedToWindow())

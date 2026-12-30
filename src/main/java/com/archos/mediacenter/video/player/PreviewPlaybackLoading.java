@@ -19,6 +19,7 @@ import com.archos.mediacenter.video.R;
 import com.archos.mediacenter.video.browser.adapters.object.*;
 import com.archos.mediacenter.utils.videodb.VideoDbInfo;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
+import com.archos.mediacenter.video.diagnostics.ScreenRate;
 import com.archos.mediacenter.video.foundation.DoubleRingDrawable;
 import com.archos.mediacenter.video.leanback.OfficialTitleArtwork;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader;
@@ -151,7 +152,7 @@ final class PreviewPlaybackLoading extends FrameLayout {
                 return;
             }
             startReveal(cachedArtwork != null, catalogue > 0, true);
-            OfficialTitleArtwork.bindCatalogue(title, logoKey, () -> partReady("logo"));
+            bindLogo();
             loadAge(selected != null, catalogue);
         }
         else {
@@ -170,15 +171,20 @@ final class PreviewPlaybackLoading extends FrameLayout {
         reveal = new PreparingReveal(createdAt, (why, missing, waited) -> {
             Diagnostics.event("prepare_ready", "why", why, "missing", missing, "waited_ms", waited,
                               "logo", logoKey != null, "backdrop_cached", cachedArtwork != null, "curtain", curtain);
-            // R55: a logo that wasn't ready in time is left out for the whole showing, never drawn over the title.
-            if (missing.contains("logo"))
-                OfficialTitleArtwork.forget(title);
+            // #294: a logo not ready in time still comes. Its place stays empty meanwhile, so it is never drawn over
+            // the name; the name shows only once there turns out to be no logo.
             if (curtain)
                 handOver();
             fadeIn(waited);
         }, logo ? "logo" : null, backdrop ? "backdrop" : null, age ? "age" : null);
         main.postDelayed(() -> reveal.timeout(SystemClock.uptimeMillis()), PreparingReveal.LONGEST_WAIT_MS);
         reveal.start(SystemClock.uptimeMillis());
+    }
+
+    /** #294, as Home (#277) and Details (R242): the place stays empty while the logo is on its way. */
+    private void bindLogo() {
+        OfficialTitleArtwork.quietWhileLoading(title);
+        OfficialTitleArtwork.bindCatalogue(title, logoKey, () -> partReady("logo"));
     }
 
     private void partReady(String part) {
@@ -232,7 +238,8 @@ final class PreviewPlaybackLoading extends FrameLayout {
         if (handed.logo != null) {
             title.setForeground(handed.logo);
             title.setTextColor(Color.TRANSPARENT);
-        }
+        } else
+            bindLogo();
         ageFor = catalogue;
         showBadge(handed.rating);
         reveal = new PreparingReveal(createdAt, (why, missing, waited) ->
@@ -441,8 +448,9 @@ final class PreviewPlaybackLoading extends FrameLayout {
 
     private void reveal(String signal) {
         waitingForFrame = false;
+        String from = Diagnostics.playedFrom();
         Diagnostics.event("first_frame", "signal", signal, "ms", SystemClock.uptimeMillis() - begunAt,
-                          "source", sourceKind);
+                          "source", from.isEmpty() ? sourceKind : from, "mode_change_ms", ScreenRate.takeChange());
         animate()
             .alpha(0f)
             .setDuration(CROSS_FADE_MS)
@@ -475,7 +483,7 @@ final class PreviewPlaybackLoading extends FrameLayout {
         // R51: one id for the logo: the same catalogue key makes no second request; a different video rebinds.
         if (key == null || !key.equals(logoKey)) {
             logoKey = key;
-            OfficialTitleArtwork.bindCatalogue(title, key, () -> partReady("logo"));
+            bindLogo();
         }
         title.setText(info.isScraped && info.scraperTitle != null ? info.scraperTitle : fallback);
         boolean show = info.isShow && info.scraperSeasonNr >= 0 && info.scraperEpisodeNr >= 0;

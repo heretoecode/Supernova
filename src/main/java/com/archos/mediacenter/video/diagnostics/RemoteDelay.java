@@ -35,14 +35,18 @@ final class RemoteDelay
         int presses;
         int slow;
         long totalMs;
+        /** #312: by the rate the TV drew at; the slowest limit there was. */
+        long limitMs = LIMIT_MS;
         long slowestMs;
         String slowestKey = "";
 
         void add(long ms, String key)
         {
+            long limit = ScreenRate.answerMs(ScreenRate.hz());
+            limitMs = Math.max(limitMs, limit);
             presses++;
             totalMs += ms;
-            if (ms > LIMIT_MS)
+            if (ms > limit)
                 slow++;
             if (ms >= slowestMs)
             {
@@ -57,6 +61,7 @@ final class RemoteDelay
             presses += minute.optInt("presses");
             slow += minute.optInt("slow");
             totalMs += minute.optLong("total_ms");
+            limitMs = Math.max(limitMs, minute.optLong("limit_ms"));
             if (minute.optLong("slowest_ms") < slowestMs)
                 return;
             slowestMs = minute.optLong("slowest_ms");
@@ -78,7 +83,7 @@ final class RemoteDelay
         {
             return String.format(Locale.ROOT, "Remote to screen on %s: %d ms on average, slowest %d ms (%s), %.1f %% of "
                                  + "%d presses over %d ms (limit %.1f %%)", page, presses == 0 ? 0 : totalMs / presses,
-                                 slowestMs, slowestKey, slowPercent(), presses, LIMIT_MS, SLOW_LIMIT_PERCENT)
+                                 slowestMs, slowestKey, slowPercent(), presses, limitMs, SLOW_LIMIT_PERCENT)
                 + (presses < ENOUGH ? ", too few to judge" : "");
         }
     }
@@ -131,9 +136,17 @@ final class RemoteDelay
             View on = root.get();
             // Runs as soon as this picture is drawn, ahead of anything else queued.
             if (on != null && on.getHandler() != null)
-                on.getHandler().postAtFrontOfQueue(
-                    () -> add(page, SystemClock.uptimeMillis() - pressed, key));
+                on.getHandler().postAtFrontOfQueue(this::answered);
             return true;
+        }
+
+        private void answered()
+        {
+            long took = SystemClock.uptimeMillis() - pressed;
+            add(page, took, key);
+            // #338: a slow one is written with what Supernova was busy with.
+            if (took > ScreenRate.answerMs(ScreenRate.hz()) && took <= NOTHING_MS)
+                Diagnostics.event("slow_press", "page", page, "key", key, "ms", took, "busy", Busy.since(pressed));
         }
     }
 
@@ -178,7 +191,7 @@ final class RemoteDelay
         {
             Page seen = page.getValue();
             lines.add(new Object[] {"page", page.getKey(), "presses", seen.presses, "slow", seen.slow, "total_ms",
-                                    seen.totalMs, "slowest_ms", seen.slowestMs, "slowest_key", seen.slowestKey});
+                                    seen.totalMs, "limit_ms", seen.limitMs, "slowest_ms", seen.slowestMs, "slowest_key", seen.slowestKey});
         }
         pages = new TreeMap<>();
         return lines;

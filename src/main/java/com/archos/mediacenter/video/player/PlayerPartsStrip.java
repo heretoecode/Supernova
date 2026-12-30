@@ -57,6 +57,12 @@ final class PlayerPartsStrip implements PlayerController.Strip
 
         PartPictures.FrameSource frames();
 
+        /** The film's or show's own picture, for a card with nothing better; null when there is none. */
+        default Uri backdrop()
+        {
+            return null;
+        }
+
         void seekTo(long positionMs);
 
         void playEpisode(PlaybackEpisodes.Item item);
@@ -106,7 +112,7 @@ final class PlayerPartsStrip implements PlayerController.Strip
         tabs.setOrientation(LinearLayout.HORIZONTAL);
         // PL3: the controls to the Chapters tab line 30% closer.
         // R179 (owner, 14 Dec): the line exactly 12 px under the boxes, as under every tab row (it was 9).
-        tabs.setPadding(0, dp(2), 0, com.archos.mediacenter.video.leanback.PageTabs.lineGapUnderBoxes(context));
+        tabs.setPadding(0, dp(2), 0, com.archos.mediacenter.video.leanback.PageTabs.lineGap(context));
         // R181: the first box on the page margin, the top bar's left edge, wherever the control bar puts the strip.
         tabs.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> alignTabsToMargin());
         chaptersTab = tab(CHAPTERS);
@@ -114,7 +120,7 @@ final class PlayerPartsStrip implements PlayerController.Strip
         tabs.addView(chaptersTab);
         tabs.addView(episodesTab);
         root.addView(tabs, new LinearLayout.LayoutParams(-1, -2));
-        // The shared tab row (RULES §3; player v8-v11): a faint line under the row, the open tab underlined on it.
+        // The shared tab row (RULES §3; player v8-v11): a faint line under the row.
         rule = new View(context);
         // The line under the tabs is the library toolbar line (PLAYER.md): white 35%, fading at both ends.
         rule.setBackground(new com.archos.mediacenter.video.leanback.LiftedPenLine());
@@ -140,6 +146,14 @@ final class PlayerPartsStrip implements PlayerController.Strip
         cards.setClipChildren(false);
         cards.setClipToPadding(false);
         cards.setPadding(0, dp(8), dp(24), 0);
+        cards.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            if (playingFirst && !shown.isEmpty() && r > l)
+                row.post(() -> {
+                    if (playingFirst)
+                        showPlayingFirst();
+                    playingFirst = false;
+                });
+        });
         row.addView(cards, new FrameLayout.LayoutParams(-2, -2));
         root.addView(row, new LinearLayout.LayoutParams(-1, -2));
         refresh();
@@ -369,11 +383,7 @@ final class PlayerPartsStrip implements PlayerController.Strip
                 card.view.setOnClickListener(v -> play(item));
                 card.view.setOnFocusChangeListener((v, has) -> focusChanged(card, has, null));
                 card.view.setForeground(restingEdge());
-                if (item.still != null)
-                    HideSpoilers
-                        .guard(Picasso.get().load(item.still).fit().centerCrop(),
-                               item.spoiler && item.id != source.currentEpisodeId())
-                        .into(card.image);
+                loadStill(card.image, item);
                 add(card);
             }
         }
@@ -386,6 +396,48 @@ final class PlayerPartsStrip implements PlayerController.Strip
         }
         if (focusedIndex >= 0 && focusedIndex < shown.size())
             shown.get(focusedIndex).view.requestFocus();
+        else
+            playingFirst = true;
+    }
+
+    /** #295: the row opens with the playing card whole, at the page margin. */
+    private boolean playingFirst;
+
+    private void showPlayingFirst()
+    {
+        for (Card card : shown)
+            if (card.playing && cards.isLaidOut() && !cards.isLayoutRequested())
+                row.scrollTo(card.view.getLeft(), 0);
+    }
+
+    /** The episode's still, or the show's own picture when it has none or it can't be had (#295). */
+    private void loadStill(ImageView image, PlaybackEpisodes.Item item)
+    {
+        if (item.still == null) {
+            loadPicture(image, item.backdrop);
+            return;
+        }
+        HideSpoilers
+            .guard(Picasso.get().load(item.still).fit().centerCrop(),
+                   item.spoiler && item.id != source.currentEpisodeId())
+            .into(image, new com.squareup.picasso.Callback() {
+                @Override
+                public void onSuccess()
+                {
+                }
+
+                @Override
+                public void onError(Exception missing)
+                {
+                    loadPicture(image, item.backdrop);
+                }
+            });
+    }
+
+    private static void loadPicture(ImageView image, Uri picture)
+    {
+        if (picture != null)
+            Picasso.get().load(picture).fit().centerCrop().into(image);
     }
 
     private void add(Card card)
@@ -430,7 +482,7 @@ final class PlayerPartsStrip implements PlayerController.Strip
     {
         boolean playing = item.id == currentId;
         card.playing = playing;
-        card.subtitle.setText(episodeLine(item, playing));
+        card.subtitle.setText(episodeLine(item, playing, position));
         card.subtitle.setTextColor(playing ? PLAYING_TEXT : SupernovaStyle.TEXT);
         float fraction = 0f;
         if (playing && item.durationMs > 0)
@@ -482,9 +534,10 @@ final class PlayerPartsStrip implements PlayerController.Strip
                     Picasso.get().load(still).fit().centerCrop().into(shown.get(i).image);
                     openingStill = true;
                 }
+        List<Card> targets = new ArrayList<>(shown);
+        neverBlank(targets, still);
         if (all == null || frames == null)
             return;
-        List<Card> targets = new ArrayList<>(shown);
         pictures = new PartPictures(all, null, openingStill, frames, picture -> handler.post(() -> {
             int index = all.parts().indexOf(picture.part);
             Bitmap bitmap = picture.bitmap;
@@ -496,14 +549,46 @@ final class PlayerPartsStrip implements PlayerController.Strip
         }));
     }
 
+    /**
+     * #293: a card is never left blank. One whose own frame is slow to come, or never comes, shows the episode's
+     * still (or the show's or film's own picture) until it does.
+     */
+    private void neverBlank(List<Card> targets, Uri still)
+    {
+        Uri instead = still != null ? still : currentBackdrop();
+        if (instead == null)
+            return;
+        handler.postDelayed(() -> {
+            if (!expanded || !shown.equals(targets))
+                return;
+            for (Card card : targets)
+                if (card.image.getDrawable() == null)
+                    loadPicture(card.image, instead);
+        }, SLOW_PICTURE_MS);
+    }
+
+    static final long SLOW_PICTURE_MS = 2500;
+
+    private Uri currentBackdrop()
+    {
+        PlaybackEpisodes.Item now = currentItem();
+        return now != null && now.backdrop != null ? now.backdrop : source.backdrop();
+    }
+
     private Uri currentStill()
+    {
+        PlaybackEpisodes.Item now = currentItem();
+        return now == null ? null : now.still;
+    }
+
+    private PlaybackEpisodes.Item currentItem()
     {
         long currentId = source.currentEpisodeId();
         List<PlaybackEpisodes.Item> episodes = source.episodes();
         if (episodes != null)
             for (PlaybackEpisodes.Item item : episodes)
                 if (item.id == currentId)
-                    return item.still;
+                    return item;
         return null;
     }
 
@@ -539,21 +624,15 @@ final class PlayerPartsStrip implements PlayerController.Strip
     }
 
     /**
-     * The card's second line from what is known, never "Unknown": Playing / Watched, the episode number when the
-     * name is on the first line, and the length. "Playing · Episode 2 · 46 min".
+     * #295 (PLAYER.md): the same second line on every card, "S2 E5 · 46 min", with Unknown for a length nobody
+     * knows; the one playing says how long is left instead, "Playing · 34 min left". The corner badge says watched.
      */
-    static String episodeLine(PlaybackEpisodes.Item item, boolean playing)
+    static String episodeLine(PlaybackEpisodes.Item item, boolean playing, long position)
     {
-        List<String> parts = new ArrayList<>();
-        if (playing)
-            parts.add("Playing");
-        else if (item.watched)
-            parts.add("Watched");
-        if (item.number > 0 && !episodeTitle(item).equals("Episode " + item.number))
-            parts.add("Episode " + item.number);
-        if (item.durationMs > 0)
-            parts.add(TitleBlockLine.minutes(item.durationMs) + " min");
-        return TextUtils.join(" · ", parts);
+        if (playing && item.durationMs > 0)
+            return "Playing · " + TitleBlockLine.minutes(Math.max(0, item.durationMs - position)) + " min left";
+        String length = item.durationMs > 0 ? TitleBlockLine.minutes(item.durationMs) + " min" : "Unknown";
+        return (playing ? "Playing · " : "") + "S" + item.season + " E" + item.number + " · " + length;
     }
 
     /** "Episode 4", "Ep. 4", "4": a title that only repeats the number. */
@@ -664,7 +743,7 @@ final class PlayerPartsStrip implements PlayerController.Strip
         tab.setFocusableInTouchMode(true);
         tab.setClickable(true);
         com.archos.mediacenter.video.leanback.PreviewIcon.apply(tab, CHAPTERS.equals(name) ? "list" : "tv", 16);
-        tab.setTextColor(CLOSED_TAB);
+        tab.setTextColor(com.archos.mediacenter.video.leanback.PageTabs.CLOSED_INK);
         tab.setOnFocusChangeListener((v, focused) -> {
             if (focused) {
                 keepShowing.run();
@@ -684,7 +763,6 @@ final class PlayerPartsStrip implements PlayerController.Strip
         return tab;
     }
 
-    private static final int CLOSED_TAB = 0xB3FFFFFF;
 
     /** Marks the open row's tab; the look follows the remote (see {@link #paintTabs()}). */
     private void openTab(TextView tab, boolean open)
@@ -693,31 +771,17 @@ final class PlayerPartsStrip implements PlayerController.Strip
         paintTabs();
     }
 
-    /**
-     * Focus and path on the tab row (RULES §3; player v8-v11): the focused tab is the white box with black text and
-     * icon; the open tab is underlined, bright while the remote is on the cards below, dull while it is on the row.
-     */
+    /** The one tab look (PageTabs, #321): white where the remote is, the open tab's soft grey box otherwise. */
     private void paintTabs()
     {
-        boolean inRow = tabs.hasFocus();
         for (TextView tab : new TextView[] {chaptersTab, episodesTab}) {
             if (tab == null)
                 continue;
             boolean focused = tab.isFocused();
-            int ink = focused ? SupernovaStyle.FOCUS_TEXT : tab.isActivated() ? Color.WHITE : CLOSED_TAB;
+            int ink = com.archos.mediacenter.video.leanback.PageTabs.ink(focused, tab.isActivated());
             tab.setTextColor(ink);
             SupernovaStyle.inkIcons(tab, ink);
-            if (focused)
-                tab.setBackground(SupernovaStyle.rounded(context, SupernovaStyle.FOCUS_FILL,
-                                                         Math.round(SupernovaStyle.SMALL_BOX_RADIUS_DP)));
-            else if (tab.isActivated())
-                tab.setBackground(new com.archos.mediacenter.video.leanback.TabUnderline(
-                    inRow ? com.archos.mediacenter.video.leanback.TabUnderline.DULL
-                          : com.archos.mediacenter.video.leanback.TabUnderline.BRIGHT,
-                    com.archos.mediacenter.video.leanback.PageTabs.underlineHeight(context),
-                    com.archos.mediacenter.video.leanback.PageTabs.underlineTop(context)));
-            else
-                tab.setBackground(null);
+            tab.setBackground(com.archos.mediacenter.video.leanback.PageTabs.box(context, focused, tab.isActivated()));
         }
     }
 

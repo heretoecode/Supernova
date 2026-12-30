@@ -220,6 +220,11 @@ public final class DiagnosticTimings
         return mainWork == null || mainWork.isEmpty() ? "main thread" : "main thread: " + mainWork;
     }
 
+    static String workers()
+    {
+        return busy(threads());
+    }
+
     private static Thread[] threads()
     {
         ThreadGroup root = Thread.currentThread().getThreadGroup();

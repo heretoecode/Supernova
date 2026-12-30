@@ -28,6 +28,7 @@ import com.archos.mediacenter.video.about.NovaBase;
 import com.archos.mediacenter.video.foundation.DoubleRingDrawable;
 import com.archos.mediacenter.video.leanback.FadeBands;
 import com.archos.mediacenter.video.leanback.Marquee;
+import com.archos.mediacenter.video.leanback.PageTabs;
 import com.archos.mediacenter.video.leanback.PreviewDialog;
 import com.archos.mediacenter.video.leanback.PreviewIcon;
 import com.archos.mediacenter.video.leanback.SupernovaStyle;
@@ -242,16 +243,12 @@ final class SettingsAboutPage extends LinearLayout
         LinearLayout holder = new LinearLayout(getContext());
         holder.setOrientation(VERTICAL);
         holder.addView(row, new LayoutParams(-1, -2));
-        View underline = new View(getContext());
-        underline.setBackgroundColor(Color.WHITE);
-        underline.setVisibility(INVISIBLE);
-        underline.setTag("about.path." + key);
-        holder.addView(underline, new LayoutParams(-1, Math.max(1, dp(1))));
+        holder.setTag("about.path." + key);
         LayoutParams holderAt = new LayoutParams(-1, -2);
         holderAt.bottomMargin = dp(4);
         column.addView(holder, holderAt);
         leftRows.put(key, row);
-        leftMarks.put(key, underline);
+        leftMarks.put(key, holder);
     }
 
     /**
@@ -273,13 +270,14 @@ final class SettingsAboutPage extends LinearLayout
         return leftRows.get(keys.get(to)).requestFocus();
     }
 
-    /** RULES focus and path: the left row you came from keeps a bright underline while the remote is on the right. */
+    /** RULES focus and path: the left row you came from keeps the open tab's grey box (#321). */
     private void markPath()
     {
         boolean inRight = right.hasFocus();
         for (Map.Entry<String, View> mark : leftMarks.entrySet())
         {
-            mark.getValue().setVisibility(inRight && mark.getKey().equals(lastLeft) ? VISIBLE : INVISIBLE);
+            boolean open = inRight && mark.getKey().equals(lastLeft);
+            mark.getValue().setBackground(PageTabs.box(getContext(), false, open));
         }
     }
 

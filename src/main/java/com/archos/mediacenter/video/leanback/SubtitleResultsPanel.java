@@ -23,6 +23,8 @@ import java.util.function.Consumer;
 public final class SubtitleResultsPanel {
     /** Sizes are drawn for a 1920 px wide screen. */
     static final int PANEL_WIDTH_1080P = 1042;
+    /** How far down a list may reach: 24 px above the player's controls. */
+    static final int LOWEST_1080P = 856;
     static final String ALL_LANGUAGES = "All languages";
     private static final int QUIET = 0xffc9d3e6;
     private static final int RULE = 0x33ffffff;
@@ -103,7 +105,11 @@ public final class SubtitleResultsPanel {
             panel.setLayerType(View.LAYER_TYPE_SOFTWARE, null);
             // R59 (owner, 11 Dec): clipped to its rounded shape, so no square corners show outside the outline.
             SupernovaStyle.clipToRadius(panel);
-            panel.setPadding(u(context, 16), u(context, 14), u(context, 16), u(context, 14));
+            panel.setPadding(u(context, 15), 0, u(context, 15), u(context, 15));
+            // #291: the row's own icon and name, a line either side.
+            panel.addView(SupernovaStyle.listTitle(context, "download", "Download subtitles", u(context, 26),
+                                                   u(context, 24)),
+                          new LinearLayout.LayoutParams(-1, u(context, 67)));
             room.addView(panel, new FrameLayout.LayoutParams(-1, -2));
             // P100: one row, "Language ‹ English ›", every piece on one line and the row as tall as it needs.
             header = new LinearLayout(context);
@@ -172,10 +178,14 @@ public final class SubtitleResultsPanel {
         void showWindow() {
             dialog.show();
             place(context, dialog.getWindow(), shadow, anchor);
+            // Clear of the controls' line, as the panel it opens from (#297); a longer list scrolls inside.
             int max = context.getResources().getDisplayMetrics().heightPixels - u(context, 80) - 2 * shadow;
+            if (anchor != null)
+                max = u(context, LOWEST_1080P) - anchor.top;
+            int tallest = max;
             panel.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
-                if (b - t > max && dialog.getWindow() != null)
-                    dialog.getWindow().setLayout(dialog.getWindow().getAttributes().width, max + 2 * shadow);
+                if (b - t > tallest && dialog.getWindow() != null)
+                    dialog.getWindow().setLayout(dialog.getWindow().getAttributes().width, tallest + 2 * shadow);
             });
             if (!focusFirstRow())
                 header.requestFocus();
@@ -306,7 +316,7 @@ public final class SubtitleResultsPanel {
         /** R59: the panel a little wider than its widest result line (Best match included), never wider than before. */
         private void fitWidth() {
             // R213: a searching list keeps one size from its first frame to its results.
-            if (dialog.getWindow() == null || searchCodes != null)
+            if (dialog.getWindow() == null || searchCodes != null || anchor != null)
                 return;
             int width = trimmed(fittedWidth(context, header, rows));
             dialog.getWindow().setLayout(width + 2 * shadow, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -414,7 +424,9 @@ public final class SubtitleResultsPanel {
             attrs.y = Math.max(0, anchor.top - shadow);
         }
         window.setAttributes(attrs);
-        window.setLayout(u(context, PANEL_WIDTH_1080P) + 2 * shadow, ViewGroup.LayoutParams.WRAP_CONTENT);
+        // #289: as wide as the panel it opens over, never out to its left.
+        int width = anchor == null ? u(context, PANEL_WIDTH_1080P) : anchor.width();
+        window.setLayout(width + 2 * shadow, ViewGroup.LayoutParams.WRAP_CONTENT);
     }
 
     /** One result: flag, "Title · S1 E27", pills, download mark; the release name only while focused. */

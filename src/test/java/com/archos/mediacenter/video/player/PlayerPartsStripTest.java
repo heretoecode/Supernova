@@ -62,10 +62,19 @@ public class PlayerPartsStripTest
             return current;
         }
 
+        PartPictures.FrameSource frames;
+        Uri backdrop;
+
         @Override
         public PartPictures.FrameSource frames()
         {
-            return null;
+            return frames;
+        }
+
+        @Override
+        public Uri backdrop()
+        {
+            return backdrop;
         }
 
         @Override
@@ -92,12 +101,21 @@ public class PlayerPartsStripTest
 
     private static PlaybackEpisodes.Item episode(long id, int number, boolean watched)
     {
+        return episode(id, number, watched, 43 * 60000, null, null);
+    }
+
+    private static PlaybackEpisodes.Item episode(long id, int number, boolean watched, int length, Uri still,
+                                                 Uri backdrop)
+    {
         Episode episode = mock(Episode.class);
         when(episode.getId()).thenReturn(id);
         when(episode.getEpisodeNumber()).thenReturn(number);
         when(episode.getEpisodeName()).thenReturn("Name " + number);
         when(episode.getFileUri()).thenReturn(Uri.parse("file:///e" + number + ".mkv"));
-        when(episode.getDurationMs()).thenReturn(43 * 60000);
+        when(episode.getSeasonNumber()).thenReturn(2);
+        when(episode.getPictureUri()).thenReturn(still);
+        when(episode.getPreviewBackdrop()).thenReturn(backdrop);
+        when(episode.getDurationMs()).thenReturn(length);
         when(episode.isWatched()).thenReturn(watched);
         return new PlaybackEpisodes.Item(episode);
     }
@@ -182,6 +200,7 @@ public class PlayerPartsStripTest
         fixture.episodes.add(episode(9, 9, true));
         fixture.episodes.add(episode(10, 10, false));
         fixture.episodes.add(episode(11, 11, false));
+        fixture.position = 60000;
         Host host = host(fixture);
         try {
             assertTrue(host.strip.open());
@@ -191,8 +210,8 @@ public class PlayerPartsStripTest
             assertTrue(playing.hasFocus());
             // The episode's name on top; the second line from what is known (0.157 Shield review #15).
             assertTrue(PlayerPartsStripTestText.of(playing).contains("Name 10"));
-            assertTrue(PlayerPartsStripTestText.of(playing).contains("Playing · Episode 10 · 43 min"));
-            assertTrue(PlayerPartsStripTestText.of(host.strip.cardViews().get(0)).contains("Watched · Episode"));
+            assertTrue(PlayerPartsStripTestText.of(playing).contains("Playing · 42 min left"));
+            assertTrue(PlayerPartsStripTestText.of(host.strip.cardViews().get(0)).contains("S2 E9 · 43 min"));
             assertFalse(PlayerPartsStripTestText.of(playing).contains("Unknown"));
             host.strip.vertical(true, playing);
             assertTrue(host.strip.tabView(PlayerPartsStrip.EPISODES).hasFocus());
@@ -203,6 +222,148 @@ public class PlayerPartsStripTest
             host.strip.vertical(false, host.strip.tabView(PlayerPartsStrip.EPISODES));
             host.strip.cardViews().get(2).performClick();
             assertEquals(11, fixture.played.id);
+        } finally {
+            host.controller.pause().stop().destroy();
+        }
+    }
+
+    /** #295: "S2 E5 · 46 min" on every card, watched or not; a length nobody knows is Unknown. */
+    @Test
+    public void everyEpisodeCardReadsTheSameWay()
+    {
+        assertEquals("S2 E9 · 43 min", PlayerPartsStrip.episodeLine(episode(9, 9, true), false, 0));
+        assertEquals("S2 E12 · 43 min", PlayerPartsStrip.episodeLine(episode(12, 12, false), false, 0));
+        PlaybackEpisodes.Item unknown = episode(13, 13, false, 0, null, null);
+        assertEquals("S2 E13 · Unknown", PlayerPartsStrip.episodeLine(unknown, false, 0));
+        assertEquals("Playing · S2 E13 · Unknown", PlayerPartsStrip.episodeLine(unknown, true, 0));
+        assertEquals("Playing · 23 min left",
+                     PlayerPartsStrip.episodeLine(episode(10, 10, false), true, 20 * 60000));
+    }
+
+    private static void place(View root)
+    {
+        for (int i = 0; i < 3; i++) {
+            root.measure(View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY),
+                         View.MeasureSpec.makeMeasureSpec(600, View.MeasureSpec.EXACTLY));
+            root.layout(0, 0, 1920, 600);
+            root.getViewTreeObserver().dispatchOnPreDraw();
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+        }
+    }
+
+    /** #295: the strip opens with the playing card whole, at the left margin where the first card stands. */
+    @Test
+    public void episodesOpenWithThePlayingCardWholeAtTheMargin()
+    {
+        Fixture fixture = new Fixture();
+        for (int i = 1; i <= 24; i++)
+            fixture.episodes.add(episode(i, i, i < 10));
+        Host host = host(fixture);
+        try {
+            assertTrue(host.strip.open());
+            View root = host.strip.view().getRootView();
+            place(root);
+            View playing = host.strip.cardViews().get(9);
+            int[] at = new int[2];
+            playing.getLocationInWindow(at);
+            int[] row = new int[2];
+            View scroll = (View) playing.getParent().getParent();
+            scroll.getLocationInWindow(row);
+            assertEquals("whole, at the margin", row[0], at[0]);
+            assertTrue("the ones before it are off to the left", scroll.getScrollX() > 0);
+        } finally {
+            host.controller.pause().stop().destroy();
+        }
+    }
+
+    private static Uri picture(String name, int colour) throws Exception
+    {
+        java.io.File file = java.io.File.createTempFile(name, ".png");
+        android.graphics.Bitmap bitmap =
+            android.graphics.Bitmap.createBitmap(160, 90, android.graphics.Bitmap.Config.ARGB_8888);
+        bitmap.eraseColor(colour);
+        try (java.io.FileOutputStream out = new java.io.FileOutputStream(file)) {
+            bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out);
+        }
+        return Uri.fromFile(file);
+    }
+
+    private static android.widget.ImageView image(View view)
+    {
+        if (view instanceof android.widget.ImageView)
+            return (android.widget.ImageView) view;
+        if (view instanceof android.view.ViewGroup)
+            for (int i = 0; i < ((android.view.ViewGroup) view).getChildCount(); i++) {
+                android.widget.ImageView found = image(((android.view.ViewGroup) view).getChildAt(i));
+                if (found != null)
+                    return found;
+            }
+        return null;
+    }
+
+    private static void waitForPictures(Host host) throws Exception
+    {
+        long end = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(20);
+        while (System.nanoTime() < end) {
+            place(host.strip.view().getRootView());
+            boolean all = true;
+            for (View card : host.strip.cardViews())
+                all &= image(card).getDrawable() != null;
+            if (all)
+                return;
+            // Picasso hands its pictures over in batches, a fifth of a second apart on the test's own clock.
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
+                .idleFor(java.time.Duration.ofMillis(250));
+            Thread.sleep(20);
+        }
+    }
+
+    private static void ownPicasso()
+    {
+        try {
+            com.squareup.picasso.Picasso.setSingletonInstance(
+                new com.squareup.picasso.Picasso.Builder(org.robolectric.RuntimeEnvironment.getApplication()).build());
+        } catch (IllegalStateException alreadyThere) {
+        }
+    }
+
+    /** #295: an episode with no still, or one that can't be had, shows the show's own picture. */
+    @Test
+    public void anEpisodeWithNoStillShowsTheShowsPicture() throws Exception
+    {
+        ownPicasso();
+        Uri show = picture("show", 0xff336699);
+        Fixture fixture = new Fixture();
+        fixture.episodes.add(episode(10, 10, false, 1000, null, show));
+        fixture.episodes.add(episode(11, 11, false, 1000, Uri.parse("file:///nowhere/still.png"), show));
+        Host host = host(fixture);
+        try {
+            assertTrue(host.strip.open());
+            waitForPictures(host);
+            for (View card : host.strip.cardViews())
+                assertTrue("a card is blank", image(card).getDrawable() != null);
+        } finally {
+            host.controller.pause().stop().destroy();
+        }
+    }
+
+    /** #293: a part whose own frame never comes shows the film's picture, not a blank card. */
+    @Test
+    public void aPartIsNeverLeftBlank() throws Exception
+    {
+        ownPicasso();
+        Fixture fixture = new Fixture();
+        fixture.parts = parts();
+        fixture.backdrop = picture("film", 0xff996633);
+        fixture.frames = (at, callback) -> { };
+        Host host = host(fixture);
+        try {
+            assertTrue(host.strip.open());
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
+                .idleFor(java.time.Duration.ofMillis(PlayerPartsStrip.SLOW_PICTURE_MS));
+            waitForPictures(host);
+            for (View card : host.strip.cardViews())
+                assertTrue("a card is blank", image(card).getDrawable() != null);
         } finally {
             host.controller.pause().stop().destroy();
         }
@@ -248,9 +409,10 @@ public class PlayerPartsStripTest
             assertTrue("a pie on the part playing", playing != null);
             assertTrue("nothing on a part not reached", ahead == null);
             View root = host.strip.view().getRootView();
-            root.measure(View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY),
-                         View.MeasureSpec.makeMeasureSpec(600, View.MeasureSpec.EXACTLY));
-            root.layout(0, 0, 1920, 600);
+            root.setBackgroundColor(0xff000000);
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
+                .idleFor(java.time.Duration.ofMillis(PlayerPartsStrip.SLOW_PICTURE_MS));
+            place(root);
             com.archos.mediacenter.video.leanback.PreviewPagesTest.capture(root, "r184-strip-cards-no-bar");
         } finally {
             host.controller.pause().stop().destroy();

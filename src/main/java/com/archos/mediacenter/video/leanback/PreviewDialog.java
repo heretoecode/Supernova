@@ -54,8 +54,7 @@ public final class PreviewDialog {
         WeakReference<View> previous = new WeakReference<>(opener);
         WeakReference<View> previousRoot =
             new WeakReference<>(opener == null ? null : opener.getRootView());
-        Object semantic = opener == null ? null : opener.getTag();
-        int id = opener == null ? View.NO_ID : opener.getId();
+        FocusReturn back = new FocusReturn(opener);
         Dialog dialog = new Dialog(context) {
             /** An answer from another thread may come after its page has closed: there is nothing to show it on. */
             @Override
@@ -103,21 +102,10 @@ public final class PreviewDialog {
                 Dialog parent = top(owner);
                 if (parent != null && parent.getWindow() != null && parent.getWindow().getDecorView() != root)
                     return;
-                if (target == null || !target.isAttachedToWindow() || !target.isShown() || !target.isFocusable()) {
-                    fallback = true;
-                    target = semantic == null ? null : root.findViewWithTag(semantic);
-                    if (target == null && id != View.NO_ID)
-                        target = root.findViewById(id);
-                    // R273: the same control drawn afresh (its row was rebuilt) is where the owner left, not a slip.
-                    fallback = target == null || !target.isShown() || !target.isFocusable();
-                    if (fallback) {
-                        target = null;
-                        for (View candidate : root.getFocusables(View.FOCUS_FORWARD))
-                            if (candidate.isShown() && candidate.isEnabled()) {
-                                target = candidate;
-                                break;
-                            }
-                    }
+                if (!FocusReturn.usable(target)) {
+                    // R273 and #337: the same control drawn afresh, or the row that took its place, is no slip.
+                    target = back.instead(root);
+                    fallback = !back.inItsPlace(target);
                 }
                 boolean restored = target != null && target.requestFocus();
                 if (!fallback && restored) {
@@ -128,9 +116,8 @@ public final class PreviewDialog {
                 // slip is judged once that has happened, by where the remote ended up.
                 root.postDelayed(() -> {
                     View landed = root.findFocus();
-                    boolean same = landed != null && (landed == requested
-                        || semantic != null && semantic.equals(landed.getTag())
-                        || id != View.NO_ID && id == landed.getId());
+                    boolean same = back.same(requested, landed)
+                        || !FocusReturn.usable(requested) && back.inItsPlace(landed);
                     Diagnostics.focusRestored(restorationToken, requested, landed, !same, landed != null);
                 }, FOCUS_SETTLE_MS);
             }
@@ -209,7 +196,28 @@ public final class PreviewDialog {
             root.setForeground(behind ? SupernovaStyle.behindShade(root, BEHIND_SHADE) : null);
             return;
         }
-        panel.setForeground(behind ? SupernovaStyle.behindShade(panel, BEHIND_SHADE) : null);
+        View card = card(panel);
+        if (card instanceof SupernovaStyle.ShadowRoom) {
+            // #290: only the card itself is darkened; over its shadow too, it was a solid slab with a hard edge.
+            SupernovaStyle.ShadowRoom shadowed = (SupernovaStyle.ShadowRoom) card;
+            android.graphics.Rect room = shadowed.shadowRoom();
+            Drawable shade = new SupernovaStyle.RoundShade(BEHIND_SHADE, shadowed.cardRadius());
+            card.setForeground(behind ? new android.graphics.drawable.InsetDrawable(shade, room.left, room.top,
+                                                                                    room.right, room.bottom)
+                                      : null);
+            return;
+        }
+        card.setForeground(behind ? SupernovaStyle.behindShade(card, BEHIND_SHADE) : null);
+    }
+
+    /** The panel itself, inside the frames that only hold it. */
+    private static View card(View content) {
+        View at = content;
+        while (!(at instanceof SupernovaStyle.ShadowRoom) && !(at.getBackground() instanceof SupernovaStyle.Box)
+               && at instanceof ViewGroup && ((ViewGroup) at).getChildCount() == 1)
+            at = ((ViewGroup) at).getChildAt(0);
+        return at instanceof SupernovaStyle.ShadowRoom || at.getBackground() instanceof SupernovaStyle.Box ? at
+                                                                                                             : content;
     }
 
     private static void modalState(List<WeakReference<Dialog>> windows) {
@@ -535,6 +543,12 @@ public final class PreviewDialog {
         return choose(c, title, labels, icons, ticked, checked, true, anchor, action);
     }
 
+    /** As above, with any number of ticks; the focus is on {@code focus}. */
+    public static Dialog menu(Context c, View anchor, String title, String[] labels, String[] icons, int focus,
+                              Set<Integer> ticked, IntConsumer action) {
+        return choose(c, title, labels, icons, focus, ticked, true, anchor, action);
+    }
+
     /**
      * A floating list that stays open behind the pop-up an item opens (About's Services and licences, `18`, `19`):
      * an icon per item, "— " headings, "name\tdetail" rows, the search line when long. Back closes it.
@@ -825,9 +839,12 @@ public final class PreviewDialog {
                     label.contains(WHOLE_VALUE) ? label.replace(WHOLE_VALUE, "      ")
                                                 : label.substring(0, label.indexOf(VALUE)) + "      None yet")));
             else if (!label.startsWith("— ") && !label.startsWith(NOTE))
-                for (String line : label.split("\n"))
-                    longest = Math.max(longest, (int)Math.ceil(measure.measureText(line.replace("\t", "      "))
-                                                               * (line.contains("\t") ? 1.6f : 1f)));
+                for (String line : label.split("\n")) {
+                    // A second line's letters are 12 to the first line's 14.
+                    float share = label.indexOf(line) > 0 ? 12f / 14 : line.contains("\t") ? 1.6f : 1f;
+                    longest = Math.max(longest,
+                                       (int)Math.ceil(measure.measureText(line.replace("\t", "      ")) * share));
+                }
         // Approved global rule: width = longest item (icon + text + tick) + breathing room, between 360px and 40% of the screen.
         int width = SupernovaStyle.menuWidth(c, longest + dp(c, 18 + 10 + 18 + 6), pad + Math.round(pad * 1.2f));
         int chrome = pad * 2;

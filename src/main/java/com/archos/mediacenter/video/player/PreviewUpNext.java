@@ -28,8 +28,34 @@ final class PreviewUpNext {
     private View previousFocus;
     private int consumeKeyUp = -1;
 
+    /** The player's line of controls, which the Skip button stands on (#303). */
+    interface ControlsLine {
+        /** The line's right end and its buttons' top and foot, on the screen; where they will be while hidden. */
+        android.graphics.Rect place();
+
+        /** Leaves this much room at the line's right end: Settings moves in and the seek bar shortens. */
+        void leaveRoom(int pixels);
+
+        /** True while a held Left or Right is moving along the film. */
+        boolean seeking();
+
+        View settings();
+
+        View bar();
+
+        /** The remote is in use: the controls stay a while longer. */
+        void inUse();
+    }
+
+    private final java.util.function.Supplier<ControlsLine> controls;
+
     PreviewUpNext(Activity activity) {
+        this(activity, () -> null);
+    }
+
+    PreviewUpNext(Activity activity, java.util.function.Supplier<ControlsLine> controls) {
         this.activity = activity;
+        this.controls = controls;
         handler.post(tick);
     }
 
@@ -132,13 +158,14 @@ final class PreviewUpNext {
     static final long SKIP_SHOWN_MS = 10_000;
     private PlayerService.SegmentPrompt skipPart;
     private long skipShownAt;
-    private boolean skipDismissed, skipWithControls, skipWaitForControls;
+    private boolean skipDismissed, skipWithControls;
     private android.animation.ValueAnimator skipDrain;
 
     /**
-     * Owner-approved Skip button (notes #17, mock-up skip-button/05): white, bottom right, selected when it appears
-     * so one OK skips; the white drains to light grey over 10 seconds, then it fades; opening the controls brings
-     * it back (selected, above them) until the part ends.
+     * The Skip button (#303, owner, 25 Dec 2026; PLAYER.md, `player-v16/tv/07`, `08`): the size of the other buttons,
+     * at the far right of the controls' line whether they show or not, with the remote on it as it appears so one OK
+     * skips. A thin line along its foot runs down for 10 seconds, then the button goes; it comes back with the
+     * controls until the part ends, as the last stop on their line.
      */
     private void segmentPill(PlayerService service) {
         PlayerService.SegmentPrompt live = service == null ? null : service.segmentPrompt();
@@ -161,16 +188,24 @@ final class PreviewUpNext {
         long left = SKIP_SHOWN_MS - (now - skipShownAt);
         boolean fresh = left > 0 && !skipDismissed;
         boolean controls = PlayerController.isControlBarShowing();
-        if (!controls)
-            skipWaitForControls = false;
-        if (skipWaitForControls || !fresh && !controls) {
+        if (!fresh && !controls) {
             removeSkip();
             return;
         }
         if (skipPill == null)
             showSkip(service, fresh ? left : 0);
-        if (skipWithControls != controls)
-            placeSkip(controls);
+        if (skipWithControls != controls) {
+            skipWithControls = controls;
+            placeSkip();
+            takeRemote();
+        }
+    }
+
+    /** The remote goes to the button as it appears, and as the controls come or go, but never in mid-seek. */
+    private void takeRemote() {
+        ControlsLine line = controls.get();
+        if (skipPill != null && (line == null || !line.seeking()))
+            skipPill.requestFocus();
     }
 
     private void showSkip(PlayerService service, long left) {
@@ -178,24 +213,21 @@ final class PreviewUpNext {
         PlayerService.SegmentPrompt part = skipPart;
         skipPill = new TextView(activity);
         skipPill.setTag("playback.segment.skip");
-        skipPill.setText("Skip " + PlayerService.introLabels(activity).get(part.type));
-        skipPill.setTextColor(SupernovaStyle.FOCUS_TEXT);
-        skipPill.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, dp(22));
-        skipPill.setTypeface(SupernovaStyle.LABEL);
+        skipPill.setText("Skip " + PlayerService.introLabels(activity).get(part.type).toLowerCase(java.util.Locale.UK));
+        skipPill.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, dp(13));
         skipPill.setIncludeFontPadding(false);
         skipPill.setGravity(Gravity.CENTER);
         skipPill.setSingleLine(true);
-        skipPill.setPadding(dp(20), 0, dp(26), 0);
-        PreviewIcon icon = new PreviewIcon("next");
-        icon.setColorFilter(new android.graphics.PorterDuffColorFilter(SupernovaStyle.FOCUS_TEXT,
-                                                                       android.graphics.PorterDuff.Mode.SRC_IN));
-        icon.setBounds(0, 0, dp(23), dp(23));
+        skipPill.setPadding(dp(11), 0, dp(12), 0);
+        PreviewIcon icon = new PreviewIcon("skip");
+        icon.setBounds(0, 0, dp(12), dp(12));
         skipPill.setCompoundDrawables(icon, null, null, null);
-        skipPill.setCompoundDrawablePadding(dp(10));
-        SkipDrain drain = new SkipDrain(dp(17));
-        drain.fraction = left > 0 ? (float)left / SKIP_SHOWN_MS : 1f;
+        skipPill.setCompoundDrawablePadding(dp(6));
+        SkipCountdown drain = new SkipCountdown(dp(10), dp(2));
+        drain.fraction = left > 0 ? (float)left / SKIP_SHOWN_MS : 0f;
         skipPill.setBackground(drain);
-        skipPill.setElevation(dp(5));
+        skipPill.setOnFocusChangeListener((v, focused) -> inkSkip((TextView) v, icon, focused));
+        inkSkip(skipPill, icon, false);
         skipPill.setFocusable(true);
         skipPill.setFocusableInTouchMode(true);
         skipPill.setOnClickListener(v -> skip(part));
@@ -210,20 +242,51 @@ final class PreviewUpNext {
             skipDrain.start();
         }
         FrameLayout root = activity.findViewById(android.R.id.content);
-        skipWithControls = !PlayerController.isControlBarShowing();
-        root.addView(skipPill, new FrameLayout.LayoutParams(-2, dp(60), Gravity.END | Gravity.BOTTOM));
-        placeSkip(PlayerController.isControlBarShowing());
+        skipWithControls = PlayerController.isControlBarShowing();
+        root.addView(skipPill, new FrameLayout.LayoutParams(-2, dp(30), Gravity.END | Gravity.TOP));
+        placeSkip();
+        // It rides with the controls when they rise for the Chapters and Episodes cards.
+        root.getViewTreeObserver().addOnPreDrawListener(follow);
         skipOrigin = activity.getCurrentFocus();
-        skipPill.requestFocus();
+        takeRemote();
     }
 
-    private void placeSkip(boolean controls) {
-        skipWithControls = controls;
+    private static void inkSkip(TextView pill, PreviewIcon icon, boolean focused) {
+        int ink = focused ? SupernovaStyle.FOCUS_TEXT : 0xFFFFFFFF;
+        pill.setTextColor(ink);
+        icon.setColorFilter(new android.graphics.PorterDuffColorFilter(ink, android.graphics.PorterDuff.Mode.SRC_IN));
+    }
+
+    private final ViewTreeObserver.OnPreDrawListener follow = () -> {
+        if (skipPill != null && PlayerController.isControlBarShowing())
+            placeSkip();
+        return true;
+    };
+
+    /** On the controls' line, at its far right; the line makes room for it while it shows. */
+    private void placeSkip() {
         if (skipPill == null)
             return;
+        FrameLayout root = activity.findViewById(android.R.id.content);
+        int[] at = new int[2];
+        root.getLocationOnScreen(at);
+        ControlsLine line = controls.get();
+        android.graphics.Rect place = line == null ? null : line.place();
+        int right = place == null ? dp(28) : Math.max(0, at[0] + root.getWidth() - place.right);
+        int top = place == null ? root.getHeight() - dp(100) : place.top - at[1];
         FrameLayout.LayoutParams frame = (FrameLayout.LayoutParams)skipPill.getLayoutParams();
-        frame.setMargins(dp(24), dp(20), dp(48), controls ? dp(135) : dp(55));
-        skipPill.setLayoutParams(frame);
+        int height = place == null ? dp(30) : place.height();
+        if (frame.rightMargin != right || frame.height != height) {
+            frame.rightMargin = right;
+            frame.height = height;
+            skipPill.setLayoutParams(frame);
+        }
+        skipPill.setTranslationY(top);
+        if (line != null) {
+            if (skipPill.getWidth() == 0)
+                skipPill.measure(0, 0);
+            line.leaveRoom(Math.max(skipPill.getWidth(), skipPill.getMeasuredWidth()) + dp(12));
+        }
     }
 
     private void skip(PlayerService.SegmentPrompt part) {
@@ -237,27 +300,52 @@ final class PreviewUpNext {
         removeSkip();
     }
 
-    /** White that drains away to light grey as the time runs out (owner's choice, option B). */
-    static final class SkipDrain extends android.graphics.drawable.Drawable {
+    /**
+     * The button's box: white with the remote on it, the controls' dark glass without (RULES §19). The time left is a
+     * thin line along its foot, which shortens; the box itself stands still (#303).
+     */
+    static final class SkipCountdown extends android.graphics.drawable.Drawable {
         private final android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
         private final float radius;
+        private final float line;
+        private boolean focused;
         float fraction = 1f;
 
-        SkipDrain(float radius) {
+        SkipCountdown(float radius, float line) {
             this.radius = radius;
+            this.line = line;
+        }
+
+        @Override
+        public boolean isStateful() {
+            return true;
+        }
+
+        @Override
+        protected boolean onStateChange(int[] state) {
+            boolean now = false;
+            for (int one : state)
+                now |= one == android.R.attr.state_focused;
+            if (now == focused)
+                return false;
+            focused = now;
+            invalidateSelf();
+            return true;
         }
 
         @Override
         public void draw(android.graphics.Canvas canvas) {
-            android.graphics.Rect b = getBounds();
-            android.graphics.RectF box = new android.graphics.RectF(b);
-            paint.setColor(0xFFAEB4BF);
+            android.graphics.RectF box = new android.graphics.RectF(getBounds());
+            paint.setColor(focused ? SupernovaStyle.FOCUS_FILL : 0xB8101216);
             canvas.drawRoundRect(box, radius, radius, paint);
-            int saved = canvas.save();
-            canvas.clipRect(b.left, b.top, b.left + b.width() * Math.max(0f, Math.min(1f, fraction)), b.bottom);
-            paint.setColor(SupernovaStyle.FOCUS_FILL);
-            canvas.drawRoundRect(box, radius, radius, paint);
-            canvas.restoreToCount(saved);
+            float left = Math.max(0f, Math.min(1f, fraction));
+            if (left == 0f)
+                return;
+            float from = box.left + radius;
+            float to = box.right - radius;
+            float foot = box.bottom - line;
+            paint.setColor(focused ? SupernovaStyle.FOCUS_TEXT : 0xFFFFFFFF);
+            canvas.drawRoundRect(from, foot - line, from + (to - from) * left, foot, line / 2, line / 2, paint);
         }
 
         @Override
@@ -277,16 +365,22 @@ final class PreviewUpNext {
     }
 
     private void removeSkip() {
+        ControlsLine line = controls.get();
+        if (line != null && skipPill != null)
+            line.leaveRoom(0);
         if (skipDrain != null) {
             skipDrain.cancel();
             skipDrain = null;
         }
         if (skipPill != null) {
             boolean restore = skipPill.hasFocus();
+            skipPill.getViewTreeObserver().removeOnPreDrawListener(follow);
             if (skipPill.getParent() instanceof ViewGroup)
                 ((ViewGroup)skipPill.getParent()).removeView(skipPill);
             skipPill = null;
-            if (restore && skipOrigin != null)
+            if (restore && line != null && PlayerController.isControlBarShowing() && line.bar() != null)
+                line.bar().requestFocus();
+            else if (restore && skipOrigin != null)
                 skipOrigin.requestFocus();
         }
         skipOrigin = null;
@@ -318,12 +412,16 @@ final class PreviewUpNext {
                     consumeKeyUp = key;
                     return true;
                 }
+                if (PlayerController.isControlBarShowing())
+                    return alongTheControls(key);
                 if (key == KeyEvent.KEYCODE_DPAD_DOWN) {
-                    // Down goes to the controls (opening them if hidden); the button stays.
-                    if (skipOrigin != null && skipOrigin.isShown())
-                        skipOrigin.requestFocus();
-                    else
-                        showHud.run();
+                    // Down brings the controls up; the button stays where it is, and keeps the remote.
+                    showHud.run();
+                    skipWithControls = PlayerController.isControlBarShowing();
+                    skipPill.post(() -> {
+                        placeSkip();
+                        takeRemote();
+                    });
                     consumeKeyUp = key;
                     return true;
                 }
@@ -331,14 +429,13 @@ final class PreviewUpNext {
                     key == KeyEvent.KEYCODE_DPAD_LEFT || key == KeyEvent.KEYCODE_DPAD_RIGHT) {
                     // Dismiss: the part plays; it comes back only with the controls.
                     skipDismissed = true;
-                    skipWaitForControls = PlayerController.isControlBarShowing();
                     removeSkip();
                     consumeKeyUp = key;
                     return true;
                 }
-            } else if (key == KeyEvent.KEYCODE_DPAD_DOWN && activity.getCurrentFocus() != null &&
-                       activity.getCurrentFocus().getId() == com.archos.mediacenter.video.R.id.preview_more) {
-                skipOrigin = activity.getCurrentFocus();
+            } else if (key == KeyEvent.KEYCODE_DPAD_RIGHT && controls.get() != null &&
+                       controls.get().settings() != null && controls.get().settings().hasFocus()) {
+                controls.get().inUse();
                 skipPill.requestFocus();
                 consumeKeyUp = key;
                 return true;
@@ -372,6 +469,21 @@ final class PreviewUpNext {
             cancelFocused();
         } else if (key != KeyEvent.KEYCODE_DPAD_UP)
             return false;
+        consumeKeyUp = key;
+        return true;
+    }
+
+    /** With the controls up the button is the last stop on their line; Back is theirs. */
+    private boolean alongTheControls(int key) {
+        ControlsLine line = controls.get();
+        if (line == null || key != KeyEvent.KEYCODE_DPAD_LEFT && key != KeyEvent.KEYCODE_DPAD_RIGHT &&
+            key != KeyEvent.KEYCODE_DPAD_UP && key != KeyEvent.KEYCODE_DPAD_DOWN)
+            return false;
+        line.inUse();
+        if (key == KeyEvent.KEYCODE_DPAD_LEFT && line.settings() != null)
+            line.settings().requestFocus();
+        if (key == KeyEvent.KEYCODE_DPAD_DOWN && line.bar() != null)
+            line.bar().requestFocus();
         consumeKeyUp = key;
         return true;
     }

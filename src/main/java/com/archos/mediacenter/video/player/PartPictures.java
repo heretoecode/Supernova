@@ -118,8 +118,11 @@ public final class PartPictures implements AutoCloseable
             synchronized (PartPictures.this) {
                 if (closed)
                     return;
-                if (bitmap != null)
-                    weigh(picture, bitmap);
+                // #293: the first frame is shown at once, however plain; a livelier one takes its place.
+                if (bitmap != null && weigh(picture, bitmap)) {
+                    picture.bitmap = picture.best;
+                    ready.accept(picture);
+                }
                 long later = Math.min(picture.part.endMs - 1, picture.positionMs + picture.tries * TRY_STEP_MS);
                 boolean good = picture.bestScore >= GOOD;
                 if (!good && picture.tries < TRIES && later > picture.positionMs) {
@@ -129,9 +132,7 @@ public final class PartPictures implements AutoCloseable
                 inFlight--;
                 try {
                     if (picture.best != null) {
-                        picture.bitmap = picture.best;
                         shownLooks.add(look(picture.best));
-                        ready.accept(picture);
                     }
                 } finally {
                     requestMore();
@@ -141,7 +142,7 @@ public final class PartPictures implements AutoCloseable
     }
 
     /** Keeps the better of this frame and the best so far; a frame another card already shows counts as dull. */
-    private void weigh(Picture picture, Bitmap bitmap)
+    private boolean weigh(Picture picture, Bitmap bitmap)
     {
         float score = score(bitmap);
         long[] seen = look(bitmap);
@@ -151,7 +152,9 @@ public final class PartPictures implements AutoCloseable
         if (score > picture.bestScore) {
             picture.bestScore = score;
             picture.best = bitmap;
+            return true;
         }
+        return false;
     }
 
     /** A score at or above this is a real picture: not nearly black, nearly white or one flat colour. */

@@ -590,7 +590,7 @@ public class SettingsMockupPairsTest {
         Shadows.shadowOf(Looper.getMainLooper()).idle();
         View list = ShadowDialog.getLatestDialog().getWindow().getDecorView();
         assertTrue(containsText(list, "Amazon Prime Video · The Boys"));
-        assertTrue(containsText(list, "Disney Plus · The Mandalorian"));
+        assertTrue(containsText(list, "Disney+ · The Mandalorian"));
         org.junit.Assert.assertFalse("not chosen", containsText(list, "Netflix"));
         for (int row = 0; row < 2; row++) {
             android.widget.ImageView logo = (android.widget.ImageView)((ViewGroup)list.findViewWithTag(row)).getChildAt(0);

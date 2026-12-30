@@ -316,7 +316,7 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
         rail.setTag("settings.tabs");
         rail.setGravity(Gravity.CENTER_VERTICAL);
         panel.addView(rail, new LayoutParams(-1, -2));
-        // R179 + R180: the one lifted-pen line, 12 px under the boxes (the underline is part of the gap).
+        // R179 + R180: the one lifted-pen line, 12 px under the boxes.
         LayoutParams lineSize = new LayoutParams(-1, LiftedPenLine.height(getContext()));
         lineSize.topMargin = PageTabs.lineGap(getContext());
         lineSize.bottomMargin = dp(13);
@@ -329,7 +329,7 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             final int tabCategory = SettingsLayout.TABS[t];
             String name = SettingsLayout.TAB_NAMES[t];
             // R27 (owner, 10 Dec): the one tab row (PageTabs): Files' words and icons, the 52 px box with 20 px
-            // corners, the open tab's underline right under the box (was 12 sp words and a grey box).
+            // corners.
             TextView tab = new TextView(getContext());
             tab.setText(name);
             tab.setTag("settings.tab." + tabCategory);
@@ -338,10 +338,9 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             tab.setFocusable(true);
             tab.setFocusableInTouchMode(true);
             int pad = PageTabs.boxSide(getContext());
-            tab.setPadding(pad, 0, pad, PageTabs.underlineHeight(getContext()));
+            tab.setPadding(pad, 0, pad, 0);
             tab.setGravity(Gravity.CENTER_VERTICAL);
-            int tabHeight = PageTabs.boxHeight(getContext()) + PageTabs.underlineHeight(getContext());
-            LayoutParams size = new LayoutParams(-2, tabHeight);
+            LayoutParams size = new LayoutParams(-2, PageTabs.boxHeight(getContext()));
             if (!railButtons.isEmpty())
                 size.leftMargin = PageTabs.boxGap(getContext());
             rail.addView(tab, size);
@@ -397,19 +396,12 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
      * goes down, the open tab keeps a soft grey box with a faded word; no underlines.
      */
     private void paintRail() {
-        boolean inRail = rail != null && rail.hasFocus();
-        boolean inContent = right != null && right.hasFocus();
         for (TextView v : railButtons) {
             boolean open = ("settings.tab." + category).equals(v.getTag());
             boolean focused = v.isFocused();
             v.setSelected(false);
-            // R27: the same faces as Files (PageTabs): the white box where the remote is; the open tab's underline,
-            // bright while the remote is in its rows, dull otherwise.
-            PageTabs.Underline line = PageTabs.underline(open, focused, inContent && !inRail);
-            v.setBackground(focused || line != PageTabs.Underline.NONE
-                                ? new PageTabs.Face(getContext(), focused, line)
-                                : null);
-            int ink = focused ? SupernovaStyle.FOCUS_TEXT : Color.WHITE;
+            v.setBackground(PageTabs.box(getContext(), focused, open));
+            int ink = PageTabs.ink(focused, open);
             v.setTextColor(ink);
             SupernovaStyle.inkIcons(v, ink);
         }
@@ -779,7 +771,7 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
     static final int HEADING_SP = 16;
 
     /**
-     * A section heading with its icon (RULES §5): clearly closer to its own rows (26 px) than to the section above
+     * A section heading with its icon (RULES §5): clearly closer to its own rows (#325: 19 px) than to the section above
      * (64 px); never a line.
      */
     private View heading(String name, boolean first) {
@@ -793,7 +785,7 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
         SupernovaStyle.inkIcons(heading, Color.WHITE);
         heading.setCompoundDrawablePadding(dp(7));
         heading.setFocusable(false);
-        heading.setPadding(dp(8), first ? dp(4) : dp(32), dp(8), dp(13));
+        heading.setPadding(dp(8), first ? dp(4) : dp(32), dp(8), dp(SupernovaStyle.HEADING_OVER_ROW_DP));
         return heading;
     }
 
@@ -1096,13 +1088,13 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
         private void showProgress(int percent, boolean said) {
             boolean focused = hasFocus();
             state.setVisibility(said ? VISIBLE : GONE);
-            state.setTextColor(focused ? 0xFF3A3F48 : SupernovaStyle.TEXT_SECONDARY);
+            state.setTextColor(focused ? SupernovaStyle.TEXT_SECONDARY_ON_FOCUS : SupernovaStyle.TEXT_SECONDARY);
             bar.setVisibility(percent >= 0 ? VISIBLE : GONE);
             bar.setProgress(Math.max(0, percent));
             bar.setProgressTintList(android.content.res.ColorStateList.valueOf(
                 focused ? SupernovaStyle.FOCUS_TEXT : SupernovaStyle.TEXT));
             bar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(
-                focused ? 0xFFC9CDD4 : 0x40FFFFFF));
+                focused ? SupernovaStyle.BAR_EMPTY_ON_FOCUS : 0x40FFFFFF));
         }
 
         void refresh() {
@@ -1203,7 +1195,9 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             description.setVisibility(help.isEmpty() ? GONE : VISIBLE);
             boolean focused = hasFocus();
             title.setTextColor(focused ? SupernovaStyle.FOCUS_TEXT : 0xFFFFFFFF);
-            description.setTextColor(focused ? 0xFF3A3F48 : SupernovaStyle.TEXT_SECONDARY);
+            SupernovaStyle.fullInk(title, focused);
+            ((PreviewIcon) icon.getDrawable()).fullInk(focused);
+            description.setTextColor(focused ? SupernovaStyle.TEXT_SECONDARY_ON_FOCUS : SupernovaStyle.TEXT_SECONDARY);
             value.setTextColor(focused ? SupernovaStyle.FOCUS_TEXT : 0xFFDFE5F1);
             icon.setColorFilter(focused ? SupernovaStyle.FOCUS_TEXT : 0xFFE1E9EF,
                                 android.graphics.PorterDuff.Mode.SRC_IN);

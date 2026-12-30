@@ -5,6 +5,7 @@ import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.Looper;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
+import com.archos.mediacenter.video.streaming.StreamingLinks;
 import com.archos.mediacenter.video.streaming.StreamingRepository;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -66,7 +67,7 @@ public final class TraktRows
             Map<String, Integer> counts = new LinkedHashMap<>();
             for (Stream stream : streams)
             {
-                counts.merge(stream.serviceName(), 1, Integer::sum);
+                counts.merge(StreamingLinks.shown(stream.serviceName()), 1, Integer::sum);
             }
             List<Map.Entry<String, Integer>> order = new ArrayList<>(counts.entrySet());
             order.sort((a, b) -> b.getValue() - a.getValue());

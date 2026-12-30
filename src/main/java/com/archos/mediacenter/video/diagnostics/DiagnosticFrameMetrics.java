@@ -8,6 +8,9 @@ public final class DiagnosticFrameMetrics
     private final String screen;
     private final BiConsumer<String, Object[]> sink;
     private long previous, frames, slow, longest, started;
+    /** #338: of them, while something moved: the remote was in use. */
+    private long movingFrames, movingSlow;
+    private double hz = ScreenRate.USUAL_HZ;
     private String page = "";
 
     public DiagnosticFrameMetrics(String screen, long openedNanos, BiConsumer<String, Object[]> sink)
@@ -19,12 +22,28 @@ public final class DiagnosticFrameMetrics
 
     public void frame(long nanos)
     {
+        frame(nanos, ScreenRate.USUAL_HZ, false);
+    }
+
+    /** {@code rate} is how fast the TV draws now (#312), {@code moving} whether the remote was just used. */
+    void frame(long nanos, double rate, boolean moving)
+    {
+        if (Math.abs(rate - hz) >= 0.01)
+        {
+            if (frames > 0)
+                flush(nanos, "rate_changed");
+            hz = rate;
+            // The black screen of the change itself is nobody's slow picture.
+            previous = 0;
+        }
         if (previous > 0 && nanos > previous)
         {
             long delta = nanos - previous;
+            boolean late = delta > ScreenRate.lateNanos(hz);
             frames++;
-            if (delta > 32_000_000)
-                slow++;
+            slow += late ? 1 : 0;
+            movingFrames += moving ? 1 : 0;
+            movingSlow += moving && late ? 1 : 0;
             longest = Math.max(longest, delta);
         }
         previous = nanos;
@@ -44,10 +63,12 @@ public final class DiagnosticFrameMetrics
     {
         sink.accept("ui_frame_summary", new Object[] {"screen", screen, "page", page, "frames", frames,
                                                       "slow_frames", slow,
-                                                      "threshold_ms", 32, "longest_ms", longest / 1_000_000.0,
+                                                      "moving_frames", movingFrames, "moving_slow", movingSlow,
+                                                      "refresh_hz", hz, "threshold_ms",
+                                                      ScreenRate.lateNanos(hz) / 1_000_000, "longest_ms", longest / 1_000_000.0,
                                                       "window_ms", Math.max(0, nanos - started) / 1_000_000, "reason",
                                                       reason, "measurement", "choreographer_callback_delta"});
         started = nanos;
-        frames = slow = longest = previous = 0;
+        frames = slow = longest = previous = movingFrames = movingSlow = 0;
     }
 }

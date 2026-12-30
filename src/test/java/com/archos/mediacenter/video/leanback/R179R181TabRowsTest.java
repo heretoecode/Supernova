@@ -163,7 +163,7 @@ public class R179R181TabRowsTest
             assertEquals("the first tab on the top bar's left edge", side, left(tab));
             View row = (View) tab.getParent();
             int lineTop = row.getHeight() - LiftedPenLine.height(shell.getContext());
-            int twelve = PageTabs.lineGapUnderBoxes(shell.getContext());
+            int twelve = PageTabs.lineGap(shell.getContext());
             assertEquals("12 px from the box to the line", twelve, lineTop - tab.getBottom());
             PreviewPagesTest.capture(shell, "r179-details-tabs");
         }
@@ -179,7 +179,7 @@ public class R179R181TabRowsTest
         String source = new String(Files.readAllBytes(
             Paths.get("src/main/java/com/archos/mediacenter/video/player/PlayerPartsStrip.java")),
             StandardCharsets.UTF_8);
-        assertTrue("12 px under the boxes", source.contains("PageTabs.lineGapUnderBoxes(context)"));
+        assertTrue("12 px under the boxes", source.contains("PageTabs.lineGap(context)"));
         assertTrue("boxes 16 px apart", source.contains("PageTabs.boxGap(context)"));
         assertTrue("first box on the margin", source.contains("alignTabsToMargin()"));
         assertTrue("the lifted-pen line", source.contains("LiftedPenLine.height(context)"));

@@ -347,7 +347,7 @@ public class SettingsWorkspaceTest {
 
     /**
      * P120 (SETTINGS.md › About; about-redesign/tv/05, 06): two columns. Moving down the left column shows each item
-     * on the right; Right goes into it and Left comes back; the left row keeps its underline while the remote is on
+     * on the right; Right goes into it and Left comes back; the left row keeps a grey box while the remote is on
      * the right. Before P120: two buttons, then a list of versions beside their notes.
      */
     @Test
@@ -367,11 +367,10 @@ public class SettingsWorkspaceTest {
         assertEquals("Down shows Earlier versions", SettingsAboutPage.EARLIER, page.shown());
         key(KeyEvent.KEYCODE_DPAD_RIGHT);
         assertTrue("Right moves into the right column", tagged("about.earlier").hasFocus());
-        assertEquals("the path underline on the row it came from", View.VISIBLE,
-                     tagged("about.path.earlier").getVisibility());
+        assertNotNull("the grey box on the row it came from", tagged("about.path.earlier").getBackground());
         key(KeyEvent.KEYCODE_DPAD_LEFT);
         assertTrue("Left goes back to the row", tagged("about.left.earlier").hasFocus());
-        assertEquals(View.INVISIBLE, tagged("about.path.earlier").getVisibility());
+        assertNull(tagged("about.path.earlier").getBackground());
         key(KeyEvent.KEYCODE_DPAD_DOWN);
         assertEquals(SettingsAboutPage.SERVICES, page.shown());
         key(KeyEvent.KEYCODE_DPAD_RIGHT);
@@ -1297,7 +1296,7 @@ public class SettingsWorkspaceTest {
         assertNotNull("each row has its icon", outline.findViewWithTag("settings.row.icon"));
         assertNotNull(tagged("settings.subtitle.background").findViewWithTag("settings.switch"));
         assertEquals("Sign in to Trakt first", SettingsLayout.unavailable("trakt_live_scrobbling"));
-        assertEquals("Needs an amplifier that decodes surround",
+        assertEquals("Not used while Surround sound is on",
                      SettingsLayout.unavailable("player_spatialization_enabled"));
         assertEquals("Default", SettingsLayout.notChosen("subtitle_default_font"));
         assertEquals("When to show", SettingsLayout.sentenceCase("When To Show"));

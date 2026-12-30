@@ -2042,7 +2042,6 @@ public final class PreviewSearch extends LinearLayout {
         shape.setCornerRadius(dp(12));
         shape.setColor(Color.TRANSPARENT);
         shape.setStroke(Math.max(1, dp(1)), 0x80FFFFFF);
-        // R154: the pill promises only what the hand-off does ("Open Disney Plus" where no title link is known).
         h.pill.setText(com.archos.mediacenter.video.streaming.StreamingLinks.pill(title.service));
         h.pill.setTextColor(SupernovaStyle.TEXT);
         h.pill.setBackground(shape);

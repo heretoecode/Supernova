@@ -14,6 +14,7 @@ import com.archos.filecorelibrary.sftp.SftpHostTrust;
 import com.archos.mediacenter.utils.introdb.IntroSegments;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.streaming.StreamingActions;
+import com.archos.mediacenter.video.streaming.StreamingLinks;
 import com.archos.mediacenter.video.leanback.StandardSwitchDrawable;
 import com.archos.mediacenter.video.leanback.ViewingHistory;
 import com.archos.mediacenter.video.player.SegmentSkippingPolicy;
@@ -47,7 +48,9 @@ public final class PreviewSettings {
                 activity, "Choose your streaming services first, in Settings › Services", false);
             return;
         }
-        String[] rows = titles.stream().map(title -> title.provider().name + " · " + title.name()).toArray(String[]::new);
+        String[] rows = titles.stream()
+                            .map(title -> StreamingLinks.shown(title.provider().name) + " · " + title.name())
+                            .toArray(String[]::new);
         android.app.Dialog list = PreviewDialog.choose(activity, "Test streaming links", rows, -1, i -> {
             StreamingActions.TestTitle title = titles.get(i);
             Diagnostics.event("streaming_link_test", "provider", title.provider().name);

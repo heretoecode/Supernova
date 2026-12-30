@@ -80,7 +80,7 @@ public final class TopNavigation extends LinearLayout {
         bar.setBackgroundColor(Color.TRANSPARENT);
         // 0.158 top bar (owner, 18 Nov 2026; RULES §2): no SUPERNOVA wordmark, the places start at the bar's edge.
         group = new PreviewFocusRail(c);
-        // Focus and path (RULES §3): the tabs show the white box and the underlines themselves.
+        // Focus and path (RULES §3): the tabs show the white box and the grey one themselves.
         group.drawNothing();
         group.setClipChildren(false);
         group.setClipToPadding(false);
@@ -433,10 +433,6 @@ public final class TopNavigation extends LinearLayout {
         refreshPath();
     };
 
-    /** The soft grey box behind the open page while focus is elsewhere (`files-review-0157-1/08`). */
-    static final int OPEN_PAGE_BOX = 0x26FFFFFF;
-    /** The open page's faded word inside its soft grey box. */
-    static final int OPEN_PAGE_INK = 0xB8FFFFFF;
     /** How long focus rests on a media page before it opens; passing over it on the way opens nothing. */
     static final int OPEN_ON_FOCUS_MS = 250;
 
@@ -452,22 +448,15 @@ public final class TopNavigation extends LinearLayout {
             // Owner, 21 Nov: once focus lands on another media page, the old page drops its grey box at once,
             // not after the new page has loaded; a tool (Files, Search, Settings) needs OK, so the page keeps it.
             boolean open = tab == selected && !focused && pendingOpen < 0;
-            tab.setTextColor(focused ? SupernovaStyle.FOCUS_TEXT : open ? OPEN_PAGE_INK : Color.WHITE);
+            tab.setTextColor(focused ? SupernovaStyle.FOCUS_TEXT : open ? PageTabs.OPEN_INK : Color.WHITE);
             if (tab != tabs[6] || tab.getAlpha() > .99f)
                 tab.setAlpha(1f);
             for (Drawable icon : tab.getCompoundDrawables())
                 if (icon != null)
                     icon.setColorFilter(new android.graphics.PorterDuffColorFilter(
-                        focused ? SupernovaStyle.FOCUS_TEXT : open ? OPEN_PAGE_INK : Color.WHITE,
+                        focused ? SupernovaStyle.FOCUS_TEXT : open ? PageTabs.OPEN_INK : Color.WHITE,
                         android.graphics.PorterDuff.Mode.SRC_IN));
-            if (focused || open) {
-                android.graphics.drawable.GradientDrawable box = new android.graphics.drawable.GradientDrawable();
-                box.setColor(focused ? SupernovaStyle.FOCUS_FILL : OPEN_PAGE_BOX);
-                box.setCornerRadius(dp(Math.round(SupernovaStyle.SMALL_BOX_RADIUS_DP)));
-                tab.setBackground(box);
-            } else {
-                tab.setBackground(null);
-            }
+            tab.setBackground(PageTabs.box(getContext(), focused, open));
         }
     }
 

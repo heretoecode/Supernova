@@ -84,6 +84,18 @@ public final class DiagnosticJobs
         return job;
     }
 
+    /** The jobs under way, by name. */
+    static synchronized List<String> running()
+    {
+        long now = SystemClock.elapsedRealtime();
+        List<String> names = new ArrayList<>();
+        for (Map.Entry<String, List<Job>> jobs : RUNNING.entrySet())
+            for (Job job : jobs.getValue())
+                if (now - job.started <= STALE_MS && !names.contains(jobs.getKey()))
+                    names.add(jobs.getKey());
+        return names;
+    }
+
     /** Tests: how many runs of this job are going now. */
     static synchronized int running(String name)
     {

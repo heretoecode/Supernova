@@ -161,8 +161,9 @@ public final class OfficialTitleArtwork {
     }
 
     /**
-     * R45 / R51: binds a logo by its catalogue key ("tv/123", "movie/45") from the cache only, and tells
-     * {@code settled} once, on the main thread, when the logo is drawn or known to be absent. The same key bound
+     * R45 / R51: binds a logo by its catalogue key ("tv/123", "movie/45") from the cache, in a queue of its own; one
+     * not kept is asked of TMDB, for a view that stays empty meanwhile (#294: it was plain text for the whole wait).
+     * {@code settled} is told once, on the main thread, when the logo is drawn or known to be absent. The same key bound
      * again makes no new request.
      */
     public static void bindCatalogue(TextView view, String key, Runnable settled) {
@@ -388,6 +389,7 @@ public final class OfficialTitleArtwork {
             view.setTextColor(Color.TRANSPARENT);
         Context app = view.getContext().getApplicationContext();
         WeakReference<TextView> weak = new WeakReference<>(view);
+        boolean asksNext = cachedOnly && knownProvider && QUIET.containsKey(view);
         (cachedOnly ? CACHE : IO).execute(() -> {
             boolean submitted = false;
             String cacheLayer = "memory";
@@ -467,7 +469,7 @@ public final class OfficialTitleArtwork {
                 }
                 if (bitmap == null) {
                     // R218: a logo not kept yet is fetched for next time (the player and the next play show it).
-                    if (cachedOnly && knownProvider)
+                    if (cachedOnly && knownProvider && !asksNext)
                         warm(app, key);
                     return;
                 }
@@ -498,7 +500,7 @@ public final class OfficialTitleArtwork {
                         changed.run();
                 });
             } catch (Exception unavailable) {
-                trace.failed(unavailable.getClass().getSimpleName(), true);
+                trace.failed(unavailable, true);
                 mainThread().post(() -> answered(weak.get(), trace, "failed"));
                 submitted = true;
             } finally {
@@ -510,6 +512,11 @@ public final class OfficialTitleArtwork {
                 mainThread().post(() -> {
                     TextView current = weak.get();
                     if (current != null && binding.equals(BOUND.get(current))) {
+                        if (asksNext && !(current.getForeground() instanceof Logo)) {
+                            BOUND.remove(current);
+                            request(current, identity, false, resolve, changed);
+                            return;
+                        }
                         // R242: the name shows only once the lookup has ended without a logo.
                         if (QUIET.containsKey(current) && !(current.getForeground() instanceof Logo))
                             current.setTextColor(0xffffffff);

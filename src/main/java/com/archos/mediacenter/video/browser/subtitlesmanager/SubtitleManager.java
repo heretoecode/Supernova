@@ -811,6 +811,49 @@ public class SubtitleManager {
         }
     }
 
+    /** "en" for "en.sdh" or "eng.HI"; a name that is only the mark stays as it is. */
+    private static String withoutHearingMark(String name)
+    {
+        String plain = name.replaceFirst("(?i)" + SEP + HI + "$", "");
+        return plain.isEmpty() ? name : plain;
+    }
+
+    /**
+     * #302: the code an external subtitle's flag and name go by, "en" for "Film.en.sdh.srt" and "pt-br" for
+     * "Film.pt-br.srt": the file's own, else what the player says of the track, else "".
+     */
+    public static String externalLanguageCode(VideoMetadata.SubtitleTrack track, String videoPath)
+    {
+        String declared = samiLanguage(track.isExternal, track.path, track.language);
+        if (declared != null)
+            return declared;
+        String known = track.language == null ? "" : track.language;
+        if (track.path == null || videoPath == null)
+            return known;
+        String name = stripExtensionFromName(getName(track.path));
+        String video = stripExtensionFromName(getName(videoPath));
+        if (name.equals(video))
+            return known;
+        String last = withoutHearingMark(name.startsWith(video + ".") ? name.substring(video.length() + 1) : name);
+        switch (convertYTSSubNamingExceptions(last)) {
+        case "s_chinese_simplified":
+            return "zh-cn";
+        case "s_traditional_chinese":
+            return "zh-tw";
+        case "s_brazilian":
+            return "pt-br";
+        case "s_spanish_la":
+            return "es-mx";
+        case "pt":
+            return "pt";
+        case "eng":
+            return "eng";
+        default:
+            String code = getLanguage3(last);
+            return code == null || code.equals(ISO639codes.getEnglishLanguageNameForLetterCode(code)) ? known : code;
+        }
+    }
+
     static boolean isSamiPath(boolean external, String path)
     {
         if (!external || path == null)
@@ -852,6 +895,7 @@ public class SubtitleManager {
             lastPart = subFilenameWithoutExtension.substring(videoFilenameWithoutExtension.length() + 1);
             } else lastPart = subFilenameWithoutExtension;
         if (log.isDebugEnabled()) log.debug("getSubLanguageFromSubPathAndVideoPath: ({} - {})={}", subPath, videoPath, lastPart);
+        lastPart = withoutHearingMark(lastPart);
         // treat yts Simplified.chi.srt Traditional.chi.srt Latin American.spa.srt English.srt Brazilian.por.srt and reuse s_ special strings for this
         String lang = convertYTSSubNamingExceptions(lastPart);
         String subLanguageName = null;

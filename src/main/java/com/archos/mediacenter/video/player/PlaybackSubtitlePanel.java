@@ -13,6 +13,8 @@ import com.archos.mediacenter.video.R;
 import com.archos.mediacenter.video.leanback.PreviewLanguageIcon;
 import com.archos.mediacenter.video.leanback.StandardSwitchDrawable;
 import com.archos.mediacenter.video.leanback.SubtitlePanelStyle;
+import com.archos.mediacenter.video.leanback.FadeBands;
+import com.archos.mediacenter.video.leanback.PageTabs;
 import com.archos.mediacenter.video.leanback.SupernovaStyle;
 import java.util.*;
 
@@ -28,7 +30,7 @@ import java.util.*;
  *
  * <p>All sizes are written in pixels of the approved 1920×1080 mock-up and scaled by {@link #s}.
  */
-final class PlaybackSubtitlePanel extends LinearLayout {
+final class PlaybackSubtitlePanel extends LinearLayout implements SupernovaStyle.ShadowRoom {
     static final int TAB_AUDIO = 0, TAB_SUBTITLES = 1, TAB_PLAYBACK = 2;
     static final int[] COLOURS = {Color.WHITE, 0xffffc93c, 0xff19e6e6, 0xff4cc554, 0xfff06a9b};
     static final String[] COLOUR_NAMES = {"White", "Yellow", "Cyan", "Green", "Pink"};
@@ -50,7 +52,6 @@ final class PlaybackSubtitlePanel extends LinearLayout {
     /** The panel: #16181C at 90% (RULES §11). */
     static final int PANEL = SupernovaStyle.GLASS;
     /** The open tab's soft grey box and faded word while the remote is elsewhere (PS1; the top bar's look). */
-    static final int TAB_OPEN_BOX = 0x26FFFFFF, TAB_OPEN_INK = 0xB8FFFFFF;
     /** One shape for every small box (RULES §3): 52 px high, 20 px corners, 22 px side padding at 1080p. */
     static final int BOX_HEIGHT = 52, BOX_RADIUS = 20, BOX_SIDE = 22;
 
@@ -117,6 +118,14 @@ final class PlaybackSubtitlePanel extends LinearLayout {
         void set(String key, int value);
         List<Track> tracks();
         void download();
+
+        /**
+         * #301: finds and shows the best match online when there is no track to switch on. {@code done} hears null
+         * once one is saved, or why there is none; run the result to stop. Null when it can't look.
+         */
+        default Runnable findSubtitles(java.util.function.Consumer<String> done) {
+            return null;
+        }
         boolean available();
 
         /** 0.159.6: the chosen track is pictures (Blu-ray's PGS, DVD's VobSub), which have no letters to restyle. */
@@ -332,7 +341,6 @@ final class PlaybackSubtitlePanel extends LinearLayout {
     private final float k;
     private final LinearLayout header, tabs, body;
     private final MaxHeightScroll scroll;
-    private final TextView more;
     private final List<Runnable> bindings = new ArrayList<>();
     private int tab;
     private String page; // null on a tab; "subtitles" or "audio" while a track list is open
@@ -345,15 +353,19 @@ final class PlaybackSubtitlePanel extends LinearLayout {
         style = new SubtitlePanelStyle(owner, true, true);
         // Player v10/v11 mock-ups: row names about 28px at 1080p (21 reference px x 4/3).
         k = owner.getResources().getDisplayMetrics().widthPixels / 1920f * (4f / 3f);
+        cogTop = px(COG_TOP_1080P);
         setOrientation(VERTICAL);
         setTag("subtitles.main");
-        setLayerType(View.LAYER_TYPE_SOFTWARE, null);
+        // Android draws a soft shadow itself from version 9; before that only without its help.
+        if (android.os.Build.VERSION.SDK_INT < 28)
+            setLayerType(View.LAYER_TYPE_SOFTWARE, null);
         // P68 (owner, 4 Dec; RULES §11, replaces PS10's "no outline"): #16181C at 99% with the white outline at 70%
         // and the dark shadow, also over video.
-        setBackground(new Surface(PANEL, PANEL, SupernovaStyle.PANEL_EDGE, m(26), outline(), SHADOW, shadowBlur()));
+        room = shadowRoom();
+        setBackground(new Surface(PANEL, SupernovaStyle.PANEL_EDGE, m(26), px(1080) / 1080f, room));
         // The shadow spreads inside the window's edge: the content keeps its own gap inside the outline.
-        int spread = shadowBlur() + outline();
-        setPadding(m(22) + spread, m(18) + spread, m(22) + spread, m(22) + spread);
+        setPadding(room.left + m(22) + outline(), room.top + m(18) + outline(), room.right + m(22) + outline(),
+                   room.bottom + m(22) + outline());
         resting = getBackground();
         restingPadding = new int[] {getPaddingLeft(), getPaddingTop(), getPaddingRight(), getPaddingBottom()};
 
@@ -376,23 +388,12 @@ final class PlaybackSubtitlePanel extends LinearLayout {
         getViewTreeObserver().addOnGlobalFocusChangeListener((before, after) -> paintTabs());
 
         scroll = new MaxHeightScroll(owner);
-        scroll.setVerticalScrollBarEnabled(true);
-        style.scrollbar(scroll);
         scroll.setSmoothScrollingEnabled(false);
         scroll.setFocusable(false);
         body = new LinearLayout(owner);
         body.setOrientation(VERTICAL);
         scroll.addView(body);
         addView(scroll, new LayoutParams(-1, -2));
-        scroll.getViewTreeObserver().addOnScrollChangedListener(this::updateMore);
-
-        more = text("", 17, HEADING, false);
-        more.setGravity(Gravity.CENTER);
-        more.setPadding(0, s(10), 0, 0);
-        more.setVisibility(GONE);
-        more.setTag("playback.list.more");
-        addView(more, new LayoutParams(-1, -2));
-
         tab = initialTab == TAB_AUDIO || initialTab == TAB_PLAYBACK ? initialTab : TAB_SUBTITLES;
         showTab(tab);
     }
@@ -423,23 +424,54 @@ final class PlaybackSubtitlePanel extends LinearLayout {
         return Math.round(PANEL_WIDTH_1080P * screen);
     }
 
-    /** PLAYER.md (owner, 4 Dec 2026, P68; `refine-0158-19/tv/03`): about 760 px at 1080p, room to breathe. */
-    static final int PANEL_WIDTH_1080P = 760;
+    /**
+     * PLAYER.md (owner, 4 Dec 2026, P68; `refine-0158-19/tv/03`): the panel is 722 px at 1080p, room to breathe; its
+     * window is wider by the shadow either side.
+     */
+    static final int CARD_WIDTH_1080P = 722;
+    static final int PANEL_WIDTH_1080P = CARD_WIDTH_1080P + 2 * 48;
 
-    /** P68: the dark shadow round the panel (RULES §11). */
-    static final int SHADOW = 0x99000000;
+    /** P68, #290: the dark shadow round the panel (RULES §11): black 85%, gone at 48 px, 18 px down. */
+    static final int SHADOW = 0xD9000000;
+    static final int SHADOW_REACH = 48;
+    static final int SHADOW_DROP = 18;
+
+    /** #297: the panel keeps below the clock and clear of the cog that opened it. */
+    static final int TOP_1080P = 100;
+    static final int CLEAR_OF_COG = 24;
+    static final int COG_TOP_1080P = 880;
 
     /** P68: the outline, 1 px at 1080p. */
     int outline() {
-        return Math.max(1, Math.round(owner.getResources().getDisplayMetrics().widthPixels / 1920f));
+        return px(1);
     }
 
-    /** P68: how far the shadow spreads, about 18 px at 1080p. */
-    int shadowBlur() {
-        return Math.max(1, Math.round(18 * owner.getResources().getDisplayMetrics().widthPixels / 1920f));
+    /** Pixels at 1080p on this screen. */
+    private int px(float at1080p) {
+        return Math.max(1, Math.round(at1080p * owner.getResources().getDisplayMetrics().widthPixels / 1920f));
+    }
+
+    @Override
+    public Rect shadowRoom() {
+        return new Rect(px(SHADOW_REACH), px(SHADOW_REACH), px(SHADOW_REACH), px(SHADOW_REACH + SHADOW_DROP));
+    }
+
+    @Override
+    public float cardRadius() {
+        return m(26);
+    }
+
+    /** Where the panel's own card stands on the screen, without its shadow. */
+    Rect cardOnScreen() {
+        int[] at = new int[2];
+        getLocationOnScreen(at);
+        return new Rect(at[0] + room.left, at[1] + room.top, at[0] + getWidth() - room.right,
+                        at[1] + getHeight() - room.bottom);
     }
 
     private Window placed;
+    private final Rect room;
+    private int cogTop;
 
     private void fitWidth() {
         if (placed != null)
@@ -448,6 +480,11 @@ final class PlaybackSubtitlePanel extends LinearLayout {
 
     void place(Window window) {
         style.placeSide(window);
+        // The card's right edge is the top bar's; its window reaches further by the shadow.
+        WindowManager.LayoutParams at = window.getAttributes();
+        at.x = Math.max(0, px(50) - room.right);
+        at.y = px(TOP_1080P) - room.top;
+        window.setAttributes(at);
         placed = window;
         fitWidth();
     }
@@ -460,8 +497,23 @@ final class PlaybackSubtitlePanel extends LinearLayout {
         return page != null;
     }
 
+    /** The card's greatest height: from below the clock to clear of the cog; the rows scroll inside it. */
     private int maxPanelHeight() {
-        return owner.getResources().getDisplayMetrics().heightPixels - s(80);
+        return cogTop - px(CLEAR_OF_COG) - px(TOP_1080P);
+    }
+
+    /** #297: the button that opened the panel stays in view under it. */
+    void clearOf(View cog) {
+        if (cog == null || !cog.isShown())
+            return;
+        int[] at = new int[2];
+        cog.getLocationOnScreen(at);
+        // Only the controls' line at the foot; anything higher leaves no room for a panel above it.
+        if (at[1] <= owner.getResources().getDisplayMetrics().heightPixels / 2 || at[1] == cogTop)
+            return;
+        cogTop = at[1];
+        if (page == null)
+            showTab(tab);
     }
 
     // ---- building blocks -------------------------------------------------------------------
@@ -618,40 +670,29 @@ final class PlaybackSubtitlePanel extends LinearLayout {
     }
 
     /**
-     * Focus and path on the tab row (RULES §3): the focused tab is the white box with black text and icon; the open
-     * tab has a bright underline while the remote is below it and a dull one while the remote is on the tab row.
+     * Focus and path on the tab row (RULES §3; #321): the focused tab is the white box with black text and icon; the
+     * open tab has the soft grey box with a faded word while the remote is elsewhere.
      */
     private void paintTabs() {
         if (tabs == null)
             return;
-        boolean inRow = tabs.hasFocus();
         for (int i = 0; i < tabs.getChildCount(); i++) {
             ViewGroup t = (ViewGroup) tabs.getChildAt(i);
             boolean focused = t.isFocused();
             boolean open = ("playback.tab:" + tab).equals(t.getTag());
-            int ink = focused ? SupernovaStyle.FOCUS_TEXT : open && !inRow ? TAB_OPEN_INK : Color.WHITE;
+            int ink = PageTabs.ink(focused, open);
             for (int c = 0; c < t.getChildCount(); c++) {
                 View part = t.getChildAt(c);
                 if (part instanceof TextView)
                     ((TextView) part).setTextColor(ink);
                 else if (part instanceof ImageView && ((ImageView) part).getDrawable() != null)
                     ((ImageView) part).getDrawable()
-                        .setColorFilter(new PorterDuffColorFilter(focused || open && !inRow ? ink : ICON,
-                                                                  PorterDuff.Mode.SRC_IN));
+                        .setColorFilter(new PorterDuffColorFilter(ink, PorterDuff.Mode.SRC_IN));
             }
-            // PS1 (owner, 18 Nov 2026): the top bar's focus. White box where the remote is; once focus goes down the
-            // open tab keeps a soft grey box with a faded word; no underlines.
-            android.graphics.drawable.GradientDrawable box = new android.graphics.drawable.GradientDrawable();
-            box.setCornerRadius(m(BOX_RADIUS));
-            if (focused) {
-                box.setColor(SupernovaStyle.FOCUS_FILL);
-                t.setBackground(box);
-            } else if (open && !inRow) {
-                box.setColor(TAB_OPEN_BOX);
-                t.setBackground(box);
-            } else {
-                t.setBackground(null);
-            }
+            android.graphics.drawable.GradientDrawable box = PageTabs.box(owner, focused, open);
+            if (box != null)
+                box.setCornerRadius(m(BOX_RADIUS));
+            t.setBackground(box);
         }
     }
 
@@ -955,7 +996,7 @@ final class PlaybackSubtitlePanel extends LinearLayout {
             styleTabs();
             body.removeAllViews();
             bindings.clear();
-            scroll.setMax(maxPanelHeight() - m(18 + BOX_HEIGHT + 22 + 22) - s(28));
+            scroll.setMax(maxPanelHeight() - m(18 + BOX_HEIGHT + 22 + 22) - 2 * outline());
             if (id == TAB_AUDIO)
                 buildAudio();
             else if (id == TAB_PLAYBACK)
@@ -974,7 +1015,6 @@ final class PlaybackSubtitlePanel extends LinearLayout {
         } finally {
             building = false;
         }
-        updateMore();
     }
 
     private void dropTrailingRule() {
@@ -995,9 +1035,7 @@ final class PlaybackSubtitlePanel extends LinearLayout {
 
     private void focusTop() {
         if (page != null) {
-            View back = findViewWithTag("playback.page.back");
-            if (back != null)
-                back.requestFocus();
+            focusBody();
         } else
             focusTab();
     }
@@ -1016,7 +1054,7 @@ final class PlaybackSubtitlePanel extends LinearLayout {
 
     private void buildSubtitles() {
         section("Subtitle Selection", true);
-        toggle("enabled", "cc", "Subtitles");
+        subtitlesSwitch();
 
         LinearLayout track = row("subtitles.row.track", "list", "Subtitle track");
         TextView current = opensList(track, direction -> stepTrack(backend.tracks(), direction));
@@ -1376,15 +1414,104 @@ final class PlaybackSubtitlePanel extends LinearLayout {
         });
     }
 
+    static final String FINDING = "Finding subtitles…";
+    /** A saved subtitle that never becomes a track: the switch doesn't wait for it for ever. */
+    private static final long FOUND_WAIT_MS = 15_000;
+    private Runnable stopFinding;
+    private boolean finding;
+    private String whyNone;
+    private final Runnable neverShown = () -> found("The subtitle couldn't be shown");
+
+    /**
+     * #301 (owner, 25 Dec 2026): switching Subtitles on just works. With no track to show, the best match is found
+     * by itself; if there is none the switch goes back to off and the row says why.
+     */
+    private void subtitlesSwitch() {
+        LinearLayout row = row("subtitles.row.enabled", "cc", "Subtitles");
+        TextView label = rowLabel(row);
+        int at = row.indexOfChild(label);
+        row.removeView(label);
+        LinearLayout words = new LinearLayout(owner);
+        words.setOrientation(VERTICAL);
+        words.addView(label, new LayoutParams(-1, -2));
+        TextView note = text("", M(21), SupernovaStyle.TEXT_SECONDARY, false);
+        note.setTag("subtitles.enabled.note");
+        note.setSingleLine(true);
+        note.setEllipsize(TextUtils.TruncateAt.END);
+        words.addView(note, new LayoutParams(-1, -2));
+        row.addView(words, at, new LayoutParams(0, -2, 1));
+        ImageView value = switchView(row);
+        bindings.add(() -> {
+            boolean shown = backend.get("enabled") != 0;
+            if (shown)
+                settle(null);
+            boolean on = shown || finding;
+            String why = finding ? FINDING : whyNone;
+            value.setImageDrawable(StandardSwitchDrawable.snapshot(owner, on, onFocusedRow(value)));
+            note.setText(why == null ? "" : why);
+            note.setVisibility(why == null ? GONE : VISIBLE);
+            row.setPadding(m(18), why == null ? 0 : m(8), m(18), why == null ? 0 : m(8));
+            row.setContentDescription("Subtitles, " + (on ? "On" : "Off") + (why == null ? "" : ", " + why));
+        });
+        row.setOnKeyListener((v, keyCode, event) -> rowKeys(row, keyCode, event, direction ->
+            switchSubtitles(direction > 0)));
+        row.setOnClickListener(v -> {
+            switchSubtitles(!finding && backend.get("enabled") == 0);
+            refresh();
+        });
+    }
+
+    private void switchSubtitles(boolean on) {
+        if (!on) {
+            settle(null);
+            if (backend.get("enabled") != 0)
+                backend.set("enabled", 0);
+            return;
+        }
+        if (finding || backend.get("enabled") != 0)
+            return;
+        if (!backend.tracks().isEmpty()) {
+            settle(null);
+            backend.set("enabled", 1);
+            return;
+        }
+        settle(null);
+        finding = true;
+        stopFinding = backend.findSubtitles(this::found);
+        if (stopFinding == null && finding)
+            settle("No subtitles for this video");
+    }
+
+    /** The search has ended: with null, a subtitle is saved and is about to be a track. */
+    private void found(String problem) {
+        if (problem == null) {
+            stopFinding = null;
+            removeCallbacks(neverShown);
+            postDelayed(neverShown, FOUND_WAIT_MS);
+        } else
+            settle(problem);
+        if (!closed && page == null)
+            refresh();
+    }
+
+    private void settle(String why) {
+        removeCallbacks(neverShown);
+        if (stopFinding != null)
+            stopFinding.run();
+        stopFinding = null;
+        finding = false;
+        whyNone = why;
+    }
+
     private void option(String key, String iconKind, String label) {
         if (backend.option(key) == null)
             return;
         String tag = (key.equals("skip") ? "playback" : "audio") + ".row." + key;
         LinearLayout row = row(tag, iconKind, label);
-        // PLAYER.md: Spatial audio keeps its switch; where the device can't do it, the switch stays visible and a
-        // short note says so, rather than the whole row fading away.
+        // #296 (owner, 25 Dec 2026): what the device can't do isn't here at all (its option is null). A switch that
+        // only waits for another setting stays, greyed, and says which.
         TextView note = new TextView(owner);
-        note.setText("Not on this device");
+        note.setText("Off with passthrough");
         note.setTextSize(TypedValue.COMPLEX_UNIT_PX, m(22));
         note.setTextColor(SupernovaStyle.TEXT_SECONDARY);
         note.setVisibility(GONE);
@@ -1397,7 +1524,7 @@ final class PlaybackSubtitlePanel extends LinearLayout {
             boolean checked = on != null && on;
             boolean enabled = on != null && backend.optionEnabled(key);
             value.setImageDrawable(StandardSwitchDrawable.snapshot(owner, checked, onFocusedRow(value)));
-            String state = (checked ? "On" : "Off") + (enabled ? "" : ", not on this device");
+            String state = (checked ? "On" : "Off") + (enabled ? "" : ", off with passthrough");
             row.setContentDescription(label + ", " + state);
             row.setEnabled(enabled);
             row.setAlpha(enabled ? 1f : .72f);
@@ -1774,33 +1901,16 @@ final class PlaybackSubtitlePanel extends LinearLayout {
             boolean subtitles = which.equals("subtitles");
             String title = subtitles ? "Subtitle track" : "Audio track";
 
-            LinearLayout back = new LinearLayout(owner);
-            back.setTag("playback.page.back");
-            back.setGravity(Gravity.CENTER_VERTICAL);
-            back.setFocusable(true);
-            back.setFocusableInTouchMode(true);
-            back.setBackground(rowFocus());
-            back.setPadding(s(4), s(4), s(4), s(4));
-            TextView chevron = text("‹", 30, HEADING, true);
-            back.addView(chevron);
-            TextView heading = text(title, 28, Color.WHITE, true);
-            heading.setPadding(s(12), 0, 0, 0);
-            back.addView(heading);
-            back.setContentDescription("Back, " + title);
-            back.setOnClickListener(v -> dismissPopup());
-            back.setOnKeyListener((v, key, event)
-                                      -> event.getAction() == KeyEvent.ACTION_DOWN &&
-                                             (key == KeyEvent.KEYCODE_DPAD_UP || key == KeyEvent.KEYCODE_DPAD_LEFT ||
-                                              key == KeyEvent.KEYCODE_DPAD_RIGHT));
-            LayoutParams backSize = new LayoutParams(-1, -2);
-            backSize.bottomMargin = s(14);
             removeHeaderPage();
-            // No title or back header on a list opened from a row (owner, 13 Nov 2026; fixes 0.156 P6): Back returns.
-            back.setVisibility(GONE);
-            addView(back, 1, backSize);
+            // #291 (owner, 25 Dec 2026): the row's own icon and name above the list; Back returns to the row.
+            View heading = SupernovaStyle.listTitle(owner, subtitles ? "list" : "note", title, m(26),
+                                                    m(24) * owner.getResources().getConfiguration().fontScale);
+            LayoutParams titleSize = new LayoutParams(-1, m(LIST_TITLE));
+            addView(heading, 1, titleSize);
 
             List<Track> tracks = subtitles ? backend.tracks() : backend.audioTracks();
-            scroll.setMax(s(LIST_ROWS_VISIBLE * ROW_HEIGHT));
+            int left = maxPanelHeight() + room.top - listTop - m(LIST_TITLE + LIST_GAP);
+            scroll.setMax(Math.min(s(LIST_ROWS_VISIBLE * ROW_HEIGHT), left));
             View initial = null;
             for (int i = 0; i < tracks.size(); i++) {
                 View row = trackRow(which, i, tracks.get(i));
@@ -1835,7 +1945,6 @@ final class PlaybackSubtitlePanel extends LinearLayout {
         } finally {
             building = false;
         }
-        scroll.post(this::updateMore);
     }
 
     // ---- a list on top of the panel ---------------------------------------------------------
@@ -1849,17 +1958,23 @@ final class PlaybackSubtitlePanel extends LinearLayout {
      * deeper shadow. Back closes the list and the panel comes forward again (0.157 Shield review #12, #22).
      */
     private void stackOverPanel(View origin) {
+        listTop = listTop(origin);
         if (getWidth() <= 0 || getHeight() <= 0)
             return;
-        int top = listTop(origin);
         Bitmap behind = Bitmap.createBitmap(getWidth(), getHeight(), Bitmap.Config.ARGB_8888);
         draw(new Canvas(behind));
-        // PS8 (owner, 18 Nov 2026): the panel behind keeps its width and height, darkened and pushed back slightly
-        // (about 96%); the list in front is the same width, a little lower. The panel never collapses to a strip.
+        // The panel behind keeps its place, darkened and pushed back to 96%; the list in front is as wide as the
+        // panel was. The panel never collapses to a strip.
         setMinimumHeight(getHeight());
-        setBackground(new StackedList(behind, 0, top, 0, s(26), outline(), s(18)));
-        setPadding(restingPadding[0], top + s(12), restingPadding[2], restingPadding[3] + s(18));
+        setBackground(new StackedList(behind, room, listTop, m(26), px(1080) / 1080f));
+        int side = room.left + m(LIST_GAP);
+        setPadding(side, listTop, side, restingPadding[3]);
     }
+
+    /** #291: the list's title row and the equal room under its last row, in the mock-up's pixels. */
+    static final int LIST_TITLE = 67;
+    static final int LIST_GAP = 15;
+    private int listTop;
 
     @Override
     protected void onLayout(boolean changed, int l, int t, int r, int b) {
@@ -1875,16 +1990,29 @@ final class PlaybackSubtitlePanel extends LinearLayout {
     }
 
     /**
-     * R215 (owner, 11:16:25, 11:20:59): the list sits just below the row it came from, so that row stays in sight;
-     * without a row (never expected), below the panel's header as before.
+     * #289, #291 (`player-panels-289/02`, `03`; replaces R215's "just below its row", now that the list has the row's
+     * name as its title): the list starts where the row's own section starts, over the panel's own place.
      */
     int listTop(View origin) {
-        if (origin == null || origin.getParent() == null)
+        View first = origin;
+        int at = origin == null ? -1 : body.indexOfChild(origin);
+        while (at > 0 && !"playback.heading".equals(body.getChildAt(at - 1).getTag()))
+            first = body.getChildAt(--at);
+        if (at < 0)
             return restingPadding[1] + header.getHeight();
-        android.graphics.Rect place = new android.graphics.Rect();
-        origin.getDrawingRect(place);
-        offsetDescendantRectToMyCoords(origin, place);
-        return place.bottom;
+        Rect place = new Rect();
+        first.getDrawingRect(place);
+        offsetDescendantRectToMyCoords(first, place);
+        return Math.max(place.top, restingPadding[1] + header.getHeight());
+    }
+
+    /** Where Download subtitles opens: over the section its row is in, as wide as the panel (#289). */
+    Rect listPlace(View origin) {
+        Rect card = cardOnScreen();
+        int[] at = new int[2];
+        getLocationOnScreen(at);
+        card.top = at[1] + listTop(origin);
+        return card;
     }
 
     static final String FILES_NONE_TAG = "subtitles.files.none";
@@ -1899,7 +2027,7 @@ final class PlaybackSubtitlePanel extends LinearLayout {
             if (child.getVisibility() != GONE)
                 end = Math.max(end, child.getBottom());
         }
-        return end + s(18);
+        return end + m(LIST_GAP);
     }
 
     /** R215: the list card's top edge as drawn, for tests (-1 when no list is open). */
@@ -1923,70 +2051,58 @@ final class PlaybackSubtitlePanel extends LinearLayout {
         setPadding(restingPadding[0], restingPadding[1], restingPadding[2], restingPadding[3]);
     }
 
-    /**
-     * R215 (owner, 0.159.4): the panel behind a list stays exactly where and as big as it was (no push back) and is
-     * dimmed once, to about 45 %, as the list opens.
-     */
-    static final float BEHIND_SCALE = 1f;
+    /** #298, RULES §11: the panel behind a list is pushed back to 96% and darkened, and as solid as it was. */
+    static final float BEHIND_SCALE = com.archos.mediacenter.video.leanback.PreviewDialog.BEHIND_SCALE;
 
     /** The panel as it was (pushed back, darkened) with the list's own surface in front of it. */
     private static final class StackedList extends Drawable {
         private final Bitmap behind;
-        private final int left, top, right, radius, edge, shadow;
-        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        private final Rect room;
+        private final int top;
+        private final int radius;
+        private final Surface list;
+        private final Paint picture = new Paint(Paint.FILTER_BITMAP_FLAG);
+        private final Paint shade = new Paint(Paint.ANTI_ALIAS_FLAG);
         /** Where the list's own content ends (its last row plus padding); -1 until laid out. */
         int contentBottom = -1;
 
-        StackedList(Bitmap behind, int left, int top, int right, int radius, int edge, int shadow) {
+        StackedList(Bitmap behind, Rect room, int top, int radius, float unit) {
             this.behind = behind;
-            this.left = left;
+            this.room = room;
             this.top = top;
-            this.right = right;
             this.radius = radius;
-            this.edge = edge;
-            this.shadow = shadow;
+            list = new Surface(PANEL | 0xFF000000, SupernovaStyle.PANEL_EDGE, radius, unit, new Rect());
+            shade.setColor(com.archos.mediacenter.video.leanback.PreviewDialog.BEHIND_SHADE);
         }
 
         @Override
         public void draw(Canvas canvas) {
             Rect b = getBounds();
-            float scale = BEHIND_SCALE;
+            RectF panel = new RectF(room.left, room.top, behind.getWidth() - room.right,
+                                    behind.getHeight() - room.bottom);
             int saved = canvas.save();
-            canvas.scale(scale, scale, behind.getWidth() / 2f, behind.getHeight() / 2f);
-            paint.setColorFilter(null);
-            canvas.drawBitmap(behind, 0, 0, paint);
-            paint.setColor(com.archos.mediacenter.video.leanback.PreviewDialog.BEHIND_SHADE);
-            canvas.drawRoundRect(new RectF(0, 0, behind.getWidth(), behind.getHeight()), radius, radius, paint);
+            canvas.scale(BEHIND_SCALE, BEHIND_SCALE, panel.centerX(), panel.centerY());
+            canvas.drawBitmap(behind, 0, 0, picture);
+            // #290: the card alone is darkened, never its shadow (that was the solid slab round it).
+            canvas.drawRoundRect(panel, radius, radius, shade);
             canvas.restoreToCount(saved);
             // R57/R58 + P122 (owner, 11 Dec): the list in front is sized to its rows plus padding, never as tall as
             // the panel behind, with the §11 white outline.
-            int bottom = b.bottom - shadow;
+            int bottom = b.bottom - room.bottom;
             if (contentBottom > top)
                 bottom = Math.min(bottom, contentBottom);
-            RectF card = new RectF(left, top, b.right - right, bottom);
-            paint.setColor(PANEL | 0xFF000000);
-            paint.setShadowLayer(shadow, 0, shadow / 3f, 0xAA000000);
-            canvas.drawRoundRect(card, radius, radius, paint);
-            paint.clearShadowLayer();
-            if (edge > 0) {
-                paint.setStyle(Paint.Style.STROKE);
-                paint.setStrokeWidth(edge);
-                paint.setColor(SupernovaStyle.PANEL_EDGE);
-                RectF inside = new RectF(card);
-                inside.inset(edge / 2f, edge / 2f);
-                canvas.drawRoundRect(inside, radius, radius, paint);
-                paint.setStyle(Paint.Style.FILL);
-            }
+            list.setBounds(b.left + room.left, top, b.right - room.right, bottom);
+            list.draw(canvas);
         }
 
         @Override
         public void setAlpha(int alpha) {
-            paint.setAlpha(alpha);
+            picture.setAlpha(alpha);
         }
 
         @Override
         public void setColorFilter(ColorFilter filter) {
-            paint.setColorFilter(filter);
+            picture.setColorFilter(filter);
         }
 
         @Override
@@ -1996,7 +2112,7 @@ final class PlaybackSubtitlePanel extends LinearLayout {
     }
 
     private void removeHeaderPage() {
-        View old = findViewWithTag("playback.page.back");
+        View old = findViewWithTag("list.title");
         if (old != null)
             removeView(old);
     }
@@ -2061,24 +2177,6 @@ final class PlaybackSubtitlePanel extends LinearLayout {
         return row;
     }
 
-    private void updateMore() {
-        if (page == null || closed) {
-            more.setVisibility(GONE);
-            return;
-        }
-        int bottom = scroll.getScrollY() + scroll.getHeight(), hidden = 0;
-        for (int i = 0; i < body.getChildCount(); i++) {
-            View child = body.getChildAt(i);
-            Object tag = child.getTag();
-            if (tag instanceof String && ((String)tag).startsWith(page + ".track.") && child.getBottom() > bottom + 1)
-                hidden++;
-        }
-        if (scroll.getHeight() == 0)
-            hidden = 0;
-        more.setText("▾ " + hidden + " more");
-        more.setVisibility(hidden > 0 ? VISIBLE : GONE);
-    }
-
     /** Closes an open track list and returns to its tab row. False when no list is open. */
     boolean dismissPopup() {
         if (page == null || closed)
@@ -2132,7 +2230,8 @@ final class PlaybackSubtitlePanel extends LinearLayout {
                 ((ImageView)row.getChildAt(0))
                     .setImageDrawable(new PreviewLanguageIcon(owner, PreviewLanguageIcon.providerCode(track.language)));
                 ((TextView)row.getChildAt(1)).setText(track.label);
-                row.getChildAt(2).setVisibility(track.selected ? VISIBLE : INVISIBLE);
+                // The tick is the row's last piece, after any pills.
+                row.getChildAt(row.getChildCount() - 1).setVisibility(track.selected ? VISIBLE : INVISIBLE);
                 row.setContentDescription(track.label + (track.selected ? ", selected" : ""));
                 row.setOnClickListener(v -> {
                     track.select.run();
@@ -2158,50 +2257,42 @@ final class PlaybackSubtitlePanel extends LinearLayout {
 
     // ---- drawing ---------------------------------------------------------------------------
 
-    /** Rounded fill (vertical gradient) with a border and an optional outer glow, inset by the glow. */
+    /** The panel's card: rounded, with its outline and its soft shadow, {@code room} in from the bounds. */
     private static final class Surface extends Drawable {
-        private final int top, bottom, border, radius, stroke, glow, blur;
+        private final int fill, border, radius;
+        /** One pixel at 1080p. */
+        private final float unit;
+        private final Rect room;
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
-        Surface(int top, int bottom, int border, int radius, int stroke, int glow, int blur) {
-            this.top = top;
-            this.bottom = bottom;
+        Surface(int fill, int border, int radius, float unit, Rect room) {
+            this.fill = fill;
             this.border = border;
             this.radius = radius;
-            this.stroke = stroke;
-            this.glow = glow;
-            this.blur = blur;
+            this.unit = unit;
+            this.room = room;
         }
 
         @Override
         public void draw(Canvas canvas) {
             RectF r = new RectF(getBounds());
-            r.inset(blur + stroke / 2f, blur + stroke / 2f);
-            if (glow != 0 && blur > 0) {
-                paint.setShader(null);
-                paint.setStyle(Paint.Style.STROKE);
-                paint.setStrokeWidth(stroke);
-                paint.setColor(border);
-                paint.setShadowLayer(blur, 0, 0, glow);
-                canvas.drawRoundRect(r, radius, radius, paint);
-                paint.clearShadowLayer();
-            }
+            r.left += room.left;
+            r.top += room.top;
+            r.right -= room.right;
+            r.bottom -= room.bottom;
+            // The blur's own measure is two thirds of its reach: at 48 px nothing of it is left to end in an edge.
+            float reach = SHADOW_REACH * unit;
             paint.setStyle(Paint.Style.FILL);
-            if (top == bottom) {
-                paint.setShader(null);
-                paint.setColor(top);
-            } else {
-                paint.setColor(Color.WHITE);
-                paint.setShader(new LinearGradient(0, r.top, 0, r.bottom, top, bottom, Shader.TileMode.CLAMP));
-            }
+            paint.setColor(fill | 0xFF000000);
+            paint.setShadowLayer(reach * 2 / 3, 0, SHADOW_DROP * unit, SHADOW);
             canvas.drawRoundRect(r, radius, radius, paint);
-            paint.setShader(null);
-            if (border != 0) {
-                paint.setStyle(Paint.Style.STROKE);
-                paint.setStrokeWidth(stroke);
-                paint.setColor(border);
-                canvas.drawRoundRect(r, radius, radius, paint);
-            }
+            paint.clearShadowLayer();
+            float stroke = Math.max(1, unit);
+            r.inset(stroke / 2f, stroke / 2f);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(stroke);
+            paint.setColor(border);
+            canvas.drawRoundRect(r, radius, radius, paint);
         }
 
         @Override
@@ -2274,7 +2365,8 @@ final class PlaybackSubtitlePanel extends LinearLayout {
     }
 
     /** Wraps its content up to a maximum height, then scrolls; this is what fits the panel to its rows. */
-    private static final class MaxHeightScroll extends ScrollView {
+    /** Fades at its foot and top while there is more that way (RULES §16: no scroll bars, one shared band). */
+    private static final class MaxHeightScroll extends FadeBands.List {
         private int max = Integer.MAX_VALUE;
 
         MaxHeightScroll(Context c) {

@@ -84,6 +84,25 @@ public class PartPicturesP124Test
         assertTrue(PartPictures.score(good) >= PartPictures.GOOD);
     }
 
+    /** #293: the named parts showed nothing while better frames were looked for: the first is shown at once. */
+    @Test
+    public void theFirstFrameIsShownWhileALivelierOneIsLookedFor()
+    {
+        List<java.util.function.Consumer<Bitmap>> waiting = new ArrayList<>();
+        List<Bitmap> shown = new ArrayList<>();
+        PlaybackParts named = PlaybackParts.merge(List.of(
+            new PlaybackParts.Part("Intro", PlaybackParts.Kind.CHAPTER, 0, 60000)), List.of(), List.of(), 60000, true);
+        new PartPictures(named, null, false, (at, callback) -> waiting.add(callback), picture -> {
+            shown.add(picture.bitmap);
+        });
+        Bitmap plain = flat(0xFF8B0000);
+        waiting.get(0).accept(plain);
+        assertEquals("shown straight away", List.of(plain), shown);
+        Bitmap good = lively(3);
+        waiting.get(1).accept(good);
+        assertSame("then the better one", good, shown.get(shown.size() - 1));
+    }
+
     @Test
     public void twoCardsNeverShowTheSamePictureWhenAnotherCanBeFound()
     {

@@ -10,6 +10,9 @@ import com.archos.mediacenter.video.people.UserSwitch;
 import com.archos.mediaprovider.video.LibraryCount;
 import com.archos.mediaprovider.video.SupernovaLibraryPolicy;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -44,16 +47,55 @@ final class LibraryBasis
         {
             return UNKNOWN;
         }
-        long basis = LibraryMark.with(BuildConfig.VERSION_CODE, count);
-        basis = LibraryMark.with(basis, UserSwitch.settle(context));
+        Map<String, Long> parts = new LinkedHashMap<>();
+        long how = 0;
         for (String part : asked)
+        {
+            how = LibraryMark.with(how, part);
+        }
+        parts.put("someone else is watching", LibraryMark.with(0, UserSwitch.settle(context)));
+        parts.put("a setting, a place left or a copy picked changed",
+                  LibraryMark.with(how, settings(PreferenceManager.getDefaultSharedPreferences(context))));
+        parts.put("a connection or a file came or went",
+                  away(context.getSharedPreferences(SupernovaLibraryPolicy.HEALTH, 0)));
+        parts.put("the screen changed", LibraryMark.with(0, PreviewVariants.screen()));
+        parts.put(CHANGED, count);
+        long basis = BuildConfig.VERSION_CODE;
+        for (long part : parts.values())
         {
             basis = LibraryMark.with(basis, part);
         }
-        basis = LibraryMark.with(basis, settings(PreferenceManager.getDefaultSharedPreferences(context)));
-        basis = LibraryMark.with(basis, away(context.getSharedPreferences(SupernovaLibraryPolicy.HEALTH, 0)));
-        basis = LibraryMark.with(basis, PreviewVariants.screen());
+        now = parts;
         return basis == UNKNOWN ? 1 : basis;
+    }
+
+    private static final String CHANGED = "the library itself changed";
+    private static volatile Map<String, Long> now = Map.of();
+    private static volatile Map<String, Long> read = Map.of();
+
+    /** #338: what this read is for: whatever is not as it was at the last one, and what was going on. */
+    static String trigger()
+    {
+        Map<String, Long> latest = now;
+        Map<String, Long> last = read;
+        read = latest;
+        if (last.isEmpty())
+        {
+            return "the first since Supernova started";
+        }
+        List<String> why = new ArrayList<>();
+        for (Map.Entry<String, Long> part : latest.entrySet())
+        {
+            if (!part.getValue().equals(last.get(part.getKey())))
+            {
+                why.add(part.getKey());
+            }
+        }
+        if (why.contains(CHANGED) && PreviewLibraryScan.building())
+        {
+            why.set(why.indexOf(CHANGED), CHANGED + " (a scan was saving)");
+        }
+        return why.isEmpty() ? "nothing had changed" : String.join(", ", why);
     }
 
     /** Added up, so the order they come in makes no difference. */

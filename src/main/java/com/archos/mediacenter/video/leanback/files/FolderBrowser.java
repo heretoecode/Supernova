@@ -981,8 +981,10 @@ public final class FolderBrowser extends LinearLayout
         pillSize.leftMargin = dp(16);
         row.addView(status, pillSize);
         row.addView(new View(context), new LayoutParams(0, 1, 1));
-        List<String> labels = folder ? rowButtons(isIn, excluded(file))
-            : backup != null ? backupButtons() : new ArrayList<>();
+        List<String> labels = backup != null ? backupButtons()
+            : !playable ? new ArrayList<>()
+            : rowButtons(folder, folder ? isIn : inLibrary != null, excluded(file),
+                         folder || inLibrary != null || NewCopy.canCopy(file.getUri()));
         List<TextView> buttons = new ArrayList<>();
         int[] chosen = {0};
         for (String label : labels)
@@ -1061,7 +1063,15 @@ public final class FolderBrowser extends LinearLayout
                 }
                 return menuKeys.onKey(pressed, key, event);
             });
-            row.setOnClickListener(clicked -> act(labels.get(chosen[0]), file, inLibrary));
+            row.setOnClickListener(clicked -> {
+                if (labels.get(chosen[0]).equals(FileRows.MORE))
+                {
+                    openMenu(row, file, inLibrary);
+                    return;
+                }
+                focusName = file.getName();
+                act(labels.get(chosen[0]), file, inLibrary);
+            });
         }
         return row;
     }
@@ -1113,18 +1123,21 @@ public final class FolderBrowser extends LinearLayout
     private static final int PILL_DP = 140;
 
     /**
-     * R155 (FILES.md): the buttons on a focused folder row: Open, Add to library only when not added, then Exclude,
-     * or Include on an excluded folder. Pure, for tests.
+     * R155, #331 (FILES.md): the buttons on a focused row, the two most wanted and More, which opens the whole menu. A
+     * folder: Open and Exclude, or Add to library when it isn't in it, or Include when it is excluded; a file: Play and
+     * Details, or Exclude / Include when the library doesn't know it. {@code more}: the menu has more than these two.
+     * Pure, for tests.
      */
-    static List<String> rowButtons(boolean inLibrary, boolean excluded)
+    static List<String> rowButtons(boolean folder, boolean inLibrary, boolean excluded, boolean more)
     {
         List<String> labels = new ArrayList<>();
-        labels.add("Open");
-        if (!inLibrary && !excluded)
+        labels.add(folder ? "Open" : "Play");
+        String ownPlace = folder ? "Exclude" : "Details";
+        labels.add(excluded ? "Include" : inLibrary ? ownPlace : folder ? "Add to library" : "Exclude");
+        if (more)
         {
-            labels.add("Add to library");
+            labels.add(FileRows.MORE);
         }
-        labels.add(excluded ? "Include" : "Exclude");
         return labels;
     }
 
@@ -1296,6 +1309,10 @@ public final class FolderBrowser extends LinearLayout
         List<String> labels = file.isDirectory()
             ? menuItems(true, !held.isEmpty(), false, oneTitle(held))
             : menuItems(false, inLibrary != null, watched);
+        if (excluded(file))
+        {
+            labels.set(labels.indexOf("Exclude"), "Include");
+        }
         if (!watched && inLibrary instanceof Video && ((Video) inLibrary).getResumeMs() > 0)
         {
             // R245: a started title offers both.
@@ -1315,7 +1332,7 @@ public final class FolderBrowser extends LinearLayout
         String copy = copies.item(file, inLibrary, held);
         if (copy != null)
         {
-            labels.add(labels.indexOf("Exclude"), copy);
+            labels.add(excluded(file) ? labels.indexOf("Include") : labels.indexOf("Exclude"), copy);
         }
         String[] icons = new String[labels.size()];
         for (int index = 0; index < icons.length; index++)
@@ -1324,7 +1341,8 @@ public final class FolderBrowser extends LinearLayout
         }
         focusName = file.getName();
         Runnable tags = TagsList.opener(getContext(), title);
-        PreviewDialog.menu(getContext(), anchor, file.getName(), labels.toArray(new String[0]), icons, -1, choice -> {
+        View more = anchor.findViewWithTag(BUTTON + FileRows.MORE + ":" + file.getName());
+        PreviewDialog.menu(getContext(), more == null ? anchor : more, file.getName(), labels.toArray(new String[0]), icons, -1, choice -> {
             if (icons[choice].equals(TagsList.ICON))
             {
                 tags.run();
@@ -1379,10 +1397,7 @@ public final class FolderBrowser extends LinearLayout
                 }
                 break;
             case "Include":
-                if (LibraryChanges.apply(context, selection -> selection.restore(file.getUri())))
-                {
-                    redraw(file);
-                }
+                include(file);
                 break;
             case "Scan this folder":
                 scanFolder(context, file.getUri());
@@ -1415,8 +1430,32 @@ public final class FolderBrowser extends LinearLayout
             }
         };
         UndoNotice.started(context, file.isDirectory() ? "folder" : "film",
-                           file.getName() + " excluded from your library",
+                           CopyMenu.tidy(file.getName()) + " excluded from your library",
                            leavingLine(leaving, file.isDirectory(), file.isRemote()), undo);
+    }
+
+    static final String LOOKING = "Supernova looks in it now. Its titles follow.";
+
+    /** #323: one press puts an excluded folder or file in the library, not only back among the rest; Undo excludes it. */
+    private void include(MetaFile2 file)
+    {
+        Context context = getContext();
+        if (!LibraryChanges.apply(context, selection -> selection.include(file.getUri())))
+        {
+            return;
+        }
+        String place = key(file.getUri().toString());
+        addedNow.add(place);
+        redraw(file);
+        UndoNotice.started(context, file.isDirectory() ? "folder" : "film",
+                           CopyMenu.tidy(file.getName()) + " included in your library",
+                           file.isDirectory() ? LOOKING : "It is back on your library pages after the next look.", () -> {
+            if (LibraryChanges.apply(context, selection -> selection.exclude(file.getUri())))
+            {
+                addedNow.remove(place);
+                redraw(file);
+            }
+        });
     }
 
     /** What follows from an Exclude, under its notice (`tv/06`). Pure, for tests. */

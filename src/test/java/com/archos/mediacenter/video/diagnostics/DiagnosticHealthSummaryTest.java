@@ -36,12 +36,13 @@ public class DiagnosticHealthSummaryTest
     {
         String text = DiagnosticHealthSummary.build(Arrays.asList(
             new JSONObject().put("event", "first_frame").put("source", "sftp").put("ms", 1800),
+            new JSONObject().put("event", "first_frame").put("source", "sftp").put("ms", 2600),
             new JSONObject().put("event", "first_frame").put("source", "sftp").put("ms", 3400),
             new JSONObject().put("event", "first_frame").put("source", "local").put("ms", 700)));
         assertTrue(text, text.contains(
-            "OVER  Play to first picture, sftp: slowest 3400 ms, average 2600 ms over 2 starts (limit 3000 ms)"));
+            "OVER  Play to first picture, sftp: slowest 3400 ms, average 2600 ms over 3 starts (limit 3000 ms)"));
         assertTrue(text, text.contains(
-            "ok    Play to first picture, local: slowest 700 ms, average 700 ms over 1 starts (limit 3000 ms)"));
+            "ok    Play to first picture, local: slowest 700 ms, average 700 ms over 1 start (limit 3000 ms): too few to judge"));
     }
 
     /** #284: 15.4 % slow frames on a screen that draws nothing took one of the report's first places. */

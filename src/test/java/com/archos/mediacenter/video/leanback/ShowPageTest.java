@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
@@ -19,6 +20,7 @@ import androidx.preference.PreferenceManager;
 
 import com.archos.environment.ArchosUtils;
 import com.archos.mediacenter.video.CustomApplication;
+import com.archos.mediacenter.video.player.PlayerActivity;
 import com.archos.mediacenter.video.leanback.details.PreviewSeasonActivity;
 import com.archos.mediacenter.video.leanback.details.PreviewShowActivity;
 import com.archos.mediacenter.video.leanback.details.VideoDetailsActivity;
@@ -324,8 +326,9 @@ public final class ShowPageTest
         assertEquals("one card for it", 1, (page.find(episode(copy)) == null ? 0 : 1)
             + (page.find(episode(FIRST)) == null ? 0 : 1));
         page.press(page.find(episode(copy)) == null ? episode(FIRST) : episode(copy));
-        String name = PreviewVariants.shortName(app, RealLibrary.read(copy));
-        assertEquals("both are offered, by their size", 2, Collections.frequency(page.onTop(), name));
+        assertTrue(page.onTop().toString(), page.onTop().contains("Choose a Copy"));
+        long offered = page.onTop().stream().filter(words -> words.endsWith(" · nas")).count();
+        assertEquals("both are offered, and where each is: " + page.onTop(), 2, offered);
     }
 
     @Test
@@ -431,6 +434,40 @@ public final class ShowPageTest
         show();
         page.waitFor(() -> words("action:Play").startsWith("Resume"));
         assertEquals("Resume S1 E2 · 31 min left", words("action:Play"));
+    }
+
+    /** #304 (owner, 25 Dec): an episode begun, and no way in the show's More menu to start it again. */
+    @Test
+    public void moreStartsTheEpisodeAgain() throws Exception
+    {
+        RealLibrary.stopped(SECOND, 47 * MINUTE, 16 * MINUTE);
+        show();
+        page.waitFor(() -> words("action:Play").startsWith("Resume"));
+        page.press("action:More");
+        page.waitFor(page::dialogShowing);
+        assertNotNull(page.text("Restart S1 E2"));
+        page.picture("details-more-restart-episode");
+        page.pressText("Restart S1 E2");
+        page.waitFor(() -> Shadows.shadowOf(app).peekNextStartedActivity() != null);
+        Intent player = Shadows.shadowOf(app).getNextStartedActivity();
+        assertEquals("from the start", PlayerActivity.RESUME_NO, player.getIntExtra(PlayerActivity.RESUME, -5));
+        assertEquals(String.valueOf(RealLibrary.number(SECOND, "_id")), player.getData().getLastPathSegment());
+    }
+
+    @Test
+    public void aSeasonOffersItTooAndNothingBegunOffersNothing() throws Exception
+    {
+        show();
+        page.press("action:More");
+        page.waitFor(page::dialogShowing);
+        assertNull("nothing to start again", page.text("Restart S1 E1"));
+        page.close();
+        RealLibrary.stopped(SECOND, 47 * MINUTE, 16 * MINUTE);
+        season(1);
+        page.waitFor(() -> words("action:Play").startsWith("Resume"));
+        page.press("action:More");
+        page.waitFor(page::dialogShowing);
+        assertNotNull(page.text("Restart S1 E2"));
     }
 
     // Made again (R360; RULES §16, Reopening).

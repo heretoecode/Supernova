@@ -91,7 +91,7 @@ public class TraktRowsTest
         assertEquals(List.of(1L, 4L, 5L), found.streams().stream().map(TraktRows.Stream::tmdb).toList());
         assertEquals("The first of Your services has it", TraktFixture.NETFLIX, found.streams().get(0).service());
         assertEquals("3 of 5", found.count());
-        assertEquals("Netflix 1 · Disney Plus 1 · Prime Video 1", found.split());
+        assertEquals("Netflix 1 · Disney+ 1 · Prime Video 1", found.split());
         assertEquals("On Disney · 2004", found.streams().get(1).title());
         assertEquals("TV show", found.streams().get(1).line());
     }

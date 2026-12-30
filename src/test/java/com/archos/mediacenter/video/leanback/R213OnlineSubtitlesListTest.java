@@ -94,6 +94,27 @@ public class R213OnlineSubtitlesListTest
         return item;
     }
 
+    /** #301: the switch's own search: each reading language in turn, the first list's best match. */
+    @Test
+    public void theSwitchTakesTheBestMatch()
+    {
+        answer = Arrays.asList(result("The.Long.Tide.1080p"), result("The.Long.Tide.720p"));
+        List<OnlineSubtitles.Saved> ends = new ArrayList<>();
+        OnlineSubtitlesList.best(engine, Arrays.asList("en", "fr"), ends::add);
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(Arrays.asList("en"), searched);
+        assertEquals("/storage/Films/The Long Tide.en.srt", ends.get(0).path);
+        answer = new ArrayList<>();
+        searched.clear();
+        OnlineSubtitlesList.best(engine, Arrays.asList("en", "fr"), ends::add);
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals("the next language when the first has none", Arrays.asList("en", "fr"), searched);
+        assertEquals("No subtitles found online", ends.get(1).problem);
+        OnlineSubtitlesList.best(engine, Arrays.asList("en"), ends::add).run();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals("stopped: nothing more is said", 2, ends.size());
+    }
+
     @Test
     public void theFirstFrameIsTheListSearchingInsideItself()
     {

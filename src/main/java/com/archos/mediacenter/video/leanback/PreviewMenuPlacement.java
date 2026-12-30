@@ -26,6 +26,14 @@ public final class PreviewMenuPlacement {
             if (w == width && h == height)
                 break;
         }
+        if (best != null && best[3] < height && width <= screenWidth - 2 * margin) {
+            // #331: no side of a wide row has the room, so the menu lies over the row's right end and moves up until it
+            // shows whole; only one taller than the screen scrolls.
+            int whole = Math.min(height, screenHeight - 2 * margin);
+            int x = Math.max(margin, Math.min(right, screenWidth - margin) - width);
+            int y = Math.max(margin, Math.min(top, screenHeight - margin - whole));
+            return new int[] {x, y, width, whole};
+        }
         // Full-screen anchors (rare, e.g. an accessibility root) have no adjacent area.
         return best == null ? new int[] {margin, margin, Math.max(1, Math.min(width, screenWidth - 2 * margin)),
                                   Math.max(1, Math.min(height, screenHeight - 2 * margin))}

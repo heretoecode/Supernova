@@ -46,6 +46,12 @@ final class DiagnosticHealthSummary
         final Map<String, Integer> reasons = new java.util.HashMap<>();
         JSONObject lastExit;
 
+        /** #338: as {@link #add}, but a figure from only a few of them is never judged. */
+        void add(boolean enough, double times, String plain, String text)
+        {
+            add(enough ? times : 0, plain, enough ? text : text + ": too few to judge");
+        }
+
         /** A line against its limit; {@code times} is how many times over, {@code plain} what it means. */
         void add(double times, String plain, String text)
         {
@@ -78,6 +84,7 @@ final class DiagnosticHealthSummary
         long coldMax = -1;
         long warmMax = -1;
         long switchMax = -1;
+        int switches = 0;
         String switchWorst = "";
         long freezes = 0;
         long freezeWorst = 0;
@@ -115,13 +122,18 @@ final class DiagnosticHealthSummary
                     break;
                 case "first_frame":
                 {
-                    long[] seen = firstPictures.computeIfAbsent(r.optString("source", "unknown"), k -> new long[3]);
+                    long[] seen = firstPictures.computeIfAbsent(r.optString("source", "unknown"), k -> new long[4]);
+                    // #312: the TV's own change of mode is not the video's to answer for.
+                    long mode = Math.max(0, r.optLong("mode_change_ms"));
+                    long ms = Math.max(0, r.optLong("ms") - mode);
                     seen[0]++;
-                    seen[1] += r.optLong("ms");
-                    seen[2] = Math.max(seen[2], r.optLong("ms"));
+                    seen[1] += ms;
+                    seen[2] = Math.max(seen[2], ms);
+                    seen[3] += mode;
                     break;
                 }
                 case "page_switch":
+                    switches++;
                     if (r.optLong("drawn_ms") > switchMax)
                     {
                         switchMax = r.optLong("drawn_ms");
@@ -130,9 +142,11 @@ final class DiagnosticHealthSummary
                     break;
                 case "ui_frame_summary":
                 {
-                    long[] f = frames.computeIfAbsent(r.optString("screen", "unknown"), k -> new long[2]);
+                    long[] f = frames.computeIfAbsent(smoothOn(r), k -> new long[4]);
                     f[0] += r.optLong("frames");
                     f[1] += r.optLong("slow_frames");
+                    f[2] += r.optLong("moving_frames");
+                    f[3] += r.optLong("moving_slow");
                     break;
                 }
                 case "main_thread_freeze":
@@ -189,16 +203,18 @@ final class DiagnosticHealthSummary
                       String.format(Locale.ROOT, "Warm start to Home: slowest %d ms (limit %d ms)", warmMax,
                                     WARM_START_LIMIT_MS));
         if (switchMax >= 0)
-            lines.add((double) switchMax / PAGE_SWITCH_LIMIT_MS, "Changing page is slow",
-                      String.format(Locale.ROOT, "Slowest page switch: %s, %d ms (limit %d ms)", switchWorst, switchMax,
-                                    PAGE_SWITCH_LIMIT_MS));
+            lines.add(switches >= ENOUGH_TIMES, (double) switchMax / PAGE_SWITCH_LIMIT_MS, "Changing page is slow",
+                      String.format(Locale.ROOT, "Slowest page switch: %s, %d ms (limit %d ms), of %s", switchWorst,
+                                    switchMax, PAGE_SWITCH_LIMIT_MS, counted(switches, "switch", "switches")));
         for (Map.Entry<String, long[]> play : firstPictures.entrySet())
         {
             long[] seen = play.getValue();
-            lines.add((double) seen[2] / FIRST_PICTURE_LIMIT_MS, "A video is slow to start",
-                      String.format(Locale.ROOT, "Play to first picture, %s: slowest %d ms, average %d ms over %d "
-                                    + "starts (limit %d ms)", play.getKey(), seen[2], seen[1] / seen[0], seen[0],
-                                    FIRST_PICTURE_LIMIT_MS));
+            lines.add(seen[0] >= ENOUGH_TIMES, (double) seen[2] / FIRST_PICTURE_LIMIT_MS, "A video is slow to start",
+                      String.format(Locale.ROOT, "Play to first picture, %s: slowest %d ms, average %d ms over %s "
+                                    + "(limit %d ms)%s", play.getKey(), seen[2], seen[1] / seen[0],
+                                    counted((int) seen[0], "start", "starts"), FIRST_PICTURE_LIMIT_MS,
+                                    seen[3] > 0 ? ", and the TV's mode change " + seen[3] / seen[0]
+                                        + " ms on average on top" : ""));
         }
         // G6: each Files tab's slowest switch, key press to drawn, with what was running then.
         for (Map.Entry<String, long[]> tab : filesTabs.entrySet())
@@ -214,9 +230,10 @@ final class DiagnosticHealthSummary
             if (f.getValue()[0] <= 0 || DRAWS_NOTHING.contains(f.getKey()))
                 continue;
             double percent = 100.0 * f.getValue()[1] / f.getValue()[0];
-            lines.add(percent / SLOW_FRAME_LIMIT_PERCENT, "Movement is not smooth on " + f.getKey(),
-                      String.format(Locale.ROOT, "Slow frames on %s: %.1f %% (limit %.1f %%)", f.getKey(), percent,
-                                    SLOW_FRAME_LIMIT_PERCENT));
+            lines.add(f.getValue()[0] >= ENOUGH_FRAMES, percent / SLOW_FRAME_LIMIT_PERCENT,
+                      "Movement is not smooth on " + f.getKey(),
+                      String.format(Locale.ROOT, "Slow frames on %s: %.1f %% (limit %.1f %%)%s", f.getKey(), percent,
+                                    SLOW_FRAME_LIMIT_PERCENT, moving(f.getValue())));
         }
         String frozen = String.format(Locale.ROOT, "Freezes of a second or more: %d, longest seen %d ms (limit 0)",
                                       freezes, freezeWorst);
@@ -227,6 +244,34 @@ final class DiagnosticHealthSummary
             + (legacy.isEmpty() ? "none" : legacy.size() + ": " + android.text.TextUtils.join(", ", legacy))
             + " (limit none)");
         return lines;
+    }
+
+    /** #338: fewer than this say too little: one slow play may be the connection's, not Supernova's. */
+    static final int ENOUGH_TIMES = 3;
+    /** Ten seconds at 60 pictures a second. */
+    static final int ENOUGH_FRAMES = 600;
+
+    private static String counted(int count, String one, String many)
+    {
+        return count + " " + (count == 1 ? one : many);
+    }
+
+    /** Home, Movies and the rest share one screen: each is judged by itself. */
+    private static String smoothOn(JSONObject frames)
+    {
+        String screen = frames.optString("screen", "unknown");
+        String page = frames.optString("page");
+        return page.isEmpty() || !screen.equals("MainActivityLeanback") ? screen : page;
+    }
+
+    /** #338: slow while something moved is seen as a stutter; slow while standing still is seldom noticed. */
+    private static String moving(long[] f)
+    {
+        long still = f[0] - f[2];
+        if (f[2] <= 0 || still <= 0)
+            return "";
+        return String.format(Locale.ROOT, ", moving %.1f %%, standing still %.1f %%", 100.0 * f[3] / f[2],
+                             100.0 * (f[1] - f[3]) / still);
     }
 
     private static String text(Lines lines)
@@ -265,6 +310,14 @@ final class DiagnosticHealthSummary
 
     /** One close in plain words, with the memory held then. */
     static String whyClosed(JSONObject exit)
+    {
+        long kb = exit.optLong("pss_kb", 0);
+        if (kb <= 0)
+            kb = exit.optLong("rss_kb", 0);
+        return reasonClosed(exit) + (kb > 0 ? ", holding " + kb / 1024 + " MB" : "");
+    }
+
+    static String reasonClosed(JSONObject exit)
     {
         int reason = exit.optInt("reason", 0);
         boolean background = exit.optInt("importance", 100) > 200;
@@ -307,6 +360,10 @@ final class DiagnosticHealthSummary
             case 12:
                 words = "Ended because a part it needs stopped";
                 break;
+            case 13:
+                // #336: Android's "other": it tidies up, a helper is no longer needed, or the TV restarts.
+                words = "Closed by Android as it tidied up (its reason 13, “other”: no fault of Supernova’s)";
+                break;
             case 14:
                 words = "Ended by Android while frozen in the background";
                 break;
@@ -319,10 +376,7 @@ final class DiagnosticHealthSummary
                     + " (reason " + reason + ")";
                 break;
         }
-        long kb = exit.optLong("pss_kb", 0);
-        if (kb <= 0)
-            kb = exit.optLong("rss_kb", 0);
-        return words + (kb > 0 ? ", holding " + kb / 1024 + " MB" : "");
+        return words;
     }
 
     /**

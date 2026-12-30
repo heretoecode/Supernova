@@ -16,21 +16,17 @@ import java.util.function.IntConsumer;
 
 /**
  * The one tab row for pages with tabs (Files first, then Details; RULES §3–4): plain words with icons; the focused
- * tab is the white box; the open tab has a bright underline while the remote is in its content and a dull one
- * otherwise.
+ * tab is the white box; the open tab wears the top bar's soft grey box while the remote is elsewhere.
  * Moving along the tabs switches the page at once; Down goes to the open tab's content.
  */
 public final class PageTabs extends LinearLayout
 {
-    public enum Underline
-    {
-        NONE,
-        DULL,
-        BRIGHT
-    }
-
-    static final int BRIGHT_LINE = 0xFFFFFFFF;
-    static final int DULL_LINE = 0x59FFFFFF;
+    /** The open tab's (and the open page's) soft grey box while the remote is elsewhere: white at 16%. */
+    public static final int OPEN_BOX = 0x29FFFFFF;
+    /** The faded word in it: white at 72%. */
+    public static final int OPEN_INK = 0xB8FFFFFF;
+    /** The other tabs' words. */
+    public static final int CLOSED_INK = 0xFF9AA4B6;
 
     /**
      * R27 (owner, 10 Dec 2026): one tab row for Files, Settings, Details and Search. Files' words and icons (18 sp,
@@ -43,24 +39,10 @@ public final class PageTabs extends LinearLayout
     public static final int ICON_GAP_DP = 6;
     public static final float BOX_DP = SupernovaStyle.SMALL_BOX_HEIGHT_DP;
     public static final float CORNER_DP = SupernovaStyle.SMALL_BOX_RADIUS_DP;
-    public static final float UNDERLINE_DP = 1.5f;
     /** R180 + R181: boxes in a tab row or toolbar are 16 px apart at 1080p. */
     public static final float BOX_GAP_DP = 8f;
     /** R179: the line sits 12 px under the boxes at 1080p. */
     public static final float LINE_GAP_DP = 6f;
-    /**
-     * R208 (owner, 17 Dec; Files 23:14:30): the open tab's underline sat 26 px under its word, at the foot of the box.
-     * It now starts 52 px below the box's top at 1080p, 12 px under the letters (which end about 40 px down), on
-     * every tab row: Files, Settings, Details and the player. The line under the whole row stays where it is.
-     */
-    public static final float UNDERLINE_TOP_DP = 26f;
-
-    /** R208: the underline's top, measured from the top of the tab's box. */
-    public static int underlineTop(Context context)
-    {
-        return SupernovaStyle.dp(context, UNDERLINE_TOP_DP);
-    }
-
     /** A tab's word as on every tab row: Files' size, regular weight, its icon. */
     public static void styleWord(TextView label, String icon)
     {
@@ -75,11 +57,6 @@ public final class PageTabs extends LinearLayout
     public static int boxHeight(Context context)
     {
         return SupernovaStyle.dp(context, BOX_DP);
-    }
-
-    public static int underlineHeight(Context context)
-    {
-        return Math.max(2, SupernovaStyle.dp(context, UNDERLINE_DP));
     }
 
     /** The line under the whole row, for a page that builds its own row of tabs: the one lifted-pen line (R180). */
@@ -102,94 +79,36 @@ public final class PageTabs extends LinearLayout
     }
 
     /** R179: the 12 px from the bottom of the boxes to the line, at 1080p. */
-    public static int lineGapUnderBoxes(Context context)
+    public static int lineGap(Context context)
     {
         return SupernovaStyle.dp(context, LINE_GAP_DP);
     }
 
     /**
-     * R179: what to leave between a tab row's bottom and its line so the line sits 12 px under the boxes; the
-     * underline already sits right under each box and takes part of the gap.
+     * #321 (owner, 27 Dec 2026; mock-up tab-grey-box/02; RULES §3): the one look of a tab, on every tab row and in the
+     * top bar. White where the remote is, soft grey for the open one while the remote is elsewhere, above it or below;
+     * null for the rest. Never an underline.
      */
-    public static int lineGap(Context context)
+    public static GradientDrawable box(Context context, boolean focused, boolean isOpen)
     {
-        return Math.max(0, SupernovaStyle.dp(context, LINE_GAP_DP) - underlineHeight(context));
+        if (!focused && !isOpen)
+        {
+            return null;
+        }
+        GradientDrawable box = new GradientDrawable();
+        box.setColor(focused ? SupernovaStyle.FOCUS_FILL : OPEN_BOX);
+        box.setCornerRadius(SupernovaStyle.dp(context, CORNER_DP));
+        return box;
     }
 
-    /**
-     * A tab drawn on one TextView (Settings): the focus box in the top {@link #BOX_DP}, the open tab's underline
-     * right under it, exactly where {@link PageTabs} puts its own.
-     */
-    public static final class Face extends android.graphics.drawable.Drawable
+    /** A tab's word and icon: ink in the white box, faded in the grey one, soft grey-blue otherwise (RULES §4). */
+    public static int ink(boolean focused, boolean isOpen)
     {
-        private final android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
-        private final int box;
-        private final int line;
-        private final int underlineTop;
-        private final float corner;
-        private final boolean focused;
-        private final Underline underline;
-
-        public Face(Context context, boolean focused, Underline underline)
-        {
-            box = boxHeight(context);
-            line = underlineHeight(context);
-            underlineTop = underlineTop(context);
-            corner = SupernovaStyle.dp(context, CORNER_DP);
-            this.focused = focused;
-            this.underline = underline;
-        }
-
-        public boolean focused()
-        {
-            return focused;
-        }
-
-        public Underline underline()
-        {
-            return underline;
-        }
-
-        @Override
-        public void draw(android.graphics.Canvas canvas)
-        {
-            android.graphics.Rect b = getBounds();
-            if (focused)
-            {
-                paint.setColor(SupernovaStyle.FOCUS_FILL);
-                canvas.drawRoundRect(new android.graphics.RectF(b.left, b.top, b.right, b.top + box), corner, corner,
-                                     paint);
-            }
-            if (underline != Underline.NONE)
-            {
-                paint.setColor(underline == Underline.BRIGHT ? BRIGHT_LINE : DULL_LINE);
-                int top = b.top + Math.min(underlineTop, box);
-                canvas.drawRect(b.left, top, b.right, top + line, paint);
-            }
-        }
-
-        @Override
-        public void setAlpha(int alpha)
-        {
-            paint.setAlpha(alpha);
-        }
-
-        @Override
-        public void setColorFilter(android.graphics.ColorFilter filter)
-        {
-            paint.setColorFilter(filter);
-        }
-
-        @Override
-        public int getOpacity()
-        {
-            return android.graphics.PixelFormat.TRANSLUCENT;
-        }
+        return focused ? SupernovaStyle.FOCUS_TEXT : isOpen ? OPEN_INK : CLOSED_INK;
     }
 
     private final List<LinearLayout> tabs = new ArrayList<>();
     private final List<TextView> labels = new ArrayList<>();
-    private final List<View> lines = new ArrayList<>();
     private final List<TextView> badges = new ArrayList<>();
     private final IntConsumer opened;
     private Runnable down;
@@ -209,16 +128,6 @@ public final class PageTabs extends LinearLayout
             addTab(context, index, names[index], icons[index]);
         }
         refresh();
-    }
-
-    /** Which underline a tab shows (RULES §3): only the open tab has one, bright while the remote is below it. */
-    public static Underline underline(boolean isOpen, boolean focused, boolean focusInContent)
-    {
-        if (!isOpen || focused)
-        {
-            return Underline.NONE;
-        }
-        return focusInContent ? Underline.BRIGHT : Underline.DULL;
     }
 
     private void addTab(Context context, int index, String name, String icon)
@@ -249,10 +158,6 @@ public final class PageTabs extends LinearLayout
         badgeSize.leftMargin = SupernovaStyle.dp(context, 6);
         row.addView(badge, badgeSize);
         tab.addView(row, new LayoutParams(-2, boxHeight(context)));
-        View line = new TabLine(context);
-        tab.addView(line, new LayoutParams(-1, underlineHeight(context)));
-        // R208: drawn 12 px under the word, inside the box's foot; its place in the layout (and the row's line) stays.
-        line.setTranslationY(Math.min(0, underlineTop(context) - boxHeight(context)));
         tab.setOnFocusChangeListener((view, hasFocus) -> {
             if (hasFocus && open != index)
             {
@@ -284,29 +189,7 @@ public final class PageTabs extends LinearLayout
         addView(tab, size);
         tabs.add(tab);
         labels.add(label);
-        lines.add(line);
         badges.add(badge);
-    }
-
-    /**
-     * The underline under a tab. A plain full-width View would take all the width on offer inside the tab's
-     * wrap-content column and push the other tabs off the row (0.157 Shield review #19); this one only takes the
-     * width its tab finally gives it.
-     */
-    static final class TabLine extends View
-    {
-        TabLine(Context context)
-        {
-            super(context);
-        }
-
-        @Override
-        protected void onMeasure(int widthSpec, int heightSpec)
-        {
-            boolean exact = MeasureSpec.getMode(widthSpec) == MeasureSpec.EXACTLY;
-            int width = exact ? MeasureSpec.getSize(widthSpec) : 0;
-            setMeasuredDimension(width, getDefaultSize(getSuggestedMinimumHeight(), heightSpec));
-        }
     }
 
     /** What OK on the tab that is already open does: return it to its start (F12). */
@@ -368,26 +251,20 @@ public final class PageTabs extends LinearLayout
         return tabs.get(index);
     }
 
-    /** Call when focus moves anywhere on the page, so the underline follows the remote. */
+    /** Call when focus moves anywhere on the page, so the boxes follow the remote. */
     public void refresh()
     {
-        View focus = getRootView() == null ? null : getRootView().findFocus();
-        boolean inRow = focus != null && isAncestor(this, focus);
-        boolean inContent = focus != null && !inRow;
         for (int index = 0; index < tabs.size(); index++)
         {
             boolean focused = tabs.get(index).hasFocus();
-            Underline style = underline(index == open, focused, inContent);
-            lines.get(index).setBackgroundColor(style == Underline.BRIGHT ? BRIGHT_LINE
-                : style == Underline.DULL ? DULL_LINE : Color.TRANSPARENT);
-            int ink = focused ? SupernovaStyle.FOCUS_TEXT : Color.WHITE;
+            int ink = ink(focused, index == open);
             labels.get(index).setTextColor(ink);
             SupernovaStyle.inkIcons(labels.get(index), ink);
             TextView badge = badges.get(index);
             badge.setTextColor(focused ? Color.WHITE : SupernovaStyle.FOCUS_TEXT);
             badge.setBackground(circle(focused ? SupernovaStyle.FOCUS_TEXT : Color.WHITE));
             View box = (View) labels.get(index).getParent();
-            box.setBackground(focused ? rounded(SupernovaStyle.FOCUS_FILL) : null);
+            box.setBackground(box(getContext(), focused, index == open));
         }
     }
 
@@ -401,14 +278,6 @@ public final class PageTabs extends LinearLayout
             }
         }
         return false;
-    }
-
-    private GradientDrawable rounded(int colour)
-    {
-        GradientDrawable box = new GradientDrawable();
-        box.setColor(colour);
-        box.setCornerRadius(SupernovaStyle.dp(getContext(), CORNER_DP));
-        return box;
     }
 
     private static GradientDrawable circle(int colour)

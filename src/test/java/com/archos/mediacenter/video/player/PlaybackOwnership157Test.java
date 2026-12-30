@@ -163,6 +163,7 @@ public class PlaybackOwnership157Test
         verify(service).fetchIntroSegments(any());
     }
 
+    /** The older session's answer is never used; the film that plays now asks for its own (#292). */
     @Test public void aPreviousVisitToTheSameUriCannotPublishSegmentsIntoANewerSession() throws Exception
     {
         PlayerService service = service();
@@ -176,11 +177,14 @@ public class PlaybackOwnership157Test
         CountDownLatch returned = new CountDownLatch(1);
         IntroSegments obsolete = mock(IntroSegments.class);
         when(obsolete.get(any(IntroSegments.Type.class))).thenReturn(List.of());
+        IntroSegments fresh = mock(IntroSegments.class);
+        when(fresh.get(any(IntroSegments.Type.class))).thenReturn(List.of());
         doAnswer(call -> {
             entered.countDown();
             assertTrue(release.await(60, TimeUnit.SECONDS));
+            boolean older = returned.getCount() > 0;
             returned.countDown();
-            return obsolete;
+            return older ? obsolete : fresh;
         }).when(service).fetchIntroSegments(any());
         service.fetchIntroDbIfNeeded();
         try
@@ -189,13 +193,13 @@ public class PlaybackOwnership157Test
             ReflectionHelpers.setField(service, "mSourceRequestGeneration", 2);
             release.countDown();
             assertTrue(returned.await(60, TimeUnit.SECONDS));
-            long end = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(200);
-            while (System.nanoTime() < end)
+            long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(60);
+            while (service.getIntroSegments() == null && System.nanoTime() < end)
             {
                 Shadows.shadowOf(Looper.getMainLooper()).idle();
                 Thread.sleep(5);
             }
-            assertNull(service.getIntroSegments());
+            assertSame(fresh, service.getIntroSegments());
         }
         finally
         {

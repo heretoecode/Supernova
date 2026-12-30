@@ -402,6 +402,7 @@ public final class Diagnostics
         enabled = PreferenceManager.getDefaultSharedPreferences(app).getBoolean(KEY, defaultEnabled());
         placeNumbers = new PlaceNumbers(context);
         installTransportReads();
+        ScreenRate.watch(context);
         PreferenceManager.getDefaultSharedPreferences(app).getString(LEVEL, "qa");
         keepMs = keepWeeks(PreferenceManager.getDefaultSharedPreferences(app).getAll().get(KEEP_WEEKS)) * WEEK_MS;
         if (!heartbeatInstalled)
@@ -569,6 +570,8 @@ public final class Diagnostics
                 if (sampler != null)
                     sampler.close();
                 life(a, "paused");
+                if (a.getClass().getSimpleName().equals("PlayerActivity"))
+                    ScreenRate.playerLeft();
                 pauseUi(a);
                 ViewTreeObserver.OnGlobalFocusChangeListener l = FOCUS.remove(a);
                 if (l != null)
@@ -705,10 +708,36 @@ public final class Diagnostics
     public static void focusRestored(String token, View requested, View restored, boolean fallback, boolean success)
     {
         if (!success || fallback)
-            event("focus_anomaly_suspected", "kind", "restoration_fallback", "screen", uiScreen, "success", success);
+            slipped("restoration_fallback", requested, restored, "success", success);
         event("focus_restoration", "operation_id", token, "screen", uiScreen, "requested", viewId(requested),
               "restored", viewId(restored), "fallback", fallback, "success", success);
     }
+
+    /**
+     * #337: each slip with the page, the row or button the remote left and where it landed, and the last key with how
+     * long before, so the report can say "the highlight moved by itself" and from where.
+     */
+    private static void slipped(String kind, View from, View to, Object... more)
+    {
+        if (!enabled)
+            return;
+        List<Object> fields = new ArrayList<>(Arrays.asList(
+            "kind", kind, "screen", uiScreen, "page", openPage.isEmpty() ? uiPage : openPage, "target", viewId(to),
+            "left", DiagnosticActions.item(from), "landed", DiagnosticActions.item(to), "last_key",
+            lastKeyAt < 0 ? "none" : KeyEvent.keyCodeToString(lastKeyCode).replace("KEYCODE_", ""), "after_key_ms",
+            lastKeyAt < 0 ? -1 : SystemClock.uptimeMillis() - lastKeyAt));
+        fields.addAll(Arrays.asList(more));
+        event("focus_anomaly_suspected", fields.toArray());
+    }
+
+    /** Something on the screen is moving: the remote was used just now. */
+    static boolean moving()
+    {
+        return SystemClock.uptimeMillis() - lastKeyAt < MOVING_MS;
+    }
+
+    /** A scroll or a card growing is over by now. */
+    static final long MOVING_MS = 600;
 
     private static int unhandledNavigation;
     /** How long a focus scroll may take before an item out of sight counts as an off-screen slip (D17). */
@@ -722,20 +751,19 @@ public final class Diagnostics
               "consumed", consumed, "edge_held", previous == next && consumed);
         if (next == null)
         {
-            event("focus_anomaly_suspected", "kind", "missing_focus", "screen", uiScreen, "input", key);
+            slipped("missing_focus", previous, null, "input", key);
             return;
         }
         // D17 (0.158.9 report): a list scrolls its newly focused item into view just after the key press (Home's
         // hero button from the first row, Settings' rows), so judge "off screen" once that scroll has settled; only
         // an item still out of sight then, and still focused, is a real slip.
-        String screen = uiScreen;
         next.postDelayed(() -> {
             if (!enabled || !next.isFocused())
                 return;
             Rect bounds = new Rect();
             boolean visible = next.getGlobalVisibleRect(bounds);
             if (!visible || bounds.width() <= 0 || bounds.height() <= 0)
-                event("focus_anomaly_suspected", "kind", "offscreen_focus", "screen", screen, "target", viewId(next));
+                slipped("offscreen_focus", previous, next);
         }, OFFSCREEN_SETTLE_MS);
         if (previous != next || consumed || key == KeyEvent.KEYCODE_DPAD_CENTER)
         {
@@ -754,8 +782,7 @@ public final class Diagnostics
             }
             View beyond = next.focusSearch(direction);
             if (swallowed(next, beyond) && ++unhandledNavigation == 4)
-                event("focus_anomaly_suspected", "kind", "repeated_unhandled_navigation", "screen", screen, "target",
-                      viewId(next), "input", key);
+                slipped("repeated_unhandled_navigation", next, next, "input", key);
         });
     }
 
@@ -790,7 +817,7 @@ public final class Diagnostics
             return;
         // Sample after focus scrolling settles. Small rounding and deliberate card zoom are ignored.
         if (visible.width() < target.getWidth() * .75f || visible.height() < target.getHeight() * .75f)
-            event("focus_anomaly_suspected", "kind", "focused_control_clipped", "target", viewId(target),
+            slipped("focused_control_clipped", target, target,
                   "visible_width", visible.width(), "visible_height", visible.height(), "control_width",
                   target.getWidth(), "control_height", target.getHeight(), "evidence", "geometry_heuristic");
         View header = target.getRootView().findViewWithTag("semantic:topnav.home");
@@ -799,8 +826,7 @@ public final class Diagnostics
             Rect navigation = new Rect();
             if (header.getGlobalVisibleRect(navigation) && visible.top < navigation.bottom &&
                 visible.bottom > navigation.top)
-                event("focus_anomaly_suspected", "kind", "navigation_overlap", "target", viewId(target), "evidence",
-                      "geometry_heuristic");
+                slipped("navigation_overlap", target, target, "evidence", "geometry_heuristic");
         }
     }
 
@@ -935,6 +961,7 @@ public final class Diagnostics
     public static void beginPlayback(Uri source)
     {
         playback = UUID.randomUUID().toString();
+        playedFrom = kindOf(source);
         event("playback_begin", "source", sourceType(source), "place", place(source));
     }
 
@@ -942,6 +969,32 @@ public final class Diagnostics
     {
         event("playback_end", "reason", reason);
         playback = "";
+    }
+
+    private static volatile String playedFrom = "";
+
+    /** #312: a video of the library is asked for by its number there; this is the file that is opened for it. */
+    public static void playbackFile(Uri file)
+    {
+        String kind = kindOf(file);
+        if (kind.isEmpty() || kind.equals(playedFrom))
+            return;
+        playedFrom = kind;
+        event("playback_file", "source", kind, "place", place(file));
+    }
+
+    /** What the video now playing comes over: "SFTP", "SMB", "a drive", "the device"; "" when not known. */
+    public static String playedFrom()
+    {
+        return playedFrom;
+    }
+
+    private static String kindOf(Uri uri)
+    {
+        String scheme = uri == null ? "" : sourceType(uri);
+        if (scheme.equals("local"))
+            return PlaceNumbers.volume(uri.getPath()).isEmpty() ? "the device" : "a drive";
+        return PlaceNumbers.kind(scheme);
     }
 
     /** 0.160.4: the connection or drive, by its number only ("SMB 1", "Drive 2"). */
@@ -1432,6 +1485,14 @@ public final class Diagnostics
             if (!freezeReported && now - freezeAck >= FREEZE_REPORT_MS && freezesThisSession < 200)
             {
                 freezeReported = true;
+                if (ScreenRate.changing())
+                {
+                    // #312: the TV is changing its mode for the film; the screen is black and waits for it.
+                    event("tv_mode_change_wait", "screen", uiScreen, "waited_ms", now - freezeAck);
+                    freezeReported = false;
+                    freezeAck = Long.MAX_VALUE;
+                    return;
+                }
                 freezesThisSession++;
                 Thread main = Looper.getMainLooper().getThread();
                 StackTraceElement[] doing = main.getStackTrace();
@@ -1517,7 +1578,7 @@ public final class Diagnostics
     }
 
     /** P116: whether this view lies in the top bar's places or a page's tabs. */
-    static boolean inTopBarOrTabs(View view)
+    public static boolean inTopBarOrTabs(View view)
     {
         for (Object at = view; at instanceof View; at = ((View) at).getParent())
         {
@@ -1640,6 +1701,7 @@ public final class Diagnostics
         if (words == null)
             return;
         DiagnosticActions.add(words, System.currentTimeMillis());
+        event("owner_action", "words", words);
         SharedPreferences state = sessionState;
         if (state != null)
             state.edit().putString("last_actions", DiagnosticActions.joined()).putString("last_page", where()).apply();
@@ -2738,8 +2800,8 @@ public final class Diagnostics
                                                    first == Long.MAX_VALUE ? 0 : first, keepMs / WEEK_MS)
             + DiagnosticTopThree.build(window)
             + DiagnosticSinceLast.compare(lastDigest(), digest)
-            + DiagnosticReportWindow.crashes(window) + DiagnosticCloses.all(window) + DiagnosticReportWindow.frustration(window)
-            + DiagnosticFindings.all(window) + DiagnosticPlays.all(window) + DiagnosticPlaces.connections(window)
+            + DiagnosticTimeline.all(window) + DiagnosticReportWindow.crashes(window) + DiagnosticCloses.all(window)
+            + DiagnosticSlips.all(window) + DiagnosticReportWindow.frustration(window) + DiagnosticFindings.all(window) + DiagnosticPlays.all(window) + DiagnosticPlaces.connections(window)
             + DiagnosticPlaces.drives(window, driveStates()) + OnlineServices.report(window)
             + DiagnosticHeat.report(window) + DiagnosticFeatures.all(window)
             + ConnectionFigures.report(connectionWeek());

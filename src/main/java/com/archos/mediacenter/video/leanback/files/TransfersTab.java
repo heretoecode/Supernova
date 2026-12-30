@@ -19,6 +19,7 @@ import com.archos.mediacenter.video.transfers.Transfers;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -170,6 +171,12 @@ final class TransfersTab extends FrameLayout
             {
                 found.add(section == FINISHED ? 0 : found.size(), copy);
             }
+        }
+        if (section == FINISHED)
+        {
+            // #327: by the time each one shows, not by when it was asked for; one still being matched is the newest.
+            found.sort(Comparator.comparingLong((Transfer copy) -> copy.finished > 0 ? -copy.finished
+                                                                                    : Long.MIN_VALUE));
         }
         return found;
     }
@@ -362,7 +369,8 @@ final class TransfersTab extends FrameLayout
             case COPYING:
             case CHECKING:
                 boosts(copy, actions);
-                actions.add(new FileRows.Action("Pause", "pause", () -> queue.pause(copy.id)));
+                // Straight after the first boost, so it shows on the row; the rest is under More (#331).
+                actions.add(1, new FileRows.Action("Pause", "pause", () -> queue.pause(copy.id)));
                 break;
             case MATCHING:
                 // Copied and checked: nothing is left to slow, pause or cancel.
@@ -426,7 +434,7 @@ final class TransfersTab extends FrameLayout
 
     private FileRows.Action anotherFolder(Transfer copy)
     {
-        return new FileRows.Action("Choose another folder", "folder", () -> FolderChooser.show(
+        return new FileRows.Action("Another folder", "folder", () -> FolderChooser.show(
             getContext(), "Choose a folder for " + copy.title, new File(copy.root), opens.drives(),
             chosen -> queue.sendTo(copy.id, chosen)));
     }

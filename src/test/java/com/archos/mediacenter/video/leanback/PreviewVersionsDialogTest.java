@@ -46,24 +46,21 @@ public class PreviewVersionsDialogTest {
         assertEquals(0, restarted.getResumeMs());
         assertEquals(200, restarted.getLastPlayed());
     }
+    /** #315: the shared copies list; choosing one shows it on the page and closes the list. */
     @Test
-    public void selectingVersionKeepsDialogOpenAndCurrentIndependentOfFocus() {
-        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+    public void choosingAnotherCopyShowsIt() {
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().visible().get();
+        View anchor = new View(activity);
+        activity.setContentView(anchor);
         Video first = movie(1), second = movie(2);
         AtomicReference<Video> selected = new AtomicReference<>(first);
-        Dialog dialog = PreviewVersionsDialog.show(activity, Arrays.asList(first, second), first, selected::set);
-        View a = dialog.findViewById(android.R.id.content).findViewWithTag("version:1");
-        View b = dialog.findViewById(android.R.id.content).findViewWithTag("version:2");
-        b.requestFocus();
-        assertTrue(a.getContentDescription().toString().endsWith(", Current"));
-        assertFalse(b.getContentDescription().toString().endsWith(", Current"));
-        b.performClick();
-        assertTrue(dialog.isShowing());
+        Dialog dialog = PreviewVersionsDialog.show(activity, anchor, Arrays.asList(second, first), first, selected::set);
+        View rows = dialog.getWindow().getDecorView();
+        assertTrue(rows.findViewWithTag(1).getContentDescription().toString().endsWith(", selected"));
+        assertFalse(rows.findViewWithTag(2).getContentDescription().toString().endsWith(", selected"));
+        rows.findViewWithTag(2).performClick();
         assertSame(second, selected.get());
-        assertFalse(a.getContentDescription().toString().endsWith(", Current"));
-        assertTrue(b.getContentDescription().toString().endsWith(", Current"));
-        assertTrue(b.hasFocus());
-        dialog.dismiss();
+        assertFalse(dialog.isShowing());
     }
     @Test
     public void locationOmitsAuthenticationAndQueryMaterial() {

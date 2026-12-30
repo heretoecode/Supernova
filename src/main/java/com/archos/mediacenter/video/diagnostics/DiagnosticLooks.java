@@ -36,11 +36,13 @@ public final class DiagnosticLooks
     {
         final String kind;
         final String item;
+        final View view;
 
-        Issue(String kind, String item)
+        Issue(String kind, View view)
         {
             this.kind = kind;
-            this.item = item;
+            this.item = name(view);
+            this.view = view;
         }
     }
 
@@ -66,16 +68,83 @@ public final class DiagnosticLooks
         long now = android.os.SystemClock.uptimeMillis();
         for (Issue issue : issues)
         {
-            String key = screen + "|" + issue.kind + "|" + issue.item;
+            String words = issue.view instanceof TextView ? words((TextView) issue.view) : "";
+            String key = screen + "|" + issue.kind + "|" + issue.item + "|" + words;
             Long last = SEEN.get(key);
             if (last != null && now - last < REPEAT_GAP_MS)
                 continue;
             SEEN.put(key, now);
             if (outline == null)
                 outline = outline(page);
-            Diagnostics.event("look_issue", "screen", screen, "kind", issue.kind, "item", issue.item, "outline",
-                              outline);
+            Diagnostics.event("look_issue", "screen", screen, "kind", issue.kind, "item", issue.item, "words", words,
+                              "role", role(issue.view), "row", row(issue.view, page), "position",
+                              position(issue.view), "outline", outline);
         }
+    }
+
+    /** What a view is there for, as whoever reads the report would say it. Pure. */
+    static String role(View view)
+    {
+        String name = name(view).toLowerCase(java.util.Locale.ROOT);
+        if (name.contains("heading"))
+            return "a heading";
+        if (name.contains("title") || name.contains("name"))
+            return "a title";
+        if (name.contains("synopsis"))
+            return "a synopsis";
+        if (view.isFocusable() && view instanceof TextView)
+            return "a button";
+        for (Object at = view.getParent(); at instanceof View; at = ((View) at).getParent())
+        {
+            if (!((View) at).isFocusable())
+                continue;
+            boolean picture = view instanceof ImageView;
+            return ((View) at).getHeight() > ((View) at).getWidth() / 8 ? picture ? "a card's picture" : "a card's words"
+                                                                        : picture ? "a row's picture" : "a row's words";
+        }
+        return view instanceof ImageView ? "a picture" : "text";
+    }
+
+    /** The heading above it on the page, or "". */
+    static String row(View view, View page)
+    {
+        int[] at = new int[2];
+        view.getLocationInWindow(at);
+        TextView[] nearest = {null};
+        above(page, at[1], new int[] {Integer.MIN_VALUE}, nearest);
+        return nearest[0] == null || nearest[0] == view ? "" : words(nearest[0]);
+    }
+
+    private static void above(View view, int y, int[] best, TextView[] nearest)
+    {
+        if (view.getVisibility() != View.VISIBLE)
+            return;
+        if (view instanceof TextView && name(view).contains("heading"))
+        {
+            int[] at = new int[2];
+            view.getLocationInWindow(at);
+            if (at[1] <= y && at[1] > best[0])
+            {
+                best[0] = at[1];
+                nearest[0] = (TextView) view;
+            }
+        }
+        if (view instanceof ViewGroup)
+            for (int i = 0; i < ((ViewGroup) view).getChildCount(); i++)
+                above(((ViewGroup) view).getChildAt(i), y, best, nearest);
+    }
+
+    static String position(View view)
+    {
+        Rect at = new Rect();
+        view.getGlobalVisibleRect(at);
+        return at.left + "," + at.top + " " + view.getWidth() + "×" + view.getHeight();
+    }
+
+    private static String words(TextView text)
+    {
+        String words = DiagnosticUsers.hidden(text.getContext(), text.getText().toString().replace('\n', ' '));
+        return words.length() > WORDS_MAX ? words.substring(0, WORDS_MAX) + "…" : words;
     }
 
     /** Every look out of place on the page now. */
@@ -99,14 +168,14 @@ public final class DiagnosticLooks
                 if (cutShort(text) && byDesign(text))
                     return;
                 if (cutShort(text))
-                    found.add(new Issue("text ends in …", name(text)));
+                    found.add(new Issue("text ends in …", text));
                 else if (clipped(text))
-                    found.add(new Issue("text clipped by its box", name(text)));
+                    found.add(new Issue("text clipped by its box", text));
             }
         }
         else if (view instanceof ImageView && ((ImageView) view).getDrawable() == null && view.getBackground() == null)
         {
-            found.add(new Issue("blank picture", name(view)));
+            found.add(new Issue("blank picture", view));
         }
         if (view instanceof ViewGroup)
             for (int i = 0; i < ((ViewGroup) view).getChildCount(); i++)
@@ -186,11 +255,7 @@ public final class DiagnosticLooks
         if (view instanceof TextView && ((TextView) view).getText() != null
             && ((TextView) view).getText().length() > 0)
         {
-            String words = ((TextView) view).getText().toString().replace('\n', ' ');
-            words = DiagnosticUsers.hidden(view.getContext(), words);
-            if (words.length() > WORDS_MAX)
-                words = words.substring(0, WORDS_MAX) + "…";
-            boxes.add(name(view) + place + (view.isFocused() ? " (focus) " : " ") + words);
+            boxes.add(name(view) + place + (view.isFocused() ? " (focus) " : " ") + words((TextView) view));
         }
         else if (view instanceof ImageView)
         {

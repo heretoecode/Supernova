@@ -224,6 +224,115 @@ public class NextHudTest {
                    title.getLayout().getLineBottom(title.getLineCount() - 1) <= title.getHeight());
     }
 
+    private android.os.Handler controllersOwn() throws Exception {
+        for (int i = 1; i < 60; i++) {
+            Class<?> inner = Class.forName(PlayerController.class.getName() + "$" + i);
+            if (android.os.Handler.class.isAssignableFrom(inner)) {
+                var make = inner.getDeclaredConstructor(PlayerController.class, android.os.Looper.class);
+                make.setAccessible(true);
+                return (android.os.Handler)make.newInstance(controller, android.os.Looper.getMainLooper());
+            }
+        }
+        throw new AssertionError("the controls have no handler");
+    }
+
+    /** #292: paused, the controls never looked again, so tabs and ticks read in the background never came. */
+    @Test
+    public void theControlsGoOnLookingWhilePaused() throws Exception {
+        android.os.Handler own = controllersOwn();
+        ReflectionHelpers.setField(controller, "mHandler", own);
+        StringBuilder time = new StringBuilder();
+        ReflectionHelpers.setField(controller, "mFormatBuilder", time);
+        ReflectionHelpers.setField(controller, "mFormatter", new java.util.Formatter(time));
+        ReflectionHelpers.setStaticField(PlayerController.class, "mControlBarShowing", true);
+        when(player.isPlaying()).thenReturn(false);
+        try {
+            own.sendEmptyMessage(ReflectionHelpers.<Integer>getStaticField(PlayerController.class,
+                                                                          "MSG_SHOW_PROGRESS"));
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(100));
+            org.mockito.Mockito.clearInvocations(player);
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(4));
+            org.mockito.Mockito.verify(player, org.mockito.Mockito.atLeast(3)).getCurrentPosition();
+        } finally {
+            ReflectionHelpers.setStaticField(PlayerController.class, "mControlBarShowing", false);
+            own.removeCallbacksAndMessages(null);
+        }
+    }
+
+    private View skipButton(PreviewUpNext prompt) {
+        PlayerService service = mock(PlayerService.class);
+        when(service.segmentSkippingEnabled()).thenReturn(true);
+        when(service.segmentPrompt()).thenReturn(new PlayerService.SegmentPrompt(
+            com.archos.mediacenter.utils.introdb.IntroSegments.Type.INTRO, 1700000, 1900000));
+        ReflectionHelpers.callInstanceMethod(prompt, "segmentPill",
+                                             ReflectionHelpers.ClassParameter.from(PlayerService.class, service));
+        return host.get().findViewById(android.R.id.content).findViewWithTag("playback.segment.skip");
+    }
+
+    private void arrange() {
+        View content = host.get().findViewById(android.R.id.content);
+        var metrics = root.getResources().getDisplayMetrics();
+        for (int i = 0; i < 3; i++) {
+            content.measure(View.MeasureSpec.makeMeasureSpec(metrics.widthPixels, View.MeasureSpec.EXACTLY),
+                            View.MeasureSpec.makeMeasureSpec(metrics.heightPixels, View.MeasureSpec.EXACTLY));
+            content.layout(0, 0, metrics.widthPixels, metrics.heightPixels);
+            content.getViewTreeObserver().dispatchOnPreDraw();
+        }
+    }
+
+    private static int[] box(View v) {
+        int[] at = new int[2];
+        v.getLocationOnScreen(at);
+        return new int[] {at[0], at[1], at[0] + v.getWidth(), at[1] + v.getHeight()};
+    }
+
+    /** #303 (owner, 25 Dec): the Skip button jumped 240 px when the controls came up, and was twice their size. */
+    @Test
+    public void theSkipButtonStandsOnTheControlsLineWhetherTheyShowOrNot() throws Exception {
+        ReflectionHelpers.setField(controller, "mHandler", new android.os.Handler(android.os.Looper.getMainLooper()));
+        PreviewUpNext prompt = new PreviewUpNext(host.get(), controller::controlsLine);
+        try {
+            arrange();
+            int[] cogAlone = box(root.findViewById(R.id.preview_more_group));
+            root.findViewById(R.id.control_bar).setVisibility(View.GONE);
+            ReflectionHelpers.setStaticField(PlayerController.class, "mControlBarShowing", false);
+            arrange();
+            View skip = skipButton(prompt);
+            arrange();
+            int[] resting = box(skip);
+            assertTrue("selected, so OK skips", skip.hasFocus());
+            assertEquals("as tall as the cog", cogAlone[3] - cogAlone[1], resting[3] - resting[1]);
+            root.findViewById(R.id.control_bar).setVisibility(View.VISIBLE);
+            ReflectionHelpers.setStaticField(PlayerController.class, "mControlBarShowing", true);
+            arrange();
+            skipButton(prompt);
+            arrange();
+            int[] shown = box(skip);
+            assertEquals("no jump", resting[1], shown[1], 1);
+            assertEquals("the same right edge", resting[2], shown[2]);
+            assertEquals("where the cog's right edge was", cogAlone[2], shown[2]);
+            int[] cog = box(root.findViewById(R.id.preview_more_group));
+            assertEquals("on the cog's line", cog[1], shown[1], 1);
+            float density = root.getResources().getDisplayMetrics().density;
+            assertEquals("Settings moves in beside it", shown[0] - 12 * density, cog[2], 1);
+            assertTrue("still selected", skip.hasFocus());
+            assertTrue(prompt.handleKey(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_LEFT), () -> {}));
+            assertTrue("Left goes to Settings", root.findViewById(R.id.preview_more).hasFocus());
+            assertTrue(prompt.handleKey(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT), () -> {}));
+            assertTrue("Right comes back: the last stop", skip.hasFocus());
+            assertFalse("Back is the controls' own",
+                        prompt.handleKey(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BACK), () -> {}));
+            root.setBackgroundColor(0xFF202428);
+            com.archos.mediacenter.video.leanback.PreviewPagesTest.capture(
+                host.get().findViewById(android.R.id.content), "player-skip-with-controls");
+        } finally {
+            prompt.stop();
+            ReflectionHelpers.setStaticField(PlayerController.class, "mControlBarShowing", false);
+        }
+        arrange();
+        assertEquals("the line has its room back", 0, root.findViewById(R.id.preview_transport).getPaddingRight());
+    }
+
     /** Owner report 2 Nov 2026: the controls appeared low on the first press and jumped up on the next. */
     @Test
     public void controlsStartAtTheirFinalBottomInset() {

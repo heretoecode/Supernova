@@ -19,9 +19,12 @@ public final class PlaybackEpisodes
     public static final class Item
     {
         public final long id;
+        public final int season;
         public final int number;
         public final String title;
         public final Uri still;
+        /** The show's own picture, for an episode with no still (#295). */
+        public final Uri backdrop;
         public final Uri uri;
         public final long durationMs;
         public final long resumeMs;
@@ -38,9 +41,11 @@ public final class PlaybackEpisodes
         {
             this.spoiler = spoiler;
             id = episode.getId();
+            season = episode.getSeasonNumber();
             number = episode.getEpisodeNumber();
             title = episode.getEpisodeName();
             still = episode.getPictureUri();
+            backdrop = episode.getPreviewBackdrop();
             uri = episode.getFileUri();
             durationMs = Math.max(0, episode.getDurationMs());
             resumeMs = Math.max(0, episode.getResumeMs());

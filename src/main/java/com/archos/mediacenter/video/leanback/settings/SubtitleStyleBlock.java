@@ -160,7 +160,8 @@ final class SubtitleStyleBlock extends LinearLayout
             boolean focused = row.hasFocus();
             int ink = focused ? SupernovaStyle.FOCUS_TEXT : SupernovaStyle.TEXT;
             title.setTextColor(ink);
-            about.setTextColor(focused ? 0xFF3A3F48 : SupernovaStyle.TEXT_SECONDARY);
+            SupernovaStyle.fullInk(title, focused);
+            about.setTextColor(focused ? SupernovaStyle.TEXT_SECONDARY_ON_FOCUS : SupernovaStyle.TEXT_SECONDARY);
             value.setTextColor(focused ? SupernovaStyle.FOCUS_TEXT : 0xFFDFE5F1);
             icon.setColorFilter(focused ? SupernovaStyle.FOCUS_TEXT : 0xFFE1E9EF,
                                 android.graphics.PorterDuff.Mode.SRC_IN);

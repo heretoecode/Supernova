@@ -57,6 +57,13 @@ final class PlayerStripSource implements PlayerPartsStrip.Source
     }
 
     @Override
+    public android.net.Uri backdrop()
+    {
+        PlayerService service = PlayerService.sPlayerService;
+        return service == null ? null : service.backdropOfWhatPlays();
+    }
+
+    @Override
     public void seekTo(long positionMs)
     {
         Player player = Player.sPlayer;

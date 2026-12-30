@@ -5,6 +5,7 @@ import static org.junit.Assert.assertTrue;
 
 import android.app.Application;
 import android.net.Uri;
+import androidx.preference.PreferenceManager;
 import com.archos.filecorelibrary.sshj.SshjUtils;
 import java.util.List;
 import org.junit.Test;
@@ -56,6 +57,10 @@ public final class EmptyFoldersTest
     @Test public void someConnectionsCannotTakeAFolderAway()
     {
         SshjUtils.getInstance(RuntimeEnvironment.getApplication());
+        com.archos.environment.ArchosUtils.setGlobalContext(RuntimeEnvironment.getApplication());
+        // The older SMB method, for one who switched the newer one off (#313: it is on until then).
+        PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication()).edit()
+            .putBoolean("pref_smbj", false).commit();
         EmptyFolders library = library("sshj://nas/tv", "sftp://attic/tv", "smbj://nas/tv", "smb://nas/tv",
                                        "ftp://nas/tv", "webdav://nas/tv", "/storage/emulated/0/Movies");
         for (String can : new String[] {"sshj://nas", "sftp://attic", "smbj://nas"})

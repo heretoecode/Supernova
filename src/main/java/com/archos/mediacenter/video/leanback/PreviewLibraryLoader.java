@@ -977,7 +977,8 @@ public final class PreviewLibraryLoader extends CursorLoader {
             MediaMatchReconciler.request(getContext());
             Diagnostics.event("indexed_library_counts", "operation_id",
                 operation, "visited", visited, "rejected", rejected, "movies", result.movies.size(), "shows",
-                result.shows.size(), "episodes", result.episodes.size(), "different", different);
+                result.shows.size(), "episodes", result.episodes.size(), "different", different,
+                "trigger", LibraryBasis.trigger());
             UserViews.afterRead(getContext(), result);
             if (different)
                 HomeScreen.libraryRead(getContext());

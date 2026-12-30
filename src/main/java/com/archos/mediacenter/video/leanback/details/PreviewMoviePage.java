@@ -67,9 +67,8 @@ import org.json.JSONObject;
 /** Presentation over the existing details fragment: playback, edits and deletion keep native handlers. */
 public final class PreviewMoviePage extends ScrollView {
     private final LinearLayout body, cast, crew, details, related, trailers;
-    private final Map<View, View> extraHeadings = new IdentityHashMap<>();
     private final ConnectedDetailsPanel sectionFrame;
-    private final ScrollView reading;
+    private final WholeRows reading;
     private final LinearLayout heroPage, tabBar, information;
     private final CinematicCard detailsCard;
     private final ImageView cardArtwork;
@@ -86,7 +85,7 @@ public final class PreviewMoviePage extends ScrollView {
     private final TextView nextEpisode;
     private final LinearLayout providerActions;
     private TextView versions;
-    private Runnable chooseVersions = () -> {
+    private java.util.function.Consumer<View> chooseVersions = anchor -> {
     };
     private Dialog moreDialog;
     private final Map<Integer, Action> moreRows = new HashMap<>();
@@ -265,7 +264,7 @@ public final class PreviewMoviePage extends ScrollView {
         buttons.addView(providerActions);
         moreButton = button("More", this::more);
         margin(buttons, moreButton);
-        versions = button("Versions", () -> chooseVersions.run());
+        versions = button("Versions", () -> chooseVersions.accept(versions));
         versions.setVisibility(GONE);
         tabBar = new PreviewToolbar(c);
         tabBar.setClipChildren(false);
@@ -287,33 +286,9 @@ public final class PreviewMoviePage extends ScrollView {
         trailers = section("Extras");
         lower = new FrameLayout(c);
         lower.setClipChildren(false);
-        reading = new ScrollView(c) {
-            @Override
-            protected void onMeasure(int w, int h) {
-                // The Details tab runs about two screens and scrolls (v20): measured at its own height.
-                super.onMeasure(w, h);
-            }
-            @Override
-            protected void onLayout(boolean changed, int l, int t, int r, int b) {
-                super.onLayout(changed, l, t, r, b);
-                revealContentFocus();
-            }
-            @Override
-            protected void dispatchDraw(Canvas canvas) {
-                int saved = canvas.save();
-                // Clipped above and below only: a grown card or its ring may reach past the sides (D6, RULES §1).
-                int side = getResources().getDisplayMetrics().widthPixels;
-                canvas.clipRect(-side, getScrollY(), getWidth() + side, getScrollY() + getHeight());
-                super.dispatchDraw(canvas);
-                canvas.restoreToCount(saved);
-            }
-        };
+        reading = new WholeRows(c, PreviewMoviePage::isTabHeading);
+        reading.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> revealContentFocus());
         reading.setTag("details.reading.overflow");
-        reading.setClipChildren(false);
-        reading.setFillViewport(true);
-        reading.setClipToPadding(false);
-        reading.setSmoothScrollingEnabled(false);
-        reading.setFocusable(false);
         reading.setPadding(0, dp(6), 0, dp(8));
         reading.addView(lower, new ScrollView.LayoutParams(-1, -2));
         sectionFrame.addView(reading, new LinearLayout.LayoutParams(-1, 0, 1));
@@ -401,9 +376,10 @@ public final class PreviewMoviePage extends ScrollView {
                 + LiftedPenLine.height(getContext());
             // R233 (owner, 18 Dec): the tab words' top 44 px under the hero's foot, Home's first heading's place.
             ((LinearLayout.LayoutParams)sectionFrame.getLayoutParams()).topMargin = TAB_GAP;
-            // The frame runs from where the tabs land (under the bar and the hero's foot) to 4 % above the foot.
-            sectionFrame.getLayoutParams().height =
-                Math.max(dp(90), available - tabAnchor(available) - Math.round(available * .04f));
+            // The frame runs from where the tabs land (under the bar and the hero's foot) to 4 % above the foot; a tab
+            // of rows runs to the foot itself, under its fade (#320).
+            int foot = activeSection.equals("Details") ? Math.round(available * .04f) : 0;
+            sectionFrame.getLayoutParams().height = Math.max(dp(90), available - tabAnchor(available) - foot);
             if (lower != null)
                 lower.getLayoutParams().height =
                     activeSection.equals("Details")
@@ -414,7 +390,7 @@ public final class PreviewMoviePage extends ScrollView {
         // DT3 (BRIEF_0158_C item 12): every container from the page down to the rows is as wide as the screen; the
         // 4 % margin is padding on the innermost containers (tabs, Details text, section content), so no parent is
         // ever narrower than the hero or a row it holds and nothing can be cut at the sides.
-        body.setPadding(0, 0, 0, Math.round(available * .04f));
+        body.setPadding(0, 0, 0, activeSection.equals("Details") ? Math.round(available * .04f) : 0);
         applyPageMargins();
         super.onMeasure(widthSpec, heightSpec);
         // Resolve provider geometry during measurement so the first rendered frame matches Play.
@@ -608,8 +584,6 @@ public final class PreviewMoviePage extends ScrollView {
         // Approved global button style: tab icons follow the text colour (white at rest, black on the white focus box).
         SupernovaStyle.applyButton(tab, SupernovaStyle.Surface.STANDARD);
         tab.setTypeface(android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.NORMAL));
-        // The shared tab row (RULES §3; details-background/21): no box at rest, the white box when focused; the
-        // open tab's underline is drawn by the frame below the row.
         tab.setBackground(null);
         // P15: no tab is wider than its icon and word (the Details tab had a minimum width, so its icon sat far
         // from its word). P16/P17: every tab is the small box (RULES §3), at the top of the row, with a clear gap
@@ -644,25 +618,16 @@ public final class PreviewMoviePage extends ScrollView {
         sectionTabs.add(place, tab);
     }
 
-    /**
-     * The player's tab behaviour (DETAILS.md › Tabs; RULES "One tab behaviour everywhere", replaces DT2's grey box):
-     * the white box with black text where the remote is, sized to the word and clear of the line; the open tab keeps
-     * a white underline on the row's line (drawn by the frame below), never a grey box.
-     */
+    /** The one tab look (PageTabs, #321): white where the remote is, the open tab's soft grey box otherwise. */
     private void paintSectionTabs() {
         for (TextView tab : sectionTabs) {
             boolean focused = tab.isFocused();
-            if (focused)
-                tab.setBackground(SupernovaStyle.rounded(getContext(), SupernovaStyle.FOCUS_FILL,
-                                                         SupernovaStyle.SMALL_BOX_RADIUS_DP));
-            else
-                tab.setBackground(null);
-            if (focused)
-                tab.setTextColor(SupernovaStyle.buttonContent());
-            else
-                tab.setTextColor(Color.WHITE);
+            boolean open = ("section:" + activeSection).equals(tab.getTag());
+            tab.setBackground(com.archos.mediacenter.video.leanback.PageTabs.box(getContext(), focused, open));
+            int ink = com.archos.mediacenter.video.leanback.PageTabs.ink(focused, open);
+            tab.setTextColor(ink);
+            SupernovaStyle.inkIcons(tab, ink);
         }
-        sectionFrame.focusInContent(!tabBar.hasFocus() && hasFocus());
         sectionFrame.invalidate();
     }
 
@@ -734,7 +699,8 @@ public final class PreviewMoviePage extends ScrollView {
                 reading.post(() -> reading.scrollTo(0, offset));
         }
         activeSection = label;
-        reading.setVerticalScrollBarEnabled(!label.equals("Details"));
+        reading.rows(label.equals("Episodes") ? episodes : label.equals("Extras") ? trailers
+                     : label.equals("More Like This") ? related : null);
         lower.getLayoutParams().height =
             label.equals("Details") ? LayoutParams.MATCH_PARENT : LayoutParams.WRAP_CONTENT;
         lower.requestLayout();
@@ -767,21 +733,13 @@ public final class PreviewMoviePage extends ScrollView {
         }
     }
 
-    /** Keep the existing growing media focus outline inside the new reading viewport. */
+    /** The remote's row stands whole on the page after it is laid out anew (WholeRows). */
     private void revealContentFocus() {
         View focused = findFocus();
         if (focused == null || !inside(focused, lower))
             return;
         Rect rect = new Rect(0, 0, focused.getWidth(), focused.getHeight());
         lower.offsetDescendantRectToMyCoords(focused, rect);
-        rect.inset(-dp(10), -dp(10));
-        View heading = extraHeadings.get(focused);
-        if (heading != null) {
-            Rect header = new Rect(0, 0, heading.getWidth(), heading.getHeight());
-            lower.offsetDescendantRectToMyCoords(heading, header);
-            if (rect.bottom - header.top <= reading.getHeight())
-                rect.top = header.top;
-        }
         reading.requestChildRectangleOnScreen(lower, rect, true);
     }
 
@@ -825,7 +783,7 @@ public final class PreviewMoviePage extends ScrollView {
             openTab().requestFocus();
     }
 
-    public void setVersions(int count, Runnable choose) {
+    public void setVersions(int count, java.util.function.Consumer<View> choose) {
         chooseVersions = choose;
         versions.setText("Versions (" + count + ")");
         versionCount = count;
@@ -1108,8 +1066,7 @@ public final class PreviewMoviePage extends ScrollView {
 
     /** P17: the clear gap between a focused tab's box and the line under the tabs, about 12 px at 1080p. */
     int tabGap() {
-        return com.archos.mediacenter.video.leanback.PageTabs.lineGap(getContext())
-            + com.archos.mediacenter.video.leanback.PageTabs.underlineHeight(getContext());
+        return com.archos.mediacenter.video.leanback.PageTabs.lineGap(getContext());
     }
 
     /**
@@ -1240,7 +1197,6 @@ public final class PreviewMoviePage extends ScrollView {
         for (PreviewLandscapeCard card : extraCards)
             card.release();
         extraCards.clear();
-        extraHeadings.clear();
         related.removeAllViews();
         trailers.removeAllViews();
         episodes.removeAllViews();
@@ -2105,13 +2061,12 @@ public final class PreviewMoviePage extends ScrollView {
                 offer instanceof StreamingActionPresenter.LogoAction
                     ? ((StreamingActionPresenter.LogoAction)offer).provider.name
                     : String.valueOf(offer.getLabel1());
-            // R154: "Open Disney Plus" where no title link is known, so the button never promises the title.
             TextView open = button(com.archos.mediacenter.video.streaming.StreamingLinks.pill(provider),
                                    () -> action.accept(offer));
             PreviewIcon.apply(open, "external", 16);
             SupernovaStyle.tintIcons(open);
             open.setTag(offer.getId());
-            open.setContentDescription("Open " + provider);
+            open.setContentDescription("Open " + com.archos.mediacenter.video.streaming.StreamingLinks.shown(provider));
             // R178: the same 66 px small box as Play and More (it wrapped its icon at 88 px).
             LinearLayout.LayoutParams lp =
                 new LinearLayout.LayoutParams(-2, dp(Math.round(SupernovaStyle.SMALL_BOX_HEIGHT_DP)));
@@ -2430,11 +2385,10 @@ public final class PreviewMoviePage extends ScrollView {
         PreviewEpisodeRow row = new PreviewEpisodeRow((Activity)getContext(), season, this::copiesOf);
         // DT3 (D6): the row runs off the page's edges; its padding keeps the first card where it was.
         int side = rowSide();
-        LinearLayout.LayoutParams rowSize = new LinearLayout.LayoutParams(-1, dp(156));
+        LinearLayout.LayoutParams rowSize = new LinearLayout.LayoutParams(-1, railHeight());
         rowSize.leftMargin = -side;
         rowSize.rightMargin = -side;
-        row.setPadding(row.getPaddingLeft() + side, row.getPaddingTop(), row.getPaddingRight() + side,
-                       row.getPaddingBottom());
+        row.setPadding(side, dp(ROW_ROOM_DP), side, dp(ROW_ROOM_DP));
         episodes.addView(row, 2 * place + 1, rowSize);
         episodeRows.add(place, row);
         return row;
@@ -2519,10 +2473,6 @@ public final class PreviewMoviePage extends ScrollView {
                         backdrop.matches("/[A-Za-z0-9._-]+") ? Uri.parse("https://image.tmdb.org/t/p/w780" + backdrop)
                                                              : null,
                         true, id, "details.related", "landscape");
-                    PreviewProviderIcons.bindProvider(card.availability, recommendation.provider, id,
-                                                      "details.related");
-                    // R121: the service's whole logo, centred on the card, at rest and focused (DETAILS.md).
-                    card.showServiceLogo();
                     card.setTag("remote:" + id);
                     Diagnostics.semantic(card, "details.related.remote." + id);
                     card.setContentDescription(name + " · " + recommendation.provider.name);
@@ -2725,6 +2675,13 @@ public final class PreviewMoviePage extends ScrollView {
     }
 
     /** RULES §14d (one row everywhere): Home's row card, 400 × 225 at 1080p, 40 px apart. */
+    /** #320: room above and below a row's cards, for a grown card and its ring: the same on every tab. */
+    private static final int ROW_ROOM_DP = 10;
+
+    private int railHeight() {
+        return extraCardWidth() * 9 / 16 + 2 * dp(ROW_ROOM_DP);
+    }
+
     private int extraCardWidth() {
         return dp(PreviewCardPresenter.Card.ROW_WIDTH_DP);
     }
@@ -2758,7 +2715,7 @@ public final class PreviewMoviePage extends ScrollView {
         for (String group : order) {
             LinearLayout heading = new LinearLayout(getContext());
             heading.setGravity(Gravity.CENTER_VERTICAL);
-            heading.setPadding(dp(5), dp(12), 0, dp(4));
+            heading.setPadding(0, 0, 0, 0);
             StreamingRepository.Provider provider = relatedProviders.get(group);
             if (provider != null) {
                 ImageView logo = new ImageView(getContext());
@@ -2777,7 +2734,7 @@ public final class PreviewMoviePage extends ScrollView {
                 heading.setClipToPadding(false);
                 heading.addView(logo, logoSize);
             }
-            TextView words = rowHeading(text(group.equals(IN_LIBRARY) ? "In Your Library" : "On " + group, 16));
+            TextView words = rowHeading(text(group.equals(IN_LIBRARY) ? "In Your Library" : "On " + com.archos.mediacenter.video.streaming.StreamingLinks.shown(group), 16));
             if (provider == null)
                 PreviewIcon.apply(words, "library", 16);
             heading.addView(words);
@@ -2789,13 +2746,13 @@ public final class PreviewMoviePage extends ScrollView {
             rail.setHorizontalScrollBarEnabled(false);
             rail.setClipChildren(false);
             rail.setClipToPadding(false);
-            rail.setPadding(dp(10) + side, dp(10), dp(10) + side, dp(10));
+            rail.setPadding(side, dp(ROW_ROOM_DP), side, dp(ROW_ROOM_DP));
             LinearLayout row = new LinearLayout(getContext());
             row.setClipChildren(false);
             row.setClipToPadding(false);
             rail.addView(row);
             LinearLayout.LayoutParams railSize =
-                new LinearLayout.LayoutParams(-1, extraCardWidth() * 9 / 16 + dp(28));
+                new LinearLayout.LayoutParams(-1, railHeight());
             railSize.leftMargin = -side;
             railSize.rightMargin = -side;
             related.addView(rail, railSize);
@@ -2869,7 +2826,6 @@ public final class PreviewMoviePage extends ScrollView {
         for (PreviewLandscapeCard old : extraCards)
             old.release();
         extraCards.clear();
-        extraHeadings.clear();
         trailers.removeAllViews();
         Map<String, List<ScraperTrailer>> categories = new LinkedHashMap<>();
         for (String category : new String[] {"Trailers", "Teasers", "Behind the Scenes", "Featurettes", "Interviews",
@@ -2910,7 +2866,7 @@ public final class PreviewMoviePage extends ScrollView {
             TextView heading = rowHeading(text(category.getKey(), 16));
             // DT5: one row design: every row heading has its icon (Trailers a play mark, the rest film).
             PreviewIcon.apply(heading, category.getKey().equals("Trailers") ? "play" : "film", 16);
-            heading.setPadding(dp(5), dp(12), 0, dp(4));
+            heading.setPadding(0, 0, 0, 0);
             trailers.addView(heading);
             HorizontalScrollView rail = new MarginRail(getContext());
             rail.setFocusable(false);
@@ -2921,22 +2877,21 @@ public final class PreviewMoviePage extends ScrollView {
             rail.setClipToPadding(false);
             // DT3 (D6): Extras rows run off the page's edges too; the padding keeps the first card where it was.
             int side = rowSide();
-            rail.setPadding(dp(10) + side, dp(10), dp(10) + side, dp(10));
+            rail.setPadding(side, dp(ROW_ROOM_DP), side, dp(ROW_ROOM_DP));
             LinearLayout row = new LinearLayout(getContext());
             row.setClipChildren(false);
             row.setClipToPadding(false);
             rail.addView(row);
-            LinearLayout.LayoutParams railSize = new LinearLayout.LayoutParams(-1, extraCardWidth() * 9 / 16 + dp(28));
+            LinearLayout.LayoutParams railSize = new LinearLayout.LayoutParams(-1, railHeight());
             railSize.leftMargin = -side;
             railSize.rightMargin = -side;
             trailers.addView(rail, railSize);
             PreviewTrailer.warm(getContext());
             for (ScraperTrailer extra : category.getValue()) {
                 PreviewLandscapeCard card = new PreviewLandscapeCard(getContext());
-                card.bind(safe(extra.mName),
-                          PreviewExtraDuration.label(PreviewExtraDuration.cached(getContext(), extra.mVideoKey)),
-                          Uri.parse("https://i.ytimg.com/vi/" + extra.mVideoKey + "/hqdefault.jpg"), true,
-                          diagnosticMedia(), "details.extras", "video_thumbnail");
+                card.bindVideo(safe(extra.mName),
+                               PreviewExtraDuration.label(PreviewExtraDuration.cached(getContext(), extra.mVideoKey)),
+                               extra.mVideoKey, diagnosticMedia());
                 card.setTag("extra:" + extra.mVideoKey);
                 card.showYouTubeMark();
                 Diagnostics.semantic(card, "details.extra." + extra.mVideoKey);
@@ -2957,7 +2912,6 @@ public final class PreviewMoviePage extends ScrollView {
                 lp.setMargins(0, 0, rowGap(), 0);
                 row.addView(card, lp);
                 extraCards.add(card);
-                extraHeadings.put(card, heading);
                 rowKeys(card, row);
             }
         }
@@ -3267,6 +3221,7 @@ public final class PreviewMoviePage extends ScrollView {
             // 0.159.4: the Details tab, never NOVA's old "Subtitles and artwork" box.
             moreItem(labels, icons, commands, "Series details", "details", () -> showSection("Details", true));
             moreItem(labels, icons, commands, "Episodes", "list", () -> showSection("Episodes", true));
+            restart(labels, icons, commands);
         }
         String title = titleKey();
         if (title != null) {
@@ -3288,6 +3243,22 @@ public final class PreviewMoviePage extends ScrollView {
                                if (commands.get(n) != null)
                                    commands.get(n).run();
                            });
+    }
+
+    /** Starts again what Play would go on with: the film, the episode, or a show's or season's own (#304). */
+    private void restart(List<String> labels, List<String> icons, List<Runnable> commands) {
+        Video begun = movie != null ? movie : next;
+        if (begun == null || !PreviewSeriesJourney.resumable(begun) || !(getContext() instanceof Activity))
+            return;
+        String name = "Restart movie";
+        if (movie instanceof Episode)
+            name = "Restart episode";
+        else if (begun instanceof Episode)
+            name = "Restart S" + ((Episode)begun).getSeasonNumber() + " E" + ((Episode)begun).getEpisodeNumber();
+        moreItem(labels, icons, commands, "— Playback", null, null);
+        moreItem(labels, icons, commands, name, "history",
+                 () -> PlayUtils.startVideo((Activity)getContext(), begun, PlayerActivity.RESUME_NO, false, -1, null,
+                                            -1));
     }
 
     private static String seasonName(int number) {
@@ -3328,12 +3299,7 @@ public final class PreviewMoviePage extends ScrollView {
                      show != null && a.getId() == TvshowActionAdapter.ACTION_DELETE)
                 delete = a;
         }
-        if (movie != null && movie.getResumeMs() > 0 && getContext() instanceof Activity) {
-            moreItem(labels, icons, commands, "— Playback", null, null);
-            moreItem(labels, icons, commands, movie instanceof Episode ? "Restart episode" : "Restart movie",
-                     "history", () -> PlayUtils.startVideo((Activity)getContext(), movie, PlayerActivity.RESUME_NO,
-                                                           false, -1, null, -1));
-        }
+        restart(labels, icons, commands);
         if (watched != null || movie != null || unindex != null || fixShow != null) {
             moreItem(labels, icons, commands, "— Library", null, null);
             if (watched != null) {

@@ -48,8 +48,8 @@ public class R55PreparingFirstFrameTest
         assertTrue("the curtain goes up before the player starts", raise > 0 && start > raise);
         String loading = read("src/main/java/com/archos/mediacenter/video/player/PreviewPlaybackLoading.java");
         assertTrue("the player takes the curtain's parts", loading.contains("PlaybackHandOff.take(videoId)"));
-        assertTrue("a late logo is never drawn over the title",
-                   loading.contains("OfficialTitleArtwork.forget(title);"));
+        assertTrue("a late logo finds its place empty, never the name (#294)",
+                   loading.contains("OfficialTitleArtwork.quietWhileLoading(title);"));
         int bind = loading.indexOf("void bind(VideoDbInfo info, String fallback)");
         int guard = loading.indexOf("if (shownAlready()", bind);
         int blank = loading.indexOf("artwork.setImageDrawable(null);", bind);

@@ -44,6 +44,12 @@ public record TrackDetails(String language, boolean original, String format, Str
     }
 
     public static TrackDetails subtitle(VideoMetadata.SubtitleTrack track) {
-        return of(track.language, "", "", track.disposition);
+        return subtitle(track, track.language);
+    }
+
+    /** {@code language} for a file beside the film, whose own name says it (#302). */
+    public static TrackDetails subtitle(VideoMetadata.SubtitleTrack track, String language) {
+        int hearing = HearingSubtitles.hearing(track) ? VideoUtils.AV_DISPOSITION_HEARING_IMPAIRED : 0;
+        return of(language, "", "", track.disposition | hearing);
     }
 }

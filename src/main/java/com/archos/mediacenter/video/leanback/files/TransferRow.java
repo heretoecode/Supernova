@@ -15,7 +15,6 @@ import android.widget.TextView;
 
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.ArtworkEdge;
-import com.archos.mediacenter.video.leanback.PreviewDialog;
 import com.archos.mediacenter.video.leanback.PreviewIcon;
 import com.archos.mediacenter.video.leanback.StandardSwitchDrawable;
 import com.archos.mediacenter.video.leanback.SupernovaStyle;
@@ -39,9 +38,9 @@ final class TransferRow extends LinearLayout
     private static final int ICON_DP = 30;
     private static final int PICTURE_WIDTH_DP = 64;
     private static final int PICTURE_HEIGHT_DP = 36;
-    /** Name and second line: the pill starts at 1006 px; at 686 px while a row with a pill shows its buttons. */
-    private static final int WORDS_DP = 368;
-    private static final int WORDS_BESIDE_BUTTONS_DP = 208;
+    /** #327: name and second line end where This Device's do, so every tab's pills share one column, focused or not. */
+    private static final int WORDS_DP = FileRows.SIDE_DP + FileRows.ICON_DP + FileRows.WORDS_DP - 2 * PAD_DP
+        - PICTURE_WIDTH_DP;
     private static final int BAR_WIDTH_DP = 260;
     private static final int THOUSANDTHS = 1000;
 
@@ -68,6 +67,8 @@ final class TransferRow extends LinearLayout
     private final LinearLayout right;
     private final View gap;
     private final List<TextView> buttons = new ArrayList<>();
+    /** The buttons' actions: the two first and More, or all when there are no more than two. */
+    private List<FileRows.Action> shown = new ArrayList<>();
     private Look look = new Look();
     private int chosen;
     private TextView value;
@@ -114,6 +115,7 @@ final class TransferRow extends LinearLayout
         words.addView(bar, barSize);
         addView(words, new LayoutParams(0, -2, 1));
         pill = rows.text("", 13.5f, Color.WHITE);
+        pill.setTag("transfer.pill");
         pill.setGravity(Gravity.CENTER);
         pill.setVisibility(GONE);
         LayoutParams pillSize = new LayoutParams(dp(FileRows.PILL_DP), dp(24));
@@ -125,6 +127,14 @@ final class TransferRow extends LinearLayout
         right.setGravity(Gravity.CENTER_VERTICAL);
         addView(right, new LayoutParams(-2, -2));
         setOnClickListener(pressed -> press());
+        setOnLongClickListener(held -> {
+            if (look.actions.isEmpty())
+            {
+                return false;
+            }
+            menu();
+            return true;
+        });
     }
 
     /** The title's picture in the small-artwork edge; a plain tile with the icon when it has none. */
@@ -157,22 +167,23 @@ final class TransferRow extends LinearLayout
 
     void show(Look latest)
     {
-        boolean same = labels(latest).equals(labels(look)) && !buttons.isEmpty();
-        String held = chosen < look.actions.size() ? look.actions.get(chosen).label : null;
+        boolean same = labels(latest.actions).equals(labels(look.actions)) && !buttons.isEmpty();
+        String held = chosen < shown.size() ? shown.get(chosen).label : null;
         look = latest;
+        shown = FileRows.withMore(latest.actions, this::menu);
         if (!same)
         {
             // A button that is still there keeps the choice; else the first one has it.
-            chosen = Math.max(0, labels(latest).indexOf(held));
+            chosen = Math.max(0, labels(shown).indexOf(held));
             buttons();
         }
         paint();
     }
 
-    private static List<String> labels(Look look)
+    private static List<String> labels(List<FileRows.Action> actions)
     {
         List<String> labels = new ArrayList<>();
-        for (FileRows.Action action : look.actions)
+        for (FileRows.Action action : actions)
         {
             labels.add(action.label);
         }
@@ -186,7 +197,7 @@ final class TransferRow extends LinearLayout
             right.removeView(button);
         }
         buttons.clear();
-        for (FileRows.Action action : look.actions)
+        for (FileRows.Action action : shown)
         {
             TextView button = new FileRows(getContext()).text(action.label, 13, Color.WHITE);
             button.setGravity(Gravity.CENTER);
@@ -195,6 +206,7 @@ final class TransferRow extends LinearLayout
             LayoutParams size = new LayoutParams(-2, dp(SupernovaStyle.SMALL_BOX_HEIGHT_DP));
             size.leftMargin = dp(4);
             right.addView(button, size);
+            button.setTag(action.label);
             buttons.add(button);
         }
     }
@@ -273,9 +285,9 @@ final class TransferRow extends LinearLayout
         {
             step.accept(1);
         }
-        else if (chosen < look.actions.size())
+        else if (chosen < shown.size())
         {
-            look.actions.get(chosen).run.run();
+            shown.get(chosen).run.run();
         }
     }
 
@@ -329,14 +341,8 @@ final class TransferRow extends LinearLayout
     /** The remote's Menu button opens the same actions as a menu (RULES §7). */
     private void menu()
     {
-        List<FileRows.Action> actions = new ArrayList<>(look.actions);
-        String[] icons = new String[actions.size()];
-        for (int index = 0; index < icons.length; index++)
-        {
-            icons[index] = actions.get(index).icon;
-        }
-        PreviewDialog.menu(getContext(), this, look.name, labels(look).toArray(new String[0]), icons, -1,
-                           choice -> actions.get(choice).run.run());
+        View more = shown == look.actions ? this : buttons.get(buttons.size() - 1);
+        FileRows.menu(more, look.name, new ArrayList<>(look.actions));
     }
 
     private void paint()
@@ -348,9 +354,8 @@ final class TransferRow extends LinearLayout
         name.setTextColor(ink);
         second.setText(focused && look.shortSecond != null ? look.shortSecond : look.second);
         second.setTextColor(soft);
-        boolean crowded = focused && look.pill != null && look.actions.size() > 1;
         LayoutParams room = (LayoutParams) words.getLayoutParams();
-        room.width = look.pill == null ? 0 : dp(crowded ? WORDS_BESIDE_BUTTONS_DP : WORDS_DP);
+        room.width = look.pill == null ? 0 : dp(WORDS_DP);
         room.weight = look.pill == null ? 1 : 0;
         words.setLayoutParams(room);
         gap.setVisibility(look.pill == null ? GONE : VISIBLE);
@@ -427,10 +432,16 @@ final class TransferRow extends LinearLayout
             invalidate();
         }
 
+        void onRow(boolean focusedRow)
+        {
+            focused = focusedRow;
+            invalidate();
+        }
+
         @Override protected void onDraw(android.graphics.Canvas canvas)
         {
             float round = getHeight() / 2f;
-            paint.setColor(focused ? 0x33000000 : 0x33FFFFFF);
+            paint.setColor(focused ? SupernovaStyle.BAR_EMPTY_ON_FOCUS : 0x33FFFFFF);
             canvas.drawRoundRect(0, 0, getWidth(), getHeight(), round, round, paint);
             paint.setColor(focused ? SupernovaStyle.FOCUS_TEXT : Color.WHITE);
             canvas.drawRoundRect(0, 0, getWidth() * progress / (float) THOUSANDTHS, getHeight(), round, round, paint);

@@ -565,7 +565,7 @@ public class PlayerActivity extends AppCompatActivity
         return (TVUtils.isTV(this) || mHdmiPlugged);
     }
 
-    private boolean isSpatializationSupportedByPlatform()
+    boolean isSpatializationSupportedByPlatform()
     {
         int capabilities = CustomApplication.getSpatializerCapabilities();
         return Build.VERSION.SDK_INT >= 32 && (capabilities & CodecDiscovery.SPATIALIZER_CAP_SUPPORTED) != 0 &&
@@ -1091,7 +1091,8 @@ public class PlayerActivity extends AppCompatActivity
     {
         super.onStart();
         if (isTVMode && previewUpNext == null)
-            previewUpNext = new PreviewUpNext(this);
+            previewUpNext = new PreviewUpNext(
+                this, () -> mPlayerController == null ? null : mPlayerController.controlsLine());
         if (isTVMode && firstPlayTip == null)
             firstPlayTip = new PlayerFirstPlayTip(this);
         if (isTVMode && stillWatching == null)
@@ -2675,6 +2676,15 @@ public class PlayerActivity extends AppCompatActivity
             name.equalsIgnoreCase(ISO639codes.getEnglishLanguageNameForLetterCode(code));
     }
 
+    /** #302: a file beside the film (or one just downloaded) says its language in its name. */
+    static String subtitleLanguage(SubtitleTrack track, VideoMetadata metadata)
+    {
+        if (track.isExternal && metadata != null && metadata.getFile() != null)
+            return com.archos.mediacenter.video.browser.subtitlesmanager.SubtitleManager.externalLanguageCode(
+                track, metadata.getFile().getPath());
+        return track.language == null ? "" : track.language;
+    }
+
     private void refreshSubtitleTVMenu()
     {
         if (mSubtitleTVMenu != null)
@@ -2701,11 +2711,11 @@ public class PlayerActivity extends AppCompatActivity
                             positionToSubtitleTrack(i, mVideoInfo.nbSubtitles));
                         if (subtitle != null)
                         {
-                            item.setTag(R.id.preview_track_language,
-                                        subtitle.language == null ? "" : subtitle.language);
+                            String code = subtitleLanguage(subtitle, mPlayer.getVideoMetadata());
+                            item.setTag(R.id.preview_track_language, code);
                             View label = item.findViewById(R.id.info_text);
                             if (label instanceof TextView)
-                                PreviewLanguageIcon.apply((TextView)label, subtitle.language);
+                                PreviewLanguageIcon.apply((TextView)label, code);
                         }
                     }
                 }
@@ -5182,7 +5192,7 @@ public class PlayerActivity extends AppCompatActivity
     }
 
     /**
-     * R213 (0.159.4): Download subtitles opens the one list just below its row, on top of Playback Settings, and
+     * R213 (0.159.4): Download subtitles opens the one list over Playback Settings' own place (#289) and
      * searches at once; never NOVA's old downloader screen or its dialogs.
      */
     private void downloadSubtitles()
@@ -5193,9 +5203,27 @@ public class PlayerActivity extends AppCompatActivity
         View panel = row;
         while (panel != null && !(panel instanceof PlaybackSubtitlePanel))
             panel = panel.getParent() instanceof View ? (View) panel.getParent() : null;
-        android.graphics.Rect anchor = row == null || panel == null ? null : OnlineSubtitlesList.below(row, panel);
+        android.graphics.Rect anchor = row == null || panel == null ? null
+            : ((PlaybackSubtitlePanel) panel).listPlace(row);
         OnlineSubtitlesList.open(this, PlayerService.sPlayerService.getStreamingUri().toString(), mTitle, anchor,
                                  this::onSubtitleSaved);
+    }
+
+    /**
+     * #301: Subtitles switched on with nothing to show: the best match is found, saved and shown by itself.
+     * {@code done} hears null once it is saved, or why there is none. Run the result to stop looking.
+     */
+    Runnable findBestSubtitle(java.util.function.Consumer<String> done)
+    {
+        if (PlayerService.sPlayerService == null || PlayerService.sPlayerService.getStreamingUri() == null)
+            return null;
+        Uri playing = PlayerService.sPlayerService.getStreamingUri();
+        return OnlineSubtitlesList.best(this, playing.toString(), mTitle, saved -> {
+            PlayerService service = PlayerService.sPlayerService;
+            if (saved.path != null && service != null && playing.equals(service.getStreamingUri()))
+                onSubtitleSaved(saved.path);
+            done.accept(saved.problem);
+        });
     }
 
     private boolean setPlayerAudioTrack(int audioTrack)

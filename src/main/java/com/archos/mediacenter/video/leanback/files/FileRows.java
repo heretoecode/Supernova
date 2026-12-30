@@ -5,6 +5,7 @@ import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.text.TextUtils;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
@@ -12,6 +13,7 @@ import android.widget.LinearLayout.LayoutParams;
 import android.widget.TextView;
 
 import com.archos.mediacenter.video.R;
+import com.archos.mediacenter.video.leanback.PreviewDialog;
 import com.archos.mediacenter.video.leanback.PreviewIcon;
 import com.archos.mediacenter.video.leanback.SupernovaStyle;
 
@@ -28,6 +30,9 @@ final class FileRows
     static final int ICON_DP = 36;
     static final int PILL_DP = 140;
     static final String ROW = "files.row";
+    private static final String HEADING = "files.heading";
+    /** A row's storage bar (#322). */
+    static final String BAR = "files.row.bar";
     /** Row height (mock-up network-files-tabs/39: 96px at 1080p). */
     static final int ROW_HEIGHT_DP = 48;
     /** Two figures side by side: each keeps its own column (network-stats-v1/tv/01: 268px at 1080p). */
@@ -78,6 +83,7 @@ final class FileRows
     {
         TextView heading = text(title, 16, Color.WHITE);
         PreviewIcon.apply(heading, icon, 16);
+        heading.setTag(HEADING);
         LayoutParams size = new LayoutParams(-2, -2);
         size.topMargin = gapAbove ? SupernovaStyle.dp(context, 32) : 0;
         size.bottomMargin = SupernovaStyle.dp(context, 13);
@@ -152,7 +158,8 @@ final class FileRows
             boolean focused = row.isFocused();
             int ink = focused ? SupernovaStyle.FOCUS_TEXT : Color.WHITE;
             title.setTextColor(ink);
-            second.setTextColor(focused ? SupernovaStyle.FOCUS_TEXT : FilesPage.SECOND_LINE);
+            second.setTextColor(focused ? SupernovaStyle.TEXT_SECONDARY_ON_FOCUS : FilesPage.SECOND_LINE);
+            bar(row, focused);
             status.setTextColor(ink);
             status.setBackground(pill == null ? null : outline(ink));
             chevron.setTextColor(ink);
@@ -214,7 +221,8 @@ final class FileRows
             row.setBackground(inside ? box(SupernovaStyle.FOCUS_FILL) : null);
             int ink = inside ? SupernovaStyle.FOCUS_TEXT : Color.WHITE;
             title.setTextColor(ink);
-            second.setTextColor(inside ? SupernovaStyle.FOCUS_TEXT : FilesPage.SECOND_LINE);
+            second.setTextColor(inside ? SupernovaStyle.TEXT_SECONDARY_ON_FOCUS : FilesPage.SECOND_LINE);
+            bar(row, inside);
             status.setTextColor(ink);
             status.setBackground(pill == null ? null : outline(ink));
             mark.setTextColor(ink);
@@ -245,6 +253,7 @@ final class FileRows
             {
                 PreviewIcon.apply(button, action.icon, 14);
             }
+            button.setTag(action.label);
             button.setContentDescription(action.label + ", " + name);
             button.setOnClickListener(view -> action.run.run());
             button.setOnFocusChangeListener((view, focused) -> row.post(restyle));
@@ -277,6 +286,69 @@ final class FileRows
         row.setTag(first ? "files.row.first" : ROW);
         row.setTag(R.id.files_row, name);
         column.addView(row, new LayoutParams(-1, SupernovaStyle.dp(context, ROW_HEIGHT_DP)));
+    }
+
+    static final String MORE = "More";
+
+    /**
+     * #331: a file's, folder's, drive's, connection's or copy's row shows its two first actions and More, which opens
+     * all of them as a menu; a row with only those two needs no More.
+     */
+    static List<Action> withMore(List<Action> all, Runnable menu)
+    {
+        if (all.size() <= 2)
+        {
+            return all;
+        }
+        List<Action> shown = new java.util.ArrayList<>(all.subList(0, 2));
+        shown.add(new Action(MORE, "more", menu));
+        return shown;
+    }
+
+    /** Every action as a menu beside the button that opens it, each with its icon (RULES §10). */
+    static void menu(View beside, String name, List<Action> all)
+    {
+        String[] labels = new String[all.size()];
+        String[] icons = new String[all.size()];
+        for (int index = 0; index < labels.length; index++)
+        {
+            labels[index] = all.get(index).label;
+            icons[index] = all.get(index).icon;
+        }
+        PreviewDialog.menu(beside.getContext(), beside, name, labels, icons, -1,
+                           choice -> all.get(choice).run.run());
+    }
+
+    /** {@link #actionRow} with {@link #withMore}; the remote's Menu button and holding OK open the same menu. */
+    void moreRow(LinearLayout column, String icon, String name, String line, String pill, List<Action> all)
+    {
+        View[] row = {null};
+        Runnable menu = () -> {
+            View more = row[0].findViewWithTag(MORE);
+            menu(more == null ? row[0].findFocus() : more, name, all);
+        };
+        actionRow(column, icon, name, line, pill, withMore(all, menu), true);
+        row[0] = column.getChildAt(column.getChildCount() - 1);
+        ViewGroup buttons = (ViewGroup) row[0];
+        for (int index = 0; index < buttons.getChildCount(); index++)
+        {
+            View button = buttons.getChildAt(index);
+            if (!button.isFocusable())
+            {
+                continue;
+            }
+            button.setOnLongClickListener(held -> {
+                menu.run();
+                return true;
+            });
+            button.setOnKeyListener((pressed, key, event) -> {
+                if (key == KeyEvent.KEYCODE_MENU && event.getAction() == KeyEvent.ACTION_UP)
+                {
+                    menu.run();
+                }
+                return key == KeyEvent.KEYCODE_MENU;
+            });
+        }
     }
 
     /** A button on a focused row. */
@@ -412,12 +484,29 @@ final class FileRows
     void divider(LinearLayout column)
     {
         int end = column instanceof LongColumn ? ((LongColumn) column).placed() : column.getChildCount();
-        Object previous = end == 0 ? null : column.getChildAt(end - 1).getTag();
+        View above = end == 0 ? null : column.getChildAt(end - 1);
+        Object previous = above == null ? null : above.getTag();
+        if (HEADING.equals(previous))
+        {
+            LayoutParams size = (LayoutParams) above.getLayoutParams();
+            size.bottomMargin = SupernovaStyle.dp(context, SupernovaStyle.HEADING_OVER_ROW_DP);
+            above.setLayoutParams(size);
+        }
         if (previous instanceof String && ((String) previous).startsWith(ROW))
         {
             View divider = new View(context);
             divider.setBackgroundColor(FilesPage.LINE);
             column.addView(divider, new LayoutParams(-1, Math.max(1, SupernovaStyle.dp(context, 1))));
+        }
+    }
+
+    /** #322: a storage bar turns to dark ink with its row, or the white box would swallow it. */
+    private static void bar(View row, boolean focused)
+    {
+        TransferRow.Bar bar = row.findViewWithTag(BAR);
+        if (bar != null)
+        {
+            bar.onRow(focused);
         }
     }
 

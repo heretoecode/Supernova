@@ -1,0 +1,109 @@
+package com.archos.mediacenter.video.leanback;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
+
+import android.app.Application;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Rect;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.android.controller.ActivityController;
+import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
+
+/** #322 and #325: a focused row is all dark ink, and a heading's letters stand just above its first row's box. */
+@RunWith(RobolectricTestRunner.class)
+@Config(application = Application.class, sdk = 28, qualifiers = "w960dp-h540dp-land-xhdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+public class FocusedRowInkTest extends SettingsOnScreen
+{
+    @Test
+    public void settingsRowUnderItsHeading() throws Exception
+    {
+        ActivityController<TopNavigationTest.Host> host =
+            Robolectric.buildActivity(TopNavigationTest.Host.class).setup().visible();
+        try
+        {
+            ViewGroup nav = open(host);
+            View row = firstRow(nav);
+            row.requestFocus();
+            Review0158Fixture.settle(nav);
+            assertTrue(row.isFocused());
+            PreviewPagesTest.capture(nav, "focused-row-settings");
+            Bitmap page = Bitmap.createBitmap(nav.getWidth(), nav.getHeight(), Bitmap.Config.ARGB_8888);
+            nav.draw(new Canvas(page));
+            TextView title = row.findViewWithTag("settings.row.name");
+            assertEquals("the title is full ink", SupernovaStyle.FOCUS_TEXT, darkest(page, nav, title));
+            assertEquals("so is the icon", SupernovaStyle.FOCUS_TEXT,
+                         darkest(page, nav, row.findViewWithTag("settings.row.icon")));
+
+            TextView heading = heading(row);
+            Rect letters = bounds(nav, heading);
+            int foot = letters.top + heading.getTotalPaddingTop() + heading.getLayout().getLineBaseline(0);
+            int gap = bounds(nav, row).top - foot;
+            assertTrue("19 px, was " + gap, gap >= 17 && gap <= 21);
+        }
+        finally
+        {
+            host.pause().stop().destroy();
+        }
+    }
+
+    private static View firstRow(View view)
+    {
+        Object tag = view.getTag();
+        if (view.isShown() && tag instanceof String && ((String) tag).startsWith("settings.preference."))
+        {
+            return view;
+        }
+        for (int i = 0; view instanceof ViewGroup && i < ((ViewGroup) view).getChildCount(); i++)
+        {
+            View found = firstRow(((ViewGroup) view).getChildAt(i));
+            if (found != null)
+            {
+                return found;
+            }
+        }
+        return null;
+    }
+
+    private static TextView heading(View row)
+    {
+        ViewGroup column = (ViewGroup) row.getParent();
+        View above = column.getChildAt(column.indexOfChild(row) - 1);
+        assertNotNull(above);
+        assertTrue(((String) above.getTag()).startsWith("settings.heading."));
+        return (TextView) above;
+    }
+
+    private static Rect bounds(ViewGroup root, View view)
+    {
+        Rect rect = new Rect(0, 0, view.getWidth(), view.getHeight());
+        root.offsetDescendantRectToMyCoords(view, rect);
+        return rect;
+    }
+
+    private static int darkest(Bitmap page, ViewGroup root, View view)
+    {
+        Rect at = bounds(root, view);
+        int found = Color.WHITE;
+        for (int y = at.top; y < at.bottom; y++)
+        {
+            for (int x = at.left; x < at.right; x++)
+            {
+                int pixel = page.getPixel(x, y);
+                found = Color.red(pixel) < Color.red(found) ? pixel : found;
+            }
+        }
+        return found;
+    }
+}

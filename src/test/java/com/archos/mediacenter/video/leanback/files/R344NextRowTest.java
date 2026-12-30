@@ -253,9 +253,11 @@ public class R344NextRowTest
         page.setConnections(connections, null);
         tabs.select(FilesPage.CONNECTIONS);
         settle();
-        press(1, "Turn off");
+        press(1, "More");
+        MorePress.chooseOpen(page, "Turn off");
+        settle();
         assertEquals(remote(), 1, row());
-        assertEquals("Turn on, Garage NAS", remote());
+        assertEquals("More, Garage NAS", remote());
     }
 
     /** Fix match is a page over this one: the library has changed by the time it closes. */

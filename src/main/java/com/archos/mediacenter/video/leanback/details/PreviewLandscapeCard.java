@@ -90,6 +90,26 @@ public final class PreviewLandscapeCard extends LinearLayout {
         setContentDescription(name + (detail == null ? "" : " · " + detail));
     }
 
+    /**
+     * #320: an extra shows a plain still YouTube took from the video, not its designed thumbnail with big words of its
+     * own under our title. Without one, the thumbnail with a deeper shade under the title.
+     */
+    void bindVideo(String name, String detail, String key, long media) {
+        String pictures = "https://i.ytimg.com/vi/" + key + "/";
+        visual.deeperShade(false);
+        bind(name, detail, null, true, media, "details.extras", "video_still");
+        ArtworkRequest.load(image, Uri.parse(pictures + "hq2.jpg"), media, "details.extras", "video_still",
+                            still(pictures + "hq2.jpg"), false, () -> {
+            visual.deeperShade(true);
+            ArtworkRequest.load(image, Uri.parse(pictures + "hqdefault.jpg"), media, "details.extras",
+                                "video_thumbnail", still(pictures + "hqdefault.jpg"));
+        });
+    }
+
+    private com.squareup.picasso.RequestCreator still(String address) {
+        return Picasso.get().load(address).resize(dp(352), dp(198)).centerCrop().noFade();
+    }
+
     /** P38: the red play mark, centred, on an Extras card; it stays at rest and when focused. */
     void showYouTubeMark() {
         availability.setImageDrawable(new YouTubeMark());
@@ -149,8 +169,11 @@ public final class PreviewLandscapeCard extends LinearLayout {
         heading.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         heading.setText(name);
         words.addView(heading);
+        // #320: "10 episodes" and "not started" on a line each; on one line the end was cut.
         TextView second = text(12);
-        second.setText(line);
+        second.setSingleLine(false);
+        second.setMaxLines(2);
+        second.setText(line.replace(" · ", "\n"));
         words.addView(second);
         TextView open = text(12);
         open.setText("Open season ›");

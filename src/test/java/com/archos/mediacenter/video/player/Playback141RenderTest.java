@@ -98,8 +98,8 @@ public class Playback141RenderTest {
                 decor.layout(0, 0, decor.getMeasuredWidth(), decor.getMeasuredHeight());
                 Shadows.shadowOf(Looper.getMainLooper()).idle();
                 int height = decor.getHeight();
-                // One size for every tab: 760 px at 1080p (P67, 0.158.20; was 700), so 380 on this 960px screen.
-                assertEquals(380, width);
+                // One size for every tab: 722 px at 1080p and 48 px of shadow either side, so 409 on this 960px screen.
+                assertEquals(409, width);
                 assertTrue("Fitted inside the 20px margins: " + height, height <= 540 - 40);
                 assertNull("No fourth tab", decor.findViewWithTag("playback.tab:3"));
                 Bitmap bitmap = Bitmap.createBitmap(960, 540, Bitmap.Config.ARGB_8888);

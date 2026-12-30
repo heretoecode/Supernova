@@ -204,7 +204,7 @@ public final class StreamingPreferences {
                 .thenComparing(p -> p.name.toLowerCase(Locale.ROOT)));
         CharSequence[] names = new CharSequence[visible.size()], ids = new CharSequence[visible.size()];
         for (int i = 0; i < visible.size(); i++) {
-            names[i] = visible.get(i).name;
+            names[i] = StreamingLinks.shown(visible.get(i).name);
             ids[i] = Integer.toString(visible.get(i).id);
         }
         providers.setEntries(names);
@@ -219,7 +219,7 @@ public final class StreamingPreferences {
         List<String> names = new ArrayList<>();
         for (StreamingRepository.Provider p : catalogue)
             if (chosen.contains(Integer.toString(p.id)))
-                names.add(p.name);
+                names.add(StreamingLinks.shown(p.name));
         providers.setSummary(
             names.isEmpty() ? fragment.getString(R.string.streaming_select_providers) : TextUtils.join(", ", names));
     }
@@ -229,7 +229,7 @@ public final class StreamingPreferences {
         ids.add("");
         for (StreamingRepository.Provider p : catalogue)
             if (chosen.contains(Integer.toString(p.id))) {
-                names.add(p.name);
+                names.add(StreamingLinks.shown(p.name));
                 ids.add(Integer.toString(p.id));
             }
         preferred.setEntries(names.toArray(new CharSequence[0]));

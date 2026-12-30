@@ -15,7 +15,7 @@ mock-ups `transfers-settings/` v2–v5). **Redrawn on today's rules 22 Dec 2026:
 | `01` | A file on a connection, **Menu**: Play · Details · Mark as watched · **Copy to this device** ("To This device › TV Shows · 2.1 GB") · Exclude · Fix match. Only on network files; also on a folder's menu (copies what's inside) | Copy → `02` |
 | `02` | Queued at once: the row's pill reads "Copying · 3%"; Undo notice "Copying <title> to this device" / "Follow it in Files › Transfers" | Understood · Undo (cancels the copy) |
 | `03` | **Files › Transfers** (fifth tab, between Library Care and Your Library; count badge while something needs your OK). Sections: Needs your OK · Copying now (bar; "1.4 of 2.1 GB · 67%" in the second line) · Waiting · Bringing new episodes · Finished ("Copied and checked") · How copies run (Keep free ‹10% · 100 GB›, While you watch ‹Slow down›, Full speed hours ‹02:00–07:00›, Copies at once ‹1›) · Where copies go (Movies, TV Shows › folder picker; Remove the network copy, switch, off) | Copying row focused: **Boost this · Boost all · Pause · Cancel** inline |
-| `04` | Needs your OK row focused: **Copy anyway · Choose another folder · Cancel**; while focused the second line shortens to "Paused: would leave 31 GB free" so the buttons fit (owner, 22 Dec) | Copy anyway → copying · Choose another folder → the one folder picker · Cancel → gone, Undo notice |
+| `04` | Needs your OK row focused: **Copy anyway · Another folder · Cancel**; while focused the second line shortens to "Paused: would leave 31 GB free" so the buttons fit (owner, 22 Dec) | Copy anyway → copying · Choose another folder → the one folder picker · Cancel → gone, Undo notice |
 | `05` | Boosted: "… · boosted until done"; **Stop boost · Pause · Cancel** | Stop boost → back to `03`'s row |
 | `06` | Play pressed during a boost: "Boost is on" / "Copies are running at full speed, so playback may stutter." / "Boost picks up again when you stop watching." | **Slow copies while I watch** (focused) · Keep boost |
 | `07` | Details › More on a series, Files & Media: **Bring new episodes to this device** ("Each new episode is copied and checked"); flips to "Stop bringing new episodes" | Adds the series to Bringing new episodes on `03`; its focused row offers Stop bringing new episodes |
@@ -32,7 +32,7 @@ back and goes on from there once there is room. A file still being written on it
 is ("still being written, tries again by itself"). No copy waits longer than ten minutes for its next try. A long list
 shows its first 40 rows, then "and 262 more, as these are done". Unfinished copies nothing knows of any more are
 cleared away once, when the list of copies had to start afresh.
-**0.161.1 (R351):** Choose another folder stops the copy where it is, then goes on in the new folder; the list of its
+**0.161.1 (R351):** Another folder stops the copy where it is, then goes on in the new folder; the list of its
 checked pieces stays with it. A copy that is all here already and only being put in its place stays there. An unfinished
 copy on a drive that isn't there now is cleared away once the drive is back.
 **Technical check before building:** copies while the Shield is in standby (may need a keep-awake while copying).

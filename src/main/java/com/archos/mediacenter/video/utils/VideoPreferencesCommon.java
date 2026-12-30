@@ -411,6 +411,8 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
             defaultFontPref.setEntries(new CharSequence[0]);
             defaultFontPref.setEntryValues(new CharSequence[0]);
             defaultFontPref.setEnabled(false);
+            // #296: with no other font to choose there is no choice to show.
+            defaultFontPref.setVisible(false);
             // No explicit summary needed here: the preference's
             // app:useSimpleSummaryProvider="true" (see preferences_video.xml)
             // already renders "Not set" on its own once getEntry() has
@@ -426,6 +428,7 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
         defaultFontPref.setEntries(entries);
         defaultFontPref.setEntryValues(entryValuesArr);
         defaultFontPref.setEnabled(true);
+        defaultFontPref.setVisible(true);
 
         // Keep the current selection only if it still exists in the (possibly changed) set of
         // entries; otherwise fall back to the first one found rather than pointing at nothing.
@@ -630,6 +633,8 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
         if (mEnableSpatialization == null) {
             return;
         }
+        // #296: what the device can't do isn't shown; one that only waits for passthrough to be off is greyed.
+        mEnableSpatialization.setVisible(platformSupported);
         boolean toggleAvailable = platformSupported && !passthroughEnabled;
         mEnableSpatialization.setEnabled(toggleAvailable);
         mEnableSpatialization.setSelectable(toggleAvailable);

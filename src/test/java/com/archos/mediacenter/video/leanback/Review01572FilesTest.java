@@ -447,11 +447,11 @@ public class Review01572FilesTest
             settle(nav);
             View open = page.findViewWithTag("files.button:Open:" + unadded);
             View add = page.findViewWithTag("files.button:Add to library:" + unadded);
-            View exclude = page.findViewWithTag("files.button:Exclude:" + unadded);
+            View more = page.findViewWithTag("files.button:More:" + unadded);
             assertNotNull(open);
             assertNotNull("Add to library shows on a folder not added", add);
-            assertNotNull(exclude);
-            assertEquals(View.VISIBLE, exclude.getVisibility());
+            assertNotNull("the rest is under More (#331)", more);
+            assertEquals(View.VISIBLE, more.getVisibility());
             press(host, KeyEvent.KEYCODE_DPAD_RIGHT, nav);
             assertTrue("Right keeps focus on the row, moving to the next button", row.isFocused());
             PreviewPagesTest.capture(nav, "r155-folder-row-buttons");

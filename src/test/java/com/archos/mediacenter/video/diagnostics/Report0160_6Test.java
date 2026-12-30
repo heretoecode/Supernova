@@ -173,6 +173,8 @@ public class Report0160_6Test
         List<JSONObject> window = new ArrayList<>(Arrays.asList(
             record("performance_trend", "page", "movies", "pss_kb", 610 * 1024),
             record("page_switch", "from", "home", "to", "tv", "drawn_ms", 900),
+            record("page_switch", "from", "tv", "to", "home", "drawn_ms", 200),
+            record("page_switch", "from", "home", "to", "movies", "drawn_ms", 200),
             record("main_thread_freeze", "screen", "MainActivityLeanback", "page", "movies", "waited_ms", 3_100,
                    "trace", "android.os.MessageQueue.next:1\ncom.archos.mediacenter.video.leanback.MadeUpPage.rows:42\n"),
             record("player_error", "reason", "The server didn't answer", "step", "opening", "source_kind", "smb"),

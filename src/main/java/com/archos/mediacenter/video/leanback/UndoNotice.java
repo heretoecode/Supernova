@@ -150,7 +150,8 @@ public final class UndoNotice
         box.addView(left, foot);
         dialog.setContentView(box);
         dialog.show();
-        atTheFoot(dialog, context);
+        box.measure(free, free);
+        atTheFoot(dialog, context, box.getMeasuredWidth());
         understood.requestFocus();
         left.setPivotX(0);
         left.animate().scaleX(0).setDuration(SHOWN_MS).setInterpolator(new LinearInterpolator());
@@ -229,7 +230,11 @@ public final class UndoNotice
         return button;
     }
 
-    private static void atTheFoot(Dialog dialog, Context context)
+    /**
+     * As wide as its words and buttons, measured. Left to itself, a window first tries Android's own dialog width, and
+     * what is last in the line shrinks to fit it: "U…" for Undo, and a white box with no word (#330).
+     */
+    private static void atTheFoot(Dialog dialog, Context context, int width)
     {
         Window window = dialog.getWindow();
         window.setBackgroundDrawableResource(android.R.color.transparent);
@@ -237,7 +242,7 @@ public final class UndoNotice
         WindowManager.LayoutParams at = window.getAttributes();
         at.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
         at.y = SupernovaStyle.dp(context, 28);
-        at.width = WindowManager.LayoutParams.WRAP_CONTENT;
+        at.width = width;
         at.height = WindowManager.LayoutParams.WRAP_CONTENT;
         window.setAttributes(at);
     }

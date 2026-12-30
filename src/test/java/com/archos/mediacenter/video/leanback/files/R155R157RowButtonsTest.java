@@ -19,9 +19,13 @@ public class R155R157RowButtonsTest
     @Test
     public void folderButtonsOfferOnlyWhatApplies()
     {
-        assertEquals(Arrays.asList("Open", "Add to library", "Exclude"), FolderBrowser.rowButtons(false, false));
-        assertEquals(Arrays.asList("Open", "Exclude"), FolderBrowser.rowButtons(true, false));
-        assertEquals(Arrays.asList("Open", "Include"), FolderBrowser.rowButtons(false, true));
+        assertEquals(Arrays.asList("Open", "Add to library", "More"),
+                     FolderBrowser.rowButtons(true, false, false, true));
+        assertEquals(Arrays.asList("Open", "Exclude", "More"), FolderBrowser.rowButtons(true, true, false, true));
+        assertEquals(Arrays.asList("Open", "Include", "More"), FolderBrowser.rowButtons(true, false, true, true));
+        assertEquals(Arrays.asList("Play", "Details", "More"), FolderBrowser.rowButtons(false, true, false, true));
+        assertEquals("nothing else to offer: no More", Arrays.asList("Play", "Exclude"),
+                     FolderBrowser.rowButtons(false, false, false, false));
     }
 
     @Test

@@ -27,7 +27,7 @@ final class DiagnosticFrameSampler implements Choreographer.FrameCallback, AutoC
     {
         if (closed)
             return;
-        metrics.frame(nanos);
+        metrics.frame(nanos, ScreenRate.hz(), Diagnostics.moving());
         Choreographer.getInstance().postFrameCallback(this);
     }
 

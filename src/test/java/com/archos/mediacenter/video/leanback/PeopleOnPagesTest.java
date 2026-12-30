@@ -439,6 +439,19 @@ public final class PeopleOnPagesTest
 
     // 14 Watch without Alex?
 
+    /** #307 (owner, 25 Dec): 49 px over the heading's words, 29 under the buttons. */
+    private void sameRoomAboveAndBelow()
+    {
+        android.widget.TextView heading = (android.widget.TextView) page.text("Watch without Alex?");
+        ViewGroup panel = (ViewGroup) heading.getParent();
+        android.graphics.Rect capital = new android.graphics.Rect();
+        heading.getPaint().getTextBounds("W", 0, 1, capital);
+        int above = heading.getTop() + heading.getBaseline() + capital.top;
+        View buttons = panel.getChildAt(panel.getChildCount() - 1);
+        int below = panel.getHeight() - buttons.getBottom();
+        assertEquals("as much room above as below", below, above, 2);
+    }
+
     @Test
     public void aGroupsFilmStartedAloneAsksFirst() throws Exception
     {
@@ -451,6 +464,7 @@ public final class PeopleOnPagesTest
         picture("people-14-watch-without");
         assertEquals("waiting has the remote", "watch.wait", page.focused());
         assertNotNull(page.text("Alex hasn’t seen Conclave yet."));
+        sameRoomAboveAndBelow();
         page.press("watch.wait");
         assertEquals("nothing plays", 0, played.get());
         assertTrue(WatchWithout.asked(page.activity(), film, played::incrementAndGet));

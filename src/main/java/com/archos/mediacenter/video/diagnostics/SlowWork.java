@@ -78,6 +78,7 @@ public final class SlowWork
             StackTraceElement[] stack = violation.getStackTrace();
             String kind = kind(violation, stack);
             String site = site(stack);
+            Busy.waitedFor(kind, site);
             long now = SystemClock.elapsedRealtime();
             long repeats;
             synchronized (SITES)

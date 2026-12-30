@@ -87,9 +87,11 @@ public class RemoteDelayTest
         assertEquals("two presses", 2, line[3]);
         assertEquals("one of them slow", 1, line[5]);
         assertEquals(200L, line[7]);
-        assertEquals(160L, line[9]);
+        assertEquals("limit_ms", line[8]);
+        assertEquals(100L, line[9]);
+        assertEquals(160L, line[11]);
         String slower = KeyEvent.keyCodeToString(KeyEvent.KEYCODE_DPAD_RIGHT).replace("KEYCODE_", "");
-        assertEquals("the slower of the two", slower, line[11]);
+        assertEquals("the slower of the two", slower, line[13]);
         assertTrue("the next minute starts empty", RemoteDelay.take().isEmpty());
     }
 

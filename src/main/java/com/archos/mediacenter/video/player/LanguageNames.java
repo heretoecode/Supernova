@@ -42,6 +42,9 @@ public final class LanguageNames
         if (language == null)
             return "";
         String trimmed = language.trim();
+        // "pt-br" and "zh-tw" as the download list names them: "Portuguese (Brazil)".
+        if (trimmed.matches("[a-zA-Z]{2,3}-[a-zA-Z]{2}"))
+            return com.archos.mediacenter.video.utils.OnlineSubtitles.languageName(trimmed);
         if (!trimmed.matches("[a-zA-Z]{2,3}"))
             return trimmed;
         String named = Locale.forLanguageTag(code(trimmed)).getDisplayLanguage(Locale.UK);

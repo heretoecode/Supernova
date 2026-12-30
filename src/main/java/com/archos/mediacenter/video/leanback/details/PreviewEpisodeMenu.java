@@ -5,6 +5,8 @@ import android.app.Dialog;
 import android.view.View;
 
 import com.archos.mediacenter.video.browser.adapters.object.Episode;
+import com.archos.mediacenter.video.browser.adapters.object.Video;
+import com.archos.mediacenter.video.leanback.CopyRows;
 import com.archos.mediacenter.video.leanback.Deletion;
 import com.archos.mediacenter.video.leanback.LibraryHealth;
 import com.archos.mediacenter.video.leanback.LibraryItemMenu;
@@ -58,8 +60,8 @@ final class PreviewEpisodeMenu {
     }
 
     /**
-     * P3 (owner, 27 Nov): one copy plays at once; more than one opens the films' version menu beside the card
-     * ("4K · HDR · 18.2 GB"), best first, the copy last chosen ticked. A copy that can't be played is greyed, saying
+     * P3 (owner, 27 Nov): one copy plays at once; more than one opens the films' list beside the card (#315,
+     * {@link CopyRows}), the copy last chosen or else the first ticked. A copy that can't be played is greyed, saying
      * why; where only one can be, there is nothing to choose.
      */
     static void playChoosing(Activity activity, View anchor, Episode episode, List<Episode> copies) {
@@ -68,18 +70,21 @@ final class PreviewEpisodeMenu {
             play(activity, episode);
             return;
         }
-        String[] labels = new String[versions.size()];
-        String[] icons = new String[versions.size()];
+        List<String> labels = new ArrayList<>(List.of(CopyRows.HEADING));
+        List<String> icons = new ArrayList<>(List.of(""));
+        List<String> rows = CopyRows.labels(activity, versions);
+        icons.addAll(CopyRows.icons(CopyRows.files(versions)));
+        Video picked = PreviewVariants.pickedByHand(activity, versions);
         int ticked = -1;
         for (int i = 0; i < versions.size(); i++) {
-            labels[i] = versionLabel(PreviewVariants.shortName(activity, versions.get(i)),
-                                     unavailable(activity, versions.get(i)));
-            icons[i] = i == 0 ? "play" : "film";
-            if (versions.get(i).getId() == episode.getId())
-                ticked = i;
+            String gone = unavailable(activity, versions.get(i));
+            labels.add(versionLabel(rows.get(i), gone));
+            if (gone == null && (ticked < 0 || versions.get(i) == picked))
+                ticked = i + 1;
         }
-        PreviewDialog.menu(activity, anchor, "Play", labels, icons, ticked, n -> {
-            Episode chosen = versions.get(n);
+        PreviewDialog.menu(activity, anchor, "Choose a Copy", labels.toArray(new String[0]),
+                           icons.toArray(new String[0]), ticked, n -> {
+            Episode chosen = versions.get(n - 1);
             PreviewVariants.remember(activity, chosen);
             if (chosen.getId() != episode.getId()) {
                 chosen.setAutomaticResumeMs(episode.getResumeMs());
@@ -103,7 +108,7 @@ final class PreviewEpisodeMenu {
         return unavailable == null ? name : name + " · " + unavailable + " — unavailable";
     }
 
-    /** P3: the copies to offer, best first, the bound episode always among them. Pure, for tests. */
+    /** P3: the copies to offer, this device's first, the bound episode always among them. Pure, for tests. */
     static List<Episode> versions(Episode episode, List<Episode> copies) {
         List<Episode> versions = new ArrayList<>();
         if (copies != null)
@@ -112,8 +117,7 @@ final class PreviewEpisodeMenu {
                     versions.add(copy);
         if (versions.stream().noneMatch(v -> v.getId() == episode.getId()))
             versions.add(0, episode);
-        versions.sort(PreviewVariants.BEST_FIRST);
-        return versions;
+        return CopyRows.order(versions, PreviewVariants.BEST_FIRST);
     }
 
     /**

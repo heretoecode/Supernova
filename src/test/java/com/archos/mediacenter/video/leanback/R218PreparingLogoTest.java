@@ -128,6 +128,46 @@ public class R218PreparingLogoTest
         assertTrue(title.getForeground() == null);
     }
 
+    /** #294: a logo not kept yet showed the plain name for the whole wait; now its place waits, empty. */
+    @Test
+    public void theNameNeverStandsInForALogoStillOnItsWay() throws Exception
+    {
+        Bitmap logo = Bitmap.createBitmap(48, 16, Bitmap.Config.ARGB_8888);
+        logo.eraseColor(Color.BLUE);
+        java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+        logo.compress(Bitmap.CompressFormat.PNG, 100, bytes);
+        ReflectionHelpers.setField(client(), "interceptors", List.<okhttp3.Interceptor>of(chain -> {
+            boolean list = chain.request().url().encodedPath().endsWith("/images");
+            try {
+                release.await(60, TimeUnit.SECONDS);
+            } catch (InterruptedException stopped) {
+                throw new java.io.IOException(stopped);
+            }
+            ResponseBody body = list
+                ? ResponseBody.create("{\"id\":7203,\"logos\":[{\"file_path\":\"/made-up.png\","
+                                          + "\"iso_639_1\":\"en\"}]}", MediaType.get("application/json"))
+                : ResponseBody.create(bytes.toByteArray(), MediaType.get("image/png"));
+            return new Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(200)
+                .message("OK").body(body).build();
+        }));
+        TextView title = title();
+        AtomicInteger settled = new AtomicInteger();
+        OfficialTitleArtwork.quietWhileLoading(title);
+        OfficialTitleArtwork.bindCatalogue(title, "tv/7203", settled::incrementAndGet);
+        for (int i = 0; i < 20; i++) {
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            assertEquals("no plain name while the logo is on its way", Color.TRANSPARENT,
+                         title.getCurrentTextColor());
+            Thread.sleep(10);
+        }
+        assertEquals("still waited for", 0, settled.get());
+        release.countDown();
+        drain("CACHE");
+        drain("IO");
+        assertNotNull("the logo, as soon as it comes", title.getForeground());
+        assertEquals(1, settled.get());
+    }
+
     private void busyDownloads()
     {
         ExecutorService io = ReflectionHelpers.getStaticField(OfficialTitleArtwork.class, "IO");

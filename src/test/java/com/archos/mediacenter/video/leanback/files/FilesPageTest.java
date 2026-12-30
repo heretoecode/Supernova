@@ -116,9 +116,15 @@ public class FilesPageTest
         View first = page.findViewWithTag("files.row.first");
         assertNotNull(first);
         assertEquals("Office PC · alex, Not reachable", String.valueOf(first.getContentDescription()));
-        for (String button : new String[] {"Open", "Edit", "Test", "Remove"})
+        for (String button : new String[] {"Open", "Edit"})
         {
             assertNotNull(button, findByDescription(page, button + ", Office PC"));
+        }
+        // #331: Test and Remove are under More.
+        findByDescription(page, "More, Office PC").performClick();
+        for (String item : new String[] {"Test", "Remove"})
+        {
+            assertNotNull(item, MorePress.item(page, item));
         }
         assertNotNull(findByDescription(page, "Add a connection"));
     }
