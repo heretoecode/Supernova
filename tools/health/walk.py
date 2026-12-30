@@ -261,6 +261,7 @@ class Walk:
                 weights["Playing"] = memory().get("total", 0)
             else:
                 self.problem(f"Evening {number}", f"nothing played; {remote.front()} is in front, on {focus()}")
+                print("    on the page:", json.dumps(remote.words()[0], ensure_ascii=False)[:900], flush=True)
             for _ in range(6):
                 if remote.front()[1] != "PlayerActivity":
                     break
