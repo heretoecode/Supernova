@@ -2,10 +2,9 @@
 
 **30 December 2026: 0.162.1 (code 1622) CODED, being tested; not signed yet.** Every item of `docs/0.162/BRIEF_0162.md`
 is built and pushed (proof `docs/0.162/DONE_CHECKLIST.md`). GitHub's build machines gave none of our jobs a turn from
-17:34 UTC on (GitHub has said so on its own status page), so the whole test suite ran on Claude's side first. **Still to
-come, in this order:** (1) the engine run (`supernova-0159-engine.yml`, queued) green, its run, source commit and SHA-256
-into `.github/build/engine-supernova159.release.json`; (2) the emulator's speed run (`supernova-health.yml`, queued) read
-for audit check 4, whose causes are already fixed (`docs/0.162/SPEED.md`); (3) conformance, signing, `main`, README,
+17:34 UTC on (GitHub has said so on its own status page), so the whole test suite ran on Claude's side first. The engine
+is rebuilt (run 52829245767, both kinds) and recorded. **Still to come:** the emulator's speed run (`supernova-health.yml`)
+read for audit check 4, whose causes are already fixed (`docs/0.162/SPEED.md`); conformance, signing, `main`, README,
 issues, final report.
 
 **25 December 2026: 0.161.2 (code 1621) SIGNED** by run 51730680204 from conformance run 51723384715 (every test
