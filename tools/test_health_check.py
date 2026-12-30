@@ -107,7 +107,8 @@ class Stopped(unittest.TestCase):
         self.assertIn("drawRenderNode", told)
         self.assertIn("180% 4352", told)
         self.assertIn("Example.copy", told)
-        self.assertNotIn("Idle", told)
+        named = [block[0].split('"')[1] for block in stopped.threads(HANG)]
+        self.assertEqual(["RenderThread", "SupernovaLibraryCopy"], named, "a thread at rest says nothing")
 
 
 class HealthCheckTests(unittest.TestCase):
