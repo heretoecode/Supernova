@@ -382,6 +382,9 @@ install and restore test.
 
 ## Next refinement build: 0.162.1, after the 0.161 walkthrough (owner, 24 Dec 2026; brief `docs/0.162/BRIEF_0162.md`, 29 Dec)
 
+**Coded, 30 Dec 2026; being tested, not signed yet.** Everything below is built, check 4's causes included; what is proven
+and what isn't is in `docs/0.162/DONE_CHECKLIST.md`.
+
 The build that follows the owner's walkthrough of 0.161.x (weekly rhythm: walkthrough week first, then this coding
 run). **Scope confirmed (owner, 27 Dec 2026): every bug and refinement the walkthrough finds goes into this one build
 (all issues raised from #289 on, plus anything still to come from the remaining pages), together with the audit's
