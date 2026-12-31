@@ -2,7 +2,7 @@ package com.archos.mediacenter.video.data;
 
 import android.net.Uri;
 
-import com.archos.filecorelibrary.sftp.SFTPSession;
+import com.archos.filecorelibrary.sshj.SshjUtils;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 
 import java.util.concurrent.ExecutorService;
@@ -12,7 +12,7 @@ import java.util.function.Predicate;
 /**
  * P48 (0.159.5, faster playback start): the server's connection is opened while the title's Details page is being
  * read, so Play doesn't wait for it. Only SFTP needs it: signing in there takes several exchanges with the server;
- * the other kinds sign in with each request. An unused connection closes itself after five minutes.
+ * the other kinds sign in with each request.
  */
 public final class ConnectionAhead
 {
@@ -30,13 +30,14 @@ public final class ConnectionAhead
     /** The page now shows this file. Moving on before its turn comes means nothing is opened for it. */
     public static void forFile(Uri file)
     {
-        forFile(file, uri -> SFTPSession.getInstance().openAhead(uri));
+        forFile(file, uri -> SshjUtils.openAhead(uri));
     }
 
     static void forFile(Uri file, Predicate<Uri> open)
     {
         wanted = file;
-        if (file == null || !"sftp".equalsIgnoreCase(file.getScheme()))
+        String scheme = file == null ? null : file.getScheme();
+        if (!"sftp".equalsIgnoreCase(scheme) && !"sshj".equalsIgnoreCase(scheme))
             return;
         OPENER.execute(() -> {
             if (!file.equals(wanted))

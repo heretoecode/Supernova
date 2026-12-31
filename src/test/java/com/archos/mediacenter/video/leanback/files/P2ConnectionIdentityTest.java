@@ -29,6 +29,9 @@ public class P2ConnectionIdentityTest
         assertEquals(key, ConnectionIdentity.key(Uri.parse("sftp://seedbox.example:22/media//")));
         assertEquals(ConnectionIdentity.key(Uri.parse("smb://nas.example/share")),
                      ConnectionIdentity.key(Uri.parse("smbj://nas.example:445/share/")));
+        // 0.162.2: FTPS here is the kind that starts as FTP, on FTP's own port.
+        assertEquals(ConnectionIdentity.key(Uri.parse("ftps://box.example/media")),
+                     ConnectionIdentity.key(Uri.parse("ftps://box.example:21/media")));
     }
 
     @Test
@@ -38,6 +41,8 @@ public class P2ConnectionIdentityTest
         assertNotEquals(key, ConnectionIdentity.key(Uri.parse("sftp://seedbox.example:2222/media")));
         assertNotEquals(key, ConnectionIdentity.key(Uri.parse("sftp://seedbox.example/media/films")));
         assertNotEquals(key, ConnectionIdentity.key(Uri.parse("ftp://seedbox.example/media")));
+        assertNotEquals(ConnectionIdentity.key(Uri.parse("ftps://box.example/media")),
+                        ConnectionIdentity.key(Uri.parse("ftps://box.example:990/media")));
         assertNotEquals(ConnectionIdentity.key(Uri.parse("webdav://dav.example/files")),
                         ConnectionIdentity.key(Uri.parse("webdavs://dav.example/files")));
     }

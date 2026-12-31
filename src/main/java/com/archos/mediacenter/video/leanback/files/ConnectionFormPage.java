@@ -288,6 +288,7 @@ public final class ConnectionFormPage extends LinearLayout
                 NetworkCredentialsDatabase.getInstance().getCredential(uri.toString());
             values[USER] = credential == null ? "" : credential.getUsername();
             values[PASSWORD] = credential == null ? "" : credential.getPassword();
+            remember = credential == null || !credential.isTemporary();
         }
         catch (RuntimeException unavailable)
         {
@@ -1042,7 +1043,10 @@ public final class ConnectionFormPage extends LinearLayout
         {
             database.saveCredential(credential);
         }
-        database.addCredential(credential);
+        else
+        {
+            database.useWithoutSaving(credential);
+        }
     }
 
     private TextView button(String label, String icon, Runnable action)

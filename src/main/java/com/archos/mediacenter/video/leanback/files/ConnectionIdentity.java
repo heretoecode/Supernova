@@ -64,10 +64,10 @@ final class ConnectionIdentity
                 return 22;
             case "smb":
                 return 445;
+            // FTPS starts as FTP and then encrypts (AUTH TLS), on the same port.
             case "ftp":
-                return 21;
             case "ftps":
-                return 990;
+                return 21;
             case "webdav":
                 return 80;
             case "webdavs":

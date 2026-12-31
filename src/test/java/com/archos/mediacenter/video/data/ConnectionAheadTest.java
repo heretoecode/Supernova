@@ -55,4 +55,16 @@ public class ConnectionAheadTest
         assertEquals("a title passed by, and a local file, open nothing", Arrays.asList("one.test", "two.test"),
                      opened);
     }
+
+    /** 0.162.2: connections made since the newer SFTP method became the usual one are written sshj://. */
+    @Test
+    public void aServerOnTheNewerMethodIsOpenedToo() throws Exception
+    {
+        CountDownLatch opened = new CountDownLatch(1);
+        ConnectionAhead.forFile(Uri.parse("sshj://newer.test/film.mkv"), uri -> {
+            opened.countDown();
+            return true;
+        });
+        assertTrue(opened.await(10, TimeUnit.SECONDS));
+    }
 }
