@@ -130,3 +130,14 @@ emulator's graphics driver. A record is one moment, though, and Search is caught
 52883708538 counts what each page draws while nobody presses, and looks at the drawing thread while a freeze lasts.
 "Nothing played" is not the check's impatience, as first thought: the film's page had not come after 20 seconds, on the
 second or third evening of seven walks. That run also says what the app answered when it was asked for the film.
+**What run 52883708538 showed (31 December, about 02:35 UTC).** Thirteen walks: three more freezes in Search, two in one
+walk and one in another. Left alone, every other page drew 0 to 6 times in five seconds; Search, on its first visits, 26
+to 50 times, as long as its loading ring turned. During the freezes the drawing thread spent nine tenths of its time
+sending batches of rectangles to the graphics driver. So the app has a part in it, and #340 is not the emulator's alone.
+- Found and fixed: the line under the toolbars (`LiftedPenLine`) was a rectangle for every pixel of its width. Movies drew
+  856 at the test's size, now none (`PageDrawingTest`). Same look, painted once and kept as a picture.
+- Not yet known: whose rectangles they are on Search, which draws two to four in the same test. Run 52887741460 asks the
+  app itself, window by window.
+- "Nothing played" is the check's own fault after all: the app answered "not in the library", because the check looks in
+  the copy of the library in memory, which is read afresh after a film has been watched.
+- The six walks on the second graphics chip say nothing: the emulator itself ended while the library was being filled.
