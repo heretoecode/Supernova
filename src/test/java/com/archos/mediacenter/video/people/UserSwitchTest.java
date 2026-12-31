@@ -370,6 +370,34 @@ public final class UserSwitchTest
     }
 
     @Test
+    public void deletingTheGroupThisDeviceOpensAsLeavesMySettingsAlone() throws Exception
+    {
+        People people = People.of(app);
+        long together = people.addGroup("Together", "Users", List.of(me, alex)).id;
+        Viewer.setFirst(app, together);
+        prefs.edit().putString("trakt_user", "someone").putString("preview_cw_dismiss:salt", "1").commit();
+        for (Person one : people.delete(together, 0, Set.of()))
+        {
+            UserSwitch.gone(app, one.id, Viewer.first(app).id);
+        }
+        UserSwitch.open(app);
+        assertEquals(me, Viewer.id(app));
+        assertEquals("someone", prefs.getString("trakt_user", null));
+        assertEquals("1", prefs.getString("preview_cw_dismiss:salt", null));
+        assertTrue("this device opens as me now", Viewer.keepsNetworkPlaces(app));
+    }
+
+    @Test
+    public void openingAsSomebodyWhoIsNoLongerThereLeavesMySettingsAlone()
+    {
+        Viewer.setFirst(app, 99);
+        prefs.edit().putString("trakt_user", "someone").commit();
+        UserSwitch.open(app);
+        assertEquals("someone", prefs.getString("trakt_user", null));
+        assertTrue(Viewer.keepsNetworkPlaces(app));
+    }
+
+    @Test
     public void onlyTheDefaultUsersPlaceIsKeptBesideANetworkFile()
     {
         assertTrue(Viewer.keepsNetworkPlaces(app));

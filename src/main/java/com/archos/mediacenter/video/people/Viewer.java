@@ -59,6 +59,15 @@ public final class Viewer
         prefs(context).edit().putLong(DEFAULT, user).apply();
     }
 
+    /** Somebody was deleted: when this device opened as them, it opens as the first one there is. */
+    static void stillFirst(Context context)
+    {
+        if (People.of(context).user(firstId(context)) == null)
+        {
+            setFirst(context, first(context).id);
+        }
+    }
+
     public static boolean guest(Context context)
     {
         return now(context).guest();

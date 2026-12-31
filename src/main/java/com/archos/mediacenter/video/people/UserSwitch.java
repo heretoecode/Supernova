@@ -313,9 +313,17 @@ public final class UserSwitch
             WORKER.execute(() -> settle(app));
             return;
         }
+        long first = Viewer.first(app).id;
+        if (Viewer.id(app) == first)
+        {
+            // The default user is no longer there, and the one opened instead was watching already (check 14).
+            Viewer.setFirst(app, first);
+            WORKER.execute(() -> settle(app));
+            return;
+        }
         synchronized (LOCK)
         {
-            settings(app, Viewer.first(app).id);
+            settings(app, first);
             settled = false;
         }
         WORKER.execute(() -> {
@@ -421,6 +429,7 @@ public final class UserSwitch
     public static void gone(Context context, long user, long next)
     {
         Context app = context.getApplicationContext();
+        Viewer.stillFirst(app);
         WORKER.execute(() -> {
             if (Viewer.id(app) == user && next != user)
             {
