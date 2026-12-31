@@ -246,6 +246,14 @@ class PiecesTest(unittest.TestCase):
         self.assertEqual([("CopyMove", 90)], told["Transfers"]["never"])
         self.assertEqual(50.0, told["Player"]["share"])
 
+    def test_61_slow_cards_are_a_finding_and_one_in_a_hundred_is_not(self):
+        from checks import artwork
+        waits = [{"ms": 900, "card": "A Film"}]
+        limits = artwork.LIMITS["at the owner's pace"]
+        self.assertEqual([], artwork.judged({"cards": 200, "waits": waits, "most_at_once": 1}, limits)[0])
+        self.assertEqual(1, len(artwork.judged({"cards": 50, "waits": waits, "most_at_once": 1}, limits)[0]))
+        self.assertEqual(1, len(artwork.judged({"cards": 50, "waits": [], "most_at_once": 9}, limits)[0]))
+
     def test_1_a_switch_that_does_nothing_is_found(self):
         television = Television()
         television.dead.add("switch")
