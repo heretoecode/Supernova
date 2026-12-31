@@ -28,7 +28,7 @@ features get a delta audit: `git diff <last audited commit>..HEAD` with the same
 | 11 | Disk use over time | done |
 | 12 | No network at all | done |
 | 13 | Odd names | done |
-| 14 | Second opinion | on hold (owner, 24 Dec) |
+| 14 | Second opinion | done in 0.162.2: 14 faults found, 13 fixed, one for the owner to decide (#349) |
 | 15 | Pulled out from under it | done |
 | 16 | A poor connection | done |
 | 17 | TV and amplifier | done |
@@ -43,9 +43,7 @@ features get a delta audit: `git diff <last audited commit>..HEAD` with the same
 | --- | --- | --- | --- |
 | `3ece5c840` (the signed 0.161) | 22–24 Dec 2026 | All: Home, Details, Search, Player, Files, Settings, users and tags, Transfers, screensaver, onboarding, Trakt row, network statistics, home-screen rows, diagnostics, engine glue | 1, 2, 5, 6, 9, 10, 11, 12, 13, 16, 17, 18, 20, 21 |
 | `d4c462fe3` (the signed 0.161.2) | 25 Dec 2026 | The whole app on the emulator: every page, a huge library, an evening of use, the app ended at every page | 3, 7, 8, 15 (19 on 23 Dec) |
-
-What 0.161.1 and 0.161.2 themselves changed has its own tests, but no second pair of eyes yet: it belongs to check 14 and
-to a delta row.
+| `420e14896` (the signed 0.162.1) | 31 Dec 2026 | Everything changed since `71a69bf14` (0.159.4), app and libraries: the risky areas in full, the pages more lightly (`docs/0.162/DONE_CHECKLIST_0162_2.md`) | 14 |
 
 ## Finished
 - **1 Scope.** Read: everything written since 0.159.4, by the areas in the table above, and the older code it calls: deleting
@@ -106,7 +104,7 @@ to a delta row.
 3. **In the evening walk with 10,000 films, one OK on Play in three did nothing** (Details stayed in front); not with an
    ordinary library. Not looked into; the checker now says where the remote was.
 4. **4 Speed** (0.162.1: causes fixed, see `docs/0.162/SPEED.md` for the figures; left open: #340, #341). Files › This Device 425 ms on its first opening, 650 with 10,000 films, on the emulator (limit 400).
-5. **14 Second opinion** (on hold), over the whole change including 0.161.1 and 0.161.2.
+5. **14 Second opinion:** done in 0.162.2, over the whole change up to 0.162.1. Left: #349, the owner's to decide.
 
 ## Loose ends of 0.161.1
 - R371 (Settings and Search in Fix match) has no test of its own; nor has Search after a title is marked or removed.

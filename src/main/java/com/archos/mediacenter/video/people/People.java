@@ -632,7 +632,10 @@ public final class People
         {
             return same;
         }
-        Tag made = new Tag(next(tags), name.trim(), icon, madeBy, Tag.OFF, 1201, 106);
+        // Never a number used before: what was skipped or filtered for a deleted tag can't become a new one's.
+        long id = Math.max(next(tags), Viewer.nextTag(context));
+        Viewer.usedTag(context, id);
+        Tag made = new Tag(id, name.trim(), icon, madeBy, Tag.OFF, 1201, 106);
         write(db -> {
             ContentValues row = row(made);
             row.put("id", made.id);
@@ -675,6 +678,7 @@ public final class People
 
     private void forgetTag(long tag)
     {
+        Viewer.usedTag(context, tag);
         tags.remove(tag);
         titleTags.values().forEach(ids -> ids.remove(tag));
         forgetRules(rule -> rule.tag == tag);

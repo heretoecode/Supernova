@@ -3,7 +3,7 @@
 ## 0.162.2 (code 1623) — in development: a second pair of eyes
 
 The audit's last check (check 14): a second, independent read of everything changed between 0.159.4 and 0.162.1, security
-first. 13 faults found, 12 put right here, one for the owner to decide (#349). Proof in `DONE_CHECKLIST_0162_2.md`;
+first. 14 faults found, 13 put right here, one for the owner to decide (#349). Proof in `DONE_CHECKLIST_0162_2.md`;
 judgement calls in `JUDGEMENT_CALLS_0162_2.md`; what to look at in `WALKTHROUGH_0162_2.md`.
 
 **Keep older reports to yourself.** A diagnostics report saved by an earlier version may spell out what was typed on the
@@ -22,6 +22,7 @@ don't hold it.
 
 **Users, the Shield's home screen, Trakt lists, onboarding**
 - Deleting the group this device opens as no longer signs the first user out of Trakt (#350)
+- A new tag never takes over what was skipped or filtered for one you deleted (#357)
 - A title taken out of Play Next, then watched again, comes back (#353)
 - Signing in to Trakt from Add a Trakt list while lists are still arriving no longer ends the app (#354)
 - A list search tried again counts what it found (#355)

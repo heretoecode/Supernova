@@ -203,6 +203,20 @@ public final class PeopleTest
         assertNotEquals("what Alex watched can't become Sam's", alex.id, next.id);
     }
 
+    /** Check 14: what was skipped, filtered or shown on Android's Home for a deleted tag became the next tag's. */
+    @Test
+    public void aDeletedTagsNumberIsNeverUsedAgain()
+    {
+        Tag rain = people.addTag("Rainy days", "", me.id);
+        people.skip(SALT, "tag:" + rain.id, true);
+        people.deleteTag(rain.id);
+        Tag snow = again().addTag("Snowy days", "", me.id);
+        assertNotEquals(rain.id, snow.id);
+        assertFalse("nobody said no to this one", People.of(app).skipped(SALT, "tag:" + snow.id));
+        People.of(app).delete(alex.id, 0, Set.of(snow.id));
+        assertNotEquals("gone with who made it", snow.id, again().addTag("Fog", "", me.id).id);
+    }
+
     @Test
     public void namesStayApartWithoutAsking()
     {

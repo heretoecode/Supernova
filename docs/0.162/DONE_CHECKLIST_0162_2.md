@@ -1,6 +1,6 @@
 # 0.162.2 done checklist (BRIEF_0162_2: the audit's check 14, second opinion)
 
-**Progress:** found 13 · fixed 12 · in a signed build 0 · for the owner to decide 1 · didn't survive a check 2.
+**Progress:** found 14 · fixed 13 · in a signed build 0 · for the owner to decide 1 · didn't survive a check 2.
 
 On waking: `git pull`, check any GitHub run named under "Runs", carry on from the first area or step not done.
 
@@ -42,6 +42,7 @@ something that can't be seen on a screen. "not proven" says what was tried.
 | #354 Signing in to Trakt from Add a Trakt list while lists were still arriving ended the app | `TraktListWindowTest.listsThatArriveWhileTheCodeIsShownJoinIt` | — | fixed (no picture) |
 | #355 A Trakt list search tried again kept saying "0 Lists Match" | `TraktListWindowTest.aSearchTriedAgainCountsWhatItFound` | — | fixed (no picture) |
 | #356 Pulling a USB drive out while onboarding asked which one ended the app | `OnboardingHomeTest.aDrivePulledOutWhileAskedWhichDriveIsNotTheEnd` | — | fixed (no picture) |
+| #357 a new tag could take a deleted tag's number, and what went with it | `PeopleTest.aDeletedTagsNumberIsNeverUsedAgain` | — | fixed (no picture) |
 
 ## Looked at and not a fault
 
@@ -50,7 +51,8 @@ something that can't be seen on a screen. "not proven" says what was tried.
 - **A UPnP media server that is off ends the app** (`UpnpProxy`, `StreamUriFinder`). The failure is told on a thread
   without a looper only when the finder is given a context; the proxy never gives it one, so its answers always come on
   the proxy's own looper.
-
+- **Undo pressed after its user or tag has been deleted ends the app** (the folder rules' notice). The notice has the
+  remote to itself while it is up, so nothing can be deleted behind it.
 - **An episode whose hand-picked copy is on a server that is off can't be played** (`PreviewEpisodeMenu.playChoosing`
   plays straight away when only one copy can be reached). The copy picked by hand only counts while it can be reached
   (`PreviewVariants.manuallySelected`), so the other one plays.
@@ -60,7 +62,8 @@ something that can't be seen on a screen. "not proven" says what was tried.
 
 ## Runs
 
-(none yet)
+- Conformance 53027263145 (source `df87e0076`): replaced by the next one when #357 was found.
+- The last pages, about 8,000 lines, were read after the first conformance had started; #357 came from them.
 
 ## Steps
 

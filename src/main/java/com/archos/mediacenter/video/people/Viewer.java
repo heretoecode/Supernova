@@ -12,6 +12,7 @@ public final class Viewer
     static final String DEFAULT = "supernova_default_viewer";
     private static final String NETWORK_PLACES = "network_bookmarks";
     private static final String NUMBERS = "supernova_viewer_numbers";
+    private static final String TAG_NUMBERS = "supernova_tag_numbers";
 
     private Viewer()
     {
@@ -81,7 +82,12 @@ public final class Viewer
         {
             most = Math.max(most, user.id);
         }
-        SharedPreferences.Editor edit = prefs(context).edit().putLong(NUMBERS, most);
+        long mostTag = prefs(context).getLong(TAG_NUMBERS, 0);
+        for (Tag tag : people.tags())
+        {
+            mostTag = Math.max(mostTag, tag.id);
+        }
+        SharedPreferences.Editor edit = prefs(context).edit().putLong(NUMBERS, most).putLong(TAG_NUMBERS, mostTag);
         if (people.user(firstId(context)) == null)
         {
             edit.remove(DEFAULT);
@@ -106,5 +112,18 @@ public final class Viewer
     static void usedUser(Context context, long id)
     {
         prefs(context).edit().putLong(NUMBERS, id).apply();
+    }
+
+    static long nextTag(Context context)
+    {
+        return prefs(context).getLong(TAG_NUMBERS, 0) + 1;
+    }
+
+    static void usedTag(Context context, long id)
+    {
+        if (id >= nextTag(context))
+        {
+            prefs(context).edit().putLong(TAG_NUMBERS, id).apply();
+        }
     }
 }
