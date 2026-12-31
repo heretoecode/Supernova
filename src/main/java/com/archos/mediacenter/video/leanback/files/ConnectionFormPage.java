@@ -21,6 +21,7 @@ import androidx.preference.PreferenceManager;
 import com.archos.filecorelibrary.connections.DraftConnectionTest;
 import com.archos.filecorelibrary.samba.NetworkCredentialsDatabase;
 import com.archos.mediacenter.video.data.ConnectionForm;
+import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.KeyboardInput;
 import com.archos.mediacenter.video.leanback.PreviewIcon;
 import com.archos.mediacenter.video.leanback.PreviewKeyboard;
@@ -594,6 +595,8 @@ public final class ConnectionFormPage extends LinearLayout
         TextView value = text("", 17, Color.WHITE);
         value.setSingleLine(true);
         value.setEllipsize(TextUtils.TruncateAt.END);
+        // What is typed here, the password above all, never goes in the diagnostics report.
+        Diagnostics.semantic(value, "private.credential");
         row.addView(value, new LayoutParams(0, -2, 1));
         shown[which] = value;
         row.setTag("files.form.field:" + LABELS[which]);

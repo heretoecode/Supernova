@@ -143,6 +143,8 @@ public final class DiagnosticLooks
 
     private static String words(TextView text)
     {
+        if (DiagnosticActions.typed(text))
+            return "(typed)";
         String words = DiagnosticUsers.hidden(text.getContext(), text.getText().toString().replace('\n', ' '));
         return words.length() > WORDS_MAX ? words.substring(0, WORDS_MAX) + "…" : words;
     }

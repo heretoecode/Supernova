@@ -624,6 +624,8 @@ public final class Diagnostics
             if ("semantic:private.credential".equals(mark))
                 return "semantic:private.credential";
         }
+        if (DiagnosticActions.typingKey(view))
+            return "semantic:keyboard.key";
         Object semantic = view.getTag(R.id.preview_diagnostic_semantic);
         if (!(semantic instanceof String))
             semantic = view.getTag();
@@ -746,6 +748,9 @@ public final class Diagnostics
     public static void navigation(View previous, View next, int key, boolean consumed)
     {
         if (!enabled || key < KeyEvent.KEYCODE_DPAD_UP || key > KeyEvent.KEYCODE_DPAD_CENTER)
+            return;
+        // Nor the way from key to key: it spells what is typed as well as the keys do.
+        if (DiagnosticActions.typingKey(previous) && DiagnosticActions.typingKey(next))
             return;
         event("focus_navigation", "screen", uiScreen, "input", key, "from", viewId(previous), "to", viewId(next),
               "consumed", consumed, "edge_held", previous == next && consumed);
@@ -1700,7 +1705,8 @@ public final class Diagnostics
     {
         if (words == null)
             return;
-        DiagnosticActions.add(words, System.currentTimeMillis());
+        if (!DiagnosticActions.add(words, System.currentTimeMillis()))
+            return;
         event("owner_action", "words", words);
         SharedPreferences state = sessionState;
         if (state != null)

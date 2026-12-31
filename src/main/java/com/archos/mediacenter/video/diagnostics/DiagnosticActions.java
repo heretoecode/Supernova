@@ -2,8 +2,10 @@ package com.archos.mediacenter.video.diagnostics;
 
 import android.view.KeyEvent;
 import android.view.View;
+import android.widget.EditText;
 import android.widget.TextView;
 
+import com.archos.mediacenter.video.R;
 import java.text.SimpleDateFormat;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -34,15 +36,47 @@ public final class DiagnosticActions
     {
     }
 
-    /** Adds one action, with the local time, keeping the last ten. */
-    public static synchronized void add(String words, long utcMs)
+    /** What a key says of itself here. Check 14: letter by letter, a password could be read back from the report. */
+    static final String KEY = "a key of the keyboard";
+    private static final String KEY_TAG = "semantic:keyboard:";
+
+    /** Whether this is a letter, a figure or a sign of Supernova's own keyboard. */
+    static boolean typingKey(View view)
+    {
+        Object tag = view == null ? null : view.getTag();
+        return tag instanceof String && ((String) tag).startsWith(KEY_TAG)
+            && ((String) tag).codePointCount(0, ((String) tag).length()) == KEY_TAG.length() + 1;
+    }
+
+    /** Whether a view shows what somebody typed: a text box, or a value marked "private.credential". */
+    static boolean typed(View view)
+    {
+        if (view instanceof EditText)
+            return true;
+        for (Object at = view; at instanceof View; at = ((View) at).getParent())
+        {
+            if ("semantic:private.credential".equals(((View) at).getTag(R.id.preview_diagnostic_semantic)))
+                return true;
+        }
+        return false;
+    }
+
+    /**
+     * Adds one action, with the local time, keeping the last ten.
+     *
+     * @return false when it isn't worth writing down: one more key of what is being typed
+     */
+    public static synchronized boolean add(String words, long utcMs)
     {
         if (words == null || words.trim().isEmpty())
-            return;
+            return false;
+        if (words.contains(KEY) && !LAST.isEmpty() && LAST.getLast().contains(KEY))
+            return false;
         String time = new SimpleDateFormat("HH:mm:ss", Locale.UK).format(new Date(utcMs));
         LAST.addLast(time + " " + DiagnosticRedactor.clean(words.trim()));
         while (LAST.size() > KEPT)
             LAST.removeFirst();
+        return true;
     }
 
     public static synchronized List<String> last()
@@ -88,11 +122,15 @@ public final class DiagnosticActions
         }
     }
 
-    /** What the focused item says: its words, else its description; at most 60 characters. */
+    /** What the focused item says: its words, else its description; at most 60 characters. Never what was typed. */
     static String item(View focused)
     {
         if (focused == null)
             return "";
+        if (typingKey(focused))
+            return KEY;
+        if (typed(focused))
+            return "a text box";
         CharSequence words = focused instanceof TextView ? ((TextView) focused).getText() : null;
         if (words == null || words.length() == 0)
             words = focused.getContentDescription();
@@ -105,6 +143,8 @@ public final class DiagnosticActions
 
     private static CharSequence firstText(View view)
     {
+        if (typed(view))
+            return null;
         if (view instanceof TextView && ((TextView) view).getText().length() > 0)
             return ((TextView) view).getText();
         if (view instanceof android.view.ViewGroup)

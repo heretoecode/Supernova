@@ -1,6 +1,6 @@
 # 0.162.2 done checklist (BRIEF_0162_2: the audit's check 14, second opinion)
 
-**Progress:** found 8 · fixed 7 · in a signed build 0 · for the owner to decide 1 · didn't survive a check 1.
+**Progress:** found 9 · fixed 8 · in a signed build 0 · for the owner to decide 1 · didn't survive a check 1.
 
 On waking: `git pull`, check any GitHub run named under "Runs", carry on from the first area or step not done.
 
@@ -37,6 +37,7 @@ something that can't be seen on a screen. "not proven" says what was tried.
 | #349 removing a connection keeps its saved password | — | — | for the owner to decide |
 | #350 deleting the group this device opens as signed the first user out of Trakt | `UserSwitchTest.deletingTheGroupThisDeviceOpensAsLeavesMySettingsAlone` | — | fixed (no picture) |
 | #351 the report could name one of your servers in some failures | `DiagnosticRedactorTest.aServerIsNotNamedHoweverTheFailureSaysIt` | — | fixed (no picture) |
+| #352 the diagnostics report could spell out what was typed, a password included | `TypedKeysTest` | — | fixed (no picture) |
 
 ## Looked at and not a fault
 

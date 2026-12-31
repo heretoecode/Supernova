@@ -27,4 +27,14 @@ public class DiagnosticUsersTest
         assertEquals("Guest is nobody's name", "Watching as Guest", DiagnosticUsers.hidden(USERS, "Watching as Guest"));
         assertEquals("only whole words", "Alien, Alexandria", DiagnosticUsers.hidden(USERS, "Alien, Alexandria"));
     }
+
+    /** Check 14: Settings shows the names the owner signs in with, and a sketch of the page went in the report. */
+    @Test public void accountNamesAreLeftOut()
+    {
+        List<String> accounts = java.util.Arrays.asList("filmfan22", "", null);
+        assertEquals("Signed in as an account name",
+                     DiagnosticUsers.withoutAccounts(accounts, "Signed in as filmfan22"));
+        assertEquals("an account name   ›", DiagnosticUsers.withoutAccounts(accounts, "filmfan22   ›"));
+        assertEquals("Not signed in   ›", DiagnosticUsers.withoutAccounts(accounts, "Not signed in   ›"));
+    }
 }
