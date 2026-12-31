@@ -79,10 +79,12 @@ Branch heads on v6.6 unchanged: aos-Video `6db5e58`, aos-MediaLib `a97ec07`, aos
 Branch heads on v6.6 unchanged: aos-Video `6db5e58`, aos-MediaLib `a97ec07`, aos-avos `1d30a44`, aos-FileCoreLibrary
 `2825569`, aos-AVP `2ddd650`; newest tag still 6.6.16. Nothing new to take.
 
-## 30 Dec 2026 (the 0.162.1 run): NOVA 6.6.17 and 40-odd changes since
+## 30 Dec 2026 (the 0.162.1 run): 40-odd changes on the way to NOVA 6.6.17 (not released yet)
 
 Reached: aos-Video `48b25ec`, aos-MediaLib `8112944`, aos-avos `2796986`, aos-FileCoreLibrary `ce15b92` (all v6.6, up to
-30 Dec), aos-AVP `2ddd650` (unchanged). New since 22 Dec: release **6.6.17** (28 Dec) and work every day since. **Nothing
+30 Dec), aos-AVP `2ddd650` (unchanged). New since 22 Dec: the code's
+version number went up to **6.6.17** on 28 Dec, with work every day since. **Corrected 31 Dec (the owner spotted it):**
+6.6.17 is not a release; the newest release tag is still 6.6.16. **Nothing
 taken into 0.162.1:** its engine and libraries were built already, and the owner picks what comes over (11 Dec).
 
 | NOVA change | What it fixes | Recommendation |
