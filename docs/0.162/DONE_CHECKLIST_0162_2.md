@@ -1,0 +1,52 @@
+# 0.162.2 done checklist (BRIEF_0162_2: the audit's check 14, second opinion)
+
+**Progress:** found 0 · fixed 0 · in a signed build 0 · for the owner to decide 0 · didn't survive a check 0.
+
+On waking: `git pull`, check any GitHub run named under "Runs", carry on from the first area or step not done.
+
+## Scope (`71a69bf14`, 0.159.4 signed → `420e14896`, 0.162.1 signed)
+
+2,258 files, 145,567 lines added and 246,801 removed; of that, the app's own Java is 689 files, 53,405 added and 50,257
+removed. The rest is pictures, tests, documents and start-up profiles.
+
+| Order | Area | Lines added | Read |
+| --- | --- | --- | --- |
+| S | Security: passwords and keys, connections, files from outside, the report, ways in, the public repository | across all | not started |
+| 1 | Scanning and the library database (`aos-MediaLib`, `2bdae3f..c801497`) | 3,959 (2,100 not tests) | not started |
+| 2 | Transfers and copies (`transfers/`) | 4,492 | not started |
+| 3 | Connections (`library/filecore`, `cad819f24..bc4a9e54d`; the connection form) | 3,581 (1,000 not tests) + 1,100 | not started |
+| 4 | Backup and restore (`utils/backup`, `RestoreJournal`, onboarding's restore, users' backup) | 1,800 | not started |
+| 5 | The player and the engine's glue (`player/`, `utils/` subtitles; `library/avos`, `9ecdde480..f5fe70405`) | 3,900 + 791 | not started |
+| 6 | Diagnostics (`diagnostics/`) | 4,497 | not started |
+| 7 | Users, tags, suggestions, Trakt lists (`people/`) | 4,060 | not started |
+| 8 | The Shield's home screen, screensaver, streaming | 3,150 | not started |
+| 9 | Pages (`leanback/…`), lighter: the owner's eyes and 189 page pictures have had them | 27,000 | not started |
+
+## Findings
+
+"done" names a test that failed before the fix and passes after. "not proven" says what was tried.
+
+| Item | Test | Render | Status |
+| --- | --- | --- | --- |
+
+## Looked at and not a fault
+
+(what seemed wrong and didn't survive a check, so nobody chases it twice)
+
+## Runs
+
+(none yet)
+
+## Steps
+
+| Step | State |
+| --- | --- |
+| Scope written | finished |
+| Security review | not started |
+| Code review, risky areas (1 to 6) | not started |
+| Code review, the rest (7 to 9) | not started |
+| #322's proof gap | not started |
+| Version 0.162.2 (code 1623), release notes, What's New | not started |
+| Conformance | not started |
+| Signed | not started |
+| `main`, README, issues, walkthrough addendum, DEEP_AUDIT, final report | not started |
