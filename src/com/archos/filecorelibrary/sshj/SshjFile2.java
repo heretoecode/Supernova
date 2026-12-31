@@ -108,7 +108,8 @@ public class SshjFile2 extends MetaFile2 {
     /**
      * An entry of a folder. A link is what it leads to, as every other kind of connection shows it: a folder can be
      * opened, a film has its own size (0.161.1, R393).
-     * @return null for a link that leads nowhere, or back to a folder it is in: a scan would go round for ever
+     * @return null for a link that leads nowhere, or back to a folder it is in: a scan would go round for ever; and for
+     * one the server won't follow for this account, which says nothing about the rest of the folder (0.162.2)
      */
     static SshjFile2 listed(SFTPClient client, RemoteResourceInfo entry, Uri folder) throws IOException {
         Uri uri = FileUtils.buildChildUri(folder, entry.getName());
@@ -116,10 +117,17 @@ public class SshjFile2 extends MetaFile2 {
         if (own == null || own.getType() != FileMode.Type.SYMLINK)
             return new SshjFile2(entry, uri);
         String path = getSftpPath(uri);
-        FileAttributes target = client.statExistence(path);
-        if (target == null || SshjUtils.leadsBack(getSftpPath(folder), client.readlink(path)))
+        try {
+            FileAttributes target = client.statExistence(path);
+            if (target == null || SshjUtils.leadsBack(getSftpPath(folder), client.readlink(path)))
+                return null;
+            return new SshjFile2(target, uri);
+        } catch (IOException refused) {
+            if (!SshjUtils.answered(refused))
+                throw refused;
+            log.debug("listed: {} can't be followed", uri, refused);
             return null;
-        return new SshjFile2(target, uri);
+        }
     }
 
     @Override

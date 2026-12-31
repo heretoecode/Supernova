@@ -3,6 +3,7 @@ package com.archos.filecorelibrary.shares;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -21,6 +22,7 @@ import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.NavigableMap;
 import java.util.TreeSet;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.TimeUnit;
@@ -29,7 +31,9 @@ import org.apache.sshd.server.SshServer;
 import org.apache.sshd.server.keyprovider.SimpleGeneratorHostKeyProvider;
 import org.apache.sshd.server.session.ServerSession;
 import org.apache.sshd.sftp.server.SftpEventListener;
+import org.apache.sshd.sftp.server.SftpFileSystemAccessor;
 import org.apache.sshd.sftp.server.SftpSubsystemFactory;
+import org.apache.sshd.sftp.server.SftpSubsystemProxy;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
@@ -41,6 +45,8 @@ import org.robolectric.annotation.Config;
 @Config(sdk = 28, application = Application.class)
 public class SftpShareTest extends ShareContract
 {
+    private static final String NOT_FOLLOWED = "Not for this account.mkv";
+
     private SshServer server;
     /** While it is on, the server lets nobody take anything away. */
     private volatile boolean keepsAll;
@@ -62,6 +68,18 @@ public class SftpShareTest extends ShareContract
                 {
                     throw new AccessDeniedException(path.toString());
                 }
+            }
+        });
+        sftp.setFileSystemAccessor(new SftpFileSystemAccessor()
+        {
+            @Override public NavigableMap<String, Object> resolveReportedFileAttributes(SftpSubsystemProxy asked,
+                    Path path, int flags, NavigableMap<String, Object> found, LinkOption... how) throws IOException
+            {
+                if (path.endsWith(NOT_FOLLOWED) && !List.of(how).contains(LinkOption.NOFOLLOW_LINKS))
+                {
+                    throw new AccessDeniedException(path.toString());
+                }
+                return found;
             }
         });
         server.setSubsystemFactories(List.of(sftp));
@@ -216,6 +234,18 @@ public class SftpShareTest extends ShareContract
         MetaFile2 asked = MetaFile2Factory.getMetaFileForUrl(at("Films", "Series 1", "Linked film.mkv"));
         assertEquals(1000, asked.length());
         assertTrue(MetaFile2Factory.getMetaFileForUrl(at("Films", "Linked series")).isDirectory());
+    }
+
+    /** A link into a place this account isn't let into leaves the rest of its folder to be seen (0.162.2). */
+    @Test public void aLinkTheServerRefusesToFollowHidesNothingElse() throws Exception
+    {
+        link("Series 1/" + NOT_FOLLOWED, "../Breakwater.mkv");
+        link("Series 1/Linked film.mkv", "../Breakwater.mkv");
+        List<MetaFile2> series = RawListerFactory.getRawListerForUrl(at("Films", "Series 1")).getFileList();
+        assertNotNull("the folder can be listed", series);
+        assertEquals(1, series.size());
+        assertEquals("Linked film.mkv", series.get(0).getName());
+        assertEquals(List.of("Linked film.mkv"), listed("Series 1"));
     }
 
     /** Deleting a link leaves what it leads to alone. */
