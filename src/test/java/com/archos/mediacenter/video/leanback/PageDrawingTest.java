@@ -1,8 +1,12 @@
 package com.archos.mediacenter.video.leanback;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Application;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Color;
 import android.view.View;
 
 import com.archos.mediacenter.video.browser.adapters.object.Movie;
@@ -111,5 +115,21 @@ public class PageDrawingTest
         movies.setTab(1);
         PreviewPagesTest.layout(library);
         few("Movies", library);
+    }
+
+    /** The kept picture is as large as the line, whatever density the TV has now. */
+    @Test
+    public void theLineIsNeverScaled()
+    {
+        LiftedPenLine line = new LiftedPenLine();
+        line.setBounds(0, 0, 400, 3);
+        Bitmap page = Bitmap.createBitmap(800, 9, Bitmap.Config.ARGB_8888);
+        page.setDensity(640);
+        Canvas canvas = new Canvas(page);
+        canvas.setDensity(640);
+        line.draw(canvas);
+        assertTrue("its middle is bright", Color.alpha(page.getPixel(200, 1)) > 140);
+        assertEquals("nothing past its end", 0, Color.alpha(page.getPixel(420, 1)));
+        assertEquals("nothing under it", 0, Color.alpha(page.getPixel(200, 4)));
     }
 }

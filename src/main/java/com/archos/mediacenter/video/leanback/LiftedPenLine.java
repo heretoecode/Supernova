@@ -91,6 +91,8 @@ public final class LiftedPenLine extends Drawable
     private static Bitmap painted(int width, int height)
     {
         Bitmap line = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+        // Painted for this very screen: never scaled for another density
+        line.setDensity(Bitmap.DENSITY_NONE);
         Canvas canvas = new Canvas(line);
         Paint pen = new Paint(Paint.ANTI_ALIAS_FLAG);
         pen.setStyle(Paint.Style.FILL);
