@@ -144,7 +144,20 @@ public final class WhereWasITest
     {
         page = new PeopleScreen(Robolectric.buildActivity(MainActivityLeanback.class).setup().visible());
         page.waitFor(() -> page.find("semantic:topnav.home") != null && page.focused() != null);
+        // Until the library is read the start-up picture hides the page, and the remote isn't where it is going yet.
+        page.waitFor(() -> !startingUp(page.activity().getWindow().getDecorView()));
         page.pass(1000);
+    }
+
+    /** The picture laid over the page; the window behind it all keeps one of its own. */
+    private static boolean startingUp(View view)
+    {
+        boolean found = view != view.getRootView() && view.getBackground() instanceof PreviewStartupSurface;
+        for (int n = 0; !found && view instanceof ViewGroup && n < ((ViewGroup) view).getChildCount(); n++)
+        {
+            found = startingUp(((ViewGroup) view).getChildAt(n));
+        }
+        return found;
     }
 
     /** What Files is on, and its rows. */

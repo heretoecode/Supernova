@@ -91,6 +91,10 @@ The owner asked for the pages again, line by line (31 Dec). Every changed line o
     right then; the test now waits for it first. Shown by making that change late: the old test fails with the same
     words, the new one passes. Nothing in the app changed for it.
   Every page picture was as approved in that run.
+- Conformance 53044139797 (source `b016ecdf6`): red, one test; lint clean, 189 of 189 pictures as approved.
+  `WhereWasITest.leftInTheBarItIsOnThatPagesWord` looked where the remote was before the library had been read, while the
+  start-up picture still hid the page. The app puts it right as soon as the library is there (watched, with the read made
+  three seconds late: the old test fails with the same words, the new one passes). The test now waits for the picture to go.
 
 ## Steps
 
