@@ -32,6 +32,12 @@ final class ConnectionIdentity
         return scheme + "://" + host + (port < 0 ? "" : ":" + port) + path;
     }
 
+    /** The server this address is on, whatever the folder: scheme family, host, real port. */
+    static String server(Uri uri)
+    {
+        return uri == null || !uri.isHierarchical() ? "" : key(uri.buildUpon().path("").build());
+    }
+
     /** The library's own spelling of this place when it already has one, else the address as built. */
     static Uri preferExisting(List<Uri> inLibrary, Uri built)
     {

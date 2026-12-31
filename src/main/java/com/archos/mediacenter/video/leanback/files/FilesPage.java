@@ -2428,8 +2428,10 @@ public final class FilesPage extends LinearLayout
         if (!saved)
             return;
         removedTopFolders.add(folder);
+        RemovedLogins.removed(getContext(), folder);
         UndoNotice.started(getContext(), "folder", label + " removed from " + connection.name,
-                           removedFolderLine(connection.videosIn(folder)), () -> undoRemoveTopFolder(folder));
+                           removedFolderLine(connection.videosIn(folder)), () -> undoRemoveTopFolder(folder),
+                           () -> RemovedLogins.settled(getContext(), folder));
         show(CONNECTIONS);
     }
 
@@ -2437,6 +2439,7 @@ public final class FilesPage extends LinearLayout
     {
         if (!LibraryChanges.apply(getContext(), selection -> selection.include(folder)))
             return;
+        RemovedLogins.settled(getContext(), folder);
         removedTopFolders.remove(folder);
         show(tabs.openTab());
     }
@@ -2617,6 +2620,7 @@ public final class FilesPage extends LinearLayout
         show(CONNECTIONS);
         focusContent();
         String leaves = connection.videos <= 0 ? WAS_EMPTY : "Its videos leave your library.";
+        RemovedLogins.removed(getContext(), connection.root);
         UndoNotice.started(getContext(), iconOf(connection), title(connection) + " removed",
                            leaves + " Nothing is deleted on " + connection.name + ".", () -> {
             if (LibraryChanges.apply(getContext(), selection -> {
@@ -2628,9 +2632,10 @@ public final class FilesPage extends LinearLayout
             {
                 connections.add(Math.max(0, Math.min(at, connections.size())), connection);
             }
+            RemovedLogins.settled(getContext(), connection.root);
             show(CONNECTIONS);
             focusContent();
-        });
+        }, () -> RemovedLogins.settled(getContext(), connection.root));
     }
 
     /** "Put.io · alex.morgan", or the plain name of one you don't sign in to. */

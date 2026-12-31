@@ -19,6 +19,7 @@
       "### Files",
       "An SFTP link the server won't follow no longer hides the rest of its folder",
       "Remember password, switched off, forgets the password at once",
+      "Removing a connection forgets its password too, once Undo has gone",
       "Two moves to one folder at the same moment can no longer take each other's name",
       "Play starts sooner on a server that uses the newer SFTP method",
       "A secure FTP server with its port typed in counts as the same server",

@@ -1,6 +1,6 @@
 # 0.162.2 done checklist (BRIEF_0162_2: the audit's check 14, second opinion)
 
-**Progress:** found 14 · fixed 13 · in a signed build 0 · for the owner to decide 1 · didn't survive a check 2.
+**Progress:** found 14 · fixed 14 · in a signed build 0 · for the owner to decide 0 · didn't survive a check 2.
 
 On waking: `git pull`, check any GitHub run named under "Runs", carry on from the first area or step not done.
 
@@ -34,7 +34,7 @@ something that can't be seen on a screen. "not proven" says what was tried.
 | #346 'Remember password' switched off left the old password saved | `RememberPasswordTest` | — | fixed (no picture) |
 | #347 the head start for Play opened a connection Play doesn't use (SFTP) | `ConnectionAheadTest.aServerOnTheNewerMethodIsOpenedToo`; in the library itself, `SftpShareTest.theConnectionOpenedAheadIsTheOneThatIsUsed` | — | fixed (no picture; the time saved can only be felt on the Shield) |
 | #348 an FTPS server with port 21 typed in counted as another server | `P2ConnectionIdentityTest` | — | fixed (no picture) |
-| #349 removing a connection keeps its saved password | — | — | for the owner to decide |
+| #349 removing a connection keeps its saved password | `RemovedConnectionLoginTest`; in the library itself, `NetworkCredentialsDatabaseLookupTest.whatIsForgottenIsGoneFromTheDiskAndFromMemory` | — | fixed (no picture) |
 | #350 deleting the group this device opens as signed the first user out of Trakt | `UserSwitchTest.deletingTheGroupThisDeviceOpensAsLeavesMySettingsAlone` | — | fixed (no picture) |
 | #351 the report could name one of your servers in some failures | `DiagnosticRedactorTest.aServerIsNotNamedHoweverTheFailureSaysIt` | — | fixed (no picture) |
 | #352 the diagnostics report could spell out what was typed, a password included | `TypedKeysTest` | — | fixed (no picture) |
@@ -76,7 +76,7 @@ something that can't be seen on a screen. "not proven" says what was tried.
 | Code review, the rest (7 to 9) | finished |
 | #322's proof gap | finished |
 | Version 0.162.2 (code 1623), release notes, What's New | finished |
-| Added A: #349, a removed connection's password | not started |
+| Added A: #349, a removed connection's password | finished |
 | Added B: #343, library pages off the screen's thread | not started |
 | Added C: the pages in full depth (see "Full depth") | not started |
 | Conformance, once, after A to C | not started |

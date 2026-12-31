@@ -9,6 +9,8 @@ stands: carry on with it on this version. Nothing looks different.
    as black as the title; the screenshot decides. (#322)
 
 ## Worth a try
+- **Files › Connections:** Remove a connection you can spare, let the notice go, then add the same server again: it asks
+  for the password. With Undo, or while another folder of that server is there, it stays signed in. (#349)
 - **Files › Connections:** Edit a connection, switch Remember password off, save. After the app is closed and opened, it
   asks for the password. Switch it back on afterwards. (#346)
 - **Files › an SFTP folder that looked empty or cut short before:** it is all there. (#344)
@@ -18,7 +20,3 @@ stands: carry on with it on this version. Nothing looks different.
 ## To do once
 - **Older diagnostics reports** may hold what was typed on the keyboard, a password included. Keep them to yourself, or
   delete them. Any report made from now on is safe on that score. (#352)
-
-## Yours to decide
-- **#349:** when a connection is removed and Undo has run out, should its saved password be forgotten too (as long as no
-  other folder of that server is left)? Recommended: yes.

@@ -290,6 +290,7 @@ final class ConnectionFolders
             // It had not joined the connection yet: there is nothing to say.
             return;
         }
+        RemovedLogins.removed(context, folder.saved);
         UndoNotice.started(context, "folder", folder.path + " removed from " + form.name(),
                            FilesPage.removedFolderLine(folder.videos), () -> {
             if (LibraryChanges.apply(context, selection -> selection.include(folder.saved)))
@@ -297,7 +298,8 @@ final class ConnectionFolders
                 folders.add(Math.min(index, folders.size()), folder);
                 back(folder.path);
             }
-        });
+            RemovedLogins.settled(context, folder.saved);
+        }, () -> RemovedLogins.settled(context, folder.saved));
     }
 
     // ---- Test ----

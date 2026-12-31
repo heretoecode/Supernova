@@ -117,6 +117,7 @@ public final class SelfRepair
                 return;
             // R36: records of connections the owner no longer has go first, so nothing below works on them.
             StaleConnections.sweep(app);
+            RemovedLogins.settle(app);
             relinkAll(app, null);
             if (yieldToFiles())
                 MatchRepair.run(app);

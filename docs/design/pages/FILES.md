@@ -123,7 +123,7 @@ and backup-nas.local found on the network; empty folders; long file and title na
 | Remove on a top folder (P118, owner 11 Dec) | Exactly as Remove on a folder in the connection's form (P61): the row goes at once; notice "<folder> removed from <connection> · It was empty, so nothing leaves your library. Nothing is deleted on the server." (or "<n> titles leave your library") with Understood · Undo. With one folder left, Back returns to Connections, and from then on Open on the connection browses that folder straight away (no Top Folders page with a single folder) |
 | Edit | The connection's form as a page in the tab, filled in (`tv/13`) |
 | Test | The answer in the row's second line: "Connected · 3 shared folders found" or why not ("Can't reach it · check it's switched on and on this network") (`tv/10`) |
-| Remove | Row goes at once; notice "Put.io · alex.morgan removed · Its videos leave your library. Nothing is deleted on Put.io." with Understood · Undo (`tv/11`) |
+| Remove | Row goes at once; notice "Put.io · alex.morgan removed · Its videos leave your library. Nothing is deleted on Put.io." with Understood · Undo (`tv/11`). Once the notice has gone its saved password is forgotten, unless the library has another folder of that server or a copy from it still waits (#349); the same for the last top folder |
 | OK on Add a connection | New connection form (`tv/12`) |
 | Open on a found device | Browses it; only if it needs a sign-in, the sign-in page first (`tv/14`) |
 | Add on a found device | New connection form with address and type filled in |

@@ -3,7 +3,7 @@
 ## 0.162.2 (code 1623) — in development: a second pair of eyes
 
 The audit's last check (check 14): a second, independent read of everything changed between 0.159.4 and 0.162.1, security
-first. 14 faults found, 13 put right here, one for the owner to decide (#349). Proof in `DONE_CHECKLIST_0162_2.md`;
+first. 14 faults found, all put right here. Proof in `DONE_CHECKLIST_0162_2.md`;
 judgement calls in `JUDGEMENT_CALLS_0162_2.md`; what to look at in `WALKTHROUGH_0162_2.md`.
 
 **Keep older reports to yourself.** A diagnostics report saved by an earlier version may spell out what was typed on the
@@ -16,6 +16,8 @@ don't hold it.
 **Files and Transfers**
 - A link an SFTP server won't follow no longer hides everything else in its folder (#344)
 - Remember password, switched off, forgets the password already saved (#346)
+- A connection you remove takes its saved password with it once Undo has gone, unless the library has another folder of that
+  server (#349)
 - Two moves into one folder at the same moment can't take each other's name, so neither writes over the other (#345)
 - The head start for Play opens the connection Play then uses, on servers set to the newer SFTP method (#347)
 - An FTPS server with its usual port typed in is the same server as without it (#348)

@@ -99,6 +99,12 @@ public final class Transfers
         }
     }
 
+    /** Run in the background once the kept list has been read: before that it looks empty. */
+    public void onceRead(Runnable work)
+    {
+        clock.execute(work);
+    }
+
     /** For tests: the queue with other surroundings. */
     static synchronized void use(Transfers other)
     {
