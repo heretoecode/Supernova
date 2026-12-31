@@ -99,8 +99,10 @@ final class DiagnosticLocations
         while (number.find())
         {
             String parts = number.group(2);
-            boolean full = parts.chars().filter(c -> c == ':').count() == 7;
-            boolean address = (full || parts.contains("::")) && parts.chars().anyMatch(c -> c != ':');
+            // Not String.chars(): Android 6 hasn't got it (lint).
+            String digits = parts.replace(":", "");
+            boolean full = parts.length() - digits.length() == 7;
+            boolean address = (full || parts.contains("::")) && !digits.isEmpty();
             String said = address ? address(number.group(1)) : number.group();
             number.appendReplacement(clean, Matcher.quoteReplacement(said));
         }

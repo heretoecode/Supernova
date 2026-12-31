@@ -84,7 +84,13 @@ The owner asked for the pages again, line by line (31 Dec). Every changed line o
 - Conformance 53027263145 (source `df87e0076`): replaced by the next one when #357 was found.
 - The last pages, about 8,000 lines, were read after the first conformance had started; #357 came from them.
 - Conformance 53028092710 (source `58de20c03`): stopped, the owner added to the run (BRIEF_0162_2 › Added by the owner).
-- Conformance 53034597563 (source `84fa8f0ac`): the final source.
+- Conformance 53034597563 (source `84fa8f0ac`): red, two things, both put right:
+  - lint: #351's own fix used `String.chars()`, which Android 6 hasn't got; written without it;
+  - `R18LibraryOnceTest.fivePagesInARowMakeOneLibraryRead` read twice: its set-up empties the kept library, which tells of
+    a change a moment later from another thread, and on the busy machine that came between two pages. Reading again is
+    right then; the test now waits for it first. Shown by making that change late: the old test fails with the same
+    words, the new one passes. Nothing in the app changed for it.
+  Every page picture was as approved in that run.
 
 ## Steps
 

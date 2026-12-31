@@ -30,8 +30,9 @@ public class R18LibraryOnceTest
     public void fivePagesInARowMakeOneLibraryRead()
     {
         Context context = RuntimeEnvironment.getApplication();
+        LibraryChanges.watch(context);
         LibraryChanges.listening();
-        PreviewLibraryLoader.invalidateHistoryCache(context);
+        invalidated(context);
         LibraryChanges.changed();
         int before = PreviewLibraryLoader.READS.get();
         for (int page = 0; page < 5; page++)
@@ -43,6 +44,21 @@ public class R18LibraryOnceTest
                 cursor.close();
         }
         assertEquals("five pages, one library read", 1, PreviewLibraryLoader.READS.get() - before);
+    }
+
+    /**
+     * Emptying the kept library tells of a change a moment later, from a thread of its own. Heard in the middle of the
+     * five pages, it is a real change and a second read: it has to be over before they start.
+     */
+    private static void invalidated(Context context)
+    {
+        int at = LibraryChanges.version();
+        PreviewLibraryLoader.invalidateHistoryCache(context);
+        for (int i = 0; i < 1000 && LibraryChanges.version() == at; i++)
+        {
+            Pause.of(10);
+        }
+        assertTrue("its change was told", LibraryChanges.version() > at);
     }
 
     /** R269: ten requests at once are one read; each has its rows, and no job is left counted as running. */

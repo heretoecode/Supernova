@@ -267,10 +267,11 @@ history, leave it alone. Never delete a branch a session is still using.
 
 ## Build, test, sign
 
-There is no Android SDK in Claude's container: everything builds on GitHub Actions.
+Everything that is signed builds on GitHub Actions. Claude's container has no Android SDK to begin with, but single tests
+can be run there: `docs/foundation/LOCAL_TESTS.md`.
 
 1. **Conformance** — `.github/workflows/supernova-0157-conformance.yml` (manual dispatch on the working branch,
-   about 35 minutes). Builds the unsigned APK and runs every JUnit/Robolectric test, lint and the tooling checks.
+   50 to 85 minutes, usually an hour). Builds the unsigned APK and runs every JUnit/Robolectric test, lint and the tooling checks.
    A new dispatch cancels one already running.
 2. **Failures** — `.github/workflows/report-test-failures.yml` with input `run_id` lists the failing tests.
 3. **Signing** (only when the owner says so) — `.github/workflows/supernova-0157-qa.yml` with input
