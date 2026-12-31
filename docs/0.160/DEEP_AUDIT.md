@@ -3,12 +3,13 @@
 The brief is `docs/0.159/BRIEF_FESTIVE_RUN.md` › "The deep audit" (21 checks, and the change of plan of 24 Dec). Later
 features get a delta audit: `git diff <last audited commit>..HEAD` with the same 21 checks, then a row here.
 
-## In numbers (25 Dec 2026, with 0.161.2)
+## In numbers (25 Dec 2026, with 0.161.2; closed with 0.162.2)
 
 - **136 faults found**, each with its own issue (R301 to R437, bar R326, which 0.160.6 already had).
 - **38 fixed in 0.161**, **69 in 0.161.1** (three of them, R416, R417 and R419, are faults of the test run itself), **28 in
   0.161.2** (R407 to R415, R418, R420 to R437), 1 not built (R378, #212: a piece of design work).
-- **19 of 21 checks finished.** Check 4 (speed) is parked and check 14 (second opinion) on hold, both by the owner.
+- **All 21 checks finished.** Check 4 (speed) in 0.162.1; check 14 (second opinion) in 0.162.2, with 14 more faults
+  (#344 to #357): 13 fixed, one for the owner to decide (#349).
 - **The audit stops here** (owner, 25 Dec; `BRIEF_FESTIVE_RUN.md` › "0.161.2, the capped job").
 
 ## The 21 checks
