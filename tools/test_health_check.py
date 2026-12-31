@@ -184,13 +184,17 @@ class WalkTests(unittest.TestCase):
         """0.162.1: on a busy emulator OK came first and opened the film under the remote on Movies instead."""
         pages = iter([("app", "MainActivityLeanback"), ("app", "VideoDetailsActivity"), ("app", "VideoDetailsActivity")])
         titles = iter([["The Silent Almanac", "Play"], ["The Clockwork Orchard", "Play"]])
-        with mock.patch.object(walking, "ask"), mock.patch.object(walking.time, "sleep"), \
+        # The library is away for a moment while it is read afresh, after a film has been watched
+        answers = iter([{"failed": "not in the library"}, {"opened": "The Clockwork Orchard"}])
+        with mock.patch.object(walking, "ask", lambda *_, **__: next(answers)), \
+                mock.patch.object(walking.time, "sleep"), \
                 mock.patch.object(walking, "focus", lambda: "semantic:details.action.play"), \
                 mock.patch.object(walking.remote, "front", lambda: next(pages)), \
                 mock.patch.object(walking.remote, "words", lambda: (next(titles), 0)):
             self.assertTrue(walking.opened("Orchard"))
         self.assertIsNone(next(pages, None))
         self.assertIsNone(next(titles, None))
+        self.assertIsNone(next(answers, None))
 
     def test_the_walk_waits_until_the_memory_is_written_down(self):
         sizes = iter(["", "0", "900", "5000", "5000"])

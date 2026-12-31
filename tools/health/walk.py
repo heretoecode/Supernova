@@ -310,7 +310,12 @@ def heavy(weights):
 
 def opened(words, limit=20):
     """The title's own Details are in front and hold the remote; OK pressed any sooner opened a film on Movies."""
+    until = time.time() + limit
     answer = ask("open", words=words)
+    while answer.get("failed") and time.time() < until:
+        # The library is read afresh after a film has been watched; until then the app finds nothing in it (#340)
+        time.sleep(1)
+        answer = ask("open", words=words)
     until = time.time() + limit
     while time.time() < until:
         there = remote.front()[1] == "VideoDetailsActivity" and focus().startswith("semantic:details.action")
@@ -424,6 +429,8 @@ def main():
     if report.get("library", {}).get("videos", 0) < arguments.videos:
         print("Started again:", ask("library"), flush=True)
         why_empty()
+    if arguments.searches > 1:
+        drawing.patient()
     walk = Walk(arguments.out, not arguments.no_heaps, arguments.searches)
     try:
         walk.go()
@@ -435,6 +442,7 @@ def main():
         events = diary(arguments.out / "report.zip")
         report["failures"] = failures(events)
         if arguments.searches > 1:
+            print("the queue's whole diary:\n" + drawing.queue(300), flush=True)
             print("touched from elsewhere:\n" + shell("logcat -d -v time -s HealthQueue | grep -A14 'touched from'"
                                                       " | head -150"), flush=True)
         if arguments.fill:

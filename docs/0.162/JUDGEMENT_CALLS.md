@@ -147,3 +147,15 @@ not the cure: 4 of those 11 walks still froze in Search. During Search only Sear
 turning (the searching line) and 18 shapes, so nothing behind it floods the screen. Nothing in Search's own code was
 found touching the screen from a background thread. Run 52891356213 (f1c09e169) writes down what waits in the screen's
 queue during a freeze and whether pages are still drawn. The top bar's "touched from" line in the app is for that run.
+
+**Corrections (31 December, 03:50 UTC), after run 52891356213 (6 of 14 walks froze).**
+- Every closure Android recorded in this hunt, 18 of 18, has the same reason: the check's own question to the app went
+  unanswered for ten seconds, and Android ended the app there and then. None is an ignored press of the remote. Whether
+  the app would have come back is therefore not known.
+- Every profile called "during the freeze" was of the app started afresh afterwards, not of the stuck one. The "flood of
+  rectangles" says nothing about the freeze. The line under the toolbars was a real waste all the same (856 to none).
+- In 16 of the 18 records the drawing thread waits for the same answer from the emulator's graphics driver; in the other
+  two it is between two pictures, so pictures may still have been coming. Not settled.
+- Next run: a question may wait a minute, so a stuck app lives long enough to be looked at; the app's own watch keeps a
+  file: how long nothing was answered, whether pages were drawn meanwhile, and what waited in the queue.
+- "Not in the library": the check now asks again until the library has been read afresh.

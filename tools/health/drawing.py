@@ -34,9 +34,15 @@ def at_rest(seconds=5):
     return None if before is None or after is None else after - before
 
 
+def patient():
+    """A question may wait a minute, not ten seconds: Android ended a stuck app before it could be looked at (#340)."""
+    shell("settings put global bcast_fg_constants bcast_timeout=60000")
+    shell("logcat -G 16M")
+
+
 def queue(lines=60):
-    """What the app's own watch wrote down (QueueWatch): its queue, and who touched the screen from elsewhere."""
-    return shell(f"logcat -d -v time -s HealthQueue | tail -{lines}", timeout=60)
+    """What the app's own watch wrote down (QueueWatch): how long nothing was answered, and what waited."""
+    return shell(f"run-as {APP} tail -{lines} files/health-queue.txt", timeout=60)
 
 
 def caught(seconds=6):
@@ -44,11 +50,11 @@ def caught(seconds=6):
     process = (alive() or [""])[0]
     if not process:
         return
-    time.sleep(seconds)
-    print("  caught:\n" + queue(), flush=True)
+    print(f"  caught, process {process}:\n" + queue(), flush=True)
     kept = "/data/local/tmp/caught.data"
     print(shell(f"simpleperf record --app {APP} -e cpu-clock --call-graph fp --duration {seconds} -o {kept} 2>&1"
                 " | tail -3", timeout=90)[:600], flush=True)
+    print("  afterwards:\n" + queue(20), flush=True)
     print(shell(f"simpleperf report -i {kept} --sort comm,tid | head -24", timeout=90)[:2500], flush=True)
     print(shell(f"simpleperf report -i {kept} --comms RenderThread --children --sort symbol | head -50",
                 timeout=90)[:6000], flush=True)
