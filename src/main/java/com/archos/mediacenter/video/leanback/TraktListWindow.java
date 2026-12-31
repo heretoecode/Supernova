@@ -12,6 +12,7 @@ import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
 import android.widget.ImageView;
@@ -321,6 +322,11 @@ final class TraktListWindow
             if (code != null)
             {
                 lists.heading(yours.heading);
+                // From the list drawn before, where it still is when lists arrive while the code is shown.
+                if (signIn.getParent() != null)
+                {
+                    ((ViewGroup) signIn.getParent()).removeView(signIn);
+                }
                 lists.body.addView(signIn);
             }
             else if (TraktCode.signedIn(context))
@@ -368,10 +374,7 @@ final class TraktListWindow
         lists.heading(group.heading);
         if (group.failed)
         {
-            lists.door("trakt.again:" + group.key, "refresh", "Trakt couldn't be reached", "OK tries again", () -> {
-                group.load();
-                show();
-            });
+            lists.door("trakt.again:" + group.key, "refresh", "Trakt couldn't be reached", "OK tries again", () -> tryAgain(group));
             return;
         }
         if (group.found == null)
@@ -395,6 +398,18 @@ final class TraktListWindow
             lists.choice(tag, "list", list.name(), list.line(), chosen != null && chosen.id() == list.id(),
                          () -> choose(list));
         }
+    }
+
+    private void tryAgain(Group group)
+    {
+        if (group == matches)
+        {
+            matches = null;
+            searchNow();
+            return;
+        }
+        group.load();
+        show();
     }
 
     private void soft(String words)
@@ -552,7 +567,7 @@ final class TraktListWindow
         asked.found = answer;
         asked.failed = answer == null;
         int count = answer == null ? 0 : answer.size();
-        asked.heading = count == 1 ? "1 List Matches" : count + " Lists Match";
+        asked.heading = asked.failed ? "Search" : count == 1 ? "1 List Matches" : count + " Lists Match";
         matches = asked;
         show();
     }

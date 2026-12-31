@@ -1,6 +1,6 @@
 # 0.162.2 done checklist (BRIEF_0162_2: the audit's check 14, second opinion)
 
-**Progress:** found 10 · fixed 9 · in a signed build 0 · for the owner to decide 1 · didn't survive a check 1.
+**Progress:** found 12 · fixed 11 · in a signed build 0 · for the owner to decide 1 · didn't survive a check 1.
 
 On waking: `git pull`, check any GitHub run named under "Runs", carry on from the first area or step not done.
 
@@ -18,9 +18,9 @@ removed. The rest is pictures, tests, documents and start-up profiles.
 | 4 | Backup and restore (`utils/backup`, `RestoreJournal`, onboarding's restore, users' backup) | 1,800 | read |
 | 5 | The player and the engine's glue (`player/`, `utils/` subtitles; `library/avos`, `9ecdde480..f5fe70405`) | 3,900 + 791 | read |
 | 6 | Diagnostics (`diagnostics/`) | 4,497 | read |
-| 7 | Users, tags, suggestions, Trakt lists (`people/`) | 4,060 | not started |
-| 8 | The Shield's home screen, screensaver, streaming | 3,150 | under way |
-| 9 | Pages (`leanback/…`), lighter: the owner's eyes and 189 page pictures have had them | 27,000 | not started |
+| 7 | Users, tags, suggestions, Trakt lists (`people/`) | 4,060 | read |
+| 8 | The Shield's home screen, screensaver, streaming | 3,150 | read |
+| 9 | Pages (`leanback/…`), lighter: the owner's eyes and 189 page pictures have had them | 27,000 | under way |
 
 ## Findings
 
@@ -39,6 +39,8 @@ something that can't be seen on a screen. "not proven" says what was tried.
 | #351 the report could name one of your servers in some failures | `DiagnosticRedactorTest.aServerIsNotNamedHoweverTheFailureSaysIt` | — | fixed (no picture) |
 | #352 the diagnostics report could spell out what was typed, a password included | `TypedKeysTest` | — | fixed (no picture) |
 | #353 a title taken out of Play Next, then watched again, stayed out | `HomeScreenUpdateTest.aTitleWatchedStraightAfterItWasTakenOutComesBackToo` | — | fixed (no picture) |
+| #354 Signing in to Trakt from Add a Trakt list while lists were still arriving ended the app | TraktListWindowTest.listsThatArriveWhileTheCodeIsShownJoinIt | — | fixed (no picture) |
+| #355 A Trakt list search tried again kept saying "0 Lists Match" | TraktListWindowTest.aSearchTriedAgainCountsWhatItFound | — | fixed (no picture) |
 
 ## Looked at and not a fault
 

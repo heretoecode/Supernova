@@ -346,6 +346,43 @@ public class TraktListWindowTest
         Trakt.accountChanged();
     }
 
+    /** Check 14: lists that arrived while the code was on screen ended the app. */
+    @Test
+    public void listsThatArriveWhileTheCodeIsShownJoinIt() throws Exception
+    {
+        TraktFixture.answering();
+        open();
+        PreviewHomeRows.customise(host.get(), () -> {
+        });
+        find("home.customise.trakt").performClick();
+        until("both groups' answer", () -> find("trakt.again:trending") != null && find("trakt.again:popular") != null);
+        find("trakt.signin").performClick();
+        until("the code", () -> find("trakt.code") != null && "AB12-CD34".equals(words("trakt.code")));
+        TraktFixture.lists(app);
+        find("trakt.again:trending").performClick();
+        until("the lists", () -> find(CLASSICS) != null);
+        assertEquals("The code stays", "AB12-CD34", words("trakt.code"));
+    }
+
+    /** Check 14: a search that worked at the second try still said "0 Lists Match" above the lists it found. */
+    @Test
+    public void aSearchTriedAgainCountsWhatItFound() throws Exception
+    {
+        open();
+        openWindow();
+        find("trakt.search").performClick();
+        ((TextView) find("trakt.search.words")).append("cosy winter");
+        until("no answer", () -> find("trakt.again:search") != null);
+        View all = window().getWindow().getDecorView();
+        assertNull("Nothing is known yet", Review0158Fixture.anyText(all, "Lists Match"));
+        TraktFixture.answer("search/list?query=cosy+winter&page=1&limit=20",
+                            TraktFixture.lists(TraktFixture.list(102, "Cosy Winter Films", "snowday", 36),
+                                               TraktFixture.list(301, "Cosy Winter Mysteries", "tealeaf", 24)));
+        find("trakt.again:search").performClick();
+        until("what matches", () -> find("trakt.list:301") != null);
+        assertNotNull(Review0158Fixture.anyText(all, "2 Lists Match"));
+    }
+
     @Test
     public void whenTraktCantBeReachedEachGroupOffersToTryAgain() throws Exception
     {
