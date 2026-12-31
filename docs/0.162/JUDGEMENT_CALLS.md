@@ -172,6 +172,6 @@ unanswered for 30 seconds while the app's own diary shows its screen's thread wa
   calls a silence longer than Android allows a press to wait (5 seconds). Android's ten seconds are back for the proof.
 
 **Found on the way (31 December).** The full test build of a24933b13 failed one timed test. The stopwatch was right: the
-report's clean-up of paths read the rest of the text again from every path. Fixed at the cause (R441, #{"message":"Validation Failed","errors":[{"value":"","resource":"Issue","field":"milestone","code":"invalid"}],"documentation_url":"https://docs.github.com/rest/issues/issues#create-an-issue","status":"422"}), not by
+report's clean-up of paths read the rest of the text again from every path. Fixed at the cause (R441, #342), not by
 giving the test longer. Sorting 60,000 titles on the screen's thread takes up to 4.4 seconds on the emulator (R442,
-#{"message":"Validation Failed","errors":[{"value":"","resource":"Issue","field":"milestone","code":"invalid"}],"documentation_url":"https://docs.github.com/rest/issues/issues#create-an-issue","status":"422"}): left for the next build, since no ordinary library shows it.
+#343): left for the next build, since no ordinary library shows it.
