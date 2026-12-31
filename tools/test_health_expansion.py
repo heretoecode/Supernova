@@ -1,4 +1,5 @@
 """The test expansion's own tests: its plan, its reports, and every check rehearsed on a pretend television."""
+import base64
 import contextlib
 import importlib
 import io
@@ -7,7 +8,9 @@ import random
 import sys
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
+from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools/health"))
@@ -15,6 +18,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import bench as benches  # noqa: E402
 import gather  # noqa: E402
 import kept  # noqa: E402
+import leaks  # noqa: E402
 import page  # noqa: E402
 import plan  # noqa: E402
 import places  # noqa: E402
@@ -185,6 +189,17 @@ class PiecesTest(unittest.TestCase):
         self.assertEqual(1, len(ended.differs("Movies", before, dict(before, page="home"))))
         self.assertEqual(1, len(ended.differs("Movies", before, dict(before, focus="card.9"))))
         self.assertEqual([], ended.differs("Movies › Sort", before, dict(before, focus="card.9")))
+
+    def test_35_a_secret_is_found_in_every_spelling_and_in_a_zip(self):
+        secret = leaks.PLANTED["a password"]
+        for way in (secret, secret.upper(), quote("x" + secret), base64.b64encode(b"ab" + secret.encode() + b"c").decode(),
+                    secret.encode().hex()):
+            self.assertIn("a password", {kind for kind, _ in leaks.inside(b"before " + way.encode() + b" after")}, way)
+        self.assertEqual(set(), leaks.inside(b"nothing to see here"))
+        packed = io.BytesIO()
+        with zipfile.ZipFile(packed, "w") as into:
+            into.writestr("events.jsonl", f'{{"why": "{secret}"}}')
+        self.assertIn(("a password", "events.jsonl"), leaks.inside(packed.getvalue()))
 
     def test_1_a_switch_that_does_nothing_is_found(self):
         television = Television()

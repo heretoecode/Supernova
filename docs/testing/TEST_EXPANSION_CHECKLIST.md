@@ -4,7 +4,7 @@ The brief is `TEST_EXPANSION_BRIEF.md`; every check's place, time and needs are 
 no check changes the app.** "Written, not run yet" means the check stands in `tools/health/checks/` and its own tests
 pass, but no emulator has seen it: expect its first run to find faults in the check as well as in the app.
 
-**Progress:** 6 of 80 written, 0 of 80 run.
+**Progress:** 7 of 80 written, 0 of 80 run.
 
 | Check | Tier | State | What it does, and what it found |
 | --- | --- | --- | --- |
@@ -42,7 +42,7 @@ pass, but no emulator has seen it: expect its first run to find faults in the ch
 | 32 Transfers | 1 | written, not run yet | Made-up files over a Windows share and SFTP: odd names, empty, several at once, paused, cancelled, the app killed three times, the server gone, the source replaced meanwhile, moved. Every copy's SHA-256 against its source, and the server's own files after each step. |
 | 33 USB | 3 | not written yet | |
 | 34 Remember password | 2 | not written yet | |
-| 35 Secrets | 1 | not written yet | |
+| 35 Secrets | 1 | written, not run yet | Made-up logins used in every way the app takes one, then looked for in every spelling (plain, in an address, base64, UTF-16) in Android's log, the diagnostics report, a backup, the app's own files, files others can read and notifications. |
 | 36 Backup and restore | 2 | not written yet | |
 | 37 Database | 2 | not written yet | |
 | 38 Storage permission | 3 | not written yet | |
