@@ -165,10 +165,23 @@ final class TransferRow extends LinearLayout
         return key;
     }
 
+    /** The button that OK presses, or null for a row without any. */
+    String button()
+    {
+        return chosen < shown.size() ? shown.get(chosen).label : null;
+    }
+
+    /** The focused row goes on with this button, if it still has it. */
+    void goOnWith(String button)
+    {
+        chosen = Math.max(0, labels(shown).indexOf(button));
+        paint();
+    }
+
     void show(Look latest)
     {
         boolean same = labels(latest.actions).equals(labels(look.actions)) && !buttons.isEmpty();
-        String held = chosen < shown.size() ? shown.get(chosen).label : null;
+        String held = button();
         look = latest;
         shown = FileRows.withMore(latest.actions, this::menu);
         if (!same)

@@ -198,6 +198,7 @@ final class TransfersTab extends FrameLayout
     {
         View focus = findFocus();
         String held = focus instanceof TransferRow ? ((TransferRow) focus).key() : null;
+        String button = held == null ? null : ((TransferRow) focus).button();
         int place = held == null ? -1 : new ArrayList<>(rows.keySet()).indexOf(held);
         List<Transfer> copies = queue.all();
         List<FollowedSeries> series = queue.followed();
@@ -222,7 +223,7 @@ final class TransfersTab extends FrameLayout
         addView(page, new LayoutParams(-1, -2));
         if (place >= 0)
         {
-            refocus(held, place);
+            refocus(held, button, place);
         }
         if (old != null)
         {
@@ -230,8 +231,8 @@ final class TransfersTab extends FrameLayout
         }
     }
 
-    /** Focus stays with its row wherever it went; when it is gone, the row now in its place has it. */
-    private void refocus(String held, int place)
+    /** Focus stays with its row and its button wherever it went; when it is gone, the row now in its place has it. */
+    private void refocus(String held, String button, int place)
     {
         TransferRow again = rows.get(held);
         if (again == null)
@@ -240,6 +241,10 @@ final class TransfersTab extends FrameLayout
             again = all.get(Math.min(place, all.size() - 1));
         }
         again.requestFocus();
+        if (again.key().equals(held))
+        {
+            again.goOnWith(button);
+        }
     }
 
     private void heading(String title, String icon)

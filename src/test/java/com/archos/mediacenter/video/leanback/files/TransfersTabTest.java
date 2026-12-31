@@ -3,6 +3,7 @@ package com.archos.mediacenter.video.leanback.files;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
@@ -296,6 +297,22 @@ public class TransfersTabTest
         press("five", KeyEvent.KEYCODE_DPAD_CENTER);
         assertEquals("the button chosen before is still the one OK presses", Transfer.State.PAUSED,
                      TransferScenes.held(queue, "five").state);
+    }
+
+    /** Check 14: another copy moving on drew the list anew, and OK then did the row's first button. */
+    @Test public void theChosenButtonStaysWhenAnotherCopyMovesOn()
+    {
+        show();
+        TransferRow five = tab().rowOf("five");
+        five.requestFocus();
+        press("five", KeyEvent.KEYCODE_DPAD_RIGHT);
+        TransferScenes.held(queue, "conclave").state = Transfer.State.COPYING;
+        TransferScenes.tell(queue);
+        settle(1080);
+        assertNotSame("the list was drawn anew", five, tab().rowOf("five"));
+        assertTrue(tab().rowOf("five").isFocused());
+        press("five", KeyEvent.KEYCODE_DPAD_CENTER);
+        assertEquals(Transfer.State.PAUSED, TransferScenes.held(queue, "five").state);
     }
 
     @Test public void boostGoesOnAndOff() throws Exception
