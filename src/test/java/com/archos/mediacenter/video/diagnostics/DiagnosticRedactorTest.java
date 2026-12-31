@@ -108,6 +108,32 @@ public class DiagnosticRedactorTest
         says("[address]", "192.0.2.4");
     }
 
+    /** #351: the other ways a failure says a server's name, and numbers of the newer kind. */
+    @Test public void aServerIsNotNamedHoweverTheFailureSaysIt()
+    {
+        says("java.net.UnknownHostException: [server]", "java.net.UnknownHostException: nas.example.net");
+        says("JSchException: java.net.UnknownHostException: [server]\n\tat a.B.c(B.java:1)",
+             "JSchException: java.net.UnknownHostException: nas\n\tat a.B.c(B.java:1)");
+        says("java.net.UnknownHostException: Unable to resolve host \"[server]\": No address",
+             "java.net.UnknownHostException: Unable to resolve host \"nas\": No address");
+        says("java.net.UnknownHostException: api.trakt.tv", "java.net.UnknownHostException: api.trakt.tv");
+        says("CLEARTEXT communication to [server] not permitted by network security policy",
+             "CLEARTEXT communication to nas.example.net not permitted by network security policy");
+        says("UnknownHostKey: [server]. ED25519 key fingerprint is SHA256",
+             "UnknownHostKey: nas.example.net. ED25519 key fingerprint is SHA256");
+        says("HostKey has been changed: [server]", "HostKey has been changed: nas");
+        String certificate = DiagnosticRedactor.clean("Hostname nas.example.net not verified:\n    certificate: "
+            + "sha256\n    DN: CN=nas.example.net\n    subjectAltNames: [nas.example.net, films.example.net]");
+        assertFalse(certificate, certificate.contains("example.net"));
+        assertTrue(certificate, certificate.contains("not verified"));
+        for (String number : new String[] {"nas/2001:db8::5", "/2001:db8::5", "nas/2001:db8:1:2:3:4:5:6", "/fe80::1%wlan0"})
+        {
+            says("failed to connect to [address] (port 445) from [address] (port 40000) after 5000ms",
+                 "failed to connect to " + number + " (port 445) from " + number + " (port 40000) after 5000ms");
+        }
+        says("12:30:45 took 00:01:02", "12:30:45 took 00:01:02");
+    }
+
     @Test public void whatOnlyLooksLikeAPathStays()
     {
         for (String words : new String[] {"video/avc 1920/1080 5 / 10 and/or 24/7", "12:30 / 14:00", "a // comment",

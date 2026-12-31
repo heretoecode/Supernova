@@ -31,6 +31,17 @@ final class DiagnosticLocations
     private static final Pattern NAME = Pattern.compile(
         "(?i)(resolve host \"|for `|connect to )(?:(?<=[\"`])([^\"`\\r\\n]+)"
         + "|([a-z0-9][a-z0-9_-]*+(?:(?:\\.[a-z0-9_-]+)+|(?=[:/]\\d))))");
+    /** #351: a number of the newer kind (nas/2001:db8::5%wlan0), where it holds "::" or all eight parts. */
+    private static final Pattern LONG_NUMBER =
+        Pattern.compile("(?i)(?<![a-z0-9_.:-])(?:([a-z0-9][a-z0-9_.-]*+)?/)?([0-9a-f:]{3,39}+)(?:%[a-z0-9]++)?"
+                        + "(?![a-z0-9_])");
+    /** #351: a failure that is only a name (UnknownHostException: nas), or says it before what is wrong with it. */
+    private static final Pattern BARE_NAME = Pattern.compile("(?i)(UnknownHostException: |UnknownHostKey: "
+        + "|HostKey has been changed: |CLEARTEXT communication to |Hostname )"
+        + "([a-z0-9_-]++(?:\\.[a-z0-9_-]++)*+)(?! (?!not ))");
+    /** #351: whom a server's certificate was made out to. */
+    private static final Pattern CERTIFICATE =
+        Pattern.compile("(?i)(\\bCN=)[^,\\r\\n]+|(\\bsubjectAltNames: )\\[[^\\]\\r\\n]*\\]");
     /** The services everybody uses: which one didn't answer helps, and says nothing about anybody. */
     private static final Pattern SERVICE = Pattern.compile(
         "(?i)(?:.+\\.)?(?:themoviedb\\.org|tmdb\\.org|thetvdb\\.com|trakt\\.tv|omdbapi\\.com|opensubtitles\\.(?:com|org)"
@@ -68,19 +79,61 @@ final class DiagnosticLocations
         StringBuffer clean = new StringBuffer(text.length());
         while (number.find())
         {
-            String service = known(number.group(1)) ? number.group(1) + "/" : "";
-            number.appendReplacement(clean, Matcher.quoteReplacement(service + ADDRESS));
+            number.appendReplacement(clean, Matcher.quoteReplacement(address(number.group(1))));
         }
         number.appendTail(clean);
-        Matcher name = NAME.matcher(clean.toString());
+        Matcher name = NAME.matcher(longNumbers(clean.toString()));
         StringBuffer named = new StringBuffer(clean.length());
         while (name.find())
         {
             String server = name.group(2) != null ? name.group(2) : name.group(3);
-            String said = known(server) ? server : SERVER;
-            name.appendReplacement(named, Matcher.quoteReplacement(name.group(1) + said));
+            name.appendReplacement(named, Matcher.quoteReplacement(name.group(1) + shown(server)));
         }
-        return name.appendTail(named).toString();
+        return bareNames(name.appendTail(named).toString());
+    }
+
+    private static String longNumbers(String text)
+    {
+        Matcher number = LONG_NUMBER.matcher(text);
+        StringBuffer clean = new StringBuffer(text.length());
+        while (number.find())
+        {
+            String parts = number.group(2);
+            boolean full = parts.chars().filter(c -> c == ':').count() == 7;
+            boolean address = (full || parts.contains("::")) && parts.chars().anyMatch(c -> c != ':');
+            String said = address ? address(number.group(1)) : number.group();
+            number.appendReplacement(clean, Matcher.quoteReplacement(said));
+        }
+        return number.appendTail(clean).toString();
+    }
+
+    private static String bareNames(String text)
+    {
+        Matcher name = BARE_NAME.matcher(text);
+        StringBuffer clean = new StringBuffer(text.length());
+        while (name.find())
+        {
+            name.appendReplacement(clean, Matcher.quoteReplacement(name.group(1) + shown(name.group(2))));
+        }
+        Matcher certificate = CERTIFICATE.matcher(name.appendTail(clean).toString());
+        StringBuffer hidden = new StringBuffer(clean.length());
+        while (certificate.find())
+        {
+            String label = certificate.group(1) != null ? certificate.group(1) : certificate.group(2);
+            certificate.appendReplacement(hidden, Matcher.quoteReplacement(label + SERVER));
+        }
+        return certificate.appendTail(hidden).toString();
+    }
+
+    /** A number with the name before it: the name stays only when it is a service's. */
+    private static String address(String name)
+    {
+        return (known(name) ? name + "/" : "") + ADDRESS;
+    }
+
+    private static String shown(String server)
+    {
+        return known(server) ? server : SERVER;
     }
 
     private static boolean known(String server)
