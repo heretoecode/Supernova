@@ -9,10 +9,12 @@ import argparse
 import io
 import json
 import re
+import subprocess
 import time
 import zipfile
 from pathlib import Path
 
+import drawing
 import remote
 from remote import ask, focus, memory, press, settled, shell, state
 
@@ -123,6 +125,14 @@ class Walk:
             self.problem(where, "the page has no words on it")
         record["path"] = self.wander(where, keys)
         record["memory"] = memory()
+        if self.searches > 1:
+            if state():
+                print(f"{where} at rest: {drawing.at_rest()} frames in 5 s", flush=True)
+            else:
+                try:
+                    drawing.caught()
+                except subprocess.TimeoutExpired as late:
+                    print("  caught: no answer from Android itself:", late, flush=True)
         self.living(where)
         self.stops.append(record)
         print(where, took, record["memory"], flush=True)
@@ -300,13 +310,14 @@ def heavy(weights):
 
 def opened(words, limit=20):
     """The title's own Details are in front and hold the remote; OK pressed any sooner opened a film on Movies."""
-    ask("open", words=words)
+    answer = ask("open", words=words)
     until = time.time() + limit
     while time.time() < until:
         there = remote.front()[1] == "VideoDetailsActivity" and focus().startswith("semantic:details.action")
         if there and any(words in line for line in remote.words()[0]):
             return True
         time.sleep(0.5)
+    print(f"  {words}: {answer}", flush=True)
     return False
 
 

@@ -11,6 +11,7 @@ import monkey  # noqa: E402
 import remote  # noqa: E402
 import report  # noqa: E402
 import stopped  # noqa: E402
+import drawing  # noqa: E402
 import walk as walking  # noqa: E402
 
 MEMINFO = """
@@ -161,6 +162,20 @@ class HealthCheckTests(unittest.TestCase):
             words = report.report(Path(folder))
         self.assertIn("nothing has focus after down", words)
         self.assertIn("Example.read:9", words)
+
+
+class DrawingTests(unittest.TestCase):
+    """0.162.1 (#340): whether a page draws while nobody presses, and whether a stuck app still moves."""
+
+    def test_androids_own_count_is_read(self):
+        self.assertEqual(812, drawing.frames("Total frames rendered: 812"))
+        self.assertIsNone(drawing.frames("No process found for: app.supernova.player"))
+
+    def test_only_what_moved_is_told(self):
+        before = "voluntary_ctxt_switches 10\nnonvoluntary_ctxt_switches 4\nsyscr 100"
+        after = "voluntary_ctxt_switches 10\nnonvoluntary_ctxt_switches 9\nsyscr 90100"
+        self.assertEqual({"voluntary_ctxt_switches": 0, "nonvoluntary_ctxt_switches": 5, "syscr": 90000},
+                         drawing.moved(before, after))
 
 
 class WalkTests(unittest.TestCase):
