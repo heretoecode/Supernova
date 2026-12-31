@@ -386,11 +386,11 @@ final class HomeScreenUpdate
                 known.clear();
             }
         }
-        Set<String> now = store.takenOut();
+        Map<String, Long> now = store.takenOut();
         Map<String, Long> out = new HashMap<>();
         for (Entry entry : continuing)
         {
-            Long before = now.contains(entry.key()) ? Long.valueOf(watchedAt(entry)) : known.get(entry.key());
+            Long before = now.containsKey(entry.key()) ? now.get(entry.key()) : known.get(entry.key());
             if (before != null)
             {
                 out.put(entry.key(), before);

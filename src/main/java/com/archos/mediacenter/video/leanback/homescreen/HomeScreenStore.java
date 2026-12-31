@@ -152,21 +152,43 @@ final class HomeScreenStore
 
     int playNext(List<ContentValues> titles)
     {
+        // One that was taken out stays unseen whatever is written to it: watched again, it comes as a new one.
+        for (long unseen : takenOut(null))
+        {
+            resolver.delete(ContentUris.withAppendedId(WatchNextPrograms.CONTENT_URI, unseen), null, null);
+        }
         return same(WatchNextPrograms.CONTENT_URI, WatchNextPrograms.CONTENT_URI, titles);
     }
 
-    /** Titles taken out of Play Next on the Shield: Android keeps them, unseen, for the app to hear of it. */
-    Set<String> takenOut()
+    /**
+     * Titles taken out of Play Next on the Shield, and when each was last watched as far as Play Next knew: Android
+     * keeps them, unseen, for the app to hear of it.
+     */
+    Map<String, Long> takenOut()
     {
-        Set<String> out = new HashSet<>();
-        String[] columns = {WatchNextPrograms.COLUMN_INTERNAL_PROVIDER_ID, WatchNextPrograms.COLUMN_BROWSABLE};
+        Map<String, Long> out = new HashMap<>();
+        takenOut(out);
+        return out;
+    }
+
+    /** @return their numbers there; {@code watched} may be null */
+    private Set<Long> takenOut(Map<String, Long> watched)
+    {
+        Set<Long> out = new HashSet<>();
+        String[] columns = {WatchNextPrograms.COLUMN_INTERNAL_PROVIDER_ID, WatchNextPrograms.COLUMN_BROWSABLE,
+                            WatchNextPrograms._ID, WatchNextPrograms.COLUMN_LAST_ENGAGEMENT_TIME_UTC_MILLIS};
         try (Cursor found = resolver.query(WatchNextPrograms.CONTENT_URI, columns, null, null, null))
         {
             while (found != null && found.moveToNext())
             {
-                if (found.getString(0) != null && !found.isNull(1) && found.getInt(1) == 0)
+                if (found.isNull(1) || found.getInt(1) != 0)
                 {
-                    out.add(found.getString(0));
+                    continue;
+                }
+                out.add(found.getLong(2));
+                if (watched != null && found.getString(0) != null)
+                {
+                    watched.put(found.getString(0), found.getLong(3));
                 }
             }
         }

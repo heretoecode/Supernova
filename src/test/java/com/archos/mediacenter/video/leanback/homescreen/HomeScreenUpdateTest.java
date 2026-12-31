@@ -218,6 +218,22 @@ public final class HomeScreenUpdateTest
         assertEquals(2, android.playNextTitles().size());
     }
 
+    /** Check 14: taken out, then watched on before Supernova had looked again: it stayed out for good. */
+    @Test
+    public void aTitleWatchedStraightAfterItWasTakenOutComesBackToo()
+    {
+        library.continuingMovies.get(0).playedAt = 1_778_000_500L;
+        update();
+        android.takeOut("Anora");
+        library.continuingMovies.get(0).playedAt = 1_778_090_000L;
+        update();
+        assertEquals(2, android.playNextTitles().size());
+        assertEquals("and it can be seen", Integer.valueOf(1),
+                     android.playNext("Anora").getAsInteger(WatchNextPrograms.COLUMN_BROWSABLE));
+        update();
+        assertEquals("and stays", 2, android.playNextTitles().size());
+    }
+
     @Test
     public void aTitleThatIsFinishedOrGoneLeavesPlayNext()
     {
