@@ -3,6 +3,7 @@ import contextlib
 import importlib
 import io
 import json
+import random
 import sys
 import tempfile
 import unittest
@@ -17,6 +18,7 @@ import kept  # noqa: E402
 import page  # noqa: E402
 import plan  # noqa: E402
 import remote  # noqa: E402
+import settings_list  # noqa: E402
 from pretend_tv import Television  # noqa: E402
 
 BUILT = [check for check in plan.CHECKS.values() if check.built]
@@ -116,6 +118,32 @@ class PiecesTest(unittest.TestCase):
         maps = ("7a-7b r-xp 0 0 1 /system/lib64/libc.so\n7c-7d r-xp 0 0 1 /data/app/x/lib/arm64/libavos.so\n"
                 "7e-7f r-xp 0 0 1 /data/app/x/lib/arm64/libavos.so")
         self.assertEqual(["libavos.so"], arm.loaded(maps))
+
+    def test_1_every_setting_the_code_lists_is_read_with_its_name(self):
+        tabs, titles, choices = settings_list.read()
+        self.assertEqual(["Playback", "Audio", "Subtitles", "Library", "Services", "System", "About"],
+                         [tab["name"] for tab in tabs.values()])
+        self.assertGreater(sum(len(tab["rows"]) for tab in tabs.values()), 70)
+        self.assertEqual("Font", titles["subtitle_default_font"][0])
+        self.assertEqual(4, len(settings_list.choices_of("supernova_segment_intro", choices)))
+
+    def test_1_pairs_meet_in_far_fewer_rounds_than_all_combinations(self):
+        values = {name: [1, 2, 3] for name in "abcdef"}
+        rounds = settings_list.pairs(values, random.Random(1))
+        self.assertLess(len(rounds), 25)
+        met = {(a, one[a], b, one[b]) for one in rounds for a in values for b in values if a < b}
+        self.assertEqual(15 * 9, len(met))
+
+    def test_1_what_changed_leaves_out_the_apps_own_notes(self):
+        from checks import settings
+        self.assertEqual(["sort"], settings.changed({"sort": 1, "last_time": 1}, {"sort": 2, "last_time": 5}))
+        self.assertEqual(["a", "e"], settings.few(list("abcde"), 2, random.Random(1)))
+
+    def test_1_a_switch_that_does_nothing_is_found(self):
+        television = Television()
+        television.dead.add("switch")
+        report = RehearsalTest().rehearsed(plan.CHECKS[1], (1, 3), television)
+        self.assertTrue(any("should be" in found["what"] for found in report["findings"]))
 
 
 class RehearsalTest(unittest.TestCase):

@@ -4,11 +4,11 @@ The brief is `TEST_EXPANSION_BRIEF.md`; every check's place, time and needs are 
 no check changes the app.** "Written, not run yet" means the check stands in `tools/health/checks/` and its own tests
 pass, but no emulator has seen it: expect its first run to find faults in the check as well as in the app.
 
-**Progress:** 1 of 80 written, 0 of 80 run.
+**Progress:** 2 of 80 written, 0 of 80 run.
 
 | Check | Tier | State | What it does, and what it found |
 | --- | --- | --- | --- |
-| 1 Every setting | 1 | not written yet | |
+| 1 Every setting | 1 | written, not run yet | Every row of all six tabs, read from the app's own list: switches, steppers and panels through their values, each kept by the app and put back; four settings' effects looked at; the player's twelve in pairs with a film playing. Three machines. |
 | 2 Every action on every page sheet | 1 | not written yet | |
 | 3 Every screen beside its approved picture | 2 | not written yet | |
 | 4 Every piece of text | 2 | not written yet | |

@@ -184,10 +184,39 @@ class Bench(Report):
         self.walk.place("home")
         settled()
 
+    def tab(self, place, tag):
+        """A page's tab opened, with the remote on it: tab("settings", "settings.tab.3")."""
+        # Settings, Files and Search are left for another page first: place() would find their own tab row, not the bar
+        remote.open_again()
+        remote.in_front()
+        if not self.walk.place(place):
+            return False
+        settled()
+        kind = tag.rpartition(".")[0] + "."
+        for key in ("down", "up", "up", "up"):
+            if focus().startswith(kind):
+                break
+            press(key)
+        for _ in range(9):
+            at = focus()
+            if at == tag:
+                settled()
+                return True
+            if not at.startswith(kind):
+                break
+            press("right" if number_of(at) < number_of(tag) else "left")
+        self.find(place, f"the tab {tag} was never reached; the remote is on {focus()}", area="finding the way")
+        return False
+
     def look(self, wait=True):
         if wait:
             settled(5)
         return pages.look()
+
+
+def number_of(tag):
+    """The place in its row of "settings.tab.5" or "semantic:tabs.2"."""
+    return int(re.sub(r"[^0-9]", "", tag.rpartition(".")[2]) or 0)
 
 
 def prefs():
