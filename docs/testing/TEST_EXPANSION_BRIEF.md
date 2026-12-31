@@ -42,11 +42,11 @@ coding run fixes everything.
 
 ## Order: tier 1 first
 
-**Tier 1 (most value):** 1, 2, 11, 32, 35, 42, 52, 54, 60. **Tier 2:** 3–10, 15–17, 19–21, 25, 29, 31, 34, 36–37, 44, 55.
+**Tier 1 (most value):** 1, 2, 11, 32, 35, 42, 52, 54, 60. **Tier 2:** 61, 3–10, 15–17, 19–21, 25, 29, 31, 34, 36–37, 44, 55.
 **Tier 3:** the rest. Within a tier, in number order. Already built checks (walk, monkey, big, startup, soak, idle,
 cuts, offline, poor, upgrade, search, explore, profile) are reused and extended, not rewritten.
 
-## The 60 checks
+## The 61 checks
 
 ### A. Generated from the app's own lists
 1. **Every setting** through every value, its effect checked (seen in a screenshot, or read from the app's state in the
@@ -143,6 +143,18 @@ cuts, offline, poor, upgrade, search, explore, profile) are reused and extended,
 59. **Wobbly tests:** each test run several times; any that pass and fail at random are listed.
 60. **Coverage report:** which code no test touches, listed by area, so nothing depends on someone remembering to ask.
 
+### L. Added by the owner (31 Dec)
+61. **Artwork while scrolling:** the robot scrolls every library page and row at the owner's pace and fast; for every
+    card it records how long it showed the grey placeholder after coming on screen, and how many grey cards were
+    visible at once. Limits fail the run (the emulator's slower drawing allowed for); the report names the page and the
+    slowest cards. The owner still sees grey boxes now and then on library pages (0.162.1).
+
+## New code only, later
+
+Each signed build's commit is the bookmark. For a later build the report says what is **new since the last signed
+build**: checks that passed before and fail now come first, and the pages and settings that changed are listed. The
+whole set still runs every time (it costs no usage); the comparison is what keeps the report short.
+
 ## Only the Shield can check
 
 HDR and Dolby Vision, Atmos and DTS passthrough, the 24 Hz switch, hardware decoding, HDMI-CEC, and whether it looks
@@ -150,6 +162,6 @@ right and feels nice. These stay in the owner's walkthrough.
 
 ## Done
 
-All 60 lines in the checklist are built and run on 0.162.2 (or marked not possible, with the reason); every fault is an
+All 61 lines in the checklist are built and run on 0.162.2 (or marked not possible, with the reason); every fault is an
 issue labelled `health-run`; the full set is wired to run after every signing; one short report for the owner: what ran,
 what it found (by area, with issue numbers), what is not possible, and the time per run on GitHub.

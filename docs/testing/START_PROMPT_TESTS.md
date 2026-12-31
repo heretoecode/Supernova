@@ -4,7 +4,7 @@ Paste this into a new coding session (thinking: high).
 
 ---
 
-Supernova test expansion. Read `CLAUDE.md`, then `docs/testing/TEST_EXPANSION_BRIEF.md`, and build all 60 checks in its
+Supernova test expansion. Read `CLAUDE.md`, then `docs/testing/TEST_EXPANSION_BRIEF.md`, and build all 61 checks in its
 order (tier 1 first). Reports only: fix nothing in the app; every fault becomes an issue labelled `health-run`. Work
 only in the files the brief allows, on `claude/supernova-github-access-yfhe89`, with `git pull` before every push,
 because another session may be coding at the same time. Target the signed 0.162.2. Keep
