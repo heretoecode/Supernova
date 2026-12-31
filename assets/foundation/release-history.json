@@ -8,11 +8,11 @@
   "current": {
     "version": "0.162.1",
     "version_code": 1622,
-    "date": "2026-12-30",
+    "date": "2026-12-31",
     "kind": "In development; not a signed or accepted release",
     "documentation": "docs/0.162/",
     "notes": [
-      "## 0.162.1 (30 Dec 2026): your walkthrough, put right",
+      "## 0.162.1 (31 Dec 2026): your walkthrough, put right",
       "### General",
       "The open tab stands in a grey box, without an underline, on every page",
       "Rows of cards run on past the edge of the screen, with one gap between cards everywhere",
