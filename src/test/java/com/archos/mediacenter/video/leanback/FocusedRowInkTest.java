@@ -58,6 +58,62 @@ public class FocusedRowInkTest extends SettingsOnScreen
         }
     }
 
+    /** Playback's first row with a second line, Subtitles' text size and System's Back up now. */
+    @Test
+    public void theSecondLineIsInkToo() throws Exception
+    {
+        secondLine("settings.tab.0", "settings.preference.hide_controls_on_pause", "playback");
+        secondLine("settings.tab.2", "settings.subtitle.size", "subtitles");
+        secondLine("settings.tab.5", "settings.preference.supernova_backup_now", "backup");
+    }
+
+    private void secondLine(String tab, String tag, String name) throws Exception
+    {
+        ActivityController<TopNavigationTest.Host> host =
+            Robolectric.buildActivity(TopNavigationTest.Host.class).setup().visible();
+        try
+        {
+            ViewGroup nav = open(host);
+            nav.findViewWithTag(tab).requestFocus();
+            Review0158Fixture.settle(nav);
+            View row = nav.findViewWithTag(tag);
+            assertNotNull(tag, row);
+            row.requestFocus();
+            Review0158Fixture.settle(nav);
+            assertTrue(row.isFocused());
+            PreviewPagesTest.capture(nav, "focused-row-" + name);
+            Bitmap page = Bitmap.createBitmap(nav.getWidth(), nav.getHeight(), Bitmap.Config.ARGB_8888);
+            nav.draw(new Canvas(page));
+            assertEquals("the title", SupernovaStyle.FOCUS_TEXT,
+                         darkest(page, nav, row.findViewWithTag("settings.row.name")));
+            assertEquals("the line under it", SupernovaStyle.FOCUS_TEXT,
+                         darkest(page, nav, row.findViewWithTag("settings.row.about")));
+            everySecondLine(nav);
+        }
+        finally
+        {
+            host.pause().stop().destroy();
+        }
+    }
+
+    /** The rest of that tab's rows, one after another. */
+    private static void everySecondLine(ViewGroup nav)
+    {
+        ViewGroup column = (ViewGroup) nav.findFocus().getParent();
+        int looked = 0;
+        for (int i = 0; i < column.getChildCount(); i++)
+        {
+            View row = column.getChildAt(i);
+            TextView second = row.findViewWithTag("settings.row.about");
+            if (second != null && row.requestFocus())
+            {
+                assertEquals(String.valueOf(row.getTag()), SupernovaStyle.FOCUS_TEXT, second.getCurrentTextColor());
+                looked++;
+            }
+        }
+        assertTrue("only " + looked, looked >= 5);
+    }
+
     private static View firstRow(View view)
     {
         Object tag = view.getTag();

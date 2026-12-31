@@ -178,6 +178,7 @@ final class SubtitleStyleBlock extends LinearLayout
         words.addView(title);
         TextView about = SharedThreePanel.text(getContext(), detail, 11);
         about.setTextColor(SupernovaStyle.TEXT_SECONDARY);
+        about.setTag("settings.row.about");
         words.addView(about);
         row.addView(words, new LayoutParams(0, -2, 1));
         boolean twoState = current == null;

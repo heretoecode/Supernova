@@ -1,6 +1,6 @@
 # 0.162.2 done checklist (BRIEF_0162_2: the audit's check 14, second opinion)
 
-**Progress:** found 13 · fixed 12 · in a signed build 0 · for the owner to decide 1 · didn't survive a check 1.
+**Progress:** found 13 · fixed 12 · in a signed build 0 · for the owner to decide 1 · didn't survive a check 2.
 
 On waking: `git pull`, check any GitHub run named under "Runs", carry on from the first area or step not done.
 
@@ -51,6 +51,13 @@ something that can't be seen on a screen. "not proven" says what was tried.
   without a looper only when the finder is given a context; the proxy never gives it one, so its answers always come on
   the proxy's own looper.
 
+- **An episode whose hand-picked copy is on a server that is off can't be played** (`PreviewEpisodeMenu.playChoosing`
+  plays straight away when only one copy can be reached). The copy picked by hand only counts while it can be reached
+  (`PreviewVariants.manuallySelected`), so the other one plays.
+- **#322, the grey second line on a focused Settings row** (the proof gap). `FocusedRowInkTest.theSecondLineIsInkToo`
+  now reads the drawn pixels of a Playback row, a Subtitles row and a Backup row: title and second line both reach the
+  ink `#0B0D12`; every other row on those tabs has the ink too. Nothing to fix; the owner's Hold-Home screenshot decides.
+
 ## Runs
 
 (none yet)
@@ -61,9 +68,9 @@ something that can't be seen on a screen. "not proven" says what was tried.
 | --- | --- |
 | Scope written | finished |
 | Security review | under way, by hand over the real range: the skill compares with `main`, which holds 0.162.1 already |
-| Code review, risky areas (1 to 6) | under way |
+| Code review, risky areas (1 to 6) | finished |
 | Code review, the rest (7 to 9) | not started |
-| #322's proof gap | not started |
+| #322's proof gap | finished |
 | Version 0.162.2 (code 1623), release notes, What's New | not started |
 | Conformance | not started |
 | Signed | not started |

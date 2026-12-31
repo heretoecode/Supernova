@@ -955,6 +955,7 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
                 addToggle(line);
             addView(line, new LayoutParams(-2, -2));
             description = text("", 10);
+            description.setTag("settings.row.about");
             description.setTextColor(SupernovaStyle.TEXT_SECONDARY);
             description.setPadding(0, dp(3), dp(4), 0);
             words.addView(description, new LayoutParams(-1, -2));
