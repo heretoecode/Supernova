@@ -117,3 +117,7 @@ The list above was made from the changes' descriptions. Read side by side with t
 | `f1e6c32` engine at normal priority | Still loaded at the lowest priority | Take (small), start measured before and after |
 | `01fb2f9` two lines at one moment | Same code as NOVA had | Take with the next engine build |
 | `526fa44`, `8060738` subtitles offered by UPnP servers | Not compared | Only matters with a UPnP server |
+
+**Decision (owner, 31 Dec 2026):** wait for NOVA to release 6.6.17 before taking any of these; then take the display mode
+fix (`3efbe72`) first, with the engine-priority, two-lines and duplicate-rescan parts, in a later build. If 6.6.17 is slow
+to come, the display mode fix may be taken on its own.
