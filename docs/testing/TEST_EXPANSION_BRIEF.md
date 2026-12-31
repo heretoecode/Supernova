@@ -49,6 +49,12 @@ usage window. Until the owner says "go":
   the working branch: its signing refuses if anything outside `docs/` changes there before 0.162.2 is signed.
 - Keep the checklist current on the inspector's branch (each check "written, not run yet").
 
+If the owner says "go once 0.162.2 is signed", check for the signing yourself: a successful run of
+`.github/workflows/supernova-0157-qa.yml` for 0.162.2 (version code 1623), found with `gh api`; keep writing checks and
+poll every 10 minutes with a background watcher until it appears. A message saying it is signed is a hint, not the proof.
+**Telling the builder:** each time you open `health-run` issues, send the builder session ("Supernova builder (fixes and
+features)", found with `list_sessions`) a one-line note with the issue numbers, so it wakes and looks.
+
 When the owner says "go" (normally once 0.162.2 is signed and its APK is ready; the owner may choose to go earlier),
 merge the working branch into `claude/test-expansion`, then the inspector's branch into the working branch, and carry
 on as below: today's checks first, then each written check, then the rest as they are built.
