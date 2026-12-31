@@ -28,6 +28,7 @@ import androidx.preference.PreferenceManager;
 
 import com.archos.filecorelibrary.AuthenticationException;
 import com.archos.filecorelibrary.samba.NetworkCredentialsDatabase;
+import com.archos.filecorelibrary.sftp.SFTPSession;
 
 import net.schmizz.sshj.AndroidConfig;
 import net.schmizz.sshj.DefaultConfig;
@@ -197,6 +198,23 @@ public class SshjUtils {
                     disconnectSshClientLocked(uri);
             }
             return what.read();
+        }
+    }
+
+    /**
+     * Opens the server's connection before anything is played, so Play finds it ready (P48); the one Play will use,
+     * whichever method that is (0.162.2). One that broke in the meantime is made anew. False when it can't be opened
+     * now, and nothing more: Play tries again and reports it.
+     */
+    public static boolean openAhead(Uri file) {
+        if (!"sshj".equalsIgnoreCase(file.getScheme()) && !isSSHjEnabled())
+            return SFTPSession.getInstance().openAhead(file);
+        try {
+            reading(file, () -> peekInstance().getSFTPClient(file).statExistence(getSftpPath(file)));
+            return true;
+        } catch (IOException | AuthenticationException | RuntimeException unavailable) {
+            log.debug("openAhead: not reachable now", unavailable);
+            return false;
         }
     }
 

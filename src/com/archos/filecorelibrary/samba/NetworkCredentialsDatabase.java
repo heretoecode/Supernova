@@ -192,6 +192,35 @@ public class NetworkCredentialsDatabase {
         replaceInMemory(cred, false);
     }
 
+    /**
+     * A login that isn't to be remembered: what was saved for the same folder before goes, however it was spelled, and
+     * this one is used until the app is started afresh (0.162.2).
+     */
+    public synchronized void useWithoutSaving(Credential cred) {
+        open();
+        try {
+            for (String stored : savedFor(cred.getUriString()))
+                mDB.delete(CREDENTIALS_TABLE, KEY_PATH + "= ?", new String[]{stored});
+        } finally {
+            close();
+        }
+        replaceInMemory(cred, false);
+    }
+
+    /** The saved rows for this folder, in every spelling; the database is open. */
+    private List<String> savedFor(String uri) {
+        String folder = NetworkHost.folderKey(uri);
+        List<String> found = new ArrayList<>();
+        try (Cursor cursor = mDB.query(CREDENTIALS_TABLE, new String[]{KEY_PATH}, null, null, null, null, null)) {
+            while (cursor != null && cursor.moveToNext()) {
+                String stored = cursor.getString(0);
+                if (stored != null && (stored.equals(uri)
+                        || folder != null && folder.equals(NetworkHost.folderKey(stored)))) found.add(stored);
+            }
+        }
+        return found;
+    }
+
     // Stores the credential; with replaceEquivalent, also deletes the rows saved for the same
     // folder under other spellings.
     private synchronized void persist(Credential cred, boolean replaceEquivalent) {
@@ -204,15 +233,7 @@ public class NetworkCredentialsDatabase {
                 // rows saved for the same folder under another spelling, including ones no longer
                 // in memory because a temporary credential replaced them there
                 if (replaceEquivalent && folder != null) {
-                    List<String> equivalent = new ArrayList<>();
-                    try (Cursor cursor = mDB.query(CREDENTIALS_TABLE, new String[]{KEY_PATH}, null, null, null, null, null)) {
-                        while (cursor != null && cursor.moveToNext()) {
-                            String stored = cursor.getString(0);
-                            if (stored != null && !stored.equals(cred.getUriString())
-                                    && folder.equals(NetworkHost.folderKey(stored))) equivalent.add(stored);
-                        }
-                    }
-                    for (String stored : equivalent)
+                    for (String stored : savedFor(cred.getUriString()))
                         mDB.delete(CREDENTIALS_TABLE, KEY_PATH + "= ?", new String[]{stored});
                 }
                 ContentValues initialValues = new ContentValues(1);

@@ -14,6 +14,7 @@ import com.archos.filecorelibrary.MetaFile2Factory;
 import com.archos.filecorelibrary.RawListerFactory;
 import com.archos.filecorelibrary.ServerAnswer;
 import com.archos.filecorelibrary.connections.DraftConnectionTest;
+import com.archos.filecorelibrary.sshj.SshjUtils;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -246,6 +247,18 @@ public class SftpShareTest extends ShareContract
         assertEquals(1, series.size());
         assertEquals("Linked film.mkv", series.get(0).getName());
         assertEquals(List.of("Linked film.mkv"), listed("Series 1"));
+    }
+
+    /** 0.162.2: opened while a title is looked at, the connection is the one Play uses: no second one is made. */
+    @Test public void theConnectionOpenedAheadIsTheOneThatIsUsed() throws Exception
+    {
+        assertTrue(SshjUtils.openAhead(at("Films", "Anchor.mkv")));
+        assertEquals(1, server.getActiveSessions().size());
+        assertArrayEquals(Files.readAllBytes(new File(films, "Anchor.mkv").toPath()),
+                          read(editor("Films", "Anchor.mkv").getInputStream()));
+        assertEquals("Play used it", 1, server.getActiveSessions().size());
+        server.stop(true);
+        assertFalse("a server that is off is no trouble", SshjUtils.openAhead(at("Films", "Anchor.mkv")));
     }
 
     /** Deleting a link leaves what it leads to alone. */
