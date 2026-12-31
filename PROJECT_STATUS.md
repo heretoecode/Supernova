@@ -1,5 +1,7 @@
 # Supernova — project status
 
+**31 December 2026, evening: next run 0.162.2** (owner): the audit's check 14 (second opinion), at high, aimed at the risky areas; small fixes signed as 0.162.2. Brief `docs/0.162/BRIEF_0162_2.md`, starting prompt `docs/0.162/START_PROMPT_0162_2.md`. The walkthrough of 0.162.1 runs alongside.
+
 **31 December 2026: 0.162.1 (code 1622) SIGNED** by run 52910335850 from conformance run 52900019021 (every test
 passed, lint and ratchets within their counts, all 189 page pictures as approved; artifact `supernova-0157-signed-qa`).
 Everything in `docs/0.162/BRIEF_0162.md`: the walkthrough's findings, the report of 29 December, #212 and the audit's
