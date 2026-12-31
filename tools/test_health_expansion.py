@@ -201,6 +201,15 @@ class PiecesTest(unittest.TestCase):
             into.writestr("events.jsonl", f'{{"why": "{secret}"}}')
         self.assertIn(("a password", "events.jsonl"), leaks.inside(packed.getvalue()))
 
+    def test_52_a_screen_that_stays_is_named_and_the_last_one_of_a_kind_is_not(self):
+        from checks import running
+        closed = [{"screen": "PlayerActivity", "closed_for_s": 40}] * 3 + [{"screen": "SettingsActivity",
+                                                                           "closed_for_s": 40}]
+        self.assertEqual({"PlayerActivity": 3}, running.held({"held": closed}))
+        self.assertEqual({}, running.held({"held": [dict(one, closed_for_s=2) for one in closed]}))
+        line = "com.archos.mediacenter.video.leanback.LibraryMark.with(LibraryMark.java:40)"
+        self.assertEqual("LibraryMark.java:40", running.blamed({"stack": ["android.os.X.y(X.java:1)", line]}))
+
     def test_1_a_switch_that_does_nothing_is_found(self):
         television = Television()
         television.dead.add("switch")

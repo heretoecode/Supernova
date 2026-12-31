@@ -217,6 +217,8 @@ class Television:
         if question == "watched":
             seen = {"seen": [], "frames": 600, "slow": 1, "frozen": 0, "longest_ms": 120}
             return self.wrote("health-watch.json", seen, written=True)
+        if question == "guarded":
+            return self.wrote("health-guard.json", {"held": [], "wrong_thread": [], "long_work": []}, written=True)
         if question == "prefs":
             return self.wrote("health-prefs.json", self.prefs, settings=len(self.prefs))
         if question == "findings":
