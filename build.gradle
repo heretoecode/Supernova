@@ -210,7 +210,8 @@ android {
             ndk { abiFilters 'arm64-v8a' }
         }
         if (healthCheck) {
-            ndk { abiFilters 'x86_64' }
+            // The emulator's own, or the Shield's for the health checks on an ARM machine
+            ndk { abiFilters project.findProperty("supernovaHealthAbi") ?: 'x86_64' }
         }
         applicationId = foundationIdentity ? "app.supernova.player" : project.hasProperty("markPreview") ? "org.courville.nova.markpreview" : "org.courville.nova"
         manifestPlaceholders = [novaLaunchTheme: foundationIdentity ? "@style/FoundationLaunch" : project.hasProperty("markPreview") ? "@style/PreviewLaunch" : "@style/MyLeanbackTheme.Launcher", novaEntryTheme: foundationIdentity ? "@style/FoundationEntry" : project.hasProperty("markPreview") ? "@style/PreviewEntry" : "@style/ArchosThemeLauncher", novaIcon: foundationIdentity ? "@mipmap/foundation_launcher" : project.hasProperty("markPreview") ? "@drawable/preview_custom_icon" : "@mipmap/ic_launcher", novaBanner: foundationIdentity ? "@drawable/foundation_banner" : project.hasProperty("markPreview") ? "@drawable/preview_custom_banner" : "@drawable/nova_banner", novaLabel: foundationIdentity ? "Supernova" : "@string/nova"]

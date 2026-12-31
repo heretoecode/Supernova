@@ -13,7 +13,7 @@ from pathlib import Path
 
 import remote
 import walk as walking
-from remote import ask, focus, press, settled, shell, state
+from remote import focus, press, settled, shell, state
 
 #: Pressed OK, these leave the page for good or for long: they are looked at in tests, not here.
 LEFT_ALONE = re.compile(r"restart|scan library|stop scan|open android", re.I)

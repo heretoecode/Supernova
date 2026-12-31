@@ -1,11 +1,12 @@
 #!/bin/bash
 # start.sh: starts the emulator that emulator.sh made and waits until Android is up; also after its plug was pulled.
+# EMULATOR_FLAGS adds to its flags (another name server, or a record of what goes over the network).
 set -euo pipefail
 export PATH=$ANDROID_HOME/platform-tools:$PATH
 export ANDROID_AVD_HOME=$PWD/avd
 adb start-server
 nohup "$ANDROID_HOME/emulator/emulator" -avd shield -no-window -no-audio -no-boot-anim -no-snapshot \
-  -gpu "${GPU:-swangle_indirect}" -accel on -verbose >> emulator.log 2>&1 < /dev/null &
+  -gpu "${GPU:-swangle_indirect}" -accel on -verbose ${EMULATOR_FLAGS:-} >> emulator.log 2>&1 < /dev/null &
 emulator=$!
 seen=no
 for _ in $(seq 100); do

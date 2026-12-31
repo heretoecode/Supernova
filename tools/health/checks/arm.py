@@ -1,0 +1,79 @@
+"""Check 62: the main checks on an ARM machine, with the engine the Shield itself runs.
+
+Android stands in a container there (redroid.sh). First that it is the right engine at all: the app's own libraries for
+64-bit ARM, each loaded by the app as it plays. Then the checks that lean on the engine and the ones that go through the
+whole app, dealt over three machines. What they find here and not on the usual emulator is the ARM engine's own.
+"""
+import importlib
+import re
+
+import plan
+import remote
+from remote import shell
+
+#: The checks repeated here: playing first, then the way through the app.
+AGAIN = [15, 16, 17, 19, 20, 11, 42, 18, 23]
+ENGINE = ("avos", "avcodec", "avformat", "avutil")
+
+
+def machine(bench):
+    """The processor, and that the app runs as 64-bit ARM code."""
+    kinds = shell("getprop ro.product.cpu.abilist")
+    bench.measured["processor"] = kinds
+    bench.did("the processor: " + kinds)
+    if "arm64-v8a" not in kinds:
+        bench.find("The ARM machine", "Android says its processor is " + kinds, emulator="the machine, not the app")
+    folder = shell(f"dumpsys package {remote.APP} | grep -m1 primaryCpuAbi")
+    bench.did("the app's own processor kind")
+    if "arm64-v8a" not in folder:
+        bench.find("The app", "it is not installed as 64-bit ARM code: " + folder.strip(), area="engine")
+
+
+def loaded(maps):
+    """The app's own libraries in memory, from /proc/<pid>/maps. Pure, for its test."""
+    return sorted(set(re.findall(r"/(lib[\w.+-]+\.so)", "\n".join(
+        line for line in maps.splitlines() if "/data/app" in line or ".apk" in line or remote.APP in line))))
+
+
+def engine(bench):
+    """A film played by the engine; then which of its libraries are in memory."""
+    if not bench.film():
+        bench.find("The player on ARM", "a plain H.264 film didn't start", area="player", serious=True)
+        return
+    before = remote.playing()[1]
+    remote.time.sleep(5)
+    after = remote.playing()[1]
+    bench.did("a film plays with the ARM engine")
+    if after <= before:
+        bench.find("The player on ARM", f"the film stands still at {after} s", area="player", serious=True)
+    pid = (remote.alive() or ["self"])[0]
+    maps = shell(f"cat /proc/{pid}/maps | grep '\\.so' | sort -u -k6", timeout=60)
+    found = loaded(maps)
+    bench.measured["libraries"] = found
+    for name in ENGINE:
+        bench.did("library " + name)
+        if found and not any(name in one for one in found):
+            bench.find("The engine on ARM", f"its library {name} is not in memory while a film plays", area="engine")
+    bench.out_of_player()
+
+
+def run(bench):
+    machine(bench)
+    engine(bench)
+    for number in bench.share(AGAIN):
+        check = plan.CHECKS[number]
+        if not check.built:
+            bench.skip(check.name, "it isn't built yet")
+            continue
+        began = len(bench.findings)
+        # A shorter pass of each: one part in as many as the check itself has, chosen by the seed
+        whole = bench.shard
+        bench.shard = (bench.seed % check.parts + 1, check.parts)
+        try:
+            importlib.import_module("checks." + check.module).run(bench)
+        finally:
+            bench.shard = whole
+        for found in bench.findings[began:]:
+            found["where"] = "On ARM: " + found["where"]
+            found["places"] = ["On ARM: " + place for place in found["places"]]
+        bench.did(f"{check.name}, on ARM")

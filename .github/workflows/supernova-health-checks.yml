@@ -1,0 +1,345 @@
+name: Supernova full health run
+# The test expansion (docs/testing/TEST_EXPANSION_BRIEF.md): all the checks of tools/health/plan.py, dealt over up to
+# twenty machines, after every signing. Reports only: it signs, releases and changes nothing, and opens no issues itself.
+on:
+  push:
+    branches: [claude/supernova-github-access-yfhe89]
+    paths: [.github/diagnostics/health-checks-request.json]
+  workflow_run:
+    # A signed APK: the whole run on the commit it was signed from (GitHub reads this file on main for that)
+    workflows: [Supernova 0.157 protected signed QA]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      only:
+        description: Check numbers, comma-separated; empty for all
+        default: ''
+      seed:
+        description: The seed, to replay a finding
+        default: ''
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: supernova-full-health-${{ github.event.workflow_run.id || github.sha }}
+env:
+  SOURCE: ${{ github.event.workflow_run.head_sha || github.sha }}
+jobs:
+  plan:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      android: ${{ steps.deal.outputs.android }}
+      arm: ${{ steps.deal.outputs.arm }}
+      build: ${{ steps.deal.outputs.build }}
+      files: ${{ steps.deal.outputs.files }}
+      only: ${{ steps.deal.outputs.only }}
+      seed: ${{ steps.deal.outputs.seed }}
+      today: ${{ steps.deal.outputs.today }}
+      startup: ${{ steps.deal.outputs.startup }}
+      version: ${{ steps.deal.outputs.version }}
+      source: ${{ steps.deal.outputs.source }}
+    steps:
+      - name: Checkout the tools
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - name: Deal the checks out
+        id: deal
+        env:
+          ONLY: ${{ inputs.only }}
+          SEED: ${{ inputs.seed }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'PYDEAL'
+          import json
+          import os
+          import re
+          import sys
+          sys.path.insert(0, 'tools/health')
+          import plan
+          asked = json.load(open('.github/diagnostics/health-checks-request.json'))
+          if os.environ['EVENT'] != 'push':
+              asked = {'only': os.environ['ONLY'], 'today': asked['today'] if os.environ['EVENT'] == 'workflow_run' else []}
+          only = re.sub(r'[^0-9,]', '', str(asked.get('only', '')))
+          wanted = {int(number) for number in only.split(',') if number}
+          checks = [one for one in plan.CHECKS.values() if one.built and (not wanted or one.number in wanted)]
+          for name, jobs in plan.matrix(checks).items():
+              print(name + '=' + json.dumps(jobs))
+          print('only=' + only)
+          print('today=' + json.dumps(asked.get('today', [])))
+          print('startup=' + json.dumps('startup' in asked.get('today', [])))
+          print('seed=' + (re.sub(r'[^0-9]', '', os.environ['SEED']) or os.environ['GITHUB_RUN_NUMBER']))
+          print('version=' + json.load(open('assets/foundation/release-history.json'))['current']['version'])
+          print('source=' + os.environ['SOURCE'])
+          PYDEAL
+  apk:
+    needs: plan
+    if: needs.plan.outputs.android != '[]' || needs.plan.outputs.today != '[]'
+    uses: ./.github/workflows/supernova-health-apk.yml
+    with:
+      abi: x86_64
+      source: ${{ needs.plan.outputs.source }}
+      startup: ${{ needs.plan.outputs.startup == 'true' }}
+  apk-arm:
+    needs: plan
+    if: needs.plan.outputs.arm != '[]'
+    uses: ./.github/workflows/supernova-health-apk.yml
+    with:
+      abi: arm64-v8a
+      source: ${{ needs.plan.outputs.source }}
+  today:
+    # The checks from before the expansion: walk, cuts, offline, poor, upgrade, big, startup and the soak
+    needs: [plan, apk]
+    if: needs.plan.outputs.today != '[]'
+    uses: ./.github/workflows/supernova-health.yml
+    with:
+      checks: ${{ needs.plan.outputs.today }}
+      apk_run: ${{ github.run_id }}
+      source: ${{ needs.plan.outputs.source }}
+  emulator:
+    needs: [plan, apk]
+    if: needs.plan.outputs.android != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ matrix.job.limit }}
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJson(needs.plan.outputs.android) }}
+    name: checks ${{ matrix.job.name }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SEED: ${{ needs.plan.outputs.seed }}
+    steps:
+      - name: Checkout the tools
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - name: Java21
+        uses: actions/setup-java@dded0888837ed1f317902acf8a20df0ad188d165
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Download the debug APK
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: supernova-debug-x86_64
+          path: apk
+      - name: Make the library
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y -q ffmpeg python3-pil libpulse0 libimage-exiftool-perl > /dev/null
+          /usr/bin/python3 tools/health/library.py --to "$RUNNER_TEMP/library"
+      - name: The pretend services, before the emulator that will ask them
+        if: matrix.job.pretend || matrix.job.capture
+        run: tools/health/pretend.sh "$RUNNER_TEMP" ${{ matrix.job.pretend && 'pretend' || 'capture' }} >> "$GITHUB_ENV"
+      - name: Start the emulator
+        run: |
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          tools/health/emulator.sh "${{ matrix.job.image }}" apk/supernova-debug.apk "$RUNNER_TEMP/library"
+      - name: The checks
+        run: python3 tools/health/check.py --out health --seed "$SEED" ${{ matrix.job.checks }}
+      - name: What the emulator said last
+        if: always()
+        run: |
+          mkdir -p health
+          timeout 60 adb logcat -d -v threadtime > health/logcat.txt || true
+          timeout 60 adb logcat -b crash -d -v threadtime | tail -80 | cut -c1-260 || true
+          tail -15 emulator.log | cut -c1-240 || true
+      - name: Keep the findings
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: supernova-checks-${{ matrix.job.name }}
+          path: health/**
+          if-no-files-found: warn
+          retention-days: 30
+  arm:
+    needs: [plan, apk-arm]
+    if: needs.plan.outputs.arm != '[]'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: ${{ matrix.job.limit }}
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJson(needs.plan.outputs.arm) }}
+    name: checks ${{ matrix.job.name }} (ARM)
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SEED: ${{ needs.plan.outputs.seed }}
+    steps:
+      - name: Checkout the tools
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - name: Download the debug APK
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: supernova-debug-arm64-v8a
+          path: apk
+      - name: Make the library
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y -q ffmpeg python3-pil > /dev/null
+          /usr/bin/python3 tools/health/library.py --to "$RUNNER_TEMP/library"
+      - name: Start Android
+        run: tools/health/redroid.sh apk/supernova-debug.apk "$RUNNER_TEMP/library"
+      - name: The checks
+        run: python3 tools/health/check.py --out health --seed "$SEED" ${{ matrix.job.checks }}
+      - name: What Android said last
+        if: always()
+        run: |
+          mkdir -p health
+          timeout 60 adb logcat -d -v threadtime > health/logcat.txt || true
+          timeout 60 adb logcat -b crash -d -v threadtime | tail -80 | cut -c1-260 || true
+          sudo docker logs shield 2>&1 | tail -15 | cut -c1-240 || true
+      - name: Keep the findings
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: supernova-checks-${{ matrix.job.name }}
+          path: health/**
+          if-no-files-found: warn
+          retention-days: 30
+  build:
+    # Checks of the code itself: they compile it, or run its tests, and need no Android
+    needs: plan
+    if: needs.plan.outputs.build != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ matrix.job.limit }}
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJson(needs.plan.outputs.build) }}
+    name: checks ${{ matrix.job.name }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SEED: ${{ needs.plan.outputs.seed }}
+      WORKSPACE: ${{ github.workspace }}/nova
+    steps:
+      - name: Checkout the source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: nova/Video
+          ref: ${{ env.SOURCE }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Java21
+        uses: actions/setup-java@dded0888837ed1f317902acf8a20df0ad188d165
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Read the pinned engine
+        id: engine
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'PYENGINE'
+          import json
+          pin = json.load(open('nova/Video/.github/build/engine-supernova159.release.json'))
+          print('run=' + str(pin['run']))
+          print('artifact=' + pin['artifact'])
+          PYENGINE
+      - name: Download it
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ${{ steps.engine.outputs.artifact }}
+          path: engine
+          run-id: ${{ steps.engine.outputs.run }}
+          github-token: ${{ github.token }}
+      - name: Prepare the libraries and the engine
+        run: |
+          set -euo pipefail
+          python3 nova/Video/.github/build/prepare-supernova159-workspace.py --root nova
+          python3 nova/Video/.github/build/install-supernova159-engine.py --root nova --artifact engine \
+            --evidence "$RUNNER_TEMP/packaging-inputs.json"
+          python3 nova/Video/.github/build/build-supernova146-jetty.py --workspace nova/Video/build/supernova146-jetty
+          python3 nova/Video/.github/build/fetch-pretend-android.py
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0' 'build-tools;36.0.0' > /dev/null
+          chmod +x nova/Video/gradlew
+      - name: The checks
+        run: python3 nova/Video/tools/health/check.py --out health --seed "$SEED" ${{ matrix.job.checks }}
+      - name: Keep the findings
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: supernova-checks-${{ matrix.job.name }}
+          path: health/**
+          if-no-files-found: warn
+          retention-days: 30
+  files:
+    needs: plan
+    if: needs.plan.outputs.files != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ matrix.job.limit }}
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJson(needs.plan.outputs.files) }}
+    name: checks ${{ matrix.job.name }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SEED: ${{ needs.plan.outputs.seed }}
+    steps:
+      - name: Checkout the source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ env.SOURCE }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: The checks
+        run: python3 tools/health/check.py --out health --seed "$SEED" ${{ matrix.job.checks }}
+      - name: Keep the findings
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: supernova-checks-${{ matrix.job.name }}
+          path: health/**
+          if-no-files-found: warn
+          retention-days: 30
+  summary:
+    needs: [plan, emulator, arm, build, files]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SEED: ${{ needs.plan.outputs.seed }}
+      ONLY: ${{ needs.plan.outputs.only }}
+      VERSION: ${{ needs.plan.outputs.version }}
+    steps:
+      - name: Checkout the tools
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - name: Every job's findings
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: supernova-checks-*
+          path: reports
+      - name: Put together, and beside the run before
+        run: |
+          set -euo pipefail
+          python3 tools/health/kept.py || true
+          before=$(find last -name summary.json 2> /dev/null | head -1)
+          gather() {
+            python3 tools/health/gather.py --in reports --out summary --before "${before:-none}" --build "$VERSION" \
+              --only "$ONLY"
+          }
+          gather > /dev/null
+          if [ -f tools/health/checks/trends.py ] && { [ -z "$ONLY" ] || [[ ",$ONLY," == *,80,* ]]; }; then
+            mkdir -p reports/trends
+            python3 tools/health/check.py --out reports/trends --seed "$SEED" 80 || true
+          fi
+          gather | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Keep it, to compare the next run with
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: supernova-health-summary
+          path: summary/**
+          retention-days: 90

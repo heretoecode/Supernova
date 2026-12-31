@@ -1,0 +1,6 @@
+{
+  "request": 0,
+  "note": "Each change on the working branch starts the full health run (supernova-health-checks.yml). It also runs after every signing, with 'today' as it stands here.",
+  "only": "",
+  "today": ["walk", "big", "cuts", "offline", "poor", "upgrade", "startup", "soak"]
+}

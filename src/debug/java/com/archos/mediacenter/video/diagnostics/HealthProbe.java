@@ -161,7 +161,7 @@ public final class HealthProbe extends BroadcastReceiver
             else
                 answer(audit(context, String.valueOf(ask), intent));
         }
-        catch (JSONException | RuntimeException failed)
+        catch (JSONException | IOException | RuntimeException failed)
         {
             setResult(1, String.valueOf(failed), null);
         }
@@ -182,7 +182,7 @@ public final class HealthProbe extends BroadcastReceiver
     }
 
     /** The deep audit's questions (0.161.1). */
-    private JSONObject audit(Context context, String ask, Intent intent) throws JSONException
+    private JSONObject audit(Context context, String ask, Intent intent) throws JSONException, IOException
     {
         switch (ask)
         {
@@ -217,6 +217,17 @@ public final class HealthProbe extends BroadcastReceiver
                 return HealthSetUp.start(ask, () -> HealthSetUp.check(context));
             case "recent":
                 return recent(context);
+            case "tree":
+                return HealthView.written(context);
+            case "watch":
+                return HealthWatch.start();
+            case "watched":
+                return HealthWatch.written(context);
+            case "prefs":
+                return HealthPrefs.written(context);
+            case "pref":
+                return HealthPrefs.set(context, intent.getStringExtra("name"), intent.getStringExtra("kind"),
+                                       intent.getStringExtra("value"));
             default:
                 return new JSONObject().put("error", "no such question: " + ask);
         }

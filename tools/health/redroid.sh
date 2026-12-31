@@ -1,0 +1,38 @@
+#!/bin/bash
+# redroid.sh <apk> <library folder>: Android on an ARM machine (check 62), with the Shield's screen and Android 11.
+# Google has no emulator for ARM Linux and GitHub's ARM machines can't run one inside another, so Android runs beside the
+# machine's own system instead, in a container: the same processor family as the Shield's, at full speed.
+set -euo pipefail
+apk=$1 library=$2
+image=${IMAGE_ARM:-redroid/redroid:11.0.0-latest@sha256:60b0810684be4578733a847be3314c50b70f73bc92405b5a627ebe9b633ebb5e}
+sudo apt-get update -q
+sudo apt-get install -y -q adb "linux-modules-extra-$(uname -r)" > /dev/null
+if ! sudo modprobe binder_linux devices=binder,hwbinder,vndbinder; then
+  echo "NOT POSSIBLE: this machine's kernel ($(uname -r)) has no binder, which Android can't run without"
+  exit 78
+fi
+sudo docker run -d --name shield --privileged --memory 3g -v "$PWD/android-data:/data" -p 5555:5555 "$image" \
+  androidboot.redroid_width=1920 androidboot.redroid_height=1080 androidboot.redroid_dpi=320 \
+  androidboot.redroid_fps=60 androidboot.redroid_gpu_mode=guest
+adb start-server
+for _ in $(seq 100); do
+  adb connect localhost:5555 > /dev/null 2>&1 || true
+  [ "$(adb shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ] && break
+  sleep 3
+done
+if [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" != 1 ]; then
+  echo "Android did not come up on the ARM machine:"
+  sudo docker logs shield 2>&1 | tail -40
+  sudo dmesg | tail -40 | cut -c1-200
+  exit 1
+fi
+adb root > /dev/null || true
+sleep 3
+adb connect localhost:5555 > /dev/null || true
+adb shell getprop ro.product.cpu.abilist
+adb logcat -G 16M
+[ "$apk" = none ] || adb install -g "$apk"
+adb shell appops set app.supernova.player MANAGE_EXTERNAL_STORAGE allow || true
+adb shell mkdir -p /sdcard/Movies/Supernova
+adb push -q "$library/." /sdcard/Movies/Supernova/ > /dev/null
+adb shell content call --uri content://media --method scan_volume --arg external_primary | cut -c1-200

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """The emulator's remote (0.160.3): adb, the keys, and what the app's own debug probe says about where it is."""
+import collections
 import json
 import re
 import subprocess
@@ -9,7 +10,11 @@ APP = "app.supernova.player"
 PROBE = APP + "/com.archos.mediacenter.video.diagnostics.HealthProbe"
 MAIN = APP + "/com.archos.mediacenter.video.leanback.MainActivityLeanback"
 KEYS = {"up": "DPAD_UP", "down": "DPAD_DOWN", "left": "DPAD_LEFT", "right": "DPAD_RIGHT", "ok": "DPAD_CENTER",
-        "back": "BACK", "menu": "MENU", "play": "MEDIA_PLAY_PAUSE", "home": "HOME"}
+        "back": "BACK", "menu": "MENU", "play": "MEDIA_PLAY_PAUSE", "home": "HOME", "forward": "MEDIA_FAST_FORWARD",
+        "rewind": "MEDIA_REWIND", "stop": "MEDIA_STOP", "next": "MEDIA_NEXT", "previous": "MEDIA_PREVIOUS",
+        "sleep": "SLEEP", "wake": "WAKEUP", "search": "SEARCH", "assist": "ASSIST"}
+#: The last things done, so that every finding can say how to come to it (the test expansion).
+trail = collections.deque(maxlen=60)
 
 
 def adb(*arguments, timeout=60, raw=False):
@@ -23,13 +28,24 @@ def shell(command, timeout=60):
 
 def press(*names, pause=0.35):
     for name in names:
+        trail.append(name)
         shell("input keyevent KEYCODE_" + KEYS[name])
         time.sleep(pause)
+
+
+def hold(name, pause=0.8):
+    """A long press."""
+    trail.append("hold " + name)
+    shell("input keyevent --longpress KEYCODE_" + KEYS[name])
+    time.sleep(pause)
 
 
 def ask(question, **extras):
     """What the probe answers, or an empty dict when the app is too busy (or gone) to answer."""
     words = "".join(f" --es {name} '{value}'" for name, value in extras.items())
+    if question in ("open", "card", "setup", "copy", "share", "fill", "people", "pref"):
+        told = {name: "…" if name == "password" else value for name, value in extras.items()}
+        trail.append(f"[{question} {told}]")
     try:
         reply = shell("am broadcast --receiver-foreground --allow-background-activity-starts "
                       f"-n {PROBE} --es ask {question}{words}", timeout=30)

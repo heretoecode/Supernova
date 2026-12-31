@@ -1,0 +1,96 @@
+# The test expansion: checklist
+
+The brief is `TEST_EXPANSION_BRIEF.md`; every check's place, time and needs are in `tools/health/plan.py`. **Reports only:
+no check changes the app.** "Written, not run yet" means the check stands in `tools/health/checks/` and its own tests
+pass, but no emulator has seen it: expect its first run to find faults in the check as well as in the app.
+
+**Progress:** 1 of 80 written, 0 of 80 run.
+
+| Check | Tier | State | What it does, and what it found |
+| --- | --- | --- | --- |
+| 1 Every setting | 1 | not written yet | |
+| 2 Every action on every page sheet | 1 | not written yet | |
+| 3 Every screen beside its approved picture | 2 | not written yet | |
+| 4 Every piece of text | 2 | not written yet | |
+| 5 Icons and menus | 2 | not written yet | |
+| 6 Every remote button | 2 | not written yet | |
+| 7 Every pop-up | 2 | not written yet | |
+| 8 Every text box | 2 | not written yet | |
+| 9 Every Undo | 2 | not written yet | |
+| 10 What's New | 2 | not written yet | |
+| 11 Focus | 1 | not written yet | |
+| 12 Back from any depth | 3 | not written yet | |
+| 13 Ways in from outside | 3 | not written yet | |
+| 14 Held and rapid presses | 3 | not written yet | |
+| 15 Video formats | 2 | not written yet | |
+| 16 Audio formats | 2 | not written yet | |
+| 17 Subtitles | 2 | not written yet | |
+| 18 Bad files | 3 | not written yet | |
+| 19 Seeking | 2 | not written yet | |
+| 20 Resume | 2 | not written yet | |
+| 21 Up Next | 2 | not written yet | |
+| 22 A slow or dropping connection | 3 | not written yet | |
+| 23 Player panels | 3 | not written yet | |
+| 24 A long film and a whole season | 3 | not written yet | |
+| 25 Scanning | 2 | not written yet | |
+| 26 Providers offline, slow or failing | 3 | not written yet | |
+| 27 Every sort with a big library | 3 | not written yet | |
+| 28 Watched state | 3 | not written yet | |
+| 29 Users and tags | 2 | not written yet | |
+| 30 Search | 3 | not written yet | |
+| 31 Pretend servers | 2 | not written yet | |
+| 32 Transfers | 1 | not written yet | |
+| 33 USB | 3 | not written yet | |
+| 34 Remember password | 2 | not written yet | |
+| 35 Secrets | 1 | not written yet | |
+| 36 Backup and restore | 2 | not written yet | |
+| 37 Database | 2 | not written yet | |
+| 38 Storage permission | 3 | not written yet | |
+| 39 Every internet address | 3 | not written yet | |
+| 40 Libraries, holes and licences | 3 | not written yet | |
+| 41 The APK itself | 3 | not written yet | |
+| 42 Android ending the app on every screen | 1 | not written yet | |
+| 43 Low memory, full storage, slow processor | 3 | not written yet | |
+| 44 Clocks | 2 | not written yet | |
+| 45 Languages | 3 | not written yet | |
+| 46 Screen sizes | 3 | not written yet | |
+| 47 Other Android versions | 3 | not written yet | |
+| 48 After a restart | 3 | not written yet | |
+| 49 Everything at once | 3 | not written yet | |
+| 50 Long random sessions | 3 | not written yet | |
+| 51 A month in a day | 3 | not written yet | |
+| 52 Health of the code while it runs | 1 | not written yet | |
+| 53 Accessibility | 3 | not written yet | |
+| 54 The design rules, measured | 1 | not written yet | |
+| 55 Installing | 2 | not written yet | |
+| 56 Pretend services | 3 | not written yet | |
+| 57 Android TV features | 3 | not written yet | |
+| 58 Mutation testing | 3 | not written yet | |
+| 59 Wobbly tests | 3 | not written yet | |
+| 60 Coverage | 1 | not written yet | |
+| 61 Artwork while scrolling | 2 | not written yet | |
+| 62 On an ARM machine | 1 | written, not run yet | Android 11 in a container on GitHub's free ARM machine (Google has no emulator for it), with the Shield's own engine: the engine's libraries, then the playback, focus and coming-back checks again, over three machines. |
+| 63 Standby mid-film | 3 | not written yet | |
+| 64 Other inputs | 3 | not written yet | |
+| 65 Interruptions | 3 | not written yet | |
+| 66 Awkward networks | 3 | not written yet | |
+| 67 Changes from elsewhere | 3 | not written yet | |
+| 68 The diagnostics report | 3 | not written yet | |
+| 69 Supernova's own screensaver | 3 | not written yet | |
+| 70 Grammar | 3 | not written yet | |
+| 71 Undo after a kill | 3 | not written yet | |
+| 72 Users switched rapidly | 3 | not written yet | |
+| 73 Fuzzing the readers | 3 | not written yet | |
+| 74 The file-name reader | 3 | not written yet | |
+| 75 Leftovers | 3 | not written yet | |
+| 76 Deeper code scanners | 3 | not written yet | |
+| 77 What changed in the APK | 3 | not written yet | |
+| 78 Repeatable builds | 3 | not written yet | |
+| 79 Library updates | 3 | not written yet | |
+| 80 Trends | 3 | not written yet | |
+
+## Judgement calls
+
+## Needs a change to the app's main code (for the next fix build)
+
+Nothing yet.

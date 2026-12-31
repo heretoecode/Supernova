@@ -6,11 +6,23 @@ on:
     branches: [claude/peaceful-gauss-hnrazz]
     paths: [.github/diagnostics/health-request.json]
   workflow_dispatch:
+  workflow_call:
+    # From the full health run (supernova-health-checks.yml): with its APK, on the commit it tests
+    inputs:
+      checks:
+        type: string
+        default: ''
+      apk_run:
+        type: string
+        default: ''
+      source:
+        type: string
+        default: ''
 permissions:
   contents: read
   actions: read
 concurrency:
-  group: supernova-health-${{ github.sha }}
+  group: supernova-health-${{ inputs.source || github.sha }}-${{ inputs.apk_run }}
 env:
   IMAGE: system-images;android-36;android-tv;x86_64
 jobs:
@@ -30,23 +42,41 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           path: nova/Video
+          ref: ${{ inputs.source || github.sha }}
           fetch-depth: 0
           persist-credentials: false
       - name: Build the app, or use the one an earlier run built (health-request.json's "apk_run")
         id: which
+        env:
+          CHECKS: ${{ inputs.checks }}
+          APK_RUN: ${{ inputs.apk_run }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           python3 - >> "$GITHUB_OUTPUT" <<'PYRUN'
           import json
           import os
+          import subprocess
           request = json.load(open('nova/Video/.github/diagnostics/health-request.json'))
-          asked = request.get('apk_run', '')
+          if os.environ['CHECKS']:
+              request['checks'] = json.loads(os.environ['CHECKS'])
+          asked = os.environ['APK_RUN'] or request.get('apk_run', '')
           print('build=' + ('no' if asked else 'yes'))
           print('run=' + str(asked or os.environ['GITHUB_RUN_ID']))
           print('checks=' + json.dumps(request.get('checks', ['walk', 'monkey'])))
           print('seeds=' + ' '.join(str(int(seed)) for seed in request.get('seeds', [1, 2, 3])))
           print('gpus=' + json.dumps(request.get('gpus', ['swangle_indirect'])))
           # The deep audit (0.161.1): the run whose APK is the version before, and how long to use it or leave it alone
-          print('old=' + str(int(request.get('old_run', 0))))
+          old = int(request.get('old_run', 0))
+          if not old and 'upgrade' in request.get('checks', []):
+              # The last debug APK that another run kept
+              kept = json.loads(subprocess.run(
+                  ['gh', 'api', 'repos/' + os.environ['GITHUB_REPOSITORY']
+                   + '/actions/artifacts?name=supernova-debug-x86_64&per_page=100'],
+                  capture_output=True, text=True, check=True).stdout)['artifacts']
+              runs = [one['workflow_run']['id'] for one in kept
+                      if not one['expired'] and str(one['workflow_run']['id']) != os.environ['GITHUB_RUN_ID']]
+              old = max(runs, default=0)
+          print('old=' + str(old))
           print('hours=' + str(float(request.get('hours', 4))))
           print('minutes=' + str(int(request.get('minutes', 60))))
           PYRUN
@@ -147,6 +177,7 @@ jobs:
       - name: Checkout the tools
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
+          ref: ${{ inputs.source || github.sha }}
           persist-credentials: false
       - name: Java21
         uses: actions/setup-java@dded0888837ed1f317902acf8a20df0ad188d165

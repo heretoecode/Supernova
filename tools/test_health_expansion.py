@@ -1,0 +1,148 @@
+"""The test expansion's own tests: its plan, its reports, and every check rehearsed on a pretend television."""
+import contextlib
+import importlib
+import io
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools/health"))
+sys.path.insert(0, str(ROOT / "tools"))
+import bench as benches  # noqa: E402
+import gather  # noqa: E402
+import kept  # noqa: E402
+import page  # noqa: E402
+import plan  # noqa: E402
+import remote  # noqa: E402
+from pretend_tv import Television  # noqa: E402
+
+BUILT = [check for check in plan.CHECKS.values() if check.built]
+
+
+class PlanTest(unittest.TestCase):
+    def test_all_eighty_checks_are_in_the_plan_and_in_the_checklist(self):
+        self.assertEqual(list(range(1, 81)), sorted(plan.CHECKS))
+        listed = (ROOT / "docs/testing/TEST_EXPANSION_CHECKLIST.md").read_text()
+        for check in plan.CHECKS.values():
+            self.assertIn(f"| {check.number} {check.name} | {check.tier} |", listed)
+
+    def test_every_part_is_dealt_once_and_no_job_outlasts_github(self):
+        jobs = plan.jobs(plan.CHECKS.values())
+        dealt = [part for job in jobs for part in job["checks"].split()]
+        self.assertEqual(sorted(part for check in plan.CHECKS.values() for part in plan.parts(check)), sorted(dealt))
+        self.assertLessEqual(max(job["limit"] for job in jobs), 350)
+        self.assertEqual(len(jobs), len({job["name"] for job in jobs}))
+
+    def test_a_check_that_needs_its_own_machine_shares_none(self):
+        for job in plan.jobs(plan.CHECKS.values()):
+            numbers = {int(part.partition(":")[0]) for part in job["checks"].split()}
+            if any(plan.CHECKS[number].apart for number in numbers):
+                self.assertEqual(1, len(numbers), job["name"])
+
+    def test_the_trends_wait_for_the_other_reports(self):
+        files = plan.matrix(plan.CHECKS.values())["files"]
+        self.assertNotIn("80", " ".join(job["checks"] for job in files).split())
+
+
+class PageTest(unittest.TestCase):
+    def view(self, box, number=0, **more):
+        return page.View(dict({"box": box, "seen": box}, **more), number, {})
+
+    def test_the_way_to_a_thing_is_by_row_first(self):
+        here = self.view([100, 100, 200, 160])
+        self.assertEqual(["down", "right"], page.way(here, self.view([500, 400, 600, 460])))
+        self.assertEqual(["left"], page.way(here, self.view([0, 100, 50, 160])))
+        self.assertEqual(["up"], page.way(here, self.view([100, 0, 200, 60])))
+
+    def test_an_icon_is_known_through_what_wraps_it(self):
+        wrapped = {"kind": "StateIcon", "now": {"kind": "PreviewIcon", "name": "Heart"}}
+        self.assertEqual("Heart", page.icon_name(wrapped))
+        self.assertIsNone(page.icon_name({"kind": "BitmapDrawable"}))
+
+
+class GatherTest(unittest.TestCase):
+    def report(self, folder, number, findings, part=1, failed=""):
+        told = {"check": number, "name": plan.CHECKS[number].name, "seconds": 60, "covered": 3, "skipped": [],
+                "measured": {}, "failed": failed, "findings": findings}
+        (Path(folder) / f"report-{number:02d}-{part}of2.json").write_text(json.dumps(told))
+
+    def finding(self, key, **more):
+        return dict({"key": key, "where": "Home", "what": "a gap", "area": "home", "times": 1, "places": ["Home"],
+                     "seed": 1, "serious": False, "emulator": "", "evidence": {}}, **more)
+
+    def test_parts_are_put_together_and_the_same_fault_is_counted_once(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self.report(folder, 11, [self.finding("a")])
+            self.report(folder, 11, [self.finding("a", places=["Movies"]), self.finding("b")], part=2)
+            checks = gather.read(folder)
+        self.assertEqual(1, len(checks))
+        self.assertEqual([2, 1], [found["times"] for found in checks[0]["findings"]])
+        self.assertEqual(["Home", "Movies"], checks[0]["findings"][0]["places"])
+
+    def test_new_known_and_gone_are_told_apart(self):
+        before = {"checks": [{"check": 11, "findings": [{"key": "a"}, {"key": "old"}]}]}
+        checks = [{"check": 11, "failed": [], "findings": [self.finding("a"), self.finding("b")]}]
+        self.assertEqual([(11, "old")], gather.compared(checks, before))
+        self.assertEqual([False, True], [found["new"] for found in checks[0]["findings"]])
+
+    def test_a_check_that_stopped_halfway_clears_nothing(self):
+        before = {"checks": [{"check": 11, "findings": [{"key": "old"}]}]}
+        self.assertEqual([], gather.compared([{"check": 11, "failed": ["died"], "findings": []}], before))
+
+    def test_a_machine_that_never_reported_is_named(self):
+        self.assertEqual(["11 Focus: 1 of 2 parts reported"],
+                         gather.missing([{"check": 11, "parts": 1}], [plan.CHECKS[11]]))
+
+    def test_an_issue_has_what_the_brief_asks_for(self):
+        found = self.finding("a", steps=["down", "ok"], check=11, job="supernova-checks-11")
+        made = gather.issue(found, "Focus", "0.162.2")
+        self.assertIn("health-run", made["labels"])
+        self.assertIn("home-details-search", made["labels"])
+        self.assertIn("--seed 1 11", made["body"])
+        self.assertIn("down → ok", made["body"])
+
+    def test_versions_are_ordered_as_numbers(self):
+        self.assertGreater(kept.numbers("0.162.10"), kept.numbers("0.162.9"))
+
+
+class PiecesTest(unittest.TestCase):
+    """The parts of single checks that read something and decide."""
+
+    def test_62_the_apps_own_libraries_are_told_from_androids(self):
+        from checks import arm
+        maps = ("7a-7b r-xp 0 0 1 /system/lib64/libc.so\n7c-7d r-xp 0 0 1 /data/app/x/lib/arm64/libavos.so\n"
+                "7e-7f r-xp 0 0 1 /data/app/x/lib/arm64/libavos.so")
+        self.assertEqual(["libavos.so"], arm.loaded(maps))
+
+
+class RehearsalTest(unittest.TestCase):
+    """Every check runs from its start to its end, covers something, and leaves a report."""
+
+    def rehearsed(self, check, shard=(1, 1), television=None):
+        module = importlib.import_module("checks." + check.module)
+        television = television or Television()
+        remote.trail.clear()
+        kind = benches.Bench if check.on in plan.WITH_ANDROID else benches.Report
+        with contextlib.ExitStack() as patched, tempfile.TemporaryDirectory() as folder:
+            for patch in television.patches():
+                patched.enter_context(patch)
+            for patch in getattr(module, "rehearsal", lambda folder: [])(Path(folder)):
+                patched.enter_context(patch)
+            with contextlib.redirect_stdout(io.StringIO()):
+                bench = kind(folder, check.number, check.name, 1, shard)
+                module.run(bench)
+                return bench.save()
+
+    def test_every_check_runs_to_its_end(self):
+        for check in BUILT:
+            for part in range(1, check.parts + 1):
+                with self.subTest(check=check.number, part=part):
+                    report = self.rehearsed(check, (part, check.parts))
+                    self.assertTrue(report["covered"] or report["skipped"], "it tested nothing at all")
+
+
+if __name__ == "__main__":
+    unittest.main()
