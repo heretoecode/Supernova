@@ -35,6 +35,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 
 /** The one folder picker where several can be ticked (RULES §7b; ONBOARDING.md, "what each row does"). */
@@ -272,6 +273,29 @@ public class FoldersPickerTest
         assertFalse(ticked("Home Videos   ›"));
         press("Add 2 folders");
         assertEquals(Arrays.asList(inDrive("Films"), inDrive("TV Shows")), brought);
+    }
+
+    /** Check 14: everything beside Films quietly left the library too. */
+    @Test
+    public void oneFolderLeftOutFurtherInKeepsTheOthersOnEveryLevel() throws Exception
+    {
+        assertTrue(new File(drive, "Films/Tides/Extras").mkdirs());
+        assertTrue(new File(drive, "Films/Tides/Main").mkdirs());
+        show(Uri.fromFile(drive));
+        right("Films   ›");
+        until("—  › Films");
+        right("Tides   ›");
+        until("—  › Films › Tides");
+        press("Extras   ›");
+        press("Up");
+        until("—  › Films");
+        press("Up");
+        until("— ");
+        assertTrue(ticked("TV Shows   ›"));
+        assertTrue(ticked("Home Videos   ›"));
+        press("Add 4 folders");
+        assertEquals(new HashSet<>(Arrays.asList(inDrive("Home Videos"), inDrive("TV Shows"), inDrive("Films/Harbour"),
+                                                 inDrive("Films/Tides/Main"))), new HashSet<>(brought));
     }
 
     @Test

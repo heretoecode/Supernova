@@ -17,6 +17,8 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -61,6 +63,8 @@ public final class FoldersPicker
     static final class Ticked
     {
         private final Map<String, Uri> places = new LinkedHashMap<>();
+        /** The folders in each place that was looked into. */
+        private final Map<String, List<Folder>> held = new HashMap<>();
 
         Ticked(Collection<Uri> already)
         {
@@ -73,7 +77,11 @@ public final class FoldersPicker
         /** In use itself, or because a folder above it is. */
         boolean uses(Uri place)
         {
-            String key = BrowserSelection.canonical(place);
+            return uses(BrowserSelection.canonical(place));
+        }
+
+        private boolean uses(String key)
+        {
             for (String one : places.keySet())
             {
                 if (BrowserSelection.contains(one, key))
@@ -103,11 +111,17 @@ public final class FoldersPicker
             places.put(key, place);
         }
 
+        /** What a folder that was looked into holds, for {@link #press}. */
+        void lookedInto(Uri at, List<Folder> folders)
+        {
+            held.put(BrowserSelection.canonical(at), folders);
+        }
+
         /**
-         * OK on one of a folder's own {@code siblings}: ticked, or no longer. Taking one away from a folder that was
-         * used whole leaves the others ticked in its place.
+         * OK on a folder: ticked, or no longer. Taking one away from a folder that was used whole leaves everything
+         * else in there ticked in its place, on each level down to the one that was taken away.
          */
-        void press(Uri place, List<Folder> siblings)
+        void press(Uri place)
         {
             if (!uses(place))
             {
@@ -119,12 +133,19 @@ public final class FoldersPicker
             {
                 return;
             }
+            List<String> levels = new ArrayList<>(held.keySet());
+            levels.removeIf(at -> at.equals(key) || !BrowserSelection.contains(at, key) || !uses(at));
+            levels.sort(Comparator.comparingInt(String::length));
             places.keySet().removeIf(one -> BrowserSelection.contains(one, key));
-            for (Folder sibling : siblings)
+            for (String level : levels)
             {
-                if (!BrowserSelection.canonical(sibling.place).equals(key))
+                for (Folder folder : held.get(level))
                 {
-                    places.put(BrowserSelection.canonical(sibling.place), sibling.place);
+                    String beside = BrowserSelection.canonical(folder.place);
+                    if (!BrowserSelection.contains(beside, key))
+                    {
+                        places.put(beside, folder.place);
+                    }
                 }
             }
         }
@@ -333,6 +354,7 @@ public final class FoldersPicker
         labels.add(foot());
         icons.add("plus");
         List<Folder> inside = folders == null ? Collections.emptyList() : folders;
+        ticked.lookedInto(at, inside);
         shown = PreviewDialog.chooseMany(context, title, labels.toArray(new String[0]), icons.toArray(new String[0]),
                                          ticks(inside, start), index -> {
                                              if (index == add)
@@ -398,7 +420,7 @@ public final class FoldersPicker
 
     private void press(List<Folder> folders, int which, int start, int add)
     {
-        ticked.press(folders.get(which).place, folders);
+        ticked.press(folders.get(which).place);
         for (int i = 0; i < folders.size(); i++)
         {
             PreviewDialog.updateLabel(shown, start + i, label(folders.get(i)));
