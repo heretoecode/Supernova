@@ -67,6 +67,24 @@ public class NetworkCredentialsDatabaseLookupTest {
         assertEquals("root", userFor("webdav://[::1]/moviesbis/"));
     }
 
+    /** Supernova 0.162.2: a server taken out of the library takes its logins with it, saved or only in use. */
+    @Test
+    public void whatIsForgottenIsGoneFromTheDiskAndFromMemory() {
+        android.content.Context context = org.robolectric.RuntimeEnvironment.getApplication();
+        db.loadCredentials(context);
+        db.saveCredential(new Credential("anna", "pass", "sshj://box.example/media", "", false));
+        db.saveCredential(new Credential("alex", "pass", "sshj://other.example/films", "", false));
+        // saved, but another one is used until the app closes
+        db.addCredential(new Credential("anna", "typed", "sshj://box.example/media/", "", true));
+        db.forget(address -> address.contains("box.example"));
+        assertNull(userFor("sshj://box.example/media/salt.mkv"));
+        assertEquals("alex", userFor("sshj://other.example/films/salt.mkv"));
+        NetworkCredentialsDatabase reloaded = new NetworkCredentialsDatabase();
+        reloaded.loadCredentials(context);
+        assertNull(reloaded.getCredential("sshj://box.example/media"));
+        assertEquals("alex", reloaded.getCredential("sshj://other.example/films").getUsername());
+    }
+
     @Test
     public void pastedShortcutFindsFormCredential() {
         // server form key: canonical host, explicit default port, unencoded path

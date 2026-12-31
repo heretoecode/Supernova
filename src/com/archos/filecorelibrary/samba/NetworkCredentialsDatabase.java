@@ -39,6 +39,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
+import java.util.function.Predicate;
 
 import javax.crypto.Cipher;
 import javax.crypto.KeyGenerator;
@@ -411,6 +412,29 @@ public class NetworkCredentialsDatabase {
         mLock.writeLock().lock();
         try {
             mCredentials.remove(uriString);
+        } finally {
+            mLock.writeLock().unlock();
+        }
+    }
+
+    /** Forgets the logins, saved or only in use, of every address this is true of (Supernova 0.162.2). */
+    public synchronized void forget(Predicate<String> address) {
+        open();
+        try {
+            List<String> saved = new ArrayList<>();
+            try (Cursor cursor = mDB.query(CREDENTIALS_TABLE, new String[]{KEY_PATH}, null, null, null, null, null)) {
+                while (cursor != null && cursor.moveToNext()) saved.add(cursor.getString(0));
+            }
+            for (String stored : saved) {
+                if (stored != null && address.test(stored))
+                    mDB.delete(CREDENTIALS_TABLE, KEY_PATH + "= ?", new String[]{stored});
+            }
+        } finally {
+            close();
+        }
+        mLock.writeLock().lock();
+        try {
+            mCredentials.keySet().removeIf(address);
         } finally {
             mLock.writeLock().unlock();
         }
