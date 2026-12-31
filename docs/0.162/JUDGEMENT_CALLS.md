@@ -141,3 +141,9 @@ sending batches of rectangles to the graphics driver. So the app has a part in i
 - "Nothing played" is the check's own fault after all: the app answered "not in the library", because the check looks in
   the copy of the library in memory, which is read afresh after a film has been watched.
 - The six walks on the second graphics chip say nothing: the emulator itself ended while the library was being filled.
+
+**What run 52887741460 showed (31 December, 03:05 UTC; 11 of 14 walks read).** The one-picture line is a real saving but
+not the cure: 4 of those 11 walks still froze in Search. During Search only Search's own window is drawn, with one ring
+turning (the searching line) and 18 shapes, so nothing behind it floods the screen. Nothing in Search's own code was
+found touching the screen from a background thread. Run 52891356213 (f1c09e169) writes down what waits in the screen's
+queue during a freeze and whether pages are still drawn. The top bar's "touched from" line in the app is for that run.
