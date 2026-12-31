@@ -645,6 +645,26 @@ public final class People
         return made;
     }
 
+    /**
+     * A suggested tag made, and given to {@code titles}.
+     *
+     * @return its Undo; a tag of that name made by hand since it was suggested is given, and stays
+     */
+    public synchronized Runnable make(String name, String icon, long madeBy, Collection<String> titles)
+    {
+        boolean there = tag(name) != null;
+        Kept kept = keep(titles);
+        long made = addTag(name, icon, madeBy).id;
+        tag(titles, made, true);
+        return () -> {
+            putBack(kept);
+            if (!there)
+            {
+                deleteTag(made);
+            }
+        };
+    }
+
     /** One more than the highest number in use. */
     private static long next(Map<Long, ?> used)
     {

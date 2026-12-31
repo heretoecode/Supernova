@@ -217,6 +217,22 @@ public final class PeopleTest
         assertNotEquals("gone with who made it", snow.id, again().addTag("Fog", "", me.id).id);
     }
 
+    /** Check 14: Undo of a suggested tag deleted the tag of that name made by hand in the meantime. */
+    @Test
+    public void undoingASuggestedTagLeavesOneMadeByHand()
+    {
+        Tag heist = people.addTag("Heist", "", me.id);
+        people.tag(List.of(SALT), heist.id, true);
+        people.make("Heist", "Crime", me.id, List.of(SALT, TIDE)).run();
+        assertEquals("still there, and on the title it was on", Set.of(heist.id), again().tagsOf(SALT));
+        assertTrue("not on the one it was suggested for", People.of(app).tagsOf(TIDE).isEmpty());
+        people = People.of(app);
+        Runnable undo = people.make("Ghibli", "Film reel", me.id, List.of(TIDE));
+        assertEquals(Set.of(people.tag("Ghibli").id), people.tagsOf(TIDE));
+        undo.run();
+        assertNull("a tag only the suggestion made goes with it", again().tag("Ghibli"));
+    }
+
     @Test
     public void namesStayApartWithoutAsking()
     {

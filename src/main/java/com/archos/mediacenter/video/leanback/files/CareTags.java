@@ -24,7 +24,6 @@ import com.archos.mediacenter.video.leanback.people.TagsList;
 import com.archos.mediacenter.video.people.People;
 import com.archos.mediacenter.video.people.SuggestionReader;
 import com.archos.mediacenter.video.people.Suggestions;
-import com.archos.mediacenter.video.people.Tag;
 import com.archos.mediacenter.video.people.TitleFacts;
 import com.archos.mediacenter.video.people.Titles;
 import com.archos.mediacenter.video.people.UserViews;
@@ -345,14 +344,13 @@ final class CareTags
         {
             members.add(one.title);
         }
-        Tag made = people.addTag(wanted.name, wanted.icon, Viewer.id(context));
-        people.tag(members, made.id, true);
+        Runnable undo = people.make(wanted.name, wanted.icon, Viewer.id(context), members);
         Diagnostics.event("tag_made", "titles", members.size(), "suggested", true);
         host.redraw();
         UndoNotice.started(context, PickerIcons.mark(wanted.icon),
                            wanted.name + " made · " + wanted.count() + " tagged",
                            "Rename it or change its icon in Edit users and tags.", () -> {
-                               people.deleteTag(made.id);
+                               undo.run();
                                newTags.add(0, wanted);
                                host.redraw();
                            });

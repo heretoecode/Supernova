@@ -361,6 +361,18 @@ public final class SuggestionsTest
         snow.forEach(title -> assertTrue("users are never added", people.usersOf(title.title).isEmpty()));
     }
 
+    /** Check 14: Undo of Add suggested tags takes back only the tags it made. */
+    @Test
+    public void aSuggestedTagMadeByHandMeanwhileIsNotTheirsToTakeBack()
+    {
+        List<TitleFacts> snow = films("Snow", 6);
+        snow.forEach(one -> one.keywords.add("heist"));
+        Suggestions.Plan plan = look().plan(null, 2);
+        Tag own = people.addTag("Heist", "", 1);
+        assertTrue(plan.apply(people, 1).isEmpty());
+        assertEquals("used all the same", Set.of(own.id), people.tagsOf(snow.get(0).title));
+    }
+
     @Test
     public void forTheTickedTitlesANewTagNeedsFiveOfThem()
     {

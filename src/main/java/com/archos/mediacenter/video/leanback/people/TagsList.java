@@ -226,8 +226,7 @@ public final class TagsList
     /** `suggested-tags-list/02`: made, for this title only; the others it would suit wait in Library Care. */
     private Runnable make(Suggestions.NewTag wanted, int at)
     {
-        Tag made = people.addTag(wanted.name, wanted.icon, Viewer.id(context));
-        people.tag(titles, made.id, true);
+        Runnable undo = people.make(wanted.name, wanted.icon, Viewer.id(context), titles);
         String title = "it";
         for (TitleFacts one : wanted.titles)
         {
@@ -237,7 +236,7 @@ public final class TagsList
         return () -> UndoNotice.started(
             context, PickerIcons.mark(wanted.icon), said,
             wanted.others() + " are in Library Care › Suggested tags.", () -> {
-                people.deleteTag(made.id);
+                undo.run();
                 suggested.add(Math.min(at, suggested.size()), wanted);
                 changed.run();
                 if (list.isShowing())

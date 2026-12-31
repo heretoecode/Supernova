@@ -582,16 +582,21 @@ public final class Suggestions
         public final Set<NewTag> newTags = new LinkedHashSet<>();
         public int tags;
 
-        /** The new tags are made, everything is added in one write; answers with the tags made. */
+        /** The new tags are made, everything is added in one write; answers with the tags that weren't there yet. */
         public List<Tag> apply(People people, long madeBy)
         {
             Map<NewTag, Long> made = new HashMap<>();
             List<Tag> fresh = new ArrayList<>();
             for (NewTag one : newTags)
             {
+                // Made by hand since it was suggested: that one is used, and Undo leaves it be.
+                boolean there = people.tag(one.name) != null;
                 Tag tag = people.addTag(one.name, one.icon, madeBy);
                 made.put(one, tag.id);
-                fresh.add(tag);
+                if (!there)
+                {
+                    fresh.add(tag);
+                }
             }
             Map<String, Set<Long>> more = new LinkedHashMap<>();
             adds.forEach((title, what) -> {
