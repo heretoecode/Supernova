@@ -108,7 +108,7 @@ def after(place, *steps):
             if step == "hold":
                 remote.hold("ok", pause=1.5)
                 continue
-            if step in remote.KEYS:
+            if step in remote.KEYS or step in remote.MORE:
                 press(step, pause=0.8)
                 continue
             if pages.reach(step) is None:

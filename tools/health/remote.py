@@ -10,9 +10,10 @@ APP = "app.supernova.player"
 PROBE = APP + "/com.archos.mediacenter.video.diagnostics.HealthProbe"
 MAIN = APP + "/com.archos.mediacenter.video.leanback.MainActivityLeanback"
 KEYS = {"up": "DPAD_UP", "down": "DPAD_DOWN", "left": "DPAD_LEFT", "right": "DPAD_RIGHT", "ok": "DPAD_CENTER",
-        "back": "BACK", "menu": "MENU", "play": "MEDIA_PLAY_PAUSE", "home": "HOME", "forward": "MEDIA_FAST_FORWARD",
-        "rewind": "MEDIA_REWIND", "stop": "MEDIA_STOP", "next": "MEDIA_NEXT", "previous": "MEDIA_PREVIOUS",
-        "sleep": "SLEEP", "wake": "WAKEUP", "search": "SEARCH", "assist": "ASSIST"}
+        "back": "BACK", "menu": "MENU", "play": "MEDIA_PLAY_PAUSE", "home": "HOME"}
+#: What other remotes, keyboards and Android itself send; not on the owner's own remote, so the monkey leaves them.
+MORE = {"forward": "MEDIA_FAST_FORWARD", "rewind": "MEDIA_REWIND", "stop": "MEDIA_STOP", "next": "MEDIA_NEXT",
+        "previous": "MEDIA_PREVIOUS", "sleep": "SLEEP", "wake": "WAKEUP", "search": "SEARCH", "assist": "ASSIST"}
 #: The last things done, so that every finding can say how to come to it (the test expansion).
 trail = collections.deque(maxlen=60)
 
@@ -26,17 +27,21 @@ def shell(command, timeout=60):
     return adb("shell", command, timeout=timeout)
 
 
+def code(name):
+    return KEYS.get(name) or MORE[name]
+
+
 def press(*names, pause=0.35):
     for name in names:
         trail.append(name)
-        shell("input keyevent KEYCODE_" + KEYS[name])
+        shell("input keyevent KEYCODE_" + code(name))
         time.sleep(pause)
 
 
 def hold(name, pause=0.8):
     """A long press."""
     trail.append("hold " + name)
-    shell("input keyevent --longpress KEYCODE_" + KEYS[name])
+    shell("input keyevent --longpress KEYCODE_" + code(name))
     time.sleep(pause)
 
 
