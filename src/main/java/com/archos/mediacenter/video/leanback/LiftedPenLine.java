@@ -1,6 +1,7 @@
 package com.archos.mediacenter.video.leanback;
 
 import android.content.Context;
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.ColorFilter;
 import android.graphics.Paint;
@@ -29,13 +30,9 @@ public final class LiftedPenLine extends Drawable
     static final float SOFT_DP = 2f;
     static final float SOFT_FLOOR = 0.45f;
 
-    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint paint = new Paint();
+    private Bitmap line;
     private int alpha = 255;
-
-    public LiftedPenLine()
-    {
-        paint.setStyle(Paint.Style.FILL);
-    }
 
     /** The line's height in pixels on this screen (3 px at 1080p). */
     public static int height(Context context)
@@ -71,29 +68,45 @@ public final class LiftedPenLine extends Drawable
         return 1f + (END_THICKNESS - 1f) * lift(share);
     }
 
+    /**
+     * The line is painted once for its size and shown as a picture after that. Painted afresh every time, it was a
+     * rectangle for each pixel of its width, about 1,800 whenever anything on the page moved (#340).
+     */
     @Override
     public void draw(Canvas canvas)
     {
         Rect b = getBounds();
-        int width = b.width();
-        if (width <= 0 || b.height() <= 0)
+        if (b.width() <= 0 || b.height() <= 0)
         {
             return;
         }
-        float middle = b.exactCenterY();
-        float full = b.height();
+        if (line == null || line.getWidth() != b.width() || line.getHeight() != b.height())
+        {
+            line = painted(b.width(), b.height());
+        }
+        paint.setAlpha(alpha);
+        canvas.drawBitmap(line, b.left, b.top, paint);
+    }
+
+    private static Bitmap painted(int width, int height)
+    {
+        Bitmap line = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(line);
+        Paint pen = new Paint(Paint.ANTI_ALIAS_FLAG);
+        pen.setStyle(Paint.Style.FILL);
+        float middle = height / 2f;
         // The softening runs over about the last 4 px at 1080p, scaled with the line's height.
-        float soft = Math.max(1f, full * SOFT_DP / HEIGHT_DP / 1.25f);
+        float soft = Math.max(1f, height * SOFT_DP / HEIGHT_DP / 1.25f);
         for (int x = 0; x < width; x++)
         {
             float share = (x + 0.5f) / width;
             float fromEnd = Math.min(x + 0.5f, width - x - 0.5f);
             float ease = fromEnd >= soft ? 1f : SOFT_FLOOR + (1f - SOFT_FLOOR) * fromEnd / soft;
-            float a = alphaAt(share) * ease * alpha / 255f;
-            float half = full * thicknessAt(share) / 2f;
-            paint.setColor(Math.round(a * 255f) << 24 | 0xFFFFFF);
-            canvas.drawRect(b.left + x, middle - half, b.left + x + 1, middle + half, paint);
+            float half = height * thicknessAt(share) / 2f;
+            pen.setColor(Math.round(alphaAt(share) * ease * 255f) << 24 | 0xFFFFFF);
+            canvas.drawRect(x, middle - half, x + 1, middle + half, pen);
         }
+        return line;
     }
 
     @Override

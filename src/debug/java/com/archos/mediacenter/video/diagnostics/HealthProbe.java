@@ -149,6 +149,8 @@ public final class HealthProbe extends BroadcastReceiver
                 later(context, HealthProbe::findings);
             else if ("words".equals(ask))
                 answer(words());
+            else if ("drawn".equals(ask))
+                answer(DrawnCount.told());
             else if ("film".equals(ask))
                 answer(film());
             else if ("result".equals(ask))

@@ -5,10 +5,11 @@ at_rest() counts the frames a page draws while nobody presses anything; a page a
 caught() looks at an app that has stopped answering: whether its two drawing threads still move, how often it asks the
 emulator's pretend graphics chip for an answer, and where the drawing thread spends its time.
 """
+import json
 import re
 import time
 
-from remote import APP, alive, shell
+from remote import APP, alive, ask, shell
 
 FRAMES = re.compile(r"Total frames rendered: (\d+)")
 COUNTS = re.compile(r"^(\w+)[: ]+(\d+)$", re.M)
@@ -25,10 +26,12 @@ def counted():
 
 
 def at_rest(seconds=5):
-    """Frames drawn in this many seconds with nobody at the remote."""
+    """Frames drawn in this many seconds with nobody at the remote. The app then says which window drew, and what."""
+    ask("drawn")
     before = counted()
     time.sleep(seconds)
     after = counted()
+    print("  drawn:", json.dumps(ask("drawn")), flush=True)
     return None if before is None or after is None else after - before
 
 
