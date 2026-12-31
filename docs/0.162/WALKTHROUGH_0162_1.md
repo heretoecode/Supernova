@@ -55,4 +55,6 @@ edge (#320)
 ## Not built
 - NOVA's changes since 22 December: for you to choose from (`docs/0.159/NOVA_CHECKS.md`).
 - The audit's check 14 (second opinion): on hold, as you asked.
+- Library pages with 60,000 titles can hold the screen for up to 4 seconds (#343): for the next build.
+- The first opening of Files may still be slow (#341): your next report decides.
 - Checked nowhere but on the Shield: Fix match against the real TMDB (R350), deleting on a real Windows share (R396).
