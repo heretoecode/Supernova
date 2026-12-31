@@ -118,3 +118,8 @@ before 0.162.1 is signed, though 0.161.2 stops answering at the same place. `too
 So far (30 December): searching a freshly opened app eight times on each version never froze it, so preparing the list to
 search is not the cause by itself. In all three freezes the last key was answered, and the app went quiet as the check
 asked Android for its memory. Run 52865752225 repeats the evening before the search, with and without that question.
+31 December: 42 more searches after an evening (run 52865752225) never froze in Search, weighed or not; one of the six
+runs froze on Movies instead. Android's record of that one shows the drawing thread waiting inside the emulator's own
+graphics driver (`libGLESv2_enc.so`, `libEGL_emulation.so`), which a Shield doesn't have, and the screen's thread waiting
+at the same call as in the two Search freezes. One catch on another page is not proof for Search: run 52869897199 does
+the long walk twelve times, on two emulated graphics chips, to catch a Search freeze with the same record.
