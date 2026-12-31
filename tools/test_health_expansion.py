@@ -289,6 +289,34 @@ class PiecesTest(unittest.TestCase):
         front = page.Page({"windows": [{"focused": True, "views": views}]})
         self.assertEqual(["icon", "alike"], [rule for rule, _ in menus.broken(front)])
 
+    def test_6_what_a_button_may_not_do(self):
+        from checks import buttons
+        main = (remote.APP, "MainActivityLeanback")
+        empty = page.Page({})
+        self.assertEqual([], buttons.outcome("menu", main, main, empty, False))
+        self.assertEqual("played", buttons.outcome("menu", main, main, empty, True)[0][0])
+        self.assertEqual("left", buttons.outcome("menu", main, ("com.android.launcher", "Launcher"), empty, False)[0][0])
+        self.assertEqual([], buttons.outcome("back", main, ("com.android.launcher", "Launcher"), empty, False))
+
+    def test_9_what_undo_did_not_bring_back(self):
+        from checks import undo
+        before = {"words": ["A Film", "3 films"], "library": 75, "matched": 74, "settings": {"a": 1}}
+        self.assertEqual([], undo.lost(before, before))
+        after = {"words": ["2 films"], "library": 74, "matched": 73, "settings": {"a": 2}}
+        self.assertEqual(3, len(undo.lost(before, after)))
+
+    def test_9_an_action_without_a_notice_is_found(self):
+        television = Television()
+        television.dead = {"notice"}
+        found = RehearsalTest().rehearsed_with(9, television)["findings"]
+        self.assertTrue(any("no notice" in one["what"] for one in found))
+
+    def test_10_notes_not_on_the_screen_are_told(self):
+        from checks import whatsnew
+        entry = {"version": "1", "notes": ["## 1", "- The **first** thing", "The second thing"]}
+        self.assertEqual(["The second thing"], whatsnew.missing(entry, ["• The first thing."]))
+        self.assertEqual(["0.161"], whatsnew.order(["0.162", "0.160", "0.161"]))
+
     def test_1_a_switch_that_does_nothing_is_found(self):
         television = Television()
         television.dead.add("switch")
@@ -313,6 +341,10 @@ class RehearsalTest(unittest.TestCase):
                 bench = kind(folder, check.number, check.name, 1, shard)
                 module.run(bench)
                 return bench.save()
+
+    def rehearsed_with(self, number, television, part=1):
+        check = plan.CHECKS[number]
+        return self.rehearsed(check, (part, check.parts), television)
 
     def test_every_check_runs_to_its_end(self):
         for check in BUILT:

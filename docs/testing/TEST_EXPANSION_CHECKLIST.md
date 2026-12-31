@@ -4,7 +4,7 @@ The brief is `TEST_EXPANSION_BRIEF.md`; every check's place, time and needs are 
 no check changes the app.** "Written, not run yet" means the check stands in `tools/health/checks/` and its own tests
 pass, but no emulator has seen it: expect its first run to find faults in the check as well as in the app.
 
-**Progress:** 15 of 80 written, 0 of 80 run.
+**Progress:** 19 of 80 written, 0 of 80 run.
 
 | Check | Tier | State | What it does, and what it found |
 | --- | --- | --- | --- |
@@ -13,11 +13,11 @@ pass, but no emulator has seen it: expect its first run to find faults in the ch
 | 3 Every screen beside its approved picture | 2 | written, not run yet | Beside its approved mock-up each page is scored and kept side by side for eyes; beside its own last run every element is compared exactly (place, size, icon, letters), for the library never changes. |
 | 4 Every piece of text | 2 | written, not run yet | Every text on every place, scrolled down three times, and on everything that opens: cut words, null, %s, resource names, program words, 1 films, words on top of words. A title of a hundred letters is always in the library. |
 | 5 Icons and menus | 2 | written, not run yet | Every menu: an icon each, no two alike, the tick on the right, nothing cut, no wider than its longest row; and an icon on every tab and Settings row. |
-| 6 Every remote button | 2 | not written yet | |
+| 6 Every remote button | 2 | written, not run yet | Eleven buttons (Menu, play/pause, fast-forward, rewind, stop, next, previous, held OK, held arrows, Back) on each kind of thing on every place. Three machines. |
 | 7 Every pop-up | 2 | written, not run yet | Everything that opens over any place: one Back closes it and nothing else, and the remote is where it came from. |
-| 8 Every text box | 2 | not written yet | |
-| 9 Every Undo | 2 | not written yet | |
-| 10 What's New | 2 | not written yet | |
+| 8 Every text box | 2 | written, not run yet | Seven boxes (Search, Fix match, a page's name, the OMDb key, a connection's address, a new user, a new tag), each with thirteen kinds of words, emoji, Arabic, blanks and a thousand letters among them; and typed on the app's own keyboard. |
+| 9 Every Undo | 2 | written, not run yet | Every row that acts at once is looked up in every menu; the notice comes, stands about six seconds, and Undo brings the page, the library and the settings back. |
+| 10 What's New | 2 | written, not run yet | About's version, What's New and all earlier versions read on the screen from top to foot and laid beside the release history file. |
 | 11 Focus | 1 | written, not run yet | On every place 45 presses chosen by the seed; after each the page is read (something under the remote, on the screen, one white box, the open tab still marked), and the app keeps its own diary of moments without focus. Two machines. |
 | 12 Back from any depth | 3 | not written yet | |
 | 13 Ways in from outside | 3 | not written yet | |

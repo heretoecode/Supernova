@@ -5,6 +5,7 @@ switch and a choice, Details, a player and a menu. Its clock is its own and jump
 of an hour is rehearsed in a second. It proves that a check runs from start to end and sees what is put in front of
 it; it says nothing about the app.
 """
+import base64
 import io
 import json
 import re
@@ -40,6 +41,8 @@ class Television:
         self.answers = {}
         self.log = ""
         self.awake = True
+        self.typed = ""
+        self.notice = None
 
     # ---- time ----
 
@@ -56,6 +59,9 @@ class Television:
 
     def rows(self):
         page = self.stack[-1]
+        if self.notice is not None:
+            return [[Item("undo.notice.understood", "Understood", ("close",)),
+                     Item("undo.notice.undo", "Undo", ("close",))]]
         if self.menu is not None:
             return [[Item(f"semantic:dialog.choice.{number}", words, ("choose", number), icon=f"Icon{number}")]
                     for number, words in enumerate(self.menu)]
@@ -72,6 +78,8 @@ class Television:
         if page == "settings":
             rows.append([Item(f"settings.tab.{number}", words, wide=200) for number, words in zip(
                 (0, 1, 2, 3, 4, 5, 7), ["Playback", "Audio", "Subtitles", "Library", "Services", "System", "About"])])
+            for key in ("whatsnew", "earlier"):
+                rows.append([Item(f"about.left.{key}", key, None, 500)])
             for key, words in SETTINGS:
                 does = ("switch", key) if isinstance(self.prefs.get(key), bool) else ("menu", ["Name", "Date"], key)
                 rows.append([Item(f"settings.preference.{key}", words, does, 1700, value=str(self.prefs.get(key)))])
@@ -80,7 +88,8 @@ class Television:
             rows.append([Item(f"semantic:tabs.{number}", words) for number, words in tabs])
             rows.append([Item("files.row", "This device", ("menu", ["Open", "Rename"]), 1700)])
         elif page == "search":
-            rows.append([Item(f"key.{letter}", letter, ("type", letter), 90) for letter in "qwerty"])
+            rows.append([Item("search.field", self.typed, ("typing",), 900)])
+            rows.append([Item(f"semantic:keyboard:{letter}", letter, ("type", letter), 90) for letter in "qwertya"])
         else:
             if page == "home":
                 rows.append([Item("semantic:hero.more", "More", ("menu", ["Details", "Exclude"]))])
@@ -96,7 +105,9 @@ class Television:
 
     def focus(self):
         """Where the remote is: a menu has its own place, and so does each page."""
-        where = "menu" if self.menu is not None else self.stack[-1]
+        if self.notice is not None and self.now > self.notice + 6:
+            self.notice = None
+        where = "notice" if self.notice is not None else "menu" if self.menu is not None else self.stack[-1]
         rows = self.rows()
         row, column = self.at.get(where, (0, 0))
         row = min(row, len(rows) - 1)
@@ -133,7 +144,12 @@ class Television:
         does = item.does or ("nothing",)
         if does[0] in self.dead:
             return
-        if self.menu is not None:
+        if self.notice is not None:
+            self.notice = None
+        elif self.menu is not None:
+            if item.words in ("Exclude", "Remove") and "notice" not in self.dead:
+                self.notice = self.now
+                self.at["notice"] = (0, 0)
             key = self.menu_for
             self.menu = None
             if key:
@@ -144,6 +160,8 @@ class Television:
         elif does[0] == "menu":
             self.menu, self.menu_for = list(does[1]), does[2] if len(does) > 2 else None
             self.at["menu"] = (0, 0)
+        elif does[0] == "type":
+            self.typed += does[1]
         elif does[0] == "switch":
             self.prefs[does[1]] = not self.prefs[does[1]]
         elif does[0] == "details":
@@ -156,7 +174,9 @@ class Television:
             self.film = "paused" if self.film == "playing" else "playing"
 
     def back(self, where, row):
-        if self.menu is not None:
+        if self.notice is not None:
+            self.notice = None
+        elif self.menu is not None:
             self.menu = None
         elif where == "player":
             self.stack.pop()
@@ -194,6 +214,8 @@ class Television:
                                  "corner": 20}}
                 if box[1] < 1080 and box[0] < 1920:
                     view["seen"] = [box[0], box[1], min(1920, box[2]), min(1080, box[3])]
+                if item.tag == "search.field":
+                    view.update({"type": "KeyboardInput", "typing": True, "focusable": False})
                 if here:
                     view["focused"] = True
                 views.append(view)
@@ -215,9 +237,13 @@ class Television:
                 "search": "VideoSearchActivity"}.get(self.stack[-1], "MainActivityLeanback")
 
     def tree(self):
-        windows = [{"window": 0, "focused": self.menu is None, "views": self.views(self.menu is not None)}]
-        if self.menu is not None:
+        self.focus()
+        over = self.menu is not None or self.notice is not None
+        windows = [{"window": 0, "focused": not over, "views": self.views(over)}]
+        if over:
             windows.append({"window": 1, "focused": True, "views": self.views()})
+        if self.notice is not None:
+            windows[1]["views"][0]["tag"] = "undo.notice"
         return {"screen": self.screen(), "page": self.stack[-1], "windows": windows}
 
     def ask(self, question, extras):
@@ -241,6 +267,9 @@ class Television:
             seen = {"cards": 40, "waits": [{"ms": 90, "page": "movies", "card": "A Film", "filled": True}],
                     "still_grey": [], "most_at_once": 2, "longest_between_looks_ms": 60}
             return self.wrote("health-cards.json", seen, written=True)
+        if question == "type":
+            self.typed = base64.b64decode(extras["words"]).decode()
+            return {"typed": len(self.typed) if self.stack[-1] == "search" else -1}
         if question == "guarded":
             return self.wrote("health-guard.json", {"held": [], "wrong_thread": [], "long_work": []}, written=True)
         if question == "prefs":

@@ -81,6 +81,45 @@ final class HealthView
         return new JSONObject().put("windows", windows.length()).put("bytes", words.length);
     }
 
+    /**
+     * Words put into the box being typed in, as another keyboard or the microphone would: the app's own keyboard has
+     * no emoji and no Arabic, but a phone or a voice has. They come in base64, for a shell spoils them otherwise.
+     */
+    static JSONObject type(String coded) throws JSONException
+    {
+        String words = new String(android.util.Base64.decode(coded, 0), StandardCharsets.UTF_8);
+        List<View> all = WindowInspector.getGlobalWindowViews();
+        for (int i = all.size() - 1; i >= 0; i--)
+        {
+            EditText box = all.get(i).isShown() ? box(all.get(i)) : null;
+            if (box != null)
+            {
+                box.setText(words);
+                box.setSelection(box.length());
+                return new JSONObject().put("typed", box.length()).put("of", words.length());
+            }
+        }
+        return new JSONObject().put("typed", -1);
+    }
+
+    /** The box typed in: the one with the cursor, or the only one there is. */
+    private static EditText box(View view)
+    {
+        if (view.getVisibility() != View.VISIBLE)
+            return null;
+        if (view instanceof EditText)
+            return (EditText) view;
+        EditText found = null;
+        if (view instanceof ViewGroup)
+            for (int i = 0; i < ((ViewGroup) view).getChildCount(); i++)
+            {
+                EditText one = box(((ViewGroup) view).getChildAt(i));
+                if (one != null && (found == null || one.isSelected() || one.isFocused()))
+                    found = one;
+            }
+        return found;
+    }
+
     private static void put(View view, int parent, int[] window, JSONArray into, float above) throws JSONException
     {
         float alpha = above * view.getAlpha();
