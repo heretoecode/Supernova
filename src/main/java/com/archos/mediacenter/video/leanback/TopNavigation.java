@@ -610,6 +610,14 @@ public final class TopNavigation extends LinearLayout {
     }
 
     @Override
+    public void onDescendantInvalidated(View child, View target) {
+        if (android.os.Looper.myLooper() != android.os.Looper.getMainLooper())
+            android.util.Log.w("HealthQueue", "touched from " + Thread.currentThread().getName() + ": " + target,
+                               new Throwable());
+        super.onDescendantInvalidated(child, target);
+    }
+
+    @Override
     protected boolean drawChild(Canvas canvas, View child, long time) {
         if (child == stage) {
             // The floating "Scanning…" pill is retired: the top bar's signal slot shows scans (RULES §2).

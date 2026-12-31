@@ -1,6 +1,7 @@
 package com.archos.mediacenter.video.diagnostics;
 
 import android.app.ActivityManager;
+import android.app.Application;
 import android.content.BroadcastReceiver;
 import android.content.ContentProvider;
 import android.content.ContentValues;
@@ -65,6 +66,8 @@ public final class HealthProbe extends BroadcastReceiver
         {
             SlowWork.everyFinding = HealthProbe::found;
             SlowWork.install();
+            if (getContext().getApplicationContext() instanceof Application)
+                QueueWatch.start((Application) getContext().getApplicationContext());
             return true;
         }
 

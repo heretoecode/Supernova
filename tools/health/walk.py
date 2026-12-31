@@ -434,6 +434,9 @@ def main():
                       findings=remote.from_app("findings", "health-findings.json"))
         events = diary(arguments.out / "report.zip")
         report["failures"] = failures(events)
+        if arguments.searches > 1:
+            print("touched from elsewhere:\n" + shell("logcat -d -v time -s HealthQueue | grep -A14 'touched from'"
+                                                      " | head -150"), flush=True)
         if arguments.fill:
             for line in told(events, ("library_", "memory", "app_", "freeze", "launch"))[-80:]:
                 print("  the app:", line, flush=True)
