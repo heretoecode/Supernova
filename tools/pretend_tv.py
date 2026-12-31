@@ -5,6 +5,7 @@ switch and a choice, Details, a player and a menu. Its clock is its own and jump
 of an hour is rehearsed in a second. It proves that a check runs from start to end and sees what is put in front of
 it; it says nothing about the app.
 """
+import io
 import json
 import re
 import subprocess
@@ -56,8 +57,11 @@ class Television:
     def rows(self):
         page = self.stack[-1]
         if self.menu is not None:
-            return [[Item(f"menu.{number}", words, ("choose", number), icon=f"Icon{number}")]
+            return [[Item(f"semantic:dialog.choice.{number}", words, ("choose", number), icon=f"Icon{number}")]
                     for number, words in enumerate(self.menu)]
+        return self.page_rows(page)
+
+    def page_rows(self, page):
         if page == "details":
             return [[Item("semantic:details.action.play", "Play", ("play",)),
                      Item("semantic:details.action.more", "More", ("menu", ["Edit", "Remove", "Hide"]))],
@@ -66,20 +70,28 @@ class Television:
             return [[Item("player.pause", "Pause", ("pause",)), Item("player.settings", "Settings", ("menu", ["Off"]))]]
         rows = [[Item(f"semantic:topnav.{name}", name.title(), ("go", name), 150) for name in PLACES]]
         if page == "settings":
-            rows.append([Item(f"settings.tab.{number}", words) for number, words in enumerate(["Playback", "Audio"])])
+            rows.append([Item(f"settings.tab.{number}", words, wide=200) for number, words in zip(
+                (0, 1, 2, 3, 4, 5, 7), ["Playback", "Audio", "Subtitles", "Library", "Services", "System", "About"])])
             for key, words in SETTINGS:
                 does = ("switch", key) if isinstance(self.prefs.get(key), bool) else ("menu", ["Name", "Date"], key)
                 rows.append([Item(f"settings.preference.{key}", words, does, 1700, value=str(self.prefs.get(key)))])
         elif page == "network":
-            tabs = enumerate(["Browse", "Transfers"])
+            tabs = enumerate(["This Device", "Connections", "Library Care", "Transfers", "Your Library"])
             rows.append([Item(f"semantic:tabs.{number}", words) for number, words in tabs])
             rows.append([Item("files.row", "This device", ("menu", ["Open", "Rename"]), 1700)])
         elif page == "search":
             rows.append([Item(f"key.{letter}", letter, ("type", letter), 90) for letter in "qwerty"])
         else:
+            if page == "home":
+                rows.append([Item("semantic:hero.more", "More", ("menu", ["Details", "Exclude"]))])
+            else:
+                rows.append([Item(f"library.toolbar.{words.lower()}", words, ("menu", ["Name", "Year"]))
+                             for words in ("Filters", "Sort", "Customise page")])
             rows += [[Item(f"card.{row}.{number}", f"The {words} (198{number})", ("details",), 400, 225)
                       for number, words in enumerate(["Paper Lighthouse", "Copper Orchard", "Silent Ferry"])]
                      for row in range(2)]
+            if page == "home":
+                rows.append([Item("home.customise", "Customise Home", ("menu", ["Rows", "Icon"]))])
         return rows
 
     def focus(self):
@@ -158,8 +170,14 @@ class Television:
 
     # ---- what the probe says ----
 
-    def views(self):
+    def views(self, under=False):
+        """The window in front; or, under a menu, the page as it was left."""
         where, rows, row, column = self.focus()
+        if under:
+            rows = self.page_rows(self.stack[-1])
+            row, column = self.at.get(self.stack[-1], (0, 0))
+            row = min(row, len(rows) - 1)
+            column = min(column, len(rows[row]) - 1)
         views = [{"in": -1, "type": "DecorView", "box": [0, 0, 1920, 1080], "seen": [0, 0, 1920, 1080],
                   "back": {"kind": "ColorDrawable", "colour": "#FF000000"}}]
         top = 24
@@ -197,8 +215,10 @@ class Television:
                 "search": "VideoSearchActivity"}.get(self.stack[-1], "MainActivityLeanback")
 
     def tree(self):
-        return {"screen": self.screen(), "page": self.stack[-1],
-                "windows": [{"window": 0, "focused": True, "views": self.views()}]}
+        windows = [{"window": 0, "focused": self.menu is None, "views": self.views(self.menu is not None)}]
+        if self.menu is not None:
+            windows.append({"window": 1, "focused": True, "views": self.views()})
+        return {"screen": self.screen(), "page": self.stack[-1], "windows": windows}
 
     def ask(self, question, extras):
         """One of the probe's questions; `answers` has a test's own, to put a fault in front of a check."""
@@ -305,6 +325,16 @@ class Television:
                 return said(self, command) if callable(said) else said
         return ""
 
+    def picture(self):
+        """A black screen, where there is a picture library to paint it with."""
+        try:
+            from PIL import Image
+        except ImportError:
+            return b""
+        painted = io.BytesIO()
+        Image.new("RGB", (1920, 1080)).save(painted, "PNG")
+        return painted.getvalue()
+
     def run(self, command, **options):
         """In the place of subprocess.run: adb is answered here, and nothing else is really run."""
         words = command if isinstance(command, list) else ["sh", str(command)]
@@ -317,6 +347,8 @@ class Television:
                 said = b"device"
             elif words[1] == "logcat":
                 said = self.log.encode()
+            elif words[1] == "exec-out" and "screencap" in " ".join(words):
+                said = self.picture()
             elif words[1] == "exec-out":
                 named = re.search(r"cat files/(\S+)", words[2])
                 said = self.files.get(named.group(1), b"") if named else b""
@@ -328,7 +360,9 @@ class Television:
 
     def patches(self):
         return [mock.patch("subprocess.run", self.run), mock.patch("time.sleep", self.sleep),
-                mock.patch("time.time", self.time), mock.patch("time.monotonic", self.time)]
+                mock.patch("time.time", self.time), mock.patch("time.monotonic", self.time),
+                # GitHub keeps nothing here: every check has to do without an earlier run
+                mock.patch("kept.artifacts", return_value=[])]
 
 
 def rehearse(module, bench):

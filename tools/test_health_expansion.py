@@ -254,6 +254,41 @@ class PiecesTest(unittest.TestCase):
         self.assertEqual(1, len(artwork.judged({"cards": 50, "waits": waits, "most_at_once": 1}, limits)[0]))
         self.assertEqual(1, len(artwork.judged({"cards": 50, "waits": [], "most_at_once": 9}, limits)[0]))
 
+    def test_3_a_box_that_moved_and_another_icon_are_told(self):
+        from checks import drift
+        before = {"settings.tab.0": [64, 116, 200, 66, "Play", 28], "gone": [0, 0, 9, 9, "", 0]}
+        now = {"settings.tab.0": [64, 130, 200, 66, "Pause", 28]}
+        self.assertEqual([("gone", "has gone"), ("settings.tab.0", "top 116 → 130"),
+                          ("settings.tab.0", "its icon was Play and is Pause")], drift.drifted(before, now))
+        self.assertEqual([], drift.drifted(now, now))
+
+    def test_3_every_approved_picture_is_there(self):
+        from checks import drift
+        names = {place.name for place in places.all_places()}
+        for name, file in drift.PICTURES.items():
+            self.assertIn(name, names)
+            self.assertTrue((drift.PROPOSALS / file).exists(), file)
+
+    def test_4_words_never_meant_for_people(self):
+        from checks import texts
+        for wrong in ("null", "Copied %1$s of %d", "@string/menu_audio", "menu_audio_track", "Fish &amp; Chips",
+                      "UnknownHostException: x", "1 films", "3 film", "-1", "CafÃ©"):
+            self.assertTrue(texts.wrong_words(wrong), wrong)
+        for fine in ("The Paper Lighthouse (1980)", "1 film", "12 films", "2 h 5 min", "S1 E3", "Annulled", "21 shows",
+                     "/storage/Movies/a_b_c/qx7 holiday tape 03.mkv", "1.4 of 2.1 GB · 67%", "A 1984 film"):
+            self.assertEqual([], texts.wrong_words(fine), fine)
+
+    def test_5_a_menu_with_twin_icons_and_one_without(self):
+        from checks import menus
+        views = [{"in": -1, "type": "Decor", "box": [0, 0, 400, 400], "seen": [0, 0, 400, 400]}]
+        for number, icon in enumerate(["Play", "Play", None]):
+            box = [0, number * 74, 400, number * 74 + 74]
+            views.append({"in": 0, "type": "Row", "box": box, "seen": box, "focusable": True, "text": f"Row {number}",
+                          "semantic": f"semantic:dialog.choice.{number}",
+                          "icons": [{"kind": "PreviewIcon", "name": icon}] if icon else []})
+        front = page.Page({"windows": [{"focused": True, "views": views}]})
+        self.assertEqual(["icon", "alike"], [rule for rule, _ in menus.broken(front)])
+
     def test_1_a_switch_that_does_nothing_is_found(self):
         television = Television()
         television.dead.add("switch")

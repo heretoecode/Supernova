@@ -104,6 +104,8 @@ class Presser:
         self.done.append((words, now[0][1], "opened" if now != before else "in place", said))
         if now[1] > before[1] and now[0] == before[0]:
             self.menu(where, page, how)
+            # The page was opened afresh in between, so the remote needn't be where it was
+            was = None
         if any(one.strip() == "Undo" for one in said):
             places.undo()
         self.back(where, before, was)
@@ -114,6 +116,10 @@ class Presser:
             now = (remote.front(), len(pages.look().windows))
             if now == before:
                 break
+            if now[0] == before[0] and now[1] < before[1]:
+                # The place is a menu itself, and its row closed it, as a row does
+                self.again()
+                return
             press("back", pause=1.3)
         else:
             self.bench.find(where, f"Back never returned to it; {remote.front()[1]} is in front",
