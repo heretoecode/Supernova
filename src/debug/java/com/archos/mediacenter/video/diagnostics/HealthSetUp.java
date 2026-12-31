@@ -349,6 +349,8 @@ final class HealthSetUp
         {
             File there = copy.file.isEmpty() ? null : new File(copy.file);
             all.put(new JSONObject()
+                        .put("id", copy.id)
+                        .put("source", copy.source)
                         .put("name", copy.name)
                         .put("state", copy.state)
                         .put("why", copy.why)
@@ -360,6 +362,31 @@ final class HealthSetUp
                         .put("on_disk", there == null ? -1 : there.length()));
         }
         return new JSONObject().put("copies", all).put("scanning", PreviewLibraryScan.active());
+    }
+
+    /** What the buttons of a copy's row do: Pause, Resume, Copy anyway, Cancel, Undo is left to the page itself. */
+    static JSONObject change(Context context, String id, String what) throws JSONException
+    {
+        Transfers copies = Transfers.of(context);
+        switch (what)
+        {
+            case "pause":
+                copies.pause(id);
+                break;
+            case "go":
+                copies.go(id);
+                break;
+            case "allow":
+                copies.allow(id);
+                break;
+            case "cancel":
+                return new JSONObject().put("cancelled", copies.cancel(id) != null);
+            case "clear":
+                return new JSONObject().put("cleared", copies.takeOff(id) != null);
+            default:
+                copies.settingsChanged();
+        }
+        return new JSONObject().put("asked", what);
     }
 
     /** The automatic backup, now: as if the last one were long ago. */

@@ -204,6 +204,9 @@ public final class HealthProbe extends BroadcastReceiver
                 return HealthSetUp.open(context, intent.getStringExtra("words"));
             case "card":
                 return HealthSetUp.card(context, intent.getStringExtra("words"));
+            case "change":
+                return HealthSetUp.change(context, String.valueOf(intent.getStringExtra("id")),
+                                          intent.getStringExtra("what"));
             case "copies":
                 return HealthSetUp.copies(context);
             case "use":

@@ -43,7 +43,7 @@ def hold(name, pause=0.8):
 def ask(question, **extras):
     """What the probe answers, or an empty dict when the app is too busy (or gone) to answer."""
     words = "".join(f" --es {name} '{value}'" for name, value in extras.items())
-    if question in ("open", "card", "setup", "copy", "share", "fill", "people", "pref"):
+    if question in ("open", "card", "setup", "copy", "share", "fill", "people", "pref", "change"):
         told = {name: "…" if name == "password" else value for name, value in extras.items()}
         trail.append(f"[{question} {told}]")
     try:
