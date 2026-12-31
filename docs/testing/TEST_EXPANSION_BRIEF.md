@@ -40,6 +40,19 @@ coding run fixes everything.
    per build; each job stays under GitHub's six-hour limit. The repository is public, so machine minutes are free; if it
    goes private, long soaks count against GitHub's monthly allowance (the owner decides then).
 
+## Starting (owner, 31 Dec, late)
+
+The inspector starts **before 0.162.2 is signed**, while its conformance run is still going, so it can use the double
+usage window. Until the owner says "go":
+- **Write checks only; run nothing.** No health runs, no emulator, nothing dispatched on GitHub.
+- **Its own branch:** `claude/test-expansion`, made from `claude/supernova-github-access-yfhe89`. Nothing is pushed to
+  the working branch: its signing refuses if anything outside `docs/` changes there before 0.162.2 is signed.
+- Keep the checklist current on the inspector's branch (each check "written, not run yet").
+
+When the owner says "go" (normally once 0.162.2 is signed and its APK is ready; the owner may choose to go earlier),
+merge the working branch into `claude/test-expansion`, then the inspector's branch into the working branch, and carry
+on as below: today's checks first, then each written check, then the rest as they are built.
+
 ## Order: today's checks at once, then tier 1
 
 **First, before building anything:** run the checks that already exist (walk, cuts, offline, poor, upgrade, big,
