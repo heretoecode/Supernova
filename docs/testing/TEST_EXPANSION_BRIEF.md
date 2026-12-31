@@ -40,13 +40,19 @@ coding run fixes everything.
    per build; each job stays under GitHub's six-hour limit. The repository is public, so machine minutes are free; if it
    goes private, long soaks count against GitHub's monthly allowance (the owner decides then).
 
-## Order: tier 1 first
+## Order: today's checks at once, then tier 1
 
-**Tier 1 (most value):** 1, 2, 11, 32, 35, 42, 52, 54, 60. **Tier 2:** 61, 3–10, 15–17, 19–21, 25, 29, 31, 34, 36–37, 44, 55.
+**First, before building anything:** run the checks that already exist (walk, cuts, offline, poor, upgrade, big,
+startup and a four-hour soak) on the signed 0.162.2, and open issues from their report. Then build the rest in this
+order; each check runs on 0.162.2 as soon as it is built, while the next is written. Issues and the checklist are kept
+current as it goes; the owner gets **one summary at the end** (sooner only for something serious).
+
+
+**Tier 1 (most value):** 62, 1, 2, 11, 32, 35, 42, 52, 54, 60. **Tier 2:** 61, 3–10, 15–17, 19–21, 25, 29, 31, 34, 36–37, 44, 55.
 **Tier 3:** the rest. Within a tier, in number order. Already built checks (walk, monkey, big, startup, soak, idle,
 cuts, offline, poor, upgrade, search, explore, profile) are reused and extended, not rewritten.
 
-## The 61 checks
+## The 80 checks
 
 ### A. Generated from the app's own lists
 1. **Every setting** through every value, its effect checked (seen in a screenshot, or read from the app's state in the
@@ -149,6 +155,29 @@ cuts, offline, poor, upgrade, search, explore, profile) are reused and extended,
     visible at once. Limits fail the run (the emulator's slower drawing allowed for); the report names the page and the
     slowest cards. The owner still sees grey boxes now and then on library pages (0.162.1).
 
+### M. The last sweep (owner, 31 Dec): areas the first 61 don't touch
+62. **An ARM emulator:** the Shield's processor family, so the engine the Shield really runs is tested (GitHub's ARM
+    machines are free for public repositories). Run the main checks on it as well as on the usual emulator.
+63. **Standby mid-film:** the device sleeps and wakes, the display goes off and on; paused, position kept.
+64. **Other inputs:** a game controller, a USB keyboard, a mouse, the keyboard's microphone button.
+65. **Interruptions:** the Assistant or another app's sound during a film; it pauses and comes back politely.
+66. **Awkward networks:** DNS failing, IPv6 only, unusual ports, a self-signed certificate on Seerr or Jellyfin.
+67. **Changes from elsewhere:** something marked watched in Trakt from another device mid-session; Supernova catches up.
+68. **The diagnostics report itself:** it builds, stays a sensible size, old zips are deleted (#352), nothing private.
+69. **Supernova's own screensaver:** hours of it, memory flat.
+70. **Grammar:** "1 episode", never "1 episodes"; no odd plurals or dates anywhere.
+71. **Undo after a kill:** the app killed while an Undo notice shows; nothing lost or half done.
+72. **Users switched rapidly,** back and forth, mid-scroll and mid-film.
+73. **Fuzzing the readers:** millions of random and damaged inputs to the subtitle, file-name and online-data readers.
+74. **The file-name reader on thousands of generated names** (S01E01, 1x01, dates, anime numbering, years in titles),
+    each checked for the right reading.
+75. **Leftovers:** unused code, pictures and text (much of it NOVA's), listed for the spring clean.
+76. **Deeper code scanners** beyond today's lint.
+77. **What changed in the APK:** each build compared with the last; a new permission or a jump in size is flagged.
+78. **Repeatable builds:** the same code built twice gives the same APK.
+79. **Library updates available,** security fixes first.
+80. **Trends:** each page's speed and memory charted build by build, so slow creep shows before it trips a limit.
+
 ## New code only, later
 
 Each signed build's commit is the bookmark. For a later build the report says what is **new since the last signed
@@ -162,6 +191,6 @@ right and feels nice. These stay in the owner's walkthrough.
 
 ## Done
 
-All 61 lines in the checklist are built and run on 0.162.2 (or marked not possible, with the reason); every fault is an
+All 80 lines in the checklist are built and run on 0.162.2 (or marked not possible, with the reason); every fault is an
 issue labelled `health-run`; the full set is wired to run after every signing; one short report for the owner: what ran,
 what it found (by area, with issue numbers), what is not possible, and the time per run on GitHub.
