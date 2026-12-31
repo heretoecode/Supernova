@@ -1,5 +1,35 @@
 # Supernova 0.162 release notes
 
+## 0.162.2 (code 1623) — in development: a second pair of eyes
+
+The audit's last check (check 14): a second, independent read of everything changed between 0.159.4 and 0.162.1, security
+first. 13 faults found, 12 put right here, one for the owner to decide (#349). Proof in `DONE_CHECKLIST_0162_2.md`;
+judgement calls in `JUDGEMENT_CALLS_0162_2.md`; what to look at in `WALKTHROUGH_0162_2.md`.
+
+**Keep older reports to yourself.** A diagnostics report saved by an earlier version may spell out what was typed on the
+keyboard, a password included (#352). Don't pass those on; delete them if they aren't needed. Reports from 0.162.2 on
+don't hold it.
+
+**The report**
+- It never says what was typed (#352), and never names one of your servers, however a failure puts it (#351)
+
+**Files and Transfers**
+- A link an SFTP server won't follow no longer hides everything else in its folder (#344)
+- Remember password, switched off, forgets the password already saved (#346)
+- Two moves into one folder at the same moment can't take each other's name, so neither writes over the other (#345)
+- The head start for Play opens the connection Play then uses, on servers set to the newer SFTP method (#347)
+- An FTPS server with its usual port typed in is the same server as without it (#348)
+
+**Users, the Shield's home screen, Trakt lists, onboarding**
+- Deleting the group this device opens as no longer signs the first user out of Trakt (#350)
+- A title taken out of Play Next, then watched again, comes back (#353)
+- Signing in to Trakt from Add a Trakt list while lists are still arriving no longer ends the app (#354)
+- A list search tried again counts what it found (#355)
+- Pulling a USB drive out while onboarding asks which one no longer ends the app (#356)
+
+**Checked, nothing to fix:** the second line of a focused row in Settings, Subtitles and Backup is the full ink `#0B0D12`
+as drawn (#322). A Hold-Home screenshot from the Shield decides.
+
 ## 0.162.1 (code 1622) — signed 31 Dec 2026: the owner's walkthrough, put right
 
 Signed by run 52910335850 from conformance run 52900019021 (every test passed, lint and ratchets within their counts,

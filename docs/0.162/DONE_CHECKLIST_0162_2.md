@@ -11,7 +11,7 @@ removed. The rest is pictures, tests, documents and start-up profiles.
 
 | Order | Area | Lines added | Read |
 | --- | --- | --- | --- |
-| S | Security: passwords and keys, connections, files from outside, the report, ways in, the public repository | across all | not started |
+| S | Security: passwords and keys, connections, files from outside, the report, ways in, the public repository | across all | read |
 | 1 | Scanning and the library database (`aos-MediaLib`, `2bdae3f..c801497`) | 3,959 (2,100 not tests) | read |
 | 2 | Transfers and copies (`transfers/`) | 4,492 | read |
 | 3 | Connections (`library/filecore`, `cad819f24..bc4a9e54d`; the connection form) | 3,581 (1,000 not tests) + 1,100 | read |
@@ -20,7 +20,7 @@ removed. The rest is pictures, tests, documents and start-up profiles.
 | 6 | Diagnostics (`diagnostics/`) | 4,497 | read |
 | 7 | Users, tags, suggestions, Trakt lists (`people/`) | 4,060 | read |
 | 8 | The Shield's home screen, screensaver, streaming | 3,150 | read |
-| 9 | Pages (`leanback/…`), lighter: the owner's eyes and 189 page pictures have had them | 27,000 | under way |
+| 9 | Pages (`leanback/…`), lighter: the owner's eyes and 189 page pictures have had them | 27,000 | read |
 
 ## Findings
 
@@ -67,11 +67,11 @@ something that can't be seen on a screen. "not proven" says what was tried.
 | Step | State |
 | --- | --- |
 | Scope written | finished |
-| Security review | under way, by hand over the real range: the skill compares with `main`, which holds 0.162.1 already |
+| Security review | finished, by hand over the real range: the skill compares with `main`, which holds 0.162.1 already |
 | Code review, risky areas (1 to 6) | finished |
-| Code review, the rest (7 to 9) | not started |
+| Code review, the rest (7 to 9) | finished |
 | #322's proof gap | finished |
-| Version 0.162.2 (code 1623), release notes, What's New | not started |
-| Conformance | not started |
+| Version 0.162.2 (code 1623), release notes, What's New | finished |
+| Conformance | under way |
 | Signed | not started |
 | `main`, README, issues, walkthrough addendum, DEEP_AUDIT, final report | not started |

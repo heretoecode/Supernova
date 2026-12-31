@@ -14,6 +14,7 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CHECKLIST = ROOT / "docs" / "0.158" / "DONE_CHECKLIST.md"
 CHECKLISTS = [CHECKLIST] + [ROOT / "docs" / version / "DONE_CHECKLIST.md" for version in ("0.159", "0.160", "0.161", "0.162")]
+CHECKLISTS.append(ROOT / "docs" / "0.162" / "DONE_CHECKLIST_0162_2.md")
 TESTS = ROOT / "src" / "test" / "java"
 RENDERS = ROOT / "docs" / "0.158" / "proof" / "renders"
 DONE = "done"
