@@ -171,6 +171,24 @@ class DrawingTests(unittest.TestCase):
         self.assertEqual(812, drawing.frames("Total frames rendered: 812"))
         self.assertIsNone(drawing.frames("No process found for: app.supernova.player"))
 
+    def test_only_a_silence_longer_than_android_allows_is_a_freeze(self):
+        """#340: the app's own diary says whether its screen's thread answered, whatever became of the question."""
+        diary = ("282041 started, process 4702\n417875 no answer for 3085 ms; pages drawn: 312; now at a.b\n"
+                 "419014 answered again after 3961 ms; pages drawn: 315\n")
+        self.assertEqual([], drawing.silences(diary))
+        self.assertEqual([], drawing.silences(""))
+        self.assertEqual([9100], drawing.silences(diary + "500000 answered again after 9100 ms; pages drawn: 320\n"))
+        self.assertEqual([7000], drawing.silences(diary + "600000 no answer for 7000 ms; pages drawn: 321\n"))
+
+    def test_a_huge_library_is_weighed_without_asking_the_app(self):
+        """#340: the next question waited behind the weighing until Android ended the app."""
+        asked = []
+        with mock.patch.object(remote, "shell", lambda command: asked.append(command) or MEMINFO), \
+                mock.patch.object(remote, "from_outside", True):
+            remote.memory()
+        remote_words = "dumpsys meminfo --local app.supernova.player"
+        self.assertEqual([remote_words], asked)
+
 
 class WalkTests(unittest.TestCase):
     """0.160.5: the third walk gave up on two pages it had only just asked for, while the emulator wrote its memory."""

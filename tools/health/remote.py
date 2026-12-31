@@ -105,9 +105,15 @@ def settled(limit=8.0):
     return before, limit
 
 
+# #340: weighed the usual way, the app itself counts its views, and with a huge library that takes it many seconds. Android
+# hands an app one such request at a time, so the check's next question waited behind it, and after ten seconds Android
+# ended an app whose screen had answered all along. From outside, the app is not asked; its views are then not counted.
+from_outside = False
+
+
 def memory():
     """The app's memory in MB by kind, from dumpsys meminfo's summary."""
-    return parsed_memory(shell("dumpsys meminfo " + APP))
+    return parsed_memory(shell("dumpsys meminfo " + ("--local " if from_outside else "") + APP))
 
 
 def parsed_memory(text):

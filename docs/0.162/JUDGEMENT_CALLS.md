@@ -159,3 +159,14 @@ queue during a freeze and whether pages are still drawn. The top bar's "touched 
 - Next run: a question may wait a minute, so a stuck app lives long enough to be looked at; the app's own watch keeps a
   file: how long nothing was answered, whether pages were drawn meanwhile, and what waited in the queue.
 - "Not in the library": the check now asks again until the library has been read afresh.
+
+**#340 explained (31 December, 04:15 UTC): the freeze was the check's own doing.** In run 52895312536 a question went
+unanswered for 30 seconds while the app's own diary shows its screen's thread was never silent for three.
+- After every step the check asks Android to weigh the app (`dumpsys meminfo`). The app counts its own views for that,
+  and with 60,000 titles it takes many seconds. Android hands an app such requests one at a time, so the check's next
+  question waited behind it, and after ten seconds Android ended the app.
+- The figures: of 342 Search visits after a finished weighing one lost the app, and there the two weighings before it
+  had not finished; of 41 after an unfinished one, 15 lost it and one more got no answer.
+- Longest the screen's thread was silent in those fourteen walks: 4.5 seconds, sorting 60,000 titles.
+- Changed: a huge library is weighed from outside, without asking the app, and a freeze is now what the app's own diary
+  calls a silence longer than Android allows a press to wait (5 seconds). Android's ten seconds are back for the proof.

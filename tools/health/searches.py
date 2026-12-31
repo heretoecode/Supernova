@@ -128,6 +128,7 @@ def main():
     parser.add_argument("--weigh", action="store_true", help="Ask for the memory straight after the last key")
     arguments = parser.parse_args()
     arguments.out.mkdir(parents=True, exist_ok=True)
+    remote.from_outside = True
     numbers = range(1, arguments.rounds + 1)
     if arguments.walked:
         remote.open_app()

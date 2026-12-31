@@ -429,22 +429,22 @@ def main():
     if report.get("library", {}).get("videos", 0) < arguments.videos:
         print("Started again:", ask("library"), flush=True)
         why_empty()
-    if arguments.searches > 1:
-        drawing.patient()
+    remote.from_outside = bool(arguments.fill)
     walk = Walk(arguments.out, not arguments.no_heaps, arguments.searches)
     try:
         walk.go()
         if arguments.fill:
+            # Before the memory is written down: the app stands still for that
+            kept = drawing.queue(300)
+            print("the screen's own thread:\n" + kept, flush=True)
+            for ms in drawing.silences(kept):
+                walk.problem("The screen", f"answered nothing for {ms} ms")
             whole_heap(arguments.out)
     finally:
         report.update(stops=walk.stops, problems=walk.problems, dumps=walk.dumps,
                       findings=remote.from_app("findings", "health-findings.json"))
         events = diary(arguments.out / "report.zip")
         report["failures"] = failures(events)
-        if arguments.searches > 1:
-            print("the queue's whole diary:\n" + drawing.queue(300), flush=True)
-            print("touched from elsewhere:\n" + shell("logcat -d -v time -s HealthQueue | grep -A14 'touched from'"
-                                                      " | head -150"), flush=True)
         if arguments.fill:
             for line in told(events, ("library_", "memory", "app_", "freeze", "launch"))[-80:]:
                 print("  the app:", line, flush=True)

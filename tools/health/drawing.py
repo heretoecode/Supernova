@@ -34,15 +34,19 @@ def at_rest(seconds=5):
     return None if before is None or after is None else after - before
 
 
-def patient():
-    """A question may wait a minute, not ten seconds: Android ended a stuck app before it could be looked at (#340)."""
-    shell("settings put global bcast_fg_constants bcast_timeout=60000")
-    shell("logcat -G 16M")
-
-
 def queue(lines=60):
     """What the app's own watch wrote down (QueueWatch): how long nothing was answered, and what waited."""
     return shell(f"run-as {APP} tail -{lines} files/health-queue.txt", timeout=60)
+
+
+def silences(diary, most=5000):
+    """How long, in ms, the screen's thread answered nothing: each time longer than Android allows a press to wait."""
+    lasted = [int(ms) for ms in re.findall(r"answered again after (\d+) ms", diary)]
+    lines = diary.strip().splitlines()
+    last = re.search(r"no answer for (\d+) ms", lines[-1]) if lines else None
+    if last:
+        lasted.append(int(last.group(1)))
+    return [ms for ms in lasted if ms > most]
 
 
 def caught(seconds=6):
