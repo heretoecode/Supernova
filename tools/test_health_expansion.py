@@ -210,6 +210,35 @@ class PiecesTest(unittest.TestCase):
         line = "com.archos.mediacenter.video.leanback.LibraryMark.with(LibraryMark.java:40)"
         self.assertEqual("LibraryMark.java:40", running.blamed({"stack": ["android.os.X.y(X.java:1)", line]}))
 
+    def test_54_the_rulers_tell_right_from_wrong(self):
+        from checks import rules
+        self.assertTrue(rules.blue("#FF3D8BFF"))
+        for quiet in ("#FFC9D3E6", "#FF9AA4B6", "#FFFFFFFF", "#FFF4F6FB"):
+            self.assertFalse(rules.blue(quiet), quiet)
+
+        def cards(*places_and_sizes):
+            views = [{"in": -1, "type": "Decor", "box": [0, 0, 1920, 1080], "seen": [0, 0, 1920, 1080]}]
+            for left, wide, tall, focused in places_and_sizes:
+                box = [left, 700, left + wide, 700 + tall]
+                views.append({"in": 0, "type": "Card", "box": box, "seen": box, "focusable": True, "focused": focused})
+            return page.Page({"windows": [{"focused": True, "views": views}]})
+        fine = rules.row_cards(cards((48, 432, 243, True), (504, 400, 225, False), (944, 400, 225, False)))
+        self.assertTrue(fine and all(one[3] for one in fine), fine)
+        wrong = rules.row_cards(cards((64, 400, 225, False), (488, 400, 225, False)))
+        self.assertEqual(["row cards stand 40 px apart"], [one[0] for one in wrong if not one[3]])
+
+    def test_54_the_ring_is_counted_in_pixels(self):
+        from checks import rules
+        try:
+            from PIL import Image
+        except ImportError:
+            self.skipTest("no picture library on this machine")
+        picture = Image.new("RGB", (60, 10))
+        for x in range(20, 24):
+            picture.putpixel((x, 5), (255, 255, 255))
+        self.assertEqual(4, rules.white_line(picture, (30, 5), (-1, 0)))
+        self.assertEqual(0, rules.white_line(picture, (30, 2), (-1, 0)))
+
     def test_1_a_switch_that_does_nothing_is_found(self):
         television = Television()
         television.dead.add("switch")

@@ -4,7 +4,7 @@ The brief is `TEST_EXPANSION_BRIEF.md`; every check's place, time and needs are 
 no check changes the app.** "Written, not run yet" means the check stands in `tools/health/checks/` and its own tests
 pass, but no emulator has seen it: expect its first run to find faults in the check as well as in the app.
 
-**Progress:** 8 of 80 written, 0 of 80 run.
+**Progress:** 9 of 80 written, 0 of 80 run.
 
 | Check | Tier | State | What it does, and what it found |
 | --- | --- | --- | --- |
@@ -61,7 +61,7 @@ pass, but no emulator has seen it: expect its first run to find faults in the ch
 | 51 A month in a day | 3 | not written yet | |
 | 52 Health of the code while it runs | 1 | written, not run yet | Closed screens still in memory by name, files and network on the drawing thread with the line that did it, anything there over 200 ms with its stack, frames, five cold starts, opening and memory of every place, and what opening and leaving each kind of screen six times leaves behind. |
 | 53 Accessibility | 3 | not written yet | |
-| 54 The design rules, measured | 1 | not written yet | |
+| 54 The design rules, measured | 1 | written, not run yet | Every place, at rest and one step down: tab boxes, gaps, corners, headings, cards, hero, panels, focus colours and no blue words from the app's own word; the 1 px edge, the 4 px ring and the black page from a screenshot. Every figure kept. The focused card is measured as 432×243, the later decision in RULES §14d (the brief says 440×248). |
 | 55 Installing | 2 | not written yet | |
 | 56 Pretend services | 3 | not written yet | |
 | 57 Android TV features | 3 | not written yet | |
