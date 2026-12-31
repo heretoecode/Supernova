@@ -1,6 +1,6 @@
 # 0.162.2 done checklist (BRIEF_0162_2: the audit's check 14, second opinion)
 
-**Progress:** found 1 · fixed 1 · in a signed build 0 · for the owner to decide 0 · didn't survive a check 1.
+**Progress:** found 2 · fixed 2 · in a signed build 0 · for the owner to decide 0 · didn't survive a check 1.
 
 On waking: `git pull`, check any GitHub run named under "Runs", carry on from the first area or step not done.
 
@@ -13,7 +13,7 @@ removed. The rest is pictures, tests, documents and start-up profiles.
 | --- | --- | --- | --- |
 | S | Security: passwords and keys, connections, files from outside, the report, ways in, the public repository | across all | not started |
 | 1 | Scanning and the library database (`aos-MediaLib`, `2bdae3f..c801497`) | 3,959 (2,100 not tests) | read |
-| 2 | Transfers and copies (`transfers/`) | 4,492 | not started |
+| 2 | Transfers and copies (`transfers/`) | 4,492 | read |
 | 3 | Connections (`library/filecore`, `cad819f24..bc4a9e54d`; the connection form) | 3,581 (1,000 not tests) + 1,100 | library read; the form not started |
 | 4 | Backup and restore (`utils/backup`, `RestoreJournal`, onboarding's restore, users' backup) | 1,800 | not started |
 | 5 | The player and the engine's glue (`player/`, `utils/` subtitles; `library/avos`, `9ecdde480..f5fe70405`) | 3,900 + 791 | not started |
@@ -30,6 +30,7 @@ something that can't be seen on a screen. "not proven" says what was tried.
 | Item | Test | Render | Status |
 | --- | --- | --- | --- |
 | #344 one link the server won't follow hides its whole folder (SFTP) | in the library itself: `SftpShareTest.aLinkTheServerRefusesToFollowHidesNothingElse`, `SshjShareTest` | — | fixed (no picture) |
+| #345 a moved copy can overwrite one given the same name at that moment (Transfers) | `TransfersTest.aMovedCopyWaitsWhileAnotherIsGivenItsName` | — | fixed (no picture) |
 
 ## Looked at and not a fault
 

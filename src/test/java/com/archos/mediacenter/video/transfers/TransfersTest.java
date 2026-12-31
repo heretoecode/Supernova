@@ -928,6 +928,31 @@ public final class TransfersTest
         assertTrue(world.network.containsKey(EPISODE));
     }
 
+    /** 0.162.2: a copy on its way to a folder never takes the place of one that is given the same name just then. */
+    @Test public void aMovedCopyWaitsWhileAnotherIsGivenItsName() throws Exception
+    {
+        byte[] film = world.put(FILM, SMALL);
+        queue.add(copy("1", FILM, "The Salt Road"));
+        untilState("1", State.FINISHED);
+        File other = folder.newFolder("Films");
+        File there = new File(other, "The Salt Road.mkv");
+        synchronized (CopyRun.NAMING)
+        {
+            queue.sendOn(List.of("1"), other);
+            long end = System.nanoTime() + 1_500_000_000L;
+            while (!there.exists() && System.nanoTime() < end)
+            {
+                Thread.sleep(10);
+            }
+            assertFalse("it chose its name while another copy was being given one", there.exists());
+            Files.write(there.toPath(), new byte[] {1, 2, 3});
+        }
+        until("it is there", () -> look("1").state == State.FINISHED && !look("1").file.startsWith(movies.getPath()));
+        assertArrayEquals("the other one is still itself", new byte[] {1, 2, 3}, Files.readAllBytes(there.toPath()));
+        assertEquals(new File(other, "The Salt Road (2).mkv").getPath(), look("1").file);
+        assertArrayEquals(film, Files.readAllBytes(new File(look("1").file).toPath()));
+    }
+
     /** #272, another drive: copied, read back, and only then removed from the first; with no room it stays whole. */
     @Test public void toAnotherDriveItIsCopiedAndCheckedBeforeTheFirstOneGoes() throws Exception
     {

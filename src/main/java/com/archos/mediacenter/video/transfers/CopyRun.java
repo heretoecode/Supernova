@@ -20,7 +20,7 @@ final class CopyRun extends Thread implements FileCopier.Gate
     /** What a copy that filled the drive gives back, so the device itself has room to work. */
     private static final long GIVEN_BACK = 512L * 1024 * 1024;
     /** Two copies never settle on the same name at the same moment. */
-    private static final Object NAMING = new Object();
+    static final Object NAMING = new Object();
 
     final Transfer transfer;
     private final Transfers queue;

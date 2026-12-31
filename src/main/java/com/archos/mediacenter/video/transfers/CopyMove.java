@@ -82,11 +82,14 @@ final class CopyMove
         world.addToLibrary(root);
         if (Transfers.sameDrive(transfer.root, root.getPath()))
         {
-            File target = writtenDown(from, folder);
-            if (from.renameTo(target))
+            synchronized (CopyRun.NAMING)
             {
-                FileCopier.settled(folder);
-                return target;
+                File target = writtenDown(from, folder);
+                if (from.renameTo(target))
+                {
+                    FileCopier.settled(folder);
+                    return target;
+                }
             }
         }
         return copy(from, root, folder);
@@ -123,9 +126,12 @@ final class CopyMove
             copier.forget();
             return from;
         }
-        File target = writtenDown(from, folder);
-        copier.name(target);
-        return target;
+        synchronized (CopyRun.NAMING)
+        {
+            File target = writtenDown(from, folder);
+            copier.name(target);
+            return target;
+        }
     }
 
     private static InputStream from(File file, long at) throws IOException
