@@ -401,8 +401,6 @@ public class FoundationHomeRegressionTest {
             PreviewPagesTest.layout(pages);
             pages.setTab(1);
             PreviewPagesTest.layout(pages);
-            List<Entry> displayed =
-                ReflectionHelpers.callInstanceMethod(pages, "filtered");
             pages.setTab(0);
             for (int i = 0; i < 5; i++)
                 PreviewPagesTest.layout(pages);

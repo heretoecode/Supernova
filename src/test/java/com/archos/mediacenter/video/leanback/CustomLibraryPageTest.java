@@ -247,11 +247,16 @@ public class CustomLibraryPageTest {
         pages.configureCustomLibrary(page, () -> {
         });
         pages.setSnapshot(library);
-        assertSame(doc, ReflectionHelpers.callInstanceMethod(pages, "featured"));
+        assertEquals(List.of(doc), shown(pages));
         page.genres.clear();
         page.genres.add("No matches");
         pages.configureCustomLibrary(page, () -> {
         });
-        assertNull(ReflectionHelpers.callInstanceMethod(pages, "featured"));
+        assertEquals(List.of(), shown(pages));
+    }
+
+    /** The page's titles, as arranged. */
+    private static List<Entry> shown(PreviewPages pages) {
+        return ((LibraryArrangement.Page) ReflectionHelpers.getField(pages, "arranged")).titles;
     }
 }

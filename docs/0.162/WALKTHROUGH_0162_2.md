@@ -11,6 +11,10 @@ stands: carry on with it on this version. Nothing looks different.
 ## Worth a try
 - **Files › Connections:** Remove a connection you can spare, let the notice go, then add the same server again: it asks
   for the password. With Undo, or while another folder of that server is there, it stays signed in. (#349)
+- **Files › Transfers:** with a copy waiting and another running, put the remote on the waiting copy's second button and
+  leave it there until the other finishes: it stays on that button. (#359)
+- **Files › Library Care › Scan one source:** choose two sources; the line says how many are waiting as the first is
+  scanned. (#360)
 - **Files › Connections:** Edit a connection, switch Remember password off, save. After the app is closed and opened, it
   asks for the password. Switch it back on afterwards. (#346)
 - **Files › an SFTP folder that looked empty or cut short before:** it is all there. (#344)

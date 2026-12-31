@@ -4,6 +4,7 @@ import androidx.preference.PreferenceManager;
 import com.archos.mediacenter.video.browser.adapters.object.*;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.*;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicReference;
 import org.json.*;
 
 /** Exactly one persisted page. Draft changes never mutate media, watch state or the saved page. */
@@ -126,19 +127,35 @@ public final class CustomLibraryPage {
      * D18 (0.158.9 report: 2.4 % slow frames on this page): the page asks for its titles on every bind, so the last
      * answer is kept for the same library snapshot and the same settings.
      */
-    private transient Snapshot cachedFor;
-    private transient String cachedSettings;
-    private transient List<Entry> cached;
+    private AtomicReference<Answer> last = new AtomicReference<>();
+
+    private static final class Answer {
+        final Snapshot library;
+        final String settings;
+        final List<Entry> titles;
+
+        Answer(Snapshot library, String settings, List<Entry> titles) {
+            this.library = library;
+            this.settings = settings;
+            this.titles = titles;
+        }
+    }
 
     public List<Entry> entries(Snapshot snapshot) {
         String settings = settingsKey();
-        if (snapshot == cachedFor && settings.equals(cachedSettings) && cached != null)
-            return new ArrayList<>(cached);
-        List<Entry> result = filter(snapshot);
-        cachedFor = snapshot;
-        cachedSettings = settings;
-        cached = result;
-        return new ArrayList<>(result);
+        Answer kept = last.get();
+        if (kept == null || snapshot != kept.library || !settings.equals(kept.settings)) {
+            kept = new Answer(snapshot, settings, filter(snapshot));
+            last.set(kept);
+        }
+        return new ArrayList<>(kept.titles);
+    }
+
+    /** The page as it is set up now, whatever is changed later: for a thread of its own. The last answer is shared. */
+    CustomLibraryPage asNow() {
+        CustomLibraryPage now = decode(encode());
+        now.last = last;
+        return now;
     }
 
     private String settingsKey() {

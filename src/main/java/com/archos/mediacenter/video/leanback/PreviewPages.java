@@ -595,7 +595,6 @@ public final class PreviewPages extends FrameLayout {
     private final String[] selectedYears = {"", "", ""};
     private final boolean[] unmatched = {false, false, false};
     private boolean loaded;
-    private final Map<String, Integer> quietOrder = new HashMap<>();
     private PreviewDiscovery discovery = new PreviewDiscovery();
     private ExecutorService worker;
     private final boolean[] ascending = {false, false, false};
@@ -957,7 +956,7 @@ public final class PreviewPages extends FrameLayout {
     }
 
     private void finishReopen() {
-        if (!reopenPending)
+        if (!reopenPending || arrangingNow)
         {
             return;
         }
@@ -1122,8 +1121,6 @@ public final class PreviewPages extends FrameLayout {
                             tab == 0 && TraktStreamRail.dependsOn(key)))
             post(() -> {
                 if (isAttachedToWindow()) {
-                    if (key.equals("sort_ignore_articles"))
-                        quietOrder.clear();
                     render("home_settings_changed");
                 }
             });
@@ -1230,9 +1227,8 @@ public final class PreviewPages extends FrameLayout {
     }
 
     private Entry featured() {
-        List<Entry> entries = tab == 1 || tab == 2 ? filtered() : featuredCandidates();
-        return entries.isEmpty() ? null
-                                 : entries.get(tab == 1 || tab == 2 ? 0 : Math.floorMod(featuredIndex, entries.size()));
+        List<Entry> entries = featuredCandidates();
+        return entries.isEmpty() ? null : entries.get(Math.floorMod(featuredIndex, entries.size()));
     }
 
     public static String displayName(Entry e) {
@@ -1306,6 +1302,8 @@ public final class PreviewPages extends FrameLayout {
         String homeRowId = "", headingIcon = "";
         /** What it shows ({@link LibraryMark}): the same again, and it isn't drawn again. */
         long mark;
+        /** A poster's own, worked out as the page was arranged. */
+        long titleMark;
         /** Soft words after a row's heading: "21 on your services". */
         String headingNote = "";
         int viewType;
@@ -1547,7 +1545,6 @@ public final class PreviewPages extends FrameLayout {
         if (this.tab >= 0 && this.tab < featuredByTab.length)
             featuredByTab[this.tab] = featuredIndex;
         // TopNavigation owns the single full-viewport background, including the header.
-        quietOrder.clear();
         switchingTab = true;
         heroOwnsHorizontal = false;
         carouselGeneration++;
@@ -1588,6 +1585,10 @@ public final class PreviewPages extends FrameLayout {
         list.scrollToPosition(0);
     }
 
+    /** The library being looked through for changes; the page still shows the one before it. */
+    private Snapshot weighed;
+    private volatile int weighing;
+
     /**
      * Users and tags: a title given to someone shows at once from what is already read. When someone else watches, the
      * page waits as it does at first, and nothing of the last user's is left on it.
@@ -1598,10 +1599,11 @@ public final class PreviewPages extends FrameLayout {
             // Behind an open menu nothing moves; the page follows as the menu closes.
             peopleWaiting = !hasWindowFocus();
             if (!peopleWaiting)
-                setSnapshot(snapshot);
+                setSnapshot(weighed != null ? weighed : snapshot);
         }
         else if (loaded) {
             loaded = false;
+            weighing(null);
             snapshot = new Snapshot();
             snapshotMark = 0;
             render("user_switched");
@@ -1613,9 +1615,39 @@ public final class PreviewPages extends FrameLayout {
         Snapshot s = UserViews.of(getContext(), library);
         if (s == null)
             return;
-        // Check 4 (speed): a new reading with another number is known to differ; its titles aren't gone through again on
-        // the screen's own thread. The same one is, as its titles may have changed where they stand.
-        long mark = s != snapshot && s.mark != 0 && s.mark != snapshotMark ? s.mark : LibraryMark.of(s);
+        // Check 4 (speed): a new reading with another number is known to differ; its titles aren't gone through again.
+        // The same one is, as its titles may have changed where they stand: a big one on a thread of its own (#343).
+        if (s != snapshot && s.mark != 0 && s.mark != snapshotMark) {
+            weighing(null);
+            showSnapshot(s, s.mark);
+            return;
+        }
+        if (s.technical.size() + s.episodes.size() + s.movies.size() + s.shows.size() <= WEIGHED_AT_ONCE) {
+            weighing(null);
+            showSnapshot(s, LibraryMark.of(s));
+            return;
+        }
+        int turn = weighing(library);
+        LibraryArrangement.THREAD.execute(() -> {
+            long mark = turn == weighing ? LibraryMark.of(s) : 0;
+            post(() -> {
+                if (turn != weighing)
+                    return;
+                weighing(null);
+                showSnapshot(s, mark);
+            });
+        });
+    }
+
+    /** Up to so many rows of the library are looked through on the screen's own thread, in a blink. */
+    static final int WEIGHED_AT_ONCE = 5_000;
+
+    private int weighing(Snapshot library) {
+        weighed = library;
+        return ++weighing;
+    }
+
+    private void showSnapshot(Snapshot s, long mark) {
         if (loaded && mark == snapshotMark) {
             // A scan that changed nothing (e.g. Put.io's frequent checks) must not rebuild or re-lay out the page:
             // that caused the stalls and the page "jumping" seen in the 13 Nov diagnostics.
@@ -1624,7 +1656,6 @@ public final class PreviewPages extends FrameLayout {
             return;
         }
         snapshotMark = mark;
-        quietOrder.clear();
         String featuredKey =
             loaded && tab == 0 && featured() != null ? HeroPlaybackEligibility.identity(featured()) : null;
         snapshot = s;
@@ -2087,7 +2118,59 @@ public final class PreviewPages extends FrameLayout {
         render("control_change");
     }
 
+    /** The library page as last arranged; null on the other pages, and while a big one isn't in order yet. */
+    private LibraryArrangement.Page arranged;
+    /** The last arrangement asked for: an earlier one, still under way, is no longer wanted. */
+    private volatile int arranging;
+    private boolean arrangingNow;
+    /** The page the list is showing. */
+    private int drawnTab = -1;
+
+    /** The page drawn anew. A big library is put in order on a thread of its own first (R442, #343). */
     private void render(String reason) {
+        persistViews();
+        if (tab != 1 && tab != 2 || customUnset) {
+            settled(null);
+            draw(reason);
+            return;
+        }
+        if (LOOKS.contains(reason) && arranged != null && !arranged.asked && selection.pool() == null) {
+            draw(reason);
+            return;
+        }
+        LibraryArrangement asked = arrangement();
+        if (!asked.big()) {
+            settled(asked.arrange());
+            draw(reason);
+            return;
+        }
+        int turn = settled(drawnTab == tab ? arranged : null);
+        arrangingNow = true;
+        if (drawnTab != tab)
+            draw(reason);
+        LibraryArrangement.THREAD.execute(() -> {
+            LibraryArrangement.Page page = turn == arranging ? asked.arrange() : null;
+            post(() -> {
+                if (turn != arranging)
+                    return;
+                settled(page);
+                draw(reason);
+                post(this::finishReopen);
+            });
+        });
+    }
+
+    /** What changes how the titles look, not which are here or their order. */
+    private static final Set<String> LOOKS = Set.of("select_mode", "select_mode_left", "view_change");
+
+    private int settled(LibraryArrangement.Page page) {
+        arranged = page;
+        arrangingNow = false;
+        return ++arranging;
+    }
+
+    private void draw(String reason) {
+        drawnTab = tab;
         loadedAheadTo = -1;
         setNavigationInset(navigationInset);
         if (tab == 1 || tab == 2)
@@ -2102,7 +2185,6 @@ public final class PreviewPages extends FrameLayout {
                                                                          "none", "none", 0);
         long started = SystemClock.elapsedRealtime();
         List<Cell> previous = new ArrayList<>(cells);
-        persistViews();
         rememberFocus();
         boolean preserve = false;
         View focused = list.findFocus();
@@ -2168,7 +2250,8 @@ public final class PreviewPages extends FrameLayout {
                                                      : "TV Shows",
                                null));
             refreshNextEpisodes();
-            boolean nothingAdded = customLibrary == null && loaded && source().isEmpty() && snapshot.hidden.isEmpty();
+            boolean nothingAdded = customLibrary == null && loaded && arranged != null && arranged.bare &&
+                                   snapshot.hidden.isEmpty();
             if (customUnset) {
                 // Your third page before it is set up (sheet; RULES §23): no toolbar, one message.
                 cells.add(new Cell(NOTICE, "Make this page your own", unsetPage()));
@@ -2180,11 +2263,9 @@ public final class PreviewPages extends FrameLayout {
                                    EmptyPage.nothingYet(kind, scanning, this::addVideos)));
             } else {
                 header(tab == 1 ? "Movie library" : "TV show library", true);
-                List<Entry> entries = filtered();
-                cells.get(cells.size() - 1).headingNote = peopleFacts(entries.size());
-                for (Entry e : entries)
-                    cells.add(new Cell(POSTER, "", e));
-                if (loaded && entries.isEmpty())
+                if (arranged != null)
+                    posters();
+                if (loaded && arranged != null && arranged.titles.isEmpty())
                     cells.add(new Cell(NOTICE, "Nothing on this page yet", emptyPage()));
             }
         } else {
@@ -2193,6 +2274,8 @@ public final class PreviewPages extends FrameLayout {
         // P71: your own page says "Loading…" until its library is read (RULES §1), never "Nothing on this page yet".
         if (!loaded && tab > 0 && tab != 3)
             header(customLibrary != null ? "Loading…" : tab == 1 ? "Movies" : "TV Shows", false);
+        else if (arrangingNow && arranged == null)
+            header("Loading…", false);
         long page = pageMark();
         for (Cell cell : cells) {
             cell.mark = mark(cell, page);
@@ -2274,6 +2357,15 @@ public final class PreviewPages extends FrameLayout {
             postDelayed(importRefresh, 1000);
     }
 
+    private void posters() {
+        cells.get(cells.size() - 1).headingNote = peopleFacts(arranged);
+        for (int at = 0; at < arranged.marks.length; at++) {
+            Cell poster = new Cell(POSTER, "", arranged.titles.get(at));
+            poster.titleMark = arranged.marks[at];
+            cells.add(poster);
+        }
+    }
+
     /** Of the library on the page; an identical one can be ignored. */
     private long snapshotMark;
 
@@ -2294,7 +2386,7 @@ public final class PreviewPages extends FrameLayout {
         mark = LibraryMark.with(mark, c.headingNote);
         if (c.value instanceof Entry) {
             Entry entry = (Entry)c.value;
-            mark = LibraryMark.with(mark, LibraryMark.of(entry));
+            mark = LibraryMark.with(mark, c.type == POSTER ? c.titleMark : LibraryMark.of(entry));
             // A show's card says where to go on.
             Entry next = tab > 0 && entry.media instanceof Tvshow
                              ? nextEpisodes.get(((Tvshow)entry.media).getTvshowId()) : null;
@@ -2353,58 +2445,42 @@ public final class PreviewPages extends FrameLayout {
             });
     }
 
+    /** What this page's filters choose from. */
     private List<Entry> source() {
-        List<Entry> asked = selection.pool();
-        if (asked != null)
-            return asked;
-        return source(people[tab].pool(snapshot));
+        LibraryArrangement asked = arrangement();
+        return asked.asked != null ? asked.asked : asked.titles(asked.pool);
     }
 
     /** "12 hidden by Me" (USERS_TAGS.md `09`), beside how many are here; empty when nobody else's are left out. */
-    private String peopleFacts(int shown) {
-        int hidden = snapshot.hidden.isEmpty() ? 0 : source(people[tab].left(snapshot)).size();
-        return hidden == 0 ? "" : titles(shown) + " · " + hidden + " hidden by " + Viewer.now(getContext()).name;
+    private String peopleFacts(LibraryArrangement.Page page) {
+        return page.hidden == 0 ? ""
+            : titles(page.titles.size()) + " · " + page.hidden + " hidden by " + Viewer.now(getContext()).name;
     }
 
-    private List<Entry> source(Snapshot snapshot) {
-        if (customLibrary != null)
-            return customLibrary.entries(snapshot);
-        if (!unmatched[tab])
-            return tab == 1 ? snapshot.movies : snapshot.shows;
-        List<Entry> result = new ArrayList<>();
-        Map<Uri, PreviewMediaClassification.Kind> hints = PreviewMediaClassification.hints(preferences);
-        if (snapshot.unmatched != null)
-            for (Entry entry : snapshot.unmatched) {
-                Video video = (Video)entry.media;
-                PreviewMediaClassification.Kind kind =
-                    PreviewMediaClassification.classify(video.getFilenameNonCryptic(), video.getFileUri(), hints);
-                if (kind == PreviewMediaClassification.Kind.UNKNOWN ||
-                    kind == (tab == 1 ? PreviewMediaClassification.Kind.MOVIE : PreviewMediaClassification.Kind.TV))
-                    result.add(entry);
-            }
-        return result;
-    }
-
-    public static List<Entry> sortEntries(List<Entry> input, int sort, boolean ascending, PreviewDiscovery discovery) {
-        List<Entry> entries = new ArrayList<>(input);
-        Comparator<Entry> cmp;
-        if (sort >= 3) {
-            Map<String, Integer> ranks = sort == 3 ? discovery.trending : discovery.popular;
-            cmp = (a, b) -> {
-                Integer x = ranks.get(PreviewDiscovery.key(a)), y = ranks.get(PreviewDiscovery.key(b));
-                if (x == null || y == null)
-                    return x == null ? (y == null ? 0 : 1) : -1;
-                return ascending ? Integer.compare(y, x) : Integer.compare(x, y);
-            };
-        } else {
-            cmp = sort == 1   ? Comparator.comparing(e -> displayName(e), String.CASE_INSENSITIVE_ORDER)
-                  : sort == 2 ? PreviewReleaseOrder.comparator(true)
-                              : Comparator.comparingLong(e -> e.added);
-            if (!ascending)
-                cmp = sort == 2 ? PreviewReleaseOrder.comparator(false) : cmp.reversed();
-        }
-        entries.sort(cmp.thenComparing(e -> displayName(e), String.CASE_INSENSITIVE_ORDER));
-        return entries;
+    /** All that decides which titles are here and in what order, as it is now. */
+    private LibraryArrangement arrangement() {
+        LibraryArrangement now = new LibraryArrangement();
+        now.context = getContext().getApplicationContext();
+        now.library = snapshot;
+        now.films = tab == 1;
+        now.own = customLibrary == null ? null : customLibrary.asNow();
+        now.unmatched = unmatched[tab];
+        now.asked = selection.pool();
+        now.pool = people[tab].pool(snapshot);
+        now.people = new PeopleFilter(getContext(), people[tab].encode());
+        now.theirs = now.people.pass();
+        now.watched = watchedFilter[tab];
+        now.yearFrom = yearFrom[tab];
+        now.yearTo = yearTo[tab];
+        now.years = PreviewGenres.parse(selectedYears[tab]);
+        now.genres = PreviewGenres.parse(genres[tab]);
+        now.everyGenre = genreAll[tab];
+        now.services = PreviewGenres.parse(providers[tab]);
+        now.sort = sorts[tab];
+        now.ascending = ascending[tab];
+        now.discovery = discovery;
+        now.columns = columns[tab].order();
+        return now;
     }
 
     public static String titleForSort(Context context, Entry entry) {
@@ -2417,42 +2493,6 @@ public final class PreviewPages extends FrameLayout {
         boolean withoutArticle = SortUtils.isIgnoreArticlesEnabled(context);
         return entry -> withoutArticle && entry.sortTitle != null && !entry.sortTitle.isEmpty() ? entry.sortTitle
             : displayName(entry);
-    }
-
-    private List<Entry> filtered() {
-        List<Entry> entries = new ArrayList<>();
-        Predicate<Entry> theirs = people[tab].pass();
-        Set<String> wanted = PreviewGenres.parse(genres[tab]);
-        Set<String> years = PreviewGenres.parse(selectedYears[tab]);
-        Set<String> services = PreviewGenres.parse(providers[tab]);
-        for (Entry e : source())
-            if (selection.pool() != null || Departures.here(e, snapshot) &&
-                LibraryFilters.watchedMatches(e, watchedFilter[tab]) && theirs.test(e) &&
-                LibraryFilters.yearMatches(e, yearFrom[tab], yearTo[tab]) &&
-                PreviewGenres.matches(e.genres, wanted, genreAll[tab]) &&
-                (selectedYears[tab].isEmpty() || years.contains(String.valueOf(e.year()))) &&
-                (providers[tab].isEmpty() ||
-                 services.stream()
-                     .anyMatch(
-                         provider
-                         -> StreamingRepository.selected(getContext())
-                                    .contains(provider) &&
-                                StreamingRepository.knownOn(
-                                    getContext(), e.media instanceof Movie ? "movie" : "tv", e.onlineId, provider))))
-                entries.add(e);
-        entries = sortEntries(entries, sorts[tab], ascending[tab], discovery);
-        if (sorts[tab] == 1) {
-            Comparator<Entry> titles =
-                Comparator.comparing(titlesForSort(getContext()), String.CASE_INSENSITIVE_ORDER);
-            if (!ascending[tab])
-                titles = titles.reversed();
-            entries.sort(titles);
-        }
-        if (columns[tab] != null)
-            entries = columns[tab].sort(entries);
-        if (!quietOrder.isEmpty())
-            entries.sort(Comparator.comparingInt(e -> quietOrder.getOrDefault(e.key(), Integer.MAX_VALUE)));
-        return entries;
     }
 
     // ---- 0.158 library page (page sheet docs/design/pages/LIBRARY.md) -------------------------------------------
@@ -2486,7 +2526,6 @@ public final class PreviewPages extends FrameLayout {
 
     /** Applies a sort from the Sort menu or Customise page; it starts in its own natural direction. */
     void applySort(String key) {
-        quietOrder.clear();
         for (LibraryPageModel.SortItem item : sortItems()) {
             if (!item.key.equals(key))
                 continue;
@@ -2504,14 +2543,12 @@ public final class PreviewPages extends FrameLayout {
     }
 
     private void setOrder(boolean up) {
-        quietOrder.clear();
         ascending[tab] = up;
         columns[tab].setAscending(up);
         render("order_change");
     }
 
     private void setListMode(boolean list) {
-        quietOrder.clear();
         listMode[tab] = list;
         render("view_change");
     }
@@ -2550,7 +2587,6 @@ public final class PreviewPages extends FrameLayout {
     private TextView toolbarButton(String label, String icon, Consumer<View> action) {
         TextView[] made = {null};
         made[0] = TvButton.create(getContext(), label, () -> {
-            quietOrder.clear();
             action.accept(made[0]);
         }, false);
         PreviewIcon.apply(made[0], icon, Math.round(18 * TvLayout.scale(getContext())));
@@ -2703,7 +2739,6 @@ public final class PreviewPages extends FrameLayout {
         if (!StreamingRepository.selectedCatalogue(getContext()).isEmpty())
             menu.row("Streaming services", "cloud", this::providerSummary, this::chooseServices);
         menu.show(anchor, people[tab], () -> {
-            quietOrder.clear();
             render("filter_people");
         }, this::clearFilters);
     }
@@ -2717,7 +2752,6 @@ public final class PreviewPages extends FrameLayout {
         yearFrom[tab] = 0;
         yearTo[tab] = 0;
         people[tab].clear();
-        quietOrder.clear();
         render("filters_cleared");
     }
 
@@ -2730,7 +2764,6 @@ public final class PreviewPages extends FrameLayout {
         PreviewDialog.menuBelow(getContext(), null, "Watched", labels, LibraryFilters.WATCHED_ICONS,
                                 Collections.singleton(watchedFilter[tab]), watchedFilter[tab], true, n -> {
                                     watchedFilter[tab] = n;
-                                    quietOrder.clear();
                                     render("filter_watched");
                                     refreshMenu.run();
                                 });
@@ -2742,7 +2775,6 @@ public final class PreviewPages extends FrameLayout {
         LibraryLists.genres(getContext(), source(), chosen, genreAll[tab], all -> {
             genreAll[tab] = all;
             genres[tab] = TextUtils.join("|", chosen);
-            quietOrder.clear();
             render("filter_genres");
             refreshMenu.run();
         });
@@ -2755,7 +2787,6 @@ public final class PreviewPages extends FrameLayout {
             yearTo[tab] = to;
             selectedYears[tab] = "";
             years[tab] = 0;
-            quietOrder.clear();
             render("filter_years");
             refreshMenu.run();
         });
@@ -2781,7 +2812,6 @@ public final class PreviewPages extends FrameLayout {
         Dialog list = LibraryLists.several(getContext(), "Streaming services", "All Services", ids, labels,
                                            Collections.nCopies(ids.size(), null), 0, chosen, () -> {
             providers[tab] = TextUtils.join("|", chosen);
-            quietOrder.clear();
             render("filter_services");
             refreshMenu.run();
         });
@@ -2818,7 +2848,6 @@ public final class PreviewPages extends FrameLayout {
 
             public void setShow(int show) {
                 watchedFilter[tab] = show;
-                quietOrder.clear();
                 render("customise_show");
             }
 
@@ -3193,7 +3222,6 @@ public final class PreviewPages extends FrameLayout {
 
     private TextView button(String name, Runnable action) {
         return TvButton.create(getContext(), name, () -> {
-            quietOrder.clear();
             action.run();
         }, false);
     }
@@ -3213,7 +3241,6 @@ public final class PreviewPages extends FrameLayout {
 
     class PageAdapter extends RecyclerView.Adapter<Holder> {
         private void refreshColumns() {
-            quietOrder.clear();
             render("columns_change");
         }
 

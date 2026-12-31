@@ -55,8 +55,8 @@ public class PreviewDiscoveryTest {
     @Test
     public void releaseSortUsesActualDateAndBothDirections() {
         Entry a = movie(1, "Zulu", "2024-01-01"), b = movie(2, "Alpha", "2024-12-31");
-        assertSame(a, PreviewPages.sortEntries(Arrays.asList(a, b), 2, true, new PreviewDiscovery()).get(0));
-        assertSame(b, PreviewPages.sortEntries(Arrays.asList(a, b), 2, false, new PreviewDiscovery()).get(0));
+        assertSame(a, LibraryArrangement.sortEntries(Arrays.asList(a, b), 2, true, new PreviewDiscovery()).get(0));
+        assertSame(b, LibraryArrangement.sortEntries(Arrays.asList(a, b), 2, false, new PreviewDiscovery()).get(0));
     }
 
     @Test
@@ -65,8 +65,8 @@ public class PreviewDiscoveryTest {
         PreviewDiscovery charts = new PreviewDiscovery();
         charts.trending.put("movie:1", 0);
         charts.trending.put("movie:2", 1);
-        assertSame(c, PreviewPages.sortEntries(Arrays.asList(c, b, a), 3, true, charts).get(2));
-        assertSame(c, PreviewPages.sortEntries(Arrays.asList(c, b, a), 3, false, charts).get(2));
+        assertSame(c, LibraryArrangement.sortEntries(Arrays.asList(c, b, a), 3, true, charts).get(2));
+        assertSame(c, LibraryArrangement.sortEntries(Arrays.asList(c, b, a), 3, false, charts).get(2));
     }
 
     /** 0.161.2: every title's genres were taken apart for one title's More Like This, on the page's own thread. */

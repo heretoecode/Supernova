@@ -29,7 +29,9 @@ diagnostics report gives the figure that counts (R440, #341).
 walks, but because of the check itself: it had just asked Android to weigh the app, the app was still counting its views
 for that, and the check's next question waited behind it for more than ten seconds. Weighed from outside, none of
 fourteen walks lost the app in 84 searches (run 52899221141), and the longest its screen's thread was silent was 3.9
-seconds. What remains is a wait of up to 4 seconds when 60,000 titles are sorted (R442, #343).
+seconds. What remains is a wait of up to 4 seconds when 60,000 titles are sorted (R442, #343). **0.162.2:** a library of
+more than a thousand titles is filtered, sorted and compared on a thread of its own; the page opens at once, with
+"Loading…" until its titles are in order.
 
 ## Fixed
 

@@ -122,7 +122,7 @@ public class Supernova138HomeTest {
         for (boolean ascending : new boolean[] {
             true, false
         }) {
-            List<Entry> sorted = PreviewPages.sortEntries(titles, 2, ascending, new PreviewDiscovery());
+            List<Entry> sorted = LibraryArrangement.sortEntries(titles, 2, ascending, new PreviewDiscovery());
             for (int i = 1; i < sorted.size() - 1; i++)
                 assertTrue(ascending ? sorted.get(i - 1).year() <= sorted.get(i).year()
                                      : sorted.get(i - 1).year() >= sorted.get(i).year());

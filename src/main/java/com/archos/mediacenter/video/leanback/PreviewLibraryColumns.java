@@ -19,6 +19,7 @@ import com.archos.mediacenter.video.browser.adapters.object.*;
 import com.squareup.picasso.Picasso;
 import java.util.*;
 import java.util.function.Function;
+import java.util.function.UnaryOperator;
 
 /** Shared library table. All values come from the background-built database snapshot. */
 public final class PreviewLibraryColumns {
@@ -198,11 +199,19 @@ public final class PreviewLibraryColumns {
         save();
     }
 
-    public List<Entry> sort(List<Entry> source) {
-        if (sortColumn == null)
-            return source;
-        List<Entry> copy = new ArrayList<>(source);
+    /** As the page is sorted now, whatever is chosen later: for a thread of its own. */
+    UnaryOperator<List<Entry>> order() {
         Column column = sortColumn;
+        boolean up = ascending;
+        return source -> column == null ? source : sort(source, column, up);
+    }
+
+    public List<Entry> sort(List<Entry> source) {
+        return order().apply(source);
+    }
+
+    private List<Entry> sort(List<Entry> source, Column column, boolean up) {
+        List<Entry> copy = new ArrayList<>(source);
         boolean numeric = isNumeric(column);
         Function<Entry, String> words = column == Column.TITLE ? PreviewPages.titlesForSort(context)
                                                                : entry -> value(entry, column);
@@ -212,7 +221,7 @@ public final class PreviewLibraryColumns {
                 return ak ? -1 : 1;
             int compare = numeric ? Long.compare(number(a, column), number(b, column))
                                   : words.apply(a).compareToIgnoreCase(words.apply(b));
-            if (!ascending)
+            if (!up)
                 compare = -compare;
             return compare != 0 ? compare
                                 : PreviewPages.displayName(a).compareToIgnoreCase(PreviewPages.displayName(b));

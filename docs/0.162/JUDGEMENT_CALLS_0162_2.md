@@ -14,6 +14,10 @@ Things decided without asking, each with its reason, so they can be changed late
 - **#350, the first user stands in** when the group or user this device opens as is deleted.
 - **#322:** nothing changed, because the drawn pixels are right on all three kinds of row. The check stays, over every row of
   those tabs.
+- **#343: only a library of more than a thousand titles takes the other road.** Up to that, a page is put in order in the
+  time it takes to draw it, so it still appears whole, as now. Above it the page opens at once with "Loading…" under its
+  toolbar, and the titles follow; a new sort or filter leaves the old titles standing until the new ones are ready. The
+  figure is one number (`LibraryArrangement.AT_ONCE`), easily moved once the Shield's report has a say.
 - **Pages were read more lightly** in the first pass; the owner then asked for them in full depth.
 - **Small things noted, not fixed,** because each needs an unlikely moment and loses nothing for good:
   - restoring Users and tags from a backup made without its locations leaves the folder rules empty;

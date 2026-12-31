@@ -1,6 +1,6 @@
 # 0.162.2 done checklist (BRIEF_0162_2: the audit's check 14, second opinion)
 
-**Progress:** found 14 · fixed 14 · in a signed build 0 · for the owner to decide 0 · didn't survive a check 2.
+**Progress:** found 19 · fixed 19, and #343 from the audit's speed check · in a signed build 0 · for the owner to decide 0 · didn't survive a check 2.
 
 On waking: `git pull`, check any GitHub run named under "Runs", carry on from the first area or step not done.
 
@@ -20,7 +20,7 @@ removed. The rest is pictures, tests, documents and start-up profiles.
 | 6 | Diagnostics (`diagnostics/`) | 4,497 | read |
 | 7 | Users, tags, suggestions, Trakt lists (`people/`) | 4,060 | read |
 | 8 | The Shield's home screen, screensaver, streaming | 3,150 | read |
-| 9 | Pages (`leanback/…`), lighter: the owner's eyes and 189 page pictures have had them | 27,000 | read |
+| 9 | Pages (`leanback/…`): first lightly, then in full (see "Full depth") | 27,000 | read twice |
 
 ## Findings
 
@@ -42,7 +42,26 @@ something that can't be seen on a screen. "not proven" says what was tried.
 | #354 Signing in to Trakt from Add a Trakt list while lists were still arriving ended the app | `TraktListWindowTest.listsThatArriveWhileTheCodeIsShownJoinIt` | — | fixed (no picture) |
 | #355 A Trakt list search tried again kept saying "0 Lists Match" | `TraktListWindowTest.aSearchTriedAgainCountsWhatItFound` | — | fixed (no picture) |
 | #356 Pulling a USB drive out while onboarding asked which one ended the app | `OnboardingHomeTest.aDrivePulledOutWhileAskedWhichDriveIsNotTheEnd` | — | fixed (no picture) |
+| #343 a very big library held the screen while its pages were sorted | `BigLibraryPageTest` | — | fixed (no picture: only a library of over a thousand titles shows it, for a moment) |
 | #357 a new tag could take a deleted tag's number, and what went with it | `PeopleTest.aDeletedTagsNumberIsNeverUsedAgain` | — | fixed (no picture) |
+| #358 one folder left out, further in, took its neighbours out too | `FoldersPickerTest.oneFolderLeftOutFurtherInKeepsTheOthersOnEveryLevel` | — | fixed (no picture) |
+| #359 the button under the remote changed when another copy moved on (Transfers) | `TransfersTabTest.theChosenButtonStaysWhenAnotherCopyMovesOn` | — | fixed (no picture) |
+| #360 Scan one source stopped saying which sources wait | `FilesScanWordsTest` | — | fixed (no picture) |
+| #361 Undo of a suggested tag could delete a tag made by hand | `PeopleTest.undoingASuggestedTagLeavesOneMadeByHand`, `SuggestionsTest.aSuggestedTagMadeByHandMeanwhileIsNotTheirsToTakeBack` | — | fixed (no picture) |
+| #362 a connection moved to another server left the old server's password saved | `RemovedConnectionLoginTest.aConnectionMovedToAnotherServerTakesItAlong` | — | fixed (no picture) |
+
+## Full depth
+
+The owner asked for the pages again, line by line (31 Dec). Every changed line of `leanback/…` has now been read in full:
+
+| Pages | Found |
+| --- | --- |
+| Files, Library Care, Transfers, connections (`files`, `filebrowsing`) | #358, #359, #360, #362 |
+| Users and tags, suggestions, Trakt lists (`people`, `trakt`, and `people/` itself) | #361 |
+| Details, seasons, episodes (`details`, `tvshow`, `movies`, `animes`) | none |
+| Home, library pages, menus, notices, Trakt row (the shared page code) | none |
+| Settings, search, Fix match, onboarding (`settings`, `search`, `scrapping`, `onboarding`) | none more |
+| The Shield's home screen, screensaver, small parts (`homescreen`, `screensaver`, `presenter`, `overlay`, `adapter`) | none more |
 
 ## Looked at and not a fault
 
@@ -77,8 +96,8 @@ something that can't be seen on a screen. "not proven" says what was tried.
 | #322's proof gap | finished |
 | Version 0.162.2 (code 1623), release notes, What's New | finished |
 | Added A: #349, a removed connection's password | finished |
-| Added B: #343, library pages off the screen's thread | not started |
-| Added C: the pages in full depth (see "Full depth") | not started |
+| Added B: #343, library pages off the screen's thread | finished |
+| Added C: the pages in full depth (see "Full depth") | finished |
 | Conformance, once, after A to C | not started |
 | Signed | not started |
 | `main`, README, issues, walkthrough addendum, DEEP_AUDIT, final report | not started |

@@ -146,6 +146,8 @@ Left / Right (RULES §8); two choices are chips.
 
 ## Empty pages (`34`, RULES §23)
 **Reviewed by the owner, 19 Nov** (`34` with today's top bar, speckle and 52 px button; wording below replaces `34`'s):
+- More than a thousand titles: the page opens at once with "Loading…" under its toolbar, and the titles follow when they are
+  in order; a new sort or filter leaves the old titles standing until then (0.162.2, #343).
 - Nothing added yet: no toolbar; centred **plain white icon, no circle behind it** (owner, 19 Nov), **"No movies yet"** / **"No TV shows yet"**, "Add a
   folder, a drive or a network share and your movies will appear here." (TV shows: "… and your TV shows will appear
   here."), **Add your videos** (to Home's step while setting up, otherwise Files).

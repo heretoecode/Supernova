@@ -3,7 +3,7 @@
 ## 0.162.2 (code 1623) — in development: a second pair of eyes
 
 The audit's last check (check 14): a second, independent read of everything changed between 0.159.4 and 0.162.1, security
-first. 14 faults found, all put right here. Proof in `DONE_CHECKLIST_0162_2.md`;
+first, then every page in full. 19 faults found, all put right here, and one the speed check had left (#343). Proof in `DONE_CHECKLIST_0162_2.md`;
 judgement calls in `JUDGEMENT_CALLS_0162_2.md`; what to look at in `WALKTHROUGH_0162_2.md`.
 
 **Keep older reports to yourself.** A diagnostics report saved by an earlier version may spell out what was typed on the
@@ -17,14 +17,22 @@ don't hold it.
 - A link an SFTP server won't follow no longer hides everything else in its folder (#344)
 - Remember password, switched off, forgets the password already saved (#346)
 - A connection you remove takes its saved password with it once Undo has gone, unless the library has another folder of that
-  server (#349)
+  server (#349); so does a connection you point at another server (#362)
+- In the folder picker, leaving one folder out further in keeps the folders beside it, on every level (#358)
+- In Transfers the remote stays on the button it is on when another copy starts, finishes or fails (#359)
+- Scan one source says how many sources wait while it scans (#360)
 - Two moves into one folder at the same moment can't take each other's name, so neither writes over the other (#345)
 - The head start for Play opens the connection Play then uses, on servers set to the newer SFTP method (#347)
 - An FTPS server with its usual port typed in is the same server as without it (#348)
 
+**Library pages**
+- A library of thousands of titles is sorted and filtered without holding the screen: the page opens at once, says
+  "Loading…", and the titles follow (#343)
+
 **Users, the Shield's home screen, Trakt lists, onboarding**
 - Deleting the group this device opens as no longer signs the first user out of Trakt (#350)
 - A new tag never takes over what was skipped or filtered for one you deleted (#357)
+- Undo of a suggested tag takes back only what the suggestion did, never a tag you had made yourself (#361)
 - A title taken out of Play Next, then watched again, comes back (#353)
 - Signing in to Trakt from Add a Trakt list while lists are still arriving no longer ends the app (#354)
 - A list search tried again counts what it found (#355)
