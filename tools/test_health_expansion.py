@@ -383,6 +383,30 @@ class PiecesTest(unittest.TestCase):
             at += 13 + int.from_bytes(body[at + 11:at + 13], "big")
         self.assertEqual([0x16, 0x17, 0x14, 0x15, 0x80, 0x16, 0x17, 0x80], kinds)
 
+    def test_19_a_run_of_presses_goes_as_far_as_the_app_says(self):
+        from checks import seeking
+        self.assertEqual([10, 30, 60, 120, 300, 420], [seeking.steps(n) for n in (1, 3, 4, 6, 9, 10)])
+
+    def test_20_a_lost_place_is_told_from_a_kept_one(self):
+        from checks import resume
+        self.assertEqual("", resume.judged(50, 48, 3))
+        self.assertIn("no place is kept", resume.judged(50, 0, 3))
+        self.assertIn("20 s are lost", resume.judged(50, 30, 12))
+        self.assertIn("further on", resume.judged(50, 70, 3))
+        self.assertEqual("", resume.judged(50, 45, 4, resume.EARLIER))
+
+    def test_25_a_scan_is_judged_file_by_file(self):
+        from checks import scanning
+        files = {"a/One.mkv": ("", "films", None, None), "a/Two.mkv": ("", "films", None, None),
+                 "b/S01E02.mkv": ("", "episodes", 1, 2)}
+        found = {"a/One.mkv": [("films", {"files": 2})], "b/S01E02.mkv": [("episodes", {"season": 1, "episode": 2})]}
+        self.assertEqual([], scanning.judged(files, found))
+        found["a/One.mkv"] = [("films", {"files": 1})] * 2
+        found["b/S01E02.mkv"] = [("unmatched", {})]
+        found["c/gone.mkv"] = [("films", {})]
+        self.assertEqual(["a/One.mkv", "a/Two.mkv", "b/S01E02.mkv", "c/gone.mkv"],
+                         [file for file, _ in scanning.judged(files, found)])
+
     def test_1_a_switch_that_does_nothing_is_found(self):
         television = Television()
         television.dead.add("switch")

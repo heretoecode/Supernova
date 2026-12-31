@@ -4,7 +4,7 @@ The brief is `TEST_EXPANSION_BRIEF.md`; every check's place, time and needs are 
 no check changes the app.** "Written, not run yet" means the check stands in `tools/health/checks/` and its own tests
 pass, but no emulator has seen it: expect its first run to find faults in the check as well as in the app.
 
-**Progress:** 22 of 80 written, 0 of 80 run.
+**Progress:** 26 of 80 written, 0 of 80 run.
 
 | Check | Tier | State | What it does, and what it found |
 | --- | --- | --- | --- |
@@ -26,13 +26,13 @@ pass, but no emulator has seen it: expect its first run to find faults in the ch
 | 16 Audio formats | 2 | written, not run yet | Eight tracks in one film chosen there and back while it plays, eleven ways alone, five delays, no sound at all; Android's own meter says whether anything is heard. |
 | 17 Subtitles | 2 | written, not run yet | Inside: SRT, ASS, Blu-ray and DVD pictures, forced. Beside the film: thirteen kinds of words and encodings and six broken files. Lines, place and end are read off the screen. |
 | 18 Bad files | 3 | not written yet | |
-| 19 Seeking | 2 | not written yet | |
-| 20 Resume | 2 | not written yet | |
-| 21 Up Next | 2 | not written yet | |
+| 19 Seeking | 2 | written, not run yet | One press and runs of 3, 6 and 10 on four buttons, against both ends, chapters by their cards, 24 jumps, five at once, forty wild presses, and over slow SFTP and SMB lines. |
+| 20 Resume | 2 | written, not run yet | Seven endings: Back, Home, stopped, killed, an upgrade, another user in between, the power gone; and nothing kept after the end. |
+| 21 Up Next | 2 | written, not run yet | Inside a season, over its end, the last episode, specials, a film; left alone, Play Now, Back; and with Play next off. |
 | 22 A slow or dropping connection | 3 | not written yet | |
 | 23 Player panels | 3 | not written yet | |
 | 24 A long film and a whole season | 3 | not written yet | |
-| 25 Scanning | 2 | not written yet | |
+| 25 Scanning | 2 | written, not run yet | Nineteen files named every way (deep, copies, two parts, specials, double and dated episodes, a TMDB number, odd names), six that must be left out, scanned three times, then added, renamed, moved and taken away. |
 | 26 Providers offline, slow or failing | 3 | not written yet | |
 | 27 Every sort with a big library | 3 | not written yet | |
 | 28 Watched state | 3 | not written yet | |

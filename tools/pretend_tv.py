@@ -43,6 +43,7 @@ class Television:
         self.awake = True
         self.typed = ""
         self.notice = None
+        self.places = {}
 
     # ---- time ----
 
@@ -280,6 +281,12 @@ class Television:
             if not self.film:
                 return {"state": "none"}
             return {"state": self.film, "at": self.position, "of": 90000, "buffered": 90000}
+        if question == "person":
+            return {"id": 5, "done": True, "now": 1, "users": 2}
+        if question == "titles":
+            films = [{"name": words, "key": words, "resume": self.places.get(words, 0) * 1000, "of": 90000}
+                     for words in ("The Copper Orchard", "The Silent Ferry")]
+            return self.wrote("health-titles.json", {"films": films, "shows": [], "episodes": [], "unmatched": []})
         if question == "player":
             return {"state": self.film or "none", "at": self.position, "of": 20000, "wide": 1280, "tall": 720,
                     "decoder": "software", "chosen": {}, "sounds": [{"format": "AAC"}] * 8,

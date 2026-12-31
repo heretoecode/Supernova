@@ -1,6 +1,7 @@
 package com.archos.mediacenter.video.diagnostics;
 
 import com.archos.mediacenter.video.player.Player;
+import com.archos.mediacenter.video.player.PlayerService;
 import com.archos.mediacenter.video.utils.VideoMetadata;
 
 import org.json.JSONArray;
@@ -28,6 +29,9 @@ final class HealthPlayer
         JSONObject told = new JSONObject()
                               .put("state", player.isBusy() ? "busy" : player.isPlaying() ? "playing" : "still")
                               .put("error", player.getErrorDesc());
+        PlayerService service = PlayerService.sPlayerService;
+        if (service != null && service.getVideoInfo() != null)
+            told.put("id", service.getVideoInfo().id);
         if (player.isBusy())
             return told;
         told.put("at", player.getCurrentPosition())

@@ -226,6 +226,10 @@ public final class HealthProbe extends BroadcastReceiver
                 return HealthWatch.start();
             case "watched":
                 return HealthWatch.written(context);
+            case "person":
+                return HealthPeople.step(context, intent);
+            case "titles":
+                return HealthTitles.written(context);
             case "player":
                 return HealthPlayer.told();
             case "choose":
