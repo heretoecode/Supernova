@@ -175,3 +175,8 @@ unanswered for 30 seconds while the app's own diary shows its screen's thread wa
 report's clean-up of paths read the rest of the text again from every path. Fixed at the cause (R441, #342), not by
 giving the test longer. Sorting 60,000 titles on the screen's thread takes up to 4.4 seconds on the emulator (R442,
 #343): left for the next build, since no ordinary library shows it.
+
+**Proof for #340 (31 December, 05:05 UTC).** Run 52899221141, Android's ordinary ten seconds, the app weighed from
+outside: fourteen walks, 84 searches, none lost the app. The two rounds before the cause was known lost it in 12 of 28.
+Left in those walks, and harmless: a few blank answers from the emulator's connection, a page asked about while it was
+changing, and one film not found while the library of 60,000 was being read again.

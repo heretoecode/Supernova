@@ -25,9 +25,11 @@ Files › This Device, first opening; the limit is 400 ms.
 **Over the limit, and no gain or loss to be seen:** the same app took 624 and then 1,271 ms. The Shield's next
 diagnostics report gives the figure that counts (R440, #341).
 
-**Search stopped answering with the big library** in two goes of three on 0.162.1, and Android closed the app; 0.161.2
-stopped answering at the same place on the same machines, but came back. So it is not new; whether it is worse now is
-not known, nor is the cause (R439, #340). With an ordinary library both walks went through every page without a problem.
+**Search did not stop answering after all** (R439, #340). With the big library Android closed the app in 12 of 28 long
+walks, but because of the check itself: it had just asked Android to weigh the app, the app was still counting its views
+for that, and the check's next question waited behind it for more than ten seconds. Weighed from outside, none of
+fourteen walks lost the app in 84 searches (run 52899221141), and the longest its screen's thread was silent was 3.9
+seconds. What remains is a wait of up to 4 seconds when 60,000 titles are sorted (R442, #343).
 
 ## Fixed
 
