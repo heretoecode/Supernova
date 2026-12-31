@@ -12,6 +12,7 @@ judgement calls in `JUDGEMENT_CALLS.md`; what to look at in `WALKTHROUGH_0162_1.
   the network copy goes later if the match came late (#314)
 - Home reads the library once for a change, not once for every file (#333); Settings reads nothing while it draws (#334)
 - Movies, TV Shows and Home's rows open with less work: their cards are used again (audit check 4, `SPEED.md`)
+- Movies, TV Shows, Details, Files and Settings draw the line under their toolbars once, not pixel by pixel
 - A restored backup hides again what was hidden, and remembers the copies picked by hand (R438, #339)
 
 **Everywhere**
@@ -52,6 +53,7 @@ judgement calls in `JUDGEMENT_CALLS.md`; what to look at in `WALKTHROUGH_0162_1.
 **Settings** — the subtitle sample is in the font chosen, and Network options shows the newer methods as they are
 
 **The report** — films judged at the TV's own rate (#312), why a picture failed (#336), where the focus slipped (#337), and
-six improvements in saying why, where and how sure (#338)
+six improvements in saying why, where and how sure (#338); long texts are cleaned
+of paths without delay (R441, #{"message":"Validation Failed","errors":[{"value":"","resource":"Issue","field":"milestone","code":"invalid"}],"documentation_url":"https://docs.github.com/rest/issues/issues#create-an-issue","status":"422"})
 
 **NOVA:** checked up to 30 Dec (6.6.17 and later). Nothing taken; what is worth taking is in `docs/0.159/NOVA_CHECKS.md`.

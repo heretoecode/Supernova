@@ -91,12 +91,14 @@ final class DiagnosticLocations
     private static String paths(String text)
     {
         StringBuilder clean = new StringBuilder(text.length());
+        Ahead ahead = new Ahead(text);
         int at = 0;
+        int taken = 0;
         int line = -1;
         while (at < text.length())
         {
             line = at < line ? line : lineEnd(text, at);
-            int scheme = scheme(text, at);
+            int scheme = scheme(text, at, taken);
             boolean path = scheme < 0 && startsPath(text, at);
             if (scheme < 0 && !path)
             {
@@ -107,24 +109,25 @@ final class DiagnosticLocations
             int start = path ? at : at - scheme;
             clean.setLength(clean.length() - (at - start));
             clean.append(path ? PATH : LOCATION);
-            at = Math.max(at + 1, end(text, start, at, line));
+            at = Math.max(at + 1, end(ahead, start, at, line));
+            taken = at;
         }
         return clean.toString();
     }
 
-    /** How long the word before "://" is, where one starts; -1 where none does. */
-    private static int scheme(String text, int at)
+    /** How long the word before "://" is, where one starts; -1 where none does; 0 when it went with the path before. */
+    private static int scheme(String text, int at, int taken)
     {
         if (!text.startsWith("://", at))
         {
             return -1;
         }
         int start = at;
-        while (start > 0 && inScheme(text.charAt(start - 1)))
+        while (start > taken && inScheme(text.charAt(start - 1)))
         {
             start--;
         }
-        return start == at ? -1 : at - start;
+        return start == at && (at == 0 || at != taken) ? -1 : at - start;
     }
 
     private static boolean inScheme(char c)
@@ -155,20 +158,17 @@ final class DiagnosticLocations
     }
 
     /** Where the path or address that starts here ends, at the latest where its line does. */
-    private static int end(String text, int start, int from, int lineEnd)
+    private static int end(Ahead ahead, int start, int from, int lineEnd)
     {
+        String text = ahead.text;
         int line = lineEnd;
-        int close = closing(text, start, line);
+        int close = ahead.opensOnly(start, line) ? -1 : closing(text, start, line);
         if (close >= 0)
         {
             return close;
         }
-        int quote = text.indexOf('"', from);
-        if (quote >= 0 && quote < line)
-        {
-            line = quote;
-        }
-        int last = firstFileEnd(text, from, line);
+        line = Math.min(line, ahead.quote(from));
+        int last = ahead.firstFileEnd(from, line);
         Matcher another = ANOTHER.matcher(text).region(from, last > 0 ? last : line);
         if (another.find())
         {
@@ -178,8 +178,12 @@ final class DiagnosticLocations
         {
             return last;
         }
-        int slash = Math.max(text.lastIndexOf('/', line - 1), text.lastIndexOf('\\', line - 1));
-        Matcher reason = REASON.matcher(text).region(Math.max(slash, from + 1), line);
+        int slash = line - 1;
+        while (slash > from && text.charAt(slash) != '/' && text.charAt(slash) != '\\')
+        {
+            slash--;
+        }
+        Matcher reason = REASON.matcher(text).region(Math.min(line, Math.max(slash, from + 1)), line);
         if (reason.find())
         {
             return reason.start();
@@ -241,20 +245,6 @@ final class DiagnosticLocations
         return text.charAt(at) == '\'' && at + 1 < text.length() && Character.isLetterOrDigit(text.charAt(at + 1));
     }
 
-    /** Where the first file's name in this part of the line ends; -1 when there is none. */
-    private static int firstFileEnd(String text, int from, int line)
-    {
-        for (int dot = text.indexOf('.', from); dot >= 0 && dot < line; dot = text.indexOf('.', dot + 1))
-        {
-            int last = fileEnd(text, dot, line);
-            if (last > 0)
-            {
-                return last;
-            }
-        }
-        return -1;
-    }
-
     /** Where the ending that starts at this dot ends, if it is a file's and the name ends there; else -1. */
     private static int fileEnd(String text, int dot, int line)
     {
@@ -265,5 +255,74 @@ final class DiagnosticLocations
         }
         boolean over = end == line || " \t:;,)]}'`|".indexOf(text.charAt(end)) >= 0;
         return over && FILES.contains(text.substring(dot + 1, end).toLowerCase(Locale.ROOT)) ? end : -1;
+    }
+    /**
+     * What comes next in a text read from its start to its end, kept until the reading has passed it: looked for anew
+     * from every path, a crash's text full of paths took a time that grew with the square of its length.
+     */
+    private static final class Ahead
+    {
+        final String text;
+        private int quote = -1;
+        private int line = -1;
+        private int dot = -1;
+        private int fileEnd = -1;
+        private int bracketLine = -1;
+        private int bracket = -1;
+
+        Ahead(String text)
+        {
+            this.text = text;
+        }
+
+        /** The next double quote; the end of the text when there is none. */
+        int quote(int from)
+        {
+            if (quote < from)
+            {
+                int next = text.indexOf('"', from);
+                quote = next < 0 ? text.length() : next;
+            }
+            return quote;
+        }
+
+        /** Where the first file's name in this part of the line ends; -1 when there is none. */
+        int firstFileEnd(int from, int to)
+        {
+            if (line == to && dot >= from)
+            {
+                return fileEnd;
+            }
+            line = to;
+            fileEnd = -1;
+            for (dot = from; dot < to; dot++)
+            {
+                if (text.charAt(dot) != '.')
+                {
+                    continue;
+                }
+                fileEnd = DiagnosticLocations.fileEnd(text, dot, to);
+                if (fileEnd > 0)
+                {
+                    return fileEnd;
+                }
+            }
+            return -1;
+        }
+
+        /** Whether the path stands after a bracket which the rest of its line never closes. */
+        boolean opensOnly(int start, int to)
+        {
+            if (start == 0 || text.charAt(start - 1) != '(')
+            {
+                return false;
+            }
+            if (bracketLine != to)
+            {
+                bracketLine = to;
+                bracket = text.lastIndexOf(')', to - 1);
+            }
+            return bracket < start;
+        }
     }
 }

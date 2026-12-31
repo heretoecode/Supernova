@@ -116,11 +116,23 @@ public class DiagnosticRedactorTest
             says(words, words);
     }
 
-    /** As long as a crash's text may be, all of it paths. */
+    /** 0.162.1: the address's own word had already gone with the path before it, and the clean-up failed. */
+    @Test public void anAddressStraightAfterAPathGoesToo()
+    {
+        for (String words : new String[] {"/storage/Harbour-Lights.mkv://nas/films/b", "x /data/x.srt://nas/b", "/storage/a.srt:///storage/films/nas"})
+        {
+            String clean = DiagnosticRedactor.clean(words);
+            assertFalse(clean, clean.contains("nas") || clean.contains("films"));
+        }
+    }
+
+    /** Longer than any crash's text, all of it paths: read again from every path, it took 20 seconds (0.162.1). */
     @Test(timeout = 5000) public void aLongLineOfPathsIsReadOnce()
     {
-        assertFalse(DiagnosticRedactor.clean("/a.mkv ".repeat(30_000)).contains("mkv"));
-        assertFalse(DiagnosticRedactor.clean("/storage/a ".repeat(30_000)).contains("storage"));
-        assertFalse(DiagnosticRedactor.clean("'/a ".repeat(30_000)).contains("/a"));
+        assertFalse(DiagnosticRedactor.clean("/a.mkv ".repeat(120_000)).contains("mkv"));
+        assertFalse(DiagnosticRedactor.clean("/storage/a ".repeat(120_000)).contains("storage"));
+        assertFalse(DiagnosticRedactor.clean("/storage/a.b ".repeat(120_000)).contains("storage"));
+        assertFalse(DiagnosticRedactor.clean("'/a ".repeat(120_000)).contains("/a"));
+        assertFalse(DiagnosticRedactor.clean("(/storage/a ".repeat(120_000)).contains("storage"));
     }
 }
