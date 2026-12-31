@@ -123,3 +123,10 @@ runs froze on Movies instead. Android's record of that one shows the drawing thr
 graphics driver (`libGLESv2_enc.so`, `libEGL_emulation.so`), which a Shield doesn't have, and the screen's thread waiting
 at the same call as in the two Search freezes. One catch on another page is not proof for Search: run 52869897199 does
 the long walk twelve times, on two emulated graphics chips, to catch a Search freeze with the same record.
+Later that night: of the six walks on the usual graphics chip in run 52869897199 none froze. Run 52880518108 did eleven
+more, six searches each (a twelfth never started its emulator): one froze twice in Search, before and after Android
+closed the app. Both records match the Movies one: the screen waits for the drawing thread, which is inside the
+emulator's graphics driver. A record is one moment, though, and Search is caught more often than any other page, so run
+52883708538 counts what each page draws while nobody presses, and looks at the drawing thread while a freeze lasts.
+"Nothing played" is not the check's impatience, as first thought: the film's page had not come after 20 seconds, on the
+second or third evening of seven walks. That run also says what the app answered when it was asked for the film.
