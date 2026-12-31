@@ -387,6 +387,8 @@ isn't is in `docs/0.162/DONE_CHECKLIST.md`. Next: the owner's walkthrough (`docs
 **Then 0.162.2** (31 Dec, code 1623): the audit's second opinion (check 14), 19 faults put right, and #343, sorting off the
 screen's thread (`docs/0.162/BRIEF_0162_2.md`). The audit is closed with it.
 **For the build after it:** what the walkthrough finds; NOVA 6.6.17 once it is out (the display mode fix first).
+**Ready, not started (owner, 31 Dec):** the test expansion, 80 checks GitHub runs on every build, reports only
+(`docs/testing/TEST_EXPANSION_BRIEF.md`). Runs beside the owner's walkthrough of 0.162.2; both lists merge into one fix build.
 
 The build that follows the owner's walkthrough of 0.161.x (weekly rhythm: walkthrough week first, then this coding
 run). **Scope confirmed (owner, 27 Dec 2026): every bug and refinement the walkthrough finds goes into this one build
