@@ -213,3 +213,10 @@ right and feels nice. These stay in the owner's walkthrough.
 All 80 lines in the checklist are built and run on 0.162.2 (or marked not possible, with the reason); every fault is an
 issue labelled `health-run`; the full set is wired to run after every signing; one short report for the owner: what ran,
 what it found (by area, with issue numbers), what is not possible, and the time per run on GitHub.
+
+## The hourly backup alarm (owner, 31 Dec, late)
+
+A session stopped by the usage limit may not get the chance to book its wake-up. So keep a `send_later` about an hour
+ahead **at all times**, renewed each time it is used or the hour nearly runs out ("Carry on from the first unfinished
+item"). After any stop, the session is then woken within an hour of the reset at worst; booking a wake-up for two
+minutes after the reset, when the limit message allows it, is still the first choice.
