@@ -446,6 +446,29 @@ public class OnboardingHomeTest
         assertTrue(SupernovaLibraryPolicy.configured(app));
     }
 
+    /** Check 14: the list of drives is asked again by its place in it, and a drive pulled out had left it by then. */
+    @Test
+    public void aDrivePulledOutWhileAskedWhichDriveIsNotTheEnd() throws Exception
+    {
+        allowAccess();
+        BackupFolder.use(app, temporary.newFolder("Backups"));
+        Box first = new Box(Box.ID.USB, "First drive", 0, temporary.newFolder("first").getPath());
+        Box second = new Box(Box.ID.USB, "Second drive", 0, temporary.newFolder("second").getPath());
+        open();
+        pages.setFiles(List.of(first, second));
+        settle();
+        press("restore");
+        waitFor("No backups found yet");
+        press("usb");
+        Dialog which = ShadowDialog.getLatestDialog();
+        assertNotNull("It asks which", PreviewPagesTest.findText(which.getWindow().getDecorView(), "Second drive"));
+        pages.setFiles(List.of(first));
+        settle();
+        tick(which, "Second drive");
+        settle();
+        assertEquals("No backups found yet", heading());
+    }
+
     /** R323: "Restoring" stood there for ever, with nothing the remote could press. */
     @Test
     public void aRestoreCutShortByClosingHomeLeadsBackToTheBackups() throws Exception

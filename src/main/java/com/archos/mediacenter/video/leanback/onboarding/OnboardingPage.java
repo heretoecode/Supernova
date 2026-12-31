@@ -744,15 +744,17 @@ public final class OnboardingPage extends FrameLayout
         }
         else
         {
-            String[] names = new String[drives.size()];
-            String[] icons = new String[drives.size()];
+            // The drives as they were asked about: one may be pulled out before the answer.
+            List<FilesPage.Device> asked = drives;
+            String[] names = new String[asked.size()];
+            String[] icons = new String[asked.size()];
             for (int i = 0; i < names.length; i++)
             {
-                names[i] = drives.get(i).name;
+                names[i] = asked.get(i).name;
                 icons[i] = "usbdrive";
             }
             PreviewDialog.choose(getContext(), "Which drive?", names, icons, 0,
-                                 index -> restore().lookIn(new File(drives.get(index).path), names[index]));
+                                 index -> restore().lookIn(new File(asked.get(index).path), names[index]));
         }
     }
 
