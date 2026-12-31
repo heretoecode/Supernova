@@ -239,6 +239,13 @@ class PiecesTest(unittest.TestCase):
         self.assertEqual(4, rules.white_line(picture, (30, 5), (-1, 0)))
         self.assertEqual(0, rules.white_line(picture, (30, 2), (-1, 0)))
 
+    def test_60_untested_code_is_told_by_area(self):
+        from checks import coverage
+        told = coverage.by_area([(coverage.ROOT + "transfers/CopyMove", 0, 90),
+                                 (coverage.ROOT + "player/PlayerActivity", 50, 50)])
+        self.assertEqual([("CopyMove", 90)], told["Transfers"]["never"])
+        self.assertEqual(50.0, told["Player"]["share"])
+
     def test_1_a_switch_that_does_nothing_is_found(self):
         television = Television()
         television.dead.add("switch")

@@ -112,7 +112,7 @@ def _table():
         (57, "Android TV features", 3, emulator, "television", 30, 1, library),
         (58, "Mutation testing", 3, build, "mutation", 300, 2, ()),
         (59, "Wobbly tests", 3, build, "wobbly", 330, 1, ()),
-        (60, "Coverage", 1, build, "coverage", 110, 1, ()),
+        (60, "Coverage", 1, files, "coverage", 5, 1, ()),
         (61, "Artwork while scrolling", 2, emulator, "artwork", 45, 1, library, True),
         (62, "On an ARM machine", 1, "arm", "arm", 110, 3, fresh + ("root",), True),
         (63, "Standby mid-film", 3, emulator, "standby", 25, 1, library),

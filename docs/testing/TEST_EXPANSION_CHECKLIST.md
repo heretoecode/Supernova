@@ -4,7 +4,7 @@ The brief is `TEST_EXPANSION_BRIEF.md`; every check's place, time and needs are 
 no check changes the app.** "Written, not run yet" means the check stands in `tools/health/checks/` and its own tests
 pass, but no emulator has seen it: expect its first run to find faults in the check as well as in the app.
 
-**Progress:** 9 of 80 written, 0 of 80 run.
+**Progress:** 10 of 80 written, 0 of 80 run.
 
 | Check | Tier | State | What it does, and what it found |
 | --- | --- | --- | --- |
@@ -67,7 +67,7 @@ pass, but no emulator has seen it: expect its first run to find faults in the ch
 | 57 Android TV features | 3 | not written yet | |
 | 58 Mutation testing | 3 | not written yet | |
 | 59 Wobbly tests | 3 | not written yet | |
-| 60 Coverage | 1 | not written yet | |
+| 60 Coverage | 1 | written, not run yet | Reads the coverage report that every conformance run already keeps, and lists what no test touches by area: whole classes first. Only an area that fell since the last health run is a finding. |
 | 61 Artwork while scrolling | 2 | not written yet | |
 | 62 On an ARM machine | 1 | written, not run yet | Android 11 in a container on GitHub's free ARM machine (Google has no emulator for it), with the Shield's own engine: the engine's libraries, then the playback, focus and coming-back checks again, over three machines. |
 | 63 Standby mid-film | 3 | not written yet | |
