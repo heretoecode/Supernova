@@ -190,6 +190,23 @@ public class RemovedConnectionLoginTest
         kept(MEDIA2);
     }
 
+    /** Check 14: the connection now names another server, and nothing is left that uses the old one's password. */
+    @Test
+    public void aConnectionMovedToAnotherServerTakesItAlong() throws Exception
+    {
+        ConnectionFormPage form = new ConnectionFormPage(activity, (saved, name) -> {
+        });
+        activity.setContentView(form);
+        form.startEdit(OTHER, "Other");
+        String[] values = ReflectionHelpers.getField(form, "values");
+        int address = ReflectionHelpers.getStaticField(ConnectionFormPage.class, "ADDRESS");
+        values[address] = "new.example";
+        form.findViewWithTag("files.form.button:Save and browse").performClick();
+        assertEquals("harbour", saved(Uri.parse("sshj://new.example/films")));
+        gone(OTHER);
+        kept(MEDIA);
+    }
+
     @Test
     public void anotherSpellingOfTheServerIsThatServer() throws Exception
     {

@@ -975,6 +975,12 @@ public final class ConnectionFormPage extends LinearLayout
             status.setText("The connection could not be saved. Try again in a moment.");
             return;
         }
+        for (Uri folder : gone)
+        {
+            // Its server's password goes too, unless another folder still needs it: nothing here offers Undo.
+            RemovedLogins.removed(getContext(), folder);
+            RemovedLogins.settled(getContext(), folder);
+        }
         if (off)
         {
             FilesPageData.switchOff(getContext(), gone, false);
