@@ -31,9 +31,10 @@ MOST_MB = 450
 
 
 class Walk:
-    def __init__(self, out, heaps):
+    def __init__(self, out, heaps, searches=1):
         self.out = out
         self.heaps = heaps
+        self.searches = searches
         self.stops = []
         self.problems = []
         self.dumps = []
@@ -251,8 +252,8 @@ class Walk:
             self.place("movies")
             press("down", "down", "right", pause=0.8)
             weigh("Movies")
-            ask("open", words="Orchard")
-            time.sleep(3)
+            if not opened("Orchard"):
+                self.problem(f"Evening {number}", f"the film's page never came; {remote.front()} is in front")
             press("ok", pause=3)
             if focus().startswith("people.watch"):
                 press("ok", pause=3)
@@ -283,7 +284,10 @@ class Walk:
         self.film()
         self.show()
         self.tabbed("network")
-        if self.place("search"):
+        # More than once when a freeze is being looked for (#340): it came once in five long walks
+        for _ in range(self.searches):
+            if not self.place("search"):
+                break
             self.stop("Search", ["ok", "left", "ok", "down", "ok", "right", "right", "right", "right", "right", "right"])
             self.left("Search")
         self.tabbed("settings", SETTINGS_TABS)
@@ -292,6 +296,18 @@ class Walk:
 def heavy(weights):
     """The stops over the limit the app's own report holds each page to. Pure, for its test."""
     return [where for where, weight in weights.items() if weight > MOST_MB]
+
+
+def opened(words, limit=20):
+    """The title's own Details are in front and hold the remote; OK pressed any sooner opened a film on Movies."""
+    ask("open", words=words)
+    until = time.time() + limit
+    while time.time() < until:
+        there = remote.front()[1] == "VideoDetailsActivity" and focus().startswith("semantic:details.action")
+        if there and any(words in line for line in remote.words()[0]):
+            return True
+        time.sleep(0.5)
+    return False
 
 
 def arrived(place, limit=5):
@@ -380,6 +396,7 @@ def main():
     parser.add_argument("--no-heaps", action="store_true")
     parser.add_argument("--only-library", action="store_true", help="Set the library up and stop")
     parser.add_argument("--fill", help="A huge library on top (check 8): films,shows,episodes of each")
+    parser.add_argument("--searches", type=int, default=1, help="How many times to go through Search")
     arguments = parser.parse_args()
     arguments.out.mkdir(parents=True, exist_ok=True)
     report = {"first_start_ms": remote.open_app()}
@@ -396,7 +413,7 @@ def main():
     if report.get("library", {}).get("videos", 0) < arguments.videos:
         print("Started again:", ask("library"), flush=True)
         why_empty()
-    walk = Walk(arguments.out, not arguments.no_heaps)
+    walk = Walk(arguments.out, not arguments.no_heaps, arguments.searches)
     try:
         walk.go()
         if arguments.fill:

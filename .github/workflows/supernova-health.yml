@@ -204,7 +204,7 @@ jobs:
         if: startsWith(matrix.check, 'big')
         run: |
           python3 tools/health/walk.py --out health --roots file:///storage/emulated/0/Movies/Supernova --videos 75 \
-            --fill 10000,1000,50 --no-heaps
+            --fill 10000,1000,50 --no-heaps ${{ matrix.check != 'big' && '--searches 6' || '' }}
           if [ -s health/big.hprof ]; then
             timeout 1500 python3 tools/health/holders.py health/big.hprof 'PreviewLibraryLoader$Snapshot' | tee health/held.txt
             rm health/big.hprof

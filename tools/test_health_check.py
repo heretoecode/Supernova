@@ -171,6 +171,18 @@ class WalkTests(unittest.TestCase):
         with mock.patch.object(walking, "focus", lambda: next(places)), mock.patch.object(walking.time, "sleep"):
             self.assertTrue(walking.arrived("semantic:topnav.custom"))
 
+    def test_ok_waits_for_the_film_that_was_asked_for(self):
+        """0.162.1: on a busy emulator OK came first and opened the film under the remote on Movies instead."""
+        pages = iter([("app", "MainActivityLeanback"), ("app", "VideoDetailsActivity"), ("app", "VideoDetailsActivity")])
+        titles = iter([["The Silent Almanac", "Play"], ["The Clockwork Orchard", "Play"]])
+        with mock.patch.object(walking, "ask"), mock.patch.object(walking.time, "sleep"), \
+                mock.patch.object(walking, "focus", lambda: "semantic:details.action.play"), \
+                mock.patch.object(walking.remote, "front", lambda: next(pages)), \
+                mock.patch.object(walking.remote, "words", lambda: (next(titles), 0)):
+            self.assertTrue(walking.opened("Orchard"))
+        self.assertIsNone(next(pages, None))
+        self.assertIsNone(next(titles, None))
+
     def test_the_walk_waits_until_the_memory_is_written_down(self):
         sizes = iter(["", "0", "900", "5000", "5000"])
         asked = []
