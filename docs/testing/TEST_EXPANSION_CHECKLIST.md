@@ -4,7 +4,7 @@ The brief is `TEST_EXPANSION_BRIEF.md`; every check's place, time and needs are 
 no check changes the app.** "Written, not run yet" means the check stands in `tools/health/checks/` and its own tests
 pass, but no emulator has seen it: expect its first run to find faults in the check as well as in the app.
 
-**Progress:** 2 of 80 written, 0 of 80 run.
+**Progress:** 4 of 80 written, 0 of 80 run.
 
 | Check | Tier | State | What it does, and what it found |
 | --- | --- | --- | --- |
@@ -18,7 +18,7 @@ pass, but no emulator has seen it: expect its first run to find faults in the ch
 | 8 Every text box | 2 | not written yet | |
 | 9 Every Undo | 2 | not written yet | |
 | 10 What's New | 2 | not written yet | |
-| 11 Focus | 1 | not written yet | |
+| 11 Focus | 1 | written, not run yet | On every place 45 presses chosen by the seed; after each the page is read (something under the remote, on the screen, one white box, the open tab still marked), and the app keeps its own diary of moments without focus. Two machines. |
 | 12 Back from any depth | 3 | not written yet | |
 | 13 Ways in from outside | 3 | not written yet | |
 | 14 Held and rapid presses | 3 | not written yet | |
@@ -49,7 +49,7 @@ pass, but no emulator has seen it: expect its first run to find faults in the ch
 | 39 Every internet address | 3 | not written yet | |
 | 40 Libraries, holes and licences | 3 | not written yet | |
 | 41 The APK itself | 3 | not written yet | |
-| 42 Android ending the app on every screen | 1 | not written yet | |
+| 42 Android ending the app on every screen | 1 | written, not run yet | Every place left and come back to twice: with Don't keep activities, and with the app's process ended. Same page, same thing under the remote, the film where it stood. Two machines. |
 | 43 Low memory, full storage, slow processor | 3 | not written yet | |
 | 44 Clocks | 2 | not written yet | |
 | 45 Languages | 3 | not written yet | |

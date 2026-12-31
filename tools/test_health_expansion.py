@@ -17,8 +17,10 @@ import gather  # noqa: E402
 import kept  # noqa: E402
 import page  # noqa: E402
 import plan  # noqa: E402
+import places  # noqa: E402
 import remote  # noqa: E402
 import settings_list  # noqa: E402
+import sheets  # noqa: E402
 from pretend_tv import Television  # noqa: E402
 
 BUILT = [check for check in plan.CHECKS.values() if check.built]
@@ -138,6 +140,51 @@ class PiecesTest(unittest.TestCase):
         from checks import settings
         self.assertEqual(["sort"], settings.changed({"sort": 1, "last_time": 1}, {"sort": 2, "last_time": 5}))
         self.assertEqual(["a", "e"], settings.few(list("abcde"), 2, random.Random(1)))
+
+    def test_2_the_page_sheets_tables_are_read(self):
+        every = sheets.every()
+        self.assertTrue({"DETAILS", "FILES", "HOME", "LIBRARY", "PLAYER", "SEARCH", "SETTINGS"} <= set(every))
+        self.assertGreater(sum(len(actions) for actions in every.values()), 100)
+        self.assertEqual(["Play", "Resume"], sheets.labels("Play / Resume"))
+        self.assertEqual([], sheets.labels("OK on a folder"))
+
+    def test_2_an_action_that_leads_elsewhere_is_told_from_one_never_met(self):
+        from checks import actions
+        table = [("Fix match", "Files › Library Care's Fix match page"), ("Play / Resume", "Preparing playback"),
+                 ("Artwork", "Side panel")]
+        done = [("Fix match", "MainActivityLeanback", "opened", []), ("Resume 12 min", "PlayerActivity", "opened", [])]
+        self.assertEqual([("Fix match", "went elsewhere: MainActivityLeanback, opened"),
+                          ("Play / Resume", "went there"), ("Artwork", "not met")], actions.beside(done, table))
+
+    def test_2_novas_screens_are_known(self):
+        page_now = page.Page({"windows": [{"focused": True, "views": [
+            {"in": -1, "type": "SpeechOrbView", "box": [0, 0, 9, 9], "seen": [0, 0, 9, 9]}]}]})
+        self.assertEqual(2, len(places.old_screens(page_now, ("app", "WebViewActivity"))))
+        self.assertEqual([], places.old_screens(page.Page({}), ("app", "PlayerActivity")))
+
+    def test_11_a_lost_a_doubled_and_an_unpainted_focus_are_told_apart(self):
+        from checks import focus
+        white, clear = ({"kind": "GradientDrawable", "colour": colour} for colour in ("#FFF4F6FB", "#00000000"))
+
+        def painted(*buttons):
+            views = [{"in": -1, "type": "Decor", "box": [0, 0, 1920, 1080], "seen": [0, 0, 1920, 1080]}]
+            for number, (focused, back) in enumerate(buttons):
+                box = [100, 100 + number * 100, 400, 166 + number * 100]
+                views.append({"in": 0, "type": "Button", "box": box, "seen": box, "focusable": True, "back": back,
+                              "focused": focused, "text": f"Button {number}", "semantic": f"b.{number}"})
+            return page.Page({"windows": [{"focused": True, "views": views}]})
+        self.assertEqual([], focus.slips(painted((True, white), (False, clear)), "down"))
+        self.assertEqual("lost", focus.slips(painted((False, clear)), "down")[0][0])
+        self.assertEqual("two", focus.slips(painted((True, white), (False, white)), "down")[0][0])
+        self.assertEqual("plain", focus.slips(painted((True, clear), (False, clear)), "down")[0][0])
+
+    def test_42_what_is_not_as_it_was_is_told_and_a_closed_menu_is_not(self):
+        from checks import ended
+        before = {"screen": "MainActivityLeanback", "page": "movies", "focus": "card.1", "film": None}
+        self.assertEqual([], ended.differs("Movies", before, dict(before)))
+        self.assertEqual(1, len(ended.differs("Movies", before, dict(before, page="home"))))
+        self.assertEqual(1, len(ended.differs("Movies", before, dict(before, focus="card.9"))))
+        self.assertEqual([], ended.differs("Movies › Sort", before, dict(before, focus="card.9")))
 
     def test_1_a_switch_that_does_nothing_is_found(self):
         television = Television()
