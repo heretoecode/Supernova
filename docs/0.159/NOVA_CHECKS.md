@@ -103,3 +103,17 @@ taken into 0.162.1:** its engine and libraries were built already, and the owner
 | aos-MediaLib `dbab6cc`, `8112944`; aos-Video `48b25ec`, `9e2a89b` | NOVA's Trakt lists sync | Leave (Supernova has its own Trakt lists) |
 | Language codes (`2f45927`, `ec5f071`, `8542260`) | Hebrew, Indonesian and Yiddish under their old codes | Leave unless needed |
 | TCL, macOS, ChromeOS, R8 keeps, Croatian, translations | Other devices and NOVA's own build | Leave |
+
+### 31 Dec 2026: the unreleased changes read against Supernova's own code (owner asked)
+
+The list above was made from the changes' descriptions. Read side by side with today's code (NOVA's up to aos-Video
+`526fa44`, aos-MediaLib `8060738`, both 30 Dec; none of it released):
+
+| NOVA change | In Supernova 0.162.1 | Recommendation now |
+| --- | --- | --- |
+| `b0c2b1f` rescans | The two main faults are fixed already: a refresh uses the show's own number, and the list of known files is always read whole. Not covered: a file listed twice in the database can leave an old copy showing | No longer "take first": the duplicate part only |
+| `48565c8` "Film 1" and "Film 10.srt" | Fixed already, in our own engine | Nothing to take |
+| `3efbe72` display mode | **Same fault:** when the TV's display is gone while the rate changes, `Player.checkRefreshRate` returns and never tries again | **Take first** (small) |
+| `f1e6c32` engine at normal priority | Still loaded at the lowest priority | Take (small), start measured before and after |
+| `01fb2f9` two lines at one moment | Same code as NOVA had | Take with the next engine build |
+| `526fa44`, `8060738` subtitles offered by UPnP servers | Not compared | Only matters with a UPnP server |
