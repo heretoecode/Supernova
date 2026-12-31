@@ -64,7 +64,7 @@ something that can't be seen on a screen. "not proven" says what was tried.
 
 - Conformance 53027263145 (source `df87e0076`): replaced by the next one when #357 was found.
 - The last pages, about 8,000 lines, were read after the first conformance had started; #357 came from them.
-- Conformance 53028092710 (source `58de20c03`).
+- Conformance 53028092710 (source `58de20c03`): stopped, the owner added to the run (BRIEF_0162_2 › Added by the owner).
 
 ## Steps
 
@@ -76,6 +76,9 @@ something that can't be seen on a screen. "not proven" says what was tried.
 | Code review, the rest (7 to 9) | finished |
 | #322's proof gap | finished |
 | Version 0.162.2 (code 1623), release notes, What's New | finished |
-| Conformance | under way |
+| Added A: #349, a removed connection's password | not started |
+| Added B: #343, library pages off the screen's thread | not started |
+| Added C: the pages in full depth (see "Full depth") | not started |
+| Conformance, once, after A to C | not started |
 | Signed | not started |
 | `main`, README, issues, walkthrough addendum, DEEP_AUDIT, final report | not started |
