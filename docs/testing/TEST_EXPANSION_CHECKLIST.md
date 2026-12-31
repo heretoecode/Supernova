@@ -4,7 +4,7 @@ The brief is `TEST_EXPANSION_BRIEF.md`; every check's place, time and needs are 
 no check changes the app.** "Written, not run yet" means the check stands in `tools/health/checks/` and its own tests
 pass, but no emulator has seen it: expect its first run to find faults in the check as well as in the app.
 
-**Progress:** 19 of 80 written, 0 of 80 run.
+**Progress:** 22 of 80 written, 0 of 80 run.
 
 | Check | Tier | State | What it does, and what it found |
 | --- | --- | --- | --- |
@@ -22,9 +22,9 @@ pass, but no emulator has seen it: expect its first run to find faults in the ch
 | 12 Back from any depth | 3 | not written yet | |
 | 13 Ways in from outside | 3 | not written yet | |
 | 14 Held and rapid presses | 3 | not written yet | |
-| 15 Video formats | 2 | not written yet | |
-| 16 Audio formats | 2 | not written yet | |
-| 17 Subtitles | 2 | not written yet | |
+| 15 Video formats | 2 | written, not run yet | Forty made-up films (every coding, packing, frame rate, interlaced, uneven, odd and stretched shapes), each looked at: colours, shape, movement, time, length and end. VC-1 can't be made by ffmpeg. Two machines. |
+| 16 Audio formats | 2 | written, not run yet | Eight tracks in one film chosen there and back while it plays, eleven ways alone, five delays, no sound at all; Android's own meter says whether anything is heard. |
+| 17 Subtitles | 2 | written, not run yet | Inside: SRT, ASS, Blu-ray and DVD pictures, forced. Beside the film: thirteen kinds of words and encodings and six broken files. Lines, place and end are read off the screen. |
 | 18 Bad files | 3 | not written yet | |
 | 19 Seeking | 2 | not written yet | |
 | 20 Resume | 2 | not written yet | |

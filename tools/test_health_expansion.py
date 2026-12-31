@@ -317,6 +317,72 @@ class PiecesTest(unittest.TestCase):
         self.assertEqual(["The second thing"], whatsnew.missing(entry, ["• The first thing."]))
         self.assertEqual(["0.161"], whatsnew.order(["0.162", "0.160", "0.161"]))
 
+    @staticmethod
+    def drawn_film(box, lamp, colours=None):
+        """The screen with the sample film in this place on it."""
+        from PIL import Image, ImageDraw
+        import media
+        picture = Image.new("RGB", (1920, 1080))
+        draw = ImageDraw.Draw(picture)
+        left, top, right, bottom = box
+        wide, tall = right - left, bottom - top
+        draw.rectangle(box, fill=(96, 96, 96))
+        places = ((left, top), (right - wide / 4, top), (left, bottom - tall / 4), (right - wide / 4, bottom - tall / 4))
+        for (x, y), colour in zip(places, colours or [colour for _, colour in media.CORNERS]):
+            draw.rectangle((x, y, x + wide / 4, y + tall / 4), fill=colour)
+        x, side = left + wide * (0.5 + (lamp - 2) / 8), wide / 16
+        draw.rectangle((x, (top + bottom - side) / 2, x + side, (top + bottom + side) / 2), fill=(255, 255, 255))
+        return picture
+
+    def test_15_a_film_is_looked_at(self):
+        import cinema
+        import media
+        from checks import video
+        sample = media.Sample("H264", media.H264, size=(1440, 800), aspect=2.4)
+        box = cinema.frame(2.4)
+        self.assertEqual((0, 140, 1920, 940), box)
+        told = {"wide": 1440, "tall": 800}
+        first, second = self.drawn_film(box, 0), self.drawn_film(box, 1)
+        self.assertEqual([], video.judged(sample, told, first, second, box))
+        self.assertEqual(["still"], [key for key, _ in video.judged(sample, told, first, first, box)])
+        stretched = self.drawn_film((0, 0, 1920, 1080), 0)
+        self.assertIn("shape", [key for key, _ in video.judged(sample, told, stretched, second, box)])
+        swapped = self.drawn_film(box, 0, [(0, 0, 255), (0, 255, 0), (255, 0, 0), (0, 255, 255)])
+        self.assertIn("colours", [key for key, _ in video.judged(sample, told, swapped, second, box)])
+
+    def test_16_what_androids_meter_says(self):
+        from checks import audio
+        dump = "  Signal power history:\n 12-31 10:00:00.000: [ -21.3 -20.9 -90.0 ] sum(-20.0)\n\n  other 3.0"
+        self.assertEqual(-20.9, audio.loudness(dump))
+        self.assertIsNone(audio.loudness("nothing"))
+        self.assertTrue(audio.sending("AudioPlaybackConfiguration u/pid:10120/99 usage state:started x", "10120"))
+        self.assertFalse(audio.sending("AudioPlaybackConfiguration u/pid:10120/99 usage state:paused x", "10120"))
+
+    def test_17_lines_of_words_are_counted_on_the_picture(self):
+        from PIL import Image, ImageDraw
+        import cinema
+        from checks import subtitles
+        picture = Image.new("RGB", (1920, 1080), (16, 20, 24))
+        draw = ImageDraw.Draw(picture)
+        draw.rectangle((700, 900, 1220, 940), fill=(255, 255, 255))
+        draw.rectangle((600, 960, 1320, 1000), fill=(255, 255, 255))
+        lines = cinema.lines_of_words(picture)
+        self.assertEqual([(900, 940), (960, 1000)], [(top, bottom - 1) for top, bottom, _, _ in lines])
+        self.assertEqual("", subtitles.judged(lines, 2, 2, "foot"))
+        self.assertIn("2 lines", subtitles.judged(lines, 1, 1, "foot"))
+        self.assertIn("not at the top", subtitles.judged(lines, 2, 2, "top"))
+        self.assertEqual("nothing is shown", subtitles.judged([], 1, 1, ""))
+
+    def test_17_the_made_blu_ray_subtitles_are_well_formed(self):
+        import media
+        body = media.pgs([(1, 2, (600, 900, 700, 60))])
+        kinds, at = [], 0
+        while at < len(body):
+            self.assertEqual(b"PG", body[at:at + 2])
+            kinds.append(body[at + 10])
+            at += 13 + int.from_bytes(body[at + 11:at + 13], "big")
+        self.assertEqual([0x16, 0x17, 0x14, 0x15, 0x80, 0x16, 0x17, 0x80], kinds)
+
     def test_1_a_switch_that_does_nothing_is_found(self):
         television = Television()
         television.dead.add("switch")

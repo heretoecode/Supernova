@@ -280,6 +280,14 @@ class Television:
             if not self.film:
                 return {"state": "none"}
             return {"state": self.film, "at": self.position, "of": 90000, "buffered": 90000}
+        if question == "player":
+            return {"state": self.film or "none", "at": self.position, "of": 20000, "wide": 1280, "tall": 720,
+                    "decoder": "software", "chosen": {}, "sounds": [{"format": "AAC"}] * 8,
+                    "subtitles": [{"format": 1, "disposition": 0x40}] * 5, "chapters": 3}
+        if question == "choose":
+            if extras["what"] == "place":
+                self.position = int(extras["value"])
+            return {"done": bool(self.film)}
         if question == "words":
             said = [self.title] if self.stack[-1] == "details" else []
             return {"words": said + [item.words for row in self.rows() for item in row], "waiting": 0}
@@ -335,6 +343,10 @@ class Television:
             outside = self.stack[-1] == "outside" or not self.running
             name = "com.android.launcher/.Launcher" if outside else f"app.supernova.player/com.archos.{self.screen()}"
             return f"  topResumedActivity=ActivityRecord{{1 u0 {name} t1}}"
+        if command.startswith("am start") and "PlayerActivity" in command:
+            self.running, self.film, self.position = True, "playing", 1000
+            self.stack = ["home", "player"]
+            return "Starting"
         if command.startswith("am start"):
             if not self.running:
                 self.running, self.pid, self.stack, self.menu = True, self.pid + 1, ["home"], None
