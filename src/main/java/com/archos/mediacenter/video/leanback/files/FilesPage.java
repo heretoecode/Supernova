@@ -17,7 +17,6 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import com.archos.mediacenter.video.leanback.PageTabs;
-import com.archos.mediacenter.video.leanback.PreviewIcon;
 import com.archos.mediacenter.video.leanback.SupernovaStyle;
 import com.archos.mediacenter.video.leanback.UndoNotice;
 import com.archos.mediacenter.video.leanback.files.FileRows.Action;
@@ -1843,11 +1842,7 @@ public final class FilesPage extends LinearLayout
         }
         // Scan one source › (FILES.md, tv/21): OK opens a menu of every source with where it stands on the right;
         // OK queues it; several can wait their turn. While scanning, the row says what the tab bar says.
-        ScanProgress now = FilesScanControl.progress();
-        String second = scanning ? now != null && now.running ? narrate(now) : "Looking for new videos…"
-            + (waiting.isEmpty() ? "" : " · " + waiting.size() + " waiting")
-            : waiting.isEmpty() ? "One drive, server or folder only"
-            : TextUtils.join(", ", waiting) + (waiting.size() == 1 ? " is" : " are") + " waiting for its turn";
+        String second = FilesScanWords.oneSource(scanning, FilesScanControl.progress(), waiting);
         rows.row(column, "integration", "Scan one source", second, null, this::scanOneSourceMenu, false);
     }
 

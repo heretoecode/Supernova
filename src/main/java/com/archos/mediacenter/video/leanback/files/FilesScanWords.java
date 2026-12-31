@@ -3,6 +3,8 @@ package com.archos.mediacenter.video.leanback.files;
 
 import com.archos.mediacenter.video.scanning.ScanProgress;
 
+import java.util.Collection;
+
 
 /** Scan library's words for each step, moved from FilesPage (whose size may only shrink, RATCHETS.json). */
 final class FilesScanWords
@@ -69,6 +71,19 @@ final class FilesScanWords
         }
         String failure = p == null || p.running ? "" : narrate(p);
         return failure.isEmpty() ? "Scan library" : failure;
+    }
+
+    /** Under Scan one source: what it does; while scanning, the step and how many wait for their turn. */
+    static String oneSource(boolean scanning, ScanProgress now, Collection<String> waiting)
+    {
+        if (scanning)
+        {
+            String step = now != null && now.running ? narrate(now) : "Looking for new videos…";
+            return waiting.isEmpty() ? step : step + " · " + waiting.size() + " waiting";
+        }
+        return waiting.isEmpty() ? "One drive, server or folder only"
+            : String.join(", ", waiting) + (waiting.size() == 1 ? " is waiting for its turn"
+                                                                 : " are waiting for their turn");
     }
 
     /** A source name short enough for the narration (the rest of the line stays). */
