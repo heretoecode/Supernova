@@ -18,8 +18,12 @@ Things decided without asking, each with its reason, so they can be changed late
   time it takes to draw it, so it still appears whole, as now. Above it the page opens at once with "Loading…" under its
   toolbar, and the titles follow; a new sort or filter leaves the old titles standing until the new ones are ready. The
   figure is one number (`LibraryArrangement.AT_ONCE`), easily moved once the Shield's report has a say.
-- **Pages were read more lightly** in the first pass; the owner then asked for them in full depth.
+- **Pages were read more lightly** in the first pass; the owner then asked for them in full depth, which found five more
+  (#358 to #362).
+- **A connection moved to another server** forgets the old server's password at once, without Undo (#362): Save is the
+  owner's own decision, and the login goes along to the new address.
 - **Small things noted, not fixed,** because each needs an unlikely moment and loses nothing for good:
+  - while a drive is unplugged, onboarding counts its chosen folders under "this device";
   - restoring Users and tags from a backup made without its locations leaves the folder rules empty;
   - one entry that can't be read loses the whole kept list of copies waiting (never a file);
   - an SFTP connection stays open while idle;

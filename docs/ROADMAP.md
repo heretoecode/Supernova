@@ -384,7 +384,9 @@ install and restore test.
 
 **Signed, 31 Dec 2026 (0.162.1, code 1622).** Everything below is built, check 4's causes included; what is proven and what
 isn't is in `docs/0.162/DONE_CHECKLIST.md`. Next: the owner's walkthrough (`docs/0.162/WALKTHROUGH_0162_1.md`).
-**For the build after it:** what the walkthrough finds; #343, sorting off the screen's thread; NOVA's changes if chosen.
+**Then 0.162.2** (31 Dec, code 1623): the audit's second opinion (check 14), 19 faults put right, and #343, sorting off the
+screen's thread (`docs/0.162/BRIEF_0162_2.md`). The audit is closed with it.
+**For the build after it:** what the walkthrough finds; NOVA 6.6.17 once it is out (the display mode fix first).
 
 The build that follows the owner's walkthrough of 0.161.x (weekly rhythm: walkthrough week first, then this coding
 run). **Scope confirmed (owner, 27 Dec 2026): every bug and refinement the walkthrough finds goes into this one build
@@ -430,7 +432,7 @@ check 4 (speed) as its last step. Check 14 (second opinion) is left out.** Holds
   real Windows share (R396).
 - **Last step of this build (owner, 25 Dec; confirmed 27 Dec):** the audit's check 4 (speed),
   with its one finding so far (Files › This Device opens in 425 ms, 650 ms with 10,000 films; limit 400). Check 14
-  (second opinion) stays on hold.
+  (second opinion) followed in 0.162.2.
 - **Connection folders (#212):** no design work needed: FILES.md P61 and drawings `refine-0158-19/tv/05`–`07` (approved 4 Dec);
   brief notes in `BRIEF_FESTIVE_RUN.md` › 0.161.3 (held).
 - Each mock-up folder's changes once the owner gives that folder its go-ahead (DISCUSSION_HANDOVER.md, 23 Dec).

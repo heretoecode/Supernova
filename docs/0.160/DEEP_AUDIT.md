@@ -8,8 +8,8 @@ features get a delta audit: `git diff <last audited commit>..HEAD` with the same
 - **136 faults found**, each with its own issue (R301 to R437, bar R326, which 0.160.6 already had).
 - **38 fixed in 0.161**, **69 in 0.161.1** (three of them, R416, R417 and R419, are faults of the test run itself), **28 in
   0.161.2** (R407 to R415, R418, R420 to R437), 1 not built (R378, #212: a piece of design work).
-- **All 21 checks finished.** Check 4 (speed) in 0.162.1; check 14 (second opinion) in 0.162.2, with 14 more faults
-  (#344 to #357), all fixed.
+- **All 21 checks finished.** Check 4 (speed) in 0.162.1; check 14 (second opinion) in 0.162.2, with 19 more faults
+  (#344 to #362), all fixed.
 - **The audit stops here** (owner, 25 Dec; `BRIEF_FESTIVE_RUN.md` › "0.161.2, the capped job").
 
 ## The 21 checks
@@ -29,7 +29,7 @@ features get a delta audit: `git diff <last audited commit>..HEAD` with the same
 | 11 | Disk use over time | done |
 | 12 | No network at all | done |
 | 13 | Odd names | done |
-| 14 | Second opinion | done in 0.162.2: 14 faults found and fixed; a second, full-depth read of the pages is under way |
+| 14 | Second opinion | done in 0.162.2: 19 faults found and fixed, the pages read twice, the second time in full |
 | 15 | Pulled out from under it | done |
 | 16 | A poor connection | done |
 | 17 | TV and amplifier | done |
