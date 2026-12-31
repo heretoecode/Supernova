@@ -1,6 +1,6 @@
 # 0.162.2 done checklist (BRIEF_0162_2: the audit's check 14, second opinion)
 
-**Progress:** found 0 · fixed 0 · in a signed build 0 · for the owner to decide 0 · didn't survive a check 0.
+**Progress:** found 1 · fixed 1 · in a signed build 0 · for the owner to decide 0 · didn't survive a check 1.
 
 On waking: `git pull`, check any GitHub run named under "Runs", carry on from the first area or step not done.
 
@@ -12,9 +12,9 @@ removed. The rest is pictures, tests, documents and start-up profiles.
 | Order | Area | Lines added | Read |
 | --- | --- | --- | --- |
 | S | Security: passwords and keys, connections, files from outside, the report, ways in, the public repository | across all | not started |
-| 1 | Scanning and the library database (`aos-MediaLib`, `2bdae3f..c801497`) | 3,959 (2,100 not tests) | not started |
+| 1 | Scanning and the library database (`aos-MediaLib`, `2bdae3f..c801497`) | 3,959 (2,100 not tests) | read |
 | 2 | Transfers and copies (`transfers/`) | 4,492 | not started |
-| 3 | Connections (`library/filecore`, `cad819f24..bc4a9e54d`; the connection form) | 3,581 (1,000 not tests) + 1,100 | not started |
+| 3 | Connections (`library/filecore`, `cad819f24..bc4a9e54d`; the connection form) | 3,581 (1,000 not tests) + 1,100 | library read; the form not started |
 | 4 | Backup and restore (`utils/backup`, `RestoreJournal`, onboarding's restore, users' backup) | 1,800 | not started |
 | 5 | The player and the engine's glue (`player/`, `utils/` subtitles; `library/avos`, `9ecdde480..f5fe70405`) | 3,900 + 791 | not started |
 | 6 | Diagnostics (`diagnostics/`) | 4,497 | not started |
@@ -24,14 +24,20 @@ removed. The rest is pictures, tests, documents and start-up profiles.
 
 ## Findings
 
-"done" names a test that failed before the fix and passes after. "not proven" says what was tried.
+"done" names a test that failed before the fix and passes after, and a picture. "fixed (no picture)" is the same proof for
+something that can't be seen on a screen. "not proven" says what was tried.
 
 | Item | Test | Render | Status |
 | --- | --- | --- | --- |
+| #344 one link the server won't follow hides its whole folder (SFTP) | in the library itself: `SftpShareTest.aLinkTheServerRefusesToFollowHidesNothingElse`, `SshjShareTest` | — | fixed (no picture) |
 
 ## Looked at and not a fault
 
 (what seemed wrong and didn't survive a check, so nobody chases it twice)
+
+- **A UPnP media server that is off ends the app** (`UpnpProxy`, `StreamUriFinder`). The failure is told on a thread
+  without a looper only when the finder is given a context; the proxy never gives it one, so its answers always come on
+  the proxy's own looper.
 
 ## Runs
 
@@ -42,8 +48,8 @@ removed. The rest is pictures, tests, documents and start-up profiles.
 | Step | State |
 | --- | --- |
 | Scope written | finished |
-| Security review | not started |
-| Code review, risky areas (1 to 6) | not started |
+| Security review | under way, by hand over the real range: the skill compares with `main`, which holds 0.162.1 already |
+| Code review, risky areas (1 to 6) | under way |
 | Code review, the rest (7 to 9) | not started |
 | #322's proof gap | not started |
 | Version 0.162.2 (code 1623), release notes, What's New | not started |
