@@ -1,6 +1,9 @@
 # Supernova 0.162 release notes
 
-## 0.162.1 (code 1622): the owner's walkthrough, put right
+## 0.162.1 (code 1622) — signed 31 Dec 2026: the owner's walkthrough, put right
+
+Signed by run 52910335850 from conformance run 52900019021 (every test passed, lint and ratchets within their counts,
+all 189 page pictures as approved). The APK is that run's `supernova-0157-signed-qa` artifact.
 
 Everything the walkthrough of 0.161.2 found and the owner approved, in one build. Proof in `DONE_CHECKLIST.md`;
 judgement calls in `JUDGEMENT_CALLS.md`; what to look at in `WALKTHROUGH_0162_1.md`.

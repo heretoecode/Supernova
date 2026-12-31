@@ -1,11 +1,16 @@
 # Supernova — project status
 
-**30 December 2026: 0.162.1 (code 1622) CODED, being tested; not signed yet.** Every item of `docs/0.162/BRIEF_0162.md`
-is built and pushed (proof `docs/0.162/DONE_CHECKLIST.md`). GitHub's build machines gave none of our jobs a turn from
-17:34 UTC on (GitHub has said so on its own status page), so the whole test suite ran on Claude's side first. The engine
-is rebuilt (run 52829245767, both kinds) and recorded. **Still to come:** the emulator's speed run (`supernova-health.yml`)
-read for audit check 4, whose causes are already fixed (`docs/0.162/SPEED.md`); conformance, signing, `main`, README,
-issues, final report.
+**31 December 2026: 0.162.1 (code 1622) SIGNED** by run 52910335850 from conformance run 52900019021 (every test
+passed, lint and ratchets within their counts, all 189 page pictures as approved; artifact `supernova-0157-signed-qa`).
+Everything in `docs/0.162/BRIEF_0162.md`: the walkthrough's findings, the report of 29 December, #212 and the audit's
+loose ends. Proof `docs/0.162/DONE_CHECKLIST.md`, judgement calls `docs/0.162/JUDGEMENT_CALLS.md`, what to look at
+`docs/0.162/WALKTHROUGH_0162_1.md` (first: what only the Shield can prove).
+**The Search freeze (#340)** that held up signing was the emulator check's own doing, explained and proven
+(`docs/0.162/SPEED.md`).
+**Not built:** NOVA's changes since 22 December (for the owner to choose, `docs/0.159/NOVA_CHECKS.md`); audit check 14, on
+hold. **Open:** #341 (the first opening of Files; the Shield's report decides), #343 (60,000 titles hold the screen for up
+to 4 seconds; next build).
+**Next:** nothing runs. The owner's walkthrough of 0.162.1 and a diagnostics report after an evening's use.
 
 **25 December 2026: 0.161.2 (code 1621) SIGNED** by run 51730680204 from conformance run 51723384715 (every test
 passed, lint and ratchets within their counts; artifact `supernova-0157-signed-qa`). The capped job
