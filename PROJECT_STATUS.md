@@ -1,6 +1,6 @@
 # Supernova — project status
 
-**31 December 2026, late (owner):** the test expansion is written and ready, not started: 60 checks the emulator runs on GitHub on every build, reports only (`docs/testing/TEST_EXPANSION_BRIEF.md`, start prompt beside it). Plan: it runs beside the owner's walkthrough of 0.162.2; both lists merge into one fix build. Next for the owner: approving the waiting mock-ups (today's `docs/design/proposals/ideas-v1/` first).
+**31 December 2026, late (owner):** the test expansion is written and ready, not started: 80 checks the emulator runs on GitHub on every build, reports only (`docs/testing/TEST_EXPANSION_BRIEF.md`, start prompt beside it). Plan: it runs beside the owner's walkthrough of 0.162.2; both lists merge into one fix build. Next for the owner: approving the waiting mock-ups (today's `docs/design/proposals/ideas-v1/` first).
 
 **31 December 2026, evening: next run 0.162.2** (owner): the audit's check 14 (second opinion), at high, aimed at the risky areas; small fixes signed as 0.162.2. Brief `docs/0.162/BRIEF_0162_2.md`, starting prompt `docs/0.162/START_PROMPT_0162_2.md`. The walkthrough of 0.162.1 runs alongside.
 
