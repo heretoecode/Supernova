@@ -242,7 +242,7 @@ final class HealthView
         told.put("ink", colour(view.getCurrentTextColor()));
         told.put("weight", view.getTypeface() == null ? 400 : view.getTypeface().getWeight());
         JSONArray beside = new JSONArray();
-        for (Drawable icon : view.getCompoundDrawablesRelative())
+        for (Drawable icon : beside(view))
             if (icon != null)
                 beside.put(drawable(icon, 0));
         if (beside.length() > 0)
@@ -255,6 +255,15 @@ final class HealthView
         String cut = cut(view, layout);
         if (cut != null)
             told.put("cut", cut);
+    }
+
+    /** The icons beside its words: put there as left and right, or as start and end, which Android keeps apart. */
+    private static Drawable[] beside(TextView view)
+    {
+        for (Drawable icon : view.getCompoundDrawablesRelative())
+            if (icon != null)
+                return view.getCompoundDrawablesRelative();
+        return view.getCompoundDrawables();
     }
 
     private static boolean hidden(TextView view)

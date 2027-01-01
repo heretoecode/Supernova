@@ -37,7 +37,7 @@ def run(bench):
     level = shell("getprop ro.build.version.sdk") or "?"
     bench.measured["Android"] = f"{version} (API {level})"
     called = f"Android {version}"
-    # The newer Androids come as phones only, and on a phone NOVA first asks for a size; no TV ever sees that question
+    # Where as_tv.sh could not make a television of it: on a phone NOVA first asks for a size
     ask("pref", name="user_defined_density", kind="number", value="320")
     ask("pref", name="user_defined_density_confirmed", kind="switch", value="true")
     adb("logcat", "-c")

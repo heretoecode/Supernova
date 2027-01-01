@@ -25,9 +25,17 @@ def run(check, shard, out, seed):
     if kind is bench.Bench:
         remote.trail.clear()
         remote.still_there()
-        ready(check, out)
-    report = kind(out, check.number, check.name, seed, shard)
     failed = ""
+    try:
+        if kind is bench.Bench:
+            ready(check, out)
+    except SystemExit as stopped:
+        # The checks after this one in the same job still get their turn
+        failed = str(stopped)
+    report = kind(out, check.number, check.name, seed, shard)
+    if failed:
+        report.save(failed)
+        return False
     try:
         module.run(report)
         if kind is bench.Bench:
@@ -59,6 +67,10 @@ def ready(check, out):
         remote.adb("root")
         remote.adb("wait-for-device", timeout=120)
         time.sleep(3)
+        rooted = remote.shell("id -u") == "0"
+        print("root:", "yes" if rooted else "this Android lets nobody be root", flush=True)
+        if "rooted" in check.needs and not rooted:
+            raise SystemExit("This check needs to be root, and can't be on this Android")
 
 
 def main():

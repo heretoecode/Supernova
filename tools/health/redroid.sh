@@ -15,10 +15,19 @@ if ! sudo modprobe binder_linux devices=binder,hwbinder,vndbinder; then
   echo "NOT POSSIBLE: this machine's kernel ($(uname -r)) has no binder, which Android can't run without"
   exit 78
 fi
+# Android reads as it starts what its machine is: a television, as the Shield, which the app asks fewer questions
+cat > "$PWD/television.xml" <<'XML'
+<permissions>
+  <feature name="android.software.leanback"/>
+  <feature name="android.hardware.type.television"/>
+</permissions>
+XML
+chmod 644 "$PWD/television.xml"
 launch() {
   sudo docker rm -f shield > /dev/null 2>&1 || true
   sudo rm -rf "$PWD/android-data"
-  sudo docker run -d --name shield --privileged --memory 3g -v "$PWD/android-data:/data" -p 6555:5555 "$image" \
+  sudo docker run -d --name shield --privileged --memory 3g -v "$PWD/android-data:/data" \
+    -v "$PWD/television.xml:/vendor/etc/permissions/television.xml:ro" -p 6555:5555 "$image" \
     androidboot.redroid_width=1920 androidboot.redroid_height=1080 androidboot.redroid_dpi=320 \
     androidboot.redroid_fps=60 androidboot.redroid_gpu_mode=guest androidboot.use_memfd=true
 }
@@ -54,6 +63,8 @@ for _ in $(seq 20); do
   [ "$(adb shell id -u 2> /dev/null | tr -d '\r')" = 0 ] && break
 done
 adb shell getprop ro.product.cpu.abilist
+echo "A television: $(adb shell pm has-feature android.software.leanback | tr -d '\r')"
+adb shell settings put secure immersive_mode_confirmations confirmed
 adb logcat -G 16M
 [ "$apk" = none ] || adb install -g "$apk"
 adb shell appops set app.supernova.player MANAGE_EXTERNAL_STORAGE allow || true

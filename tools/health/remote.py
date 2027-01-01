@@ -169,7 +169,8 @@ def screenshot(path):
 
 def front():
     """The app and page in front: ("app.supernova.player", "MainActivityLeanback")."""
-    line = shell("dumpsys activity activities | grep -m1 topResumedActivity")
+    # Android 11 and older call it mResumedActivity
+    line = shell("dumpsys activity activities | grep -m1 -E '(top|m)ResumedActivity'")
     found = re.search(r" ([\w.]+)/([\w.$]*?)([\w$]+)[ }]", line)
     return (found.group(1), found.group(3)) if found else ("", "")
 

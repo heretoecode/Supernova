@@ -75,6 +75,9 @@ def focused_box(page):
     if not boxes:
         return []
     colour = pages.fill(boxes[0].told["back"])
+    if min(rgb(colour)[1:]) < 0x40:
+        # The chosen chip of a row that is not painted white itself
+        return []
     told = [("the focused box is " + FILL, colour, FILL, same(colour, FILL))]
     for one in at.inside():
         # A badge or a chip in the white box has a ground of its own
@@ -235,7 +238,8 @@ def measured(name, page, picture=None):
     for measure in MEASURES:
         told += measure(page)
     if picture is not None and not name.startswith("Player"):
-        told += painted(page, picture)
+        # What stands behind a menu or a panel is darkened, its edges too
+        told += painted(page, picture) if len(page.windows) == 1 else []
         if name.startswith(("Files", "Settings", "Search")):
             told += ground(page, picture)
     return told

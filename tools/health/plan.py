@@ -51,7 +51,9 @@ def _table():
     emulator, files, build = "emulator", "files", "build"
     library, fresh = ("library",), ("library", "fresh")
     root = ("library", "root")
-    pretend = ("library", "root", "pretend")
+    # The television's picture lets nobody be root: what needs it for sure goes to Android 14, made a television
+    rooted = ("library", "root", "rooted")
+    pretend = rooted + ("pretend",)
     rows = [
         (1, "Every setting", 1, emulator, "settings", 60, 3, fresh),
         (2, "Every action on every page sheet", 1, emulator, "actions", 60, 3, fresh),
@@ -85,7 +87,7 @@ def _table():
         (30, "Search", 3, emulator, "searching", 35, 1, library, True),
         (31, "Pretend servers", 2, emulator, "servers", 60, 1, fresh),
         (32, "Transfers", 1, emulator, "transfers", 70, 1, fresh),
-        (33, "USB", 3, emulator, "usb", 40, 1, root, True),
+        (33, "USB", 3, emulator, "usb", 40, 1, rooted, True),
         (34, "Remember password", 2, emulator, "passwords", 30, 1, fresh + ("root",)),
         (35, "Secrets", 1, emulator, "secrets", 40, 1, fresh + ("root",)),
         (36, "Backup and restore", 2, emulator, "backups", 45, 1, fresh),
@@ -96,14 +98,14 @@ def _table():
         (41, "The APK itself", 3, files, "apk", 5, 1, ("signed",)),
         (42, "Android ending the app on every screen", 1, emulator, "ended", 75, 2, library),
         (43, "Low memory, full storage, slow processor", 3, emulator, "poorbox", 60, 1, root, True),
-        (44, "Clocks", 2, emulator, "clocks", 40, 1, root, True),
+        (44, "Clocks", 2, emulator, "clocks", 40, 1, rooted, True),
         (45, "Languages", 3, emulator, "languages", 60, 2, library),
         (46, "Screen sizes", 3, emulator, "screens", 50, 1, library),
         (47, "Other Android versions", 3, "older", "versions", 45, 3, fresh, True),
         (48, "After a restart", 3, emulator, "restarted", 40, 1, root, True),
         (49, "Everything at once", 3, emulator, "together", 60, 2, fresh),
         (50, "Long random sessions", 3, emulator, "random_keys", 150, 4, library, True),
-        (51, "A month in a day", 3, emulator, "month", 240, 1, fresh + ("root",), True),
+        (51, "A month in a day", 3, emulator, "month", 240, 1, fresh + rooted[1:], True),
         (52, "Health of the code while it runs", 1, emulator, "running", 75, 1, library, True),
         (53, "Accessibility", 3, emulator, "access", 35, 1, library),
         (54, "The design rules, measured", 1, emulator, "rules", 45, 1, fresh),
@@ -120,7 +122,7 @@ def _table():
         (65, "Interruptions", 3, emulator, "interruptions", 25, 1, library),
         (66, "Awkward networks", 3, emulator, "networks", 45, 1, pretend, True),
         (67, "Changes from elsewhere", 3, emulator, "elsewhere", 35, 1, pretend, True),
-        (68, "The diagnostics report", 3, emulator, "diagnostics", 30, 1, fresh + ("root",)),
+        (68, "The diagnostics report", 3, emulator, "diagnostics", 30, 1, fresh + rooted[1:], True),
         (69, "Supernova's own screensaver", 3, emulator, "screensaver", 130, 1, library, True),
         (70, "Grammar", 3, emulator, "grammar", 35, 1, fresh),
         (71, "Undo after a kill", 3, emulator, "undo_killed", 30, 1, fresh),
@@ -173,7 +175,9 @@ def job(load):
     checks = " ".join(part for _, part in load)
     needs = {need for check, _ in load for need in check.needs}
     first, asked = load[0]
-    image = OLDER[int(asked.partition(":")[2].partition("/")[0]) - 1] if first.on == "older" else TV
+    image = OLDER[1] if "rooted" in needs else TV
+    if first.on == "older":
+        image = OLDER[int(asked.partition(":")[2].partition("/")[0]) - 1]
     return {"image": image, "name": "-".join(str(check.number) + (part.partition(":")[2].replace("/", "of") and "p"
                                                   + part.partition(":")[2].partition("/")[0])
                              for check, part in load),

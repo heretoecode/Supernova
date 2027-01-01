@@ -176,7 +176,8 @@ def all_places():
         Place("Show Details", "DETAILS", show()),
         Place("Show Details › the tabs", "DETAILS", show("down", "down")),
         Place("Player", "PLAYER", player("ok")),
-        Place("Player › Playback Settings", "PLAYER", after(player("ok"), r"(Playback )?[Ss]ettings|.*settings")),
+        # Up from the line goes to the cog; left and right on the line wind the film
+        Place("Player › Playback Settings", "PLAYER", after(player("ok"), "up", "ok")),
         Place("Who's watching", "USERS_TAGS", after(bar("home"), "left", "ok")),
     ]
     listed += [Place(f"Files › {name}", "FILES", tab("network", f"semantic:tabs.{number}"))

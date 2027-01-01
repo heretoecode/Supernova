@@ -36,6 +36,9 @@ if [[ $image == *google_apis* ]]; then
   for app in com.google.android.gms com.google.android.googlequicksearchbox com.google.android.apps.messaging; do
     adb shell pm disable-user --user 0 "$app" || true
   done
+  # A phone explains its full screen once, in front of the first film
+  adb shell settings put secure immersive_mode_confirmations confirmed
+  "$(dirname "$0")/as_tv.sh"
 fi
 adb shell settings put global window_animation_scale 1
 # Room for a whole run of random buttons, so an early crash is still there at the end

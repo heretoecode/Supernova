@@ -62,13 +62,24 @@ class View:
     def says_all(self):
         return " · ".join(self.words()) or self.told.get("says") or ""
 
+    def icons(self):
+        """The names of the app's icons it shows itself."""
+        pictures = [self.told.get("picture")] + (self.told.get("icons") or [])
+        return [named for named in map(icon_name, pictures) if named]
+
     def icons_in(self):
         """The names of the app's icons it shows, in order."""
-        found = []
-        for one in self.inside():
-            pictures = [one.told.get("picture")] + (one.told.get("icons") or [])
-            found += [named for named in map(icon_name, pictures) if named]
-        return found
+        return [named for one in self.inside() for named in one.icons()]
+
+    def through(self):
+        """What can be seen of it through the lists it scrolls in, or None."""
+        box = list(self.seen) if self.seen else None
+        for one in self.above():
+            if box and ("Scroll" in one.type or one.more_above or one.more_below):
+                box = [max(box[0], one.left), max(box[1], one.top), min(box[2], one.right), min(box[3], one.bottom)]
+                if box[0] >= box[2] or box[1] >= box[3]:
+                    return None
+        return box
 
     def whole(self):
         """All of it is on the screen."""
