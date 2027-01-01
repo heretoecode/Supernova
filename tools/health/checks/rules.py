@@ -14,8 +14,6 @@ FILL, INK = "#F4F6FB", "#0B0D12"
 PANEL = "#16181C"
 #: A soft edge or a half pixel is not a broken rule.
 SLACK = 2
-
-
 #: A service named in its own colour is its mark, not a value.
 SERVICES = ("TMDB", "TVDB", "Trakt")
 
