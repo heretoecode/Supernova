@@ -1780,6 +1780,7 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
         mProgress.setFocusableInTouchMode(true);
         mProgress.setBackgroundColor(Color.TRANSPARENT);
         mProgress.setOnFocusChangeListener((v, focused) -> updatePreviewScrubber());
+        mProgress.setOnKeyListener(SeekBarKeys.to(this::onKey));
         mProgress.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
             if (l != ol || t != ot || r != or || b != ob)
                 updatePreviewScrubber();

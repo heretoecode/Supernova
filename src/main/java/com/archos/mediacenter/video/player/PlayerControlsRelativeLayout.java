@@ -77,10 +77,12 @@ public class PlayerControlsRelativeLayout extends RelativeLayout {
         View title = findViewById(R.id.preview_playback_title);
         if (title != null && title.getVisibility() == VISIBLE)
             titleShade.draw(canvas, getWidth(), titleShadeBottom(), title.getAlpha());
+        clockShade.draw(canvas, getWidth(), findViewById(R.id.clock));
         super.dispatchDraw(canvas);
     }
 
     private final TitleShade titleShade = new TitleShade();
+    private final ClockShade clockShade = new ClockShade();
 
     /** P93: where the corner shade has faded out: a little below the lowest line of the title block. */
     int titleShadeBottom() {

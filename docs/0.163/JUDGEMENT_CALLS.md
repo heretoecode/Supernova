@@ -153,3 +153,7 @@ Things decided without asking, each with its reason, so they can be changed late
 - **#398** it is told once, on the page in front or the next one, for twelve seconds. Viewing history is a file of its own and
   stays; matches made by hand do not.
 - **#399** the place is kept until the first key is pressed, because copies and connections are listed a moment later.
+- **#402** panels and menus grow with Android's larger letters. Poster names still end in "…" when they are long, and at
+  1.15 the hero's small line can stand behind the top bar's words: both read well at the Shield's usual size.
+- **#403** the clock has its own corner of the shade, not a band along the whole top: the middle of the picture stays as
+  it is.

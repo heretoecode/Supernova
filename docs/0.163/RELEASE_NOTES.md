@@ -64,6 +64,10 @@ page, in `WALKTHROUGH_0163_1.md`.
 - Old Theora films (.ogv) play (#397)
 - A damaged library is read again at once, and you are told (#398)
 - Files, its Transfers and Settings › About come back where you left them, also when Android ended the app (#399)
+- In the player, a second press of Right or Left goes on 10 seconds like the first, not a twentieth of the film (#400)
+- The diagnostics report and the log no longer name a server that can't be found (#401)
+- With Android's larger letters, panels and menus make room for them (#402)
+- The player's clock reads over a bright picture too (#403)
 - A line cut short in Customise Home, and blue words in the player (#387)
 - Two security fixes in OpenSSL (#380), and leftovers nothing used (#379, #381)
 

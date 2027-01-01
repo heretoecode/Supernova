@@ -131,6 +131,55 @@ public class R74R84CustomiseHomeTest
         panel.dismiss();
     }
 
+    /** #402 (R473): with Android's own letters turned up, a name or its second line takes another line. */
+    @Test
+    public void withLargerLettersNoRowIsCutEither() throws Exception
+    {
+        for (float letters : new float[] {1.15f, 1.3f})
+        {
+            RuntimeEnvironment.setFontScale(letters);
+            try
+            {
+                host = Robolectric.buildActivity(TopNavigationTest.Host.class).setup().visible();
+                Dialog panel = customise();
+                if (letters > 1.2f)
+                {
+                    capture(panel, "r473-customise-home-letters-130");
+                }
+                int looked = 0;
+                for (String[] row : HomeCustomisePanel.BUILT_IN)
+                {
+                    View shown = find(panel, "home.customise.builtin:" + row[0]);
+                    if (shown == null)
+                    {
+                        continue;
+                    }
+                    for (String tag : new String[] {"label", "second"})
+                    {
+                        android.widget.TextView text = shown.findViewWithTag(tag);
+                        android.text.Layout words = text.getLayout();
+                        int last = words.getLineCount() - 1;
+                        assertEquals(text.getText() + " at " + letters, 0, words.getEllipsisCount(last));
+                        int room = shown.getHeight() - ((View) text.getParent()).getHeight();
+                        assertTrue(text.getText() + " has room above and below it: " + room,
+                                   room >= SupernovaStyle.dp(host.get(), 7));
+                        looked++;
+                    }
+                }
+                assertTrue("lines looked at: " + looked, looked > 6);
+                View heading = find(panel, "menu.heading");
+                View words = ((ViewGroup) heading).getChildAt(1);
+                assertTrue("the heading stands whole", words.getHeight() >= ((android.widget.TextView) words)
+                    .getLayout().getHeight());
+                panel.dismiss();
+            }
+            finally
+            {
+                RuntimeEnvironment.setFontScale(1f);
+            }
+        }
+    }
+
     private static android.graphics.Bitmap drawn(String kind)
     {
         android.graphics.Bitmap picture =

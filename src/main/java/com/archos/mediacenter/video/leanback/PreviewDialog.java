@@ -717,7 +717,7 @@ public final class PreviewDialog {
                 if (MenuPath.is(labels[i]))
                     paths.add((ViewGroup)heading);
                 rows.addView(i == 0 ? SupernovaStyle.topHeading(heading) : heading);
-                height += i == 0 ? SupernovaStyle.TOP_HEADING_DP : SupernovaStyle.HEADING_DP;
+                height += Math.round(SupernovaStyle.headingDp(c, i == 0));
                 continue;
             }
             LinearLayout row = new LinearLayout(c);
@@ -1127,14 +1127,14 @@ public final class PreviewDialog {
         int added = 0;
         if (!chosen.isEmpty()) {
             View heading = sectionHeading(rows.getContext(), "Chosen", CHOSEN_HEADING);
-            added += first.isEmpty() ? SupernovaStyle.TOP_HEADING_DP : SupernovaStyle.HEADING_DP;
+            added += Math.round(SupernovaStyle.headingDp(rows.getContext(), first.isEmpty()));
             rows.addView(first.isEmpty() ? SupernovaStyle.topHeading(heading) : heading);
         }
         for (View row : chosen)
             rows.addView(row);
         if (!others.isEmpty()) {
             View heading = sectionHeading(rows.getContext(), everything, ALL_HEADING);
-            added += rows.getChildCount() == 0 ? SupernovaStyle.TOP_HEADING_DP : SupernovaStyle.HEADING_DP;
+            added += Math.round(SupernovaStyle.headingDp(rows.getContext(), rows.getChildCount() == 0));
             rows.addView(rows.getChildCount() == 0 ? SupernovaStyle.topHeading(heading) : heading);
         }
         for (View row : others)

@@ -48,7 +48,7 @@ shadow under the small lines and a dark shade from the top-left corner, on the c
 alike. Readable over a bright sky as over a dark scene. **P110 (owner, approved 6 Dec):** the small lines one step
 larger (15) and medium weight; the shadow firmer (black about 60 %, a little wider); the shade about 60 % at the
 corner, gone by about 55 % of the width, holding its strength down past "Preparing playback…"; the logo drawn above the
-shade; no dot after the badge.
+shade; no dot after the badge. **#403 (0.163.1):** the clock at the top right has its own corner of the same shade.
 
 ## Playback Settings (`tv/04`–`06`)
 Panel on the right, **722 px** wide, 100 px from the top and 50 from the right, at least 24 px clear of the clock and of

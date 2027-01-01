@@ -149,8 +149,7 @@ public final class FloatingPanel
         name.setTextSize(14);
         name.setTextColor(Color.WHITE);
         name.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        name.setSingleLine(true);
-        name.setEllipsize(TextUtils.TruncateAt.END);
+        wholeWithLargeLetters(name);
         name.setIncludeFontPadding(false);
         LinearLayout words = new LinearLayout(context);
         words.setOrientation(LinearLayout.VERTICAL);
@@ -161,8 +160,7 @@ public final class FloatingPanel
             soft.setText(second);
             soft.setTag("second");
             soft.setTextSize(11);
-            soft.setSingleLine(true);
-            soft.setEllipsize(TextUtils.TruncateAt.END);
+            wholeWithLargeLetters(soft);
             soft.setIncludeFontPadding(false);
             LinearLayout.LayoutParams softSize = new LinearLayout.LayoutParams(-2, -2);
             softSize.topMargin = dp(3);
@@ -172,8 +170,28 @@ public final class FloatingPanel
         wordsSize.leftMargin = dp(10);
         row.addView(words, wordsSize);
         row.setContentDescription(second == null ? label : label + ", " + second);
-        body.addView(row, new LinearLayout.LayoutParams(-1, dp(second == null ? ROW_DP : ROW_DP + 10)));
+        int height = dp(second == null ? ROW_DP : ROW_DP + 10);
+        row.setMinimumHeight(height);
+        if (largeLetters())
+        {
+            row.setPadding(dp(10), dp(4), dp(10), dp(4));
+        }
+        body.addView(row, new LinearLayout.LayoutParams(-1, largeLetters() ? -2 : height));
         return row;
+    }
+
+    /** #402 (R473): Android's own text size (Accessibility) is turned up. */
+    private boolean largeLetters()
+    {
+        return context.getResources().getConfiguration().fontScale > 1.01f;
+    }
+
+    /** One line, cut at its end; with larger letters a second line takes what doesn't fit, and the row grows. */
+    private void wholeWithLargeLetters(TextView text)
+    {
+        text.setSingleLine(!largeLetters());
+        text.setMaxLines(largeLetters() ? 2 : 1);
+        text.setEllipsize(TextUtils.TruncateAt.END);
     }
 
     /** Focus look for a row and its children: the white box with black ink, or plain (RULES §3). */

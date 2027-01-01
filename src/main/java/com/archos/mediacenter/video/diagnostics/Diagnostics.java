@@ -2419,6 +2419,7 @@ public final class Diagnostics
             json.put("event", safe(event));
             // Step 4 item 1: each record carries its version, so a report's summary leaves older versions out.
             json.put("app_version", BuildConfig.VERSION_CODE);
+            boolean unknownHost = UnknownHostWords.in(fields);
             for (int i = 0; i + 1 < fields.length; i += 2)
             {
                 String key = String.valueOf(fields[i]);
@@ -2432,8 +2433,9 @@ public final class Diagnostics
                              .contains(key))
                     continue;
                 Object value = fields[i + 1];
-                json.put(key,
-                         value instanceof Number || value instanceof Boolean ? value : safe(String.valueOf(value)));
+                String said = String.valueOf(value);
+                json.put(key, value instanceof Number || value instanceof Boolean ? value
+                    : unknownHost ? UnknownHostWords.clean(key, said) : safe(said));
             }
             if ("ERROR".equals(json.optString("severity")) || "FATAL".equals(json.optString("severity")))
             {

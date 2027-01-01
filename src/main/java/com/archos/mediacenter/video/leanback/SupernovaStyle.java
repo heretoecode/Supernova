@@ -867,7 +867,7 @@ public final class SupernovaStyle {
         heading.setGravity(Gravity.CENTER_VERTICAL);
         heading.setFocusable(false);
         heading.setPadding(dp(c, ROW_INSET_DP), dp(c, 9), dp(c, ROW_INSET_DP), 0);
-        heading.setLayoutParams(new LinearLayout.LayoutParams(-1, dp(c, HEADING_DP)));
+        heading.setLayoutParams(new LinearLayout.LayoutParams(-1, dp(c, headingDp(c, false))));
         heading.addView(headingLine(c), headingLineSize(c, false));
         TextView label = new TextView(c);
         String words = titleCase(title);
@@ -890,8 +890,13 @@ public final class SupernovaStyle {
     public static View topHeading(View heading) {
         Context c = heading.getContext();
         heading.setPadding(dp(c, ROW_INSET_DP), 0, dp(c, ROW_INSET_DP), dp(c, 2));
-        heading.getLayoutParams().height = dp(c, TOP_HEADING_DP);
+        heading.getLayoutParams().height = dp(c, headingDp(c, true));
         return heading;
+    }
+
+    /** What a heading takes up; #402: more where Android's own text size is turned up, so its words stand whole. */
+    static float headingDp(Context c, boolean top) {
+        return (top ? TOP_HEADING_DP : HEADING_DP) * Math.max(1f, c.getResources().getConfiguration().fontScale);
     }
 
     private static View headingLine(Context c) {

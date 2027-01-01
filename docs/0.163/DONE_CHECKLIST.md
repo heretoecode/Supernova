@@ -38,6 +38,10 @@ that found it run again on a test copy, is under "Health checks" below.
 | #397 Theora films never played | in the engine itself: `test/test_video_formats.py`; health check 15 | — | fixed (no picture) |
 | #398 a damaged library stood empty until the next start | `R469LibraryMadeAnewTest.itIsReadAgainAtOnceAndTheViewerIsTold`, `R469LibraryMadeAnewTest.withNoPageInFrontTheNextOneTells`; health check 37 | `r469-library-read-again` | done |
 | #399 Files, Transfers and About forgot where the remote stood | `WhereWasITest.filesReopensOnYourLibrary`, `TransfersTabTest.itComesBackOnTheRowItWasLeftOn`, `SettingsWorkspaceTest.aboutComesBackOnTheRowItWasLeftOn` | — | fixed (no picture) |
+| #400 a second Right or Left jumped a twentieth of the film | `R471SeekBarStepsTest.rightAndLeftOnTheBarAreThePlayersToStep`, `R471SeekBarStepsTest.heldItIsStillThePlayers`, `R471SeekBarStepsTest.whereThePlayerCannotGoTheBarDoesNotGoAlone`; health check 19 | — | fixed (no picture) |
+| #401 a server's name in the diagnostics report, and addresses in the log | `R472ServerNameAloneTest.aScanThatCannotFindItsServerDoesNotNameIt`, `R472ServerNameAloneTest.norWhenTheFailureIsInsideAnotherOne`, `R472ServerNameAloneTest.theLogDoesNotListAddressesEither`; health check 35 | — | fixed (no picture) |
+| #402 rows packed and headings cut with Android's larger letters | `R74R84CustomiseHomeTest.withLargerLettersNoRowIsCutEither`; health check 46 | `r473-customise-home-letters-130` | done |
+| #403 the player's clock over a bright picture | `R474ClockShadeTest.theClockReadsOverAWhitePicture`, `R474ClockShadeTest.itComesAndGoesWithTheClock`; health check 53 | `r474-player-clock` | done |
 | #388 tests that let faults through: 6 of the first 10 classes | `LibraryPageModelTest`, `LibraryHealthDecisionsTest`, `PreviewVariantsDecisionsTest`, `VideoMetadataTest`, `VideoCursorMapperTest`, `PreviewMatchSearchTest.aMatchSaysWhatItIs` | — | not proven: the other classes come in the next build, and health check 58 counts again |
 | #387 "Season 1" has no icon | — | — | for the owner to decide |
 
