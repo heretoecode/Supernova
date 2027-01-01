@@ -42,5 +42,5 @@ adb logcat -G 16M
 [ "$apk" = none ] || adb install -g "$apk"
 adb shell appops set app.supernova.player MANAGE_EXTERNAL_STORAGE allow || true
 adb shell mkdir -p /sdcard/Movies/Supernova
-adb push -q "$library/." /sdcard/Movies/Supernova/ > /dev/null
+adb push "$library/." /sdcard/Movies/Supernova/ > /dev/null
 adb shell content call --uri content://media --method scan_volume --arg external_primary | cut -c1-200
