@@ -64,6 +64,8 @@ def say_job(folder):
     """One job's reports and its first pictures: those of findings, and those a check keeps for eyes."""
     for file in sorted(folder.glob("report-*.json")):
         print("\n".join(packed(file.name, file.read_bytes())))
+    for file in sorted(folder.glob("[0-9]*/*.json"))[:JOB_PICTURES]:
+        print("\n".join(packed(f"{file.parent.name}/{file.name}", file.read_bytes())))
     for file in sorted(folder.glob("[0-9]*/*.png"))[:JOB_PICTURES]:
         try:
             print("\n".join(packed(f"{file.parent.name}/{file.name}.jpg", small(file))))

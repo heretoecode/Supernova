@@ -108,6 +108,9 @@ def run(bench):
     if not before:
         bench.skip("the comparison with the last run", "no earlier run is kept; this one is the first to compare with")
     for place, page in places.visit(bench):
+        slug = "".join(letter if letter.isalnum() else "-" for letter in place.name)
+        (bench.folder / (slug + ".json")).write_text(json.dumps(page.told, ensure_ascii=False))
+        remote.screenshot(bench.folder / (slug + ".png"))
         now = bones(page)
         bench.measured.setdefault("bones", {})[place.name] = now
         if place.name in before:

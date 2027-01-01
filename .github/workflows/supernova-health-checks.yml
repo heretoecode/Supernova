@@ -41,6 +41,8 @@ jobs:
       startup: ${{ steps.deal.outputs.startup }}
       version: ${{ steps.deal.outputs.version }}
       source: ${{ steps.deal.outputs.source }}
+      apk_run: ${{ steps.deal.outputs.apk_run }}
+      make: ${{ steps.deal.outputs.make }}
     steps:
       - name: Checkout the tools
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -75,10 +77,14 @@ jobs:
           print('seed=' + (re.sub(r'[^0-9]', '', os.environ['SEED']) or os.environ['GITHUB_RUN_NUMBER']))
           print('version=' + json.load(open('assets/foundation/release-history.json'))['current']['version'])
           print('source=' + os.environ['SOURCE'])
+          # While a check is being tried out: the app as an earlier run built it
+          earlier = re.sub(r'[^0-9]', '', str(asked.get('apk_run', '')))
+          print('apk_run=' + (earlier or os.environ['GITHUB_RUN_ID']))
+          print('make=' + ('false' if earlier else 'true'))
           PYDEAL
   apk:
     needs: plan
-    if: needs.plan.outputs.android != '[]' || needs.plan.outputs.today != '[]'
+    if: needs.plan.outputs.make == 'true' && (needs.plan.outputs.android != '[]' || needs.plan.outputs.today != '[]')
     uses: ./.github/workflows/supernova-health-apk.yml
     with:
       abi: x86_64
@@ -86,7 +92,7 @@ jobs:
       startup: ${{ needs.plan.outputs.startup == 'true' }}
   apk-arm:
     needs: plan
-    if: needs.plan.outputs.arm != '[]'
+    if: needs.plan.outputs.make == 'true' && needs.plan.outputs.arm != '[]'
     uses: ./.github/workflows/supernova-health-apk.yml
     with:
       abi: arm64-v8a
@@ -94,15 +100,15 @@ jobs:
   today:
     # The checks from before the expansion: walk, cuts, offline, poor, upgrade, big, startup and the soak
     needs: [plan, apk]
-    if: needs.plan.outputs.today != '[]'
+    if: ${{ !failure() && !cancelled() && needs.plan.outputs.today != '[]' }}
     uses: ./.github/workflows/supernova-health.yml
     with:
       checks: ${{ needs.plan.outputs.today }}
-      apk_run: ${{ github.run_id }}
+      apk_run: ${{ needs.plan.outputs.apk_run }}
       source: ${{ needs.plan.outputs.source }}
   emulator:
     needs: [plan, apk]
-    if: needs.plan.outputs.android != '[]'
+    if: ${{ !failure() && !cancelled() && needs.plan.outputs.android != '[]' }}
     runs-on: ubuntu-latest
     timeout-minutes: ${{ matrix.job.limit }}
     strategy:
@@ -131,6 +137,8 @@ jobs:
         with:
           name: supernova-debug-x86_64
           path: apk
+          run-id: ${{ needs.plan.outputs.apk_run }}
+          github-token: ${{ github.token }}
       - name: Make the library
         run: |
           set -euo pipefail
@@ -168,7 +176,7 @@ jobs:
           retention-days: 30
   arm:
     needs: [plan, apk-arm]
-    if: needs.plan.outputs.arm != '[]'
+    if: ${{ !failure() && !cancelled() && needs.plan.outputs.arm != '[]' }}
     runs-on: ubuntu-24.04-arm
     timeout-minutes: ${{ matrix.job.limit }}
     strategy:
@@ -190,6 +198,8 @@ jobs:
         with:
           name: supernova-debug-arm64-v8a
           path: apk
+          run-id: ${{ needs.plan.outputs.apk_run }}
+          github-token: ${{ github.token }}
       - name: Make the library
         run: |
           set -euo pipefail
