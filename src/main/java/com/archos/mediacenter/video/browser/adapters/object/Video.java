@@ -206,14 +206,6 @@ public class Video extends Base implements Serializable {
     public void setRemoteResumeMs(int resumeMs) {
         mRemoteResume = resumeMs;
     }
-    public boolean is3D() {
-        return (mVideo3dMode > VideoStore.Video.VideoColumns.ARCHOS_STEREO_2D);
-    }
-
-    public int getCalculatedBestAudiotrack() {
-        return mCalculatedBestAudiotrack;
-    }
-
     /**
      * @return the guessed definition according to the file name, i.e. one of ARCHOS_DEFINITION_SD, ARCHOS_DEFINITION_720P, ARCHOS_DEFINITION_1080P
      */
@@ -240,33 +232,6 @@ public class Video extends Base implements Serializable {
     }
     public int getMeasuredHeight() {
         return mCalculatedHeight;
-    }
-
-    public int getNormalizedDefinition() {
-        int w = mCalculatedWidth;
-        int h = mCalculatedHeight;
-        if (getMetadata() != null) {
-            w = getMetadata().getVideoWidth();
-            h = getMetadata().getVideoHeight();
-        }
-        if (w > 0 && h > 0) {
-            // Resolution badge
-
-            if (w >= 3840 || h >= 2160) {
-                return VideoStore.Video.VideoColumns.ARCHOS_DEFINITION_4K;
-            }
-            // normally you would expect w>=1920 || h>=1080 but based on collection empirical observation we need to include a margin to detect fhd video resolution
-            else if (w >= 1728 || h >= 1040) {
-                return VideoStore.Video.VideoColumns.ARCHOS_DEFINITION_1080P;
-            }
-            // normally you would expect w>=1280 || h>=720 but based on collection empirical observation we need to include a margin to detect hd video resolution
-            else if (w >= 1200 || h >= 720) {
-                return VideoStore.Video.VideoColumns.ARCHOS_DEFINITION_720P;
-            } else if (w > 0 && h > 0) {
-                return VideoStore.Video.VideoColumns.ARCHOS_DEFINITION_SD;
-            }
-        }
-        return getGuessedDefinition();
     }
 
     public boolean isWatched() {
@@ -381,14 +346,6 @@ public class Video extends Base implements Serializable {
         return mLastTimePlayed;
     }
 
-    public String getGuessedVideoFormat() {
-        return mGuessedVideoFormat;
-    }
-
-    public String getGuessedAudioFormat() {
-        return mGuessedAudioFormat;
-    }
-
     public String getCalculatedVideoFormat() {
         return mVideoFormat;
     }
@@ -397,7 +354,4 @@ public class Video extends Base implements Serializable {
         return mAudioFormat;
     }
 
-    public int getOccurencies() {
-        return mOccurencies;
-    }
 }

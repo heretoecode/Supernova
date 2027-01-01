@@ -43,9 +43,7 @@
 
     <!-- The string used in file/folder infos dialog. -->
 
-    <string name="video_sources">Sources</string>
     <!-- Infos dialog tabs -->
-    <string name="info_tab_file">File info</string>
 
     <!-- COVER ROLL -->
     
@@ -64,33 +62,23 @@
     <string name="resume">Resume</string>
     <string name="remote_resume">Remote resume</string>
     <string name="delete">Delete</string>
-    <string name="confirm_delete_short">Confirm deletion</string>
     <string name="mark_as_watched">Mark watched</string>
     <string name="mark_as_not_watched">Mark not watched</string>
 
     <string name="scrap_remove">Remove info</string>
     <string name="scrap_change">Fix match</string>
 
-    <string name="scrap_change_title">Modifying all episodes</string>
-    <string name="scrap_change_initializing">Initializing…</string>
-    <string name="scrap_change_finalizing">Finalizing…</string>
 
     <!-- Generic strings for Movies or TV shows -->
-    <string name="scrap_director">Director</string>
-    <string name="scrap_plot">Plot</string>
-    <string name="scrap_trailer">Trailers</string>
-    <string name="scrap_cast">Cast</string>
-    <string name="scrap_genre_title">Genres</string>
 
     <!-- Specific strings for TV shows -->
-    <string name="episode_identification">Season %1$d Episode %2$d</string>
     <string name="next_episode">Next episode</string>
     <string name="list_episodes">List episodes</string>
 
     <string name="scrap_no_network">Not connected to a network.</string>
     <string name="scraper_settigns">Posters &amp; info</string>
 
-    <string name="imdb_title_url">https://www.imdb.com/title/</string> <!-- To be translated only in case there is a localized IMDB -->
+<!-- To be translated only in case there is a localized IMDB -->
 
     <string name="storage">Storage</string>
     <string name="rescan_storage">Rescan storage</string>
@@ -99,14 +87,9 @@
     <string name="preference_display_all_files">Display all files in browser</string>
     <string name="preference_display_all_files_summary">Display non-video files too</string>
     <string name="info_audio_vbr">VBR</string>
-    <string name="info_subtitle">Subtitle</string>
     <string name="use_remote_resume">Use network resume position?</string>
     <!-- VIDEO COVER ROLL -->
 
-    <plurals name="Nmovies">
-        <item quantity="one">1 movie</item>
-        <item quantity="other"><xliff:g id="count">%d</xliff:g> movies</item>
-    </plurals>
 
     <plurals name="Nepisodes">
         <!-- number of episodes is one -->
@@ -229,7 +212,6 @@
 
     <!-- Subloader -->
     <string name="get_subtitles_online">Get subtitles online</string>
-    <string name="dialog_subloader_copying">Copying subtitles…</string>
     <string name="opensubtitles_quota_download_remaining">OpenSubtitles download quota: %1$d/%2$d remaining</string>
     <string name="dialog_subloader_credentials">Opensubtitles credentials</string>
     <string name="dialog_subloader_credentials_empty">You must specify a valid username and password!</string>
@@ -438,9 +420,6 @@
 
     <string name="dec_choice_title">Choose decoder</string>
     <string name="dec_choice_summary">Advanced preference, may break video decoding.</string>
-    <string name="dec_hw_omx">Hardware decoding (IOMX w/ swbuf)</string>
-    <string name="dec_hw_omxplus">Hardware decoding (IOMX w/ hwbuf)</string>
-    <string name="dec_hw_omxcodec">Hardware decoding (OMXCodec)</string>
     <string name="dec_hw_mediacodec">Hardware decoding (MediaCodec)</string>
     <string name="dec_sw">Software decoding</string>
     <string name="dec_hw">Hardware decoding</string>
@@ -562,28 +541,10 @@
     <!-- Combined sign-in summary: "Signed in · <sync status>" -->
     <string name="trakt_signin_summary_logged_sync">Signed in · %1$s</string>
 
-    <string name="private_mode">Private mode</string>
-    <string name="private_mode_description">While in private mode, the following features are disabled:\n
-        - Auto-indexing and auto-scrapping of played videos\n
-        - Recently played\n
-        - Resume point\n
-        - Trakt synchronisation</string>
-    <string name="dont_show_again">Don\'t show again</string>
 
-    <string name="leanback_subtitles_integrated">Integrated</string>
-    <string name="leanback_subtitles_external">External</string>
-    <string name="leanback_posters_header">Posters</string>
-    <string name="leanback_season_posters_header">Posters of the season</string>
-    <string name="leanback_backdrops_header">Backdrops</string>
-    <string name="leanback_tvshow_backdrops_header">Backdrops of the TV show</string>
-    <string name="leanback_poster_changed">The poster has been changed</string>
-    <string name="leanback_backdrop_changed">The backdrop has been changed</string>
-    <string name="leanback_weblinks_header">Links</string>
     <string name="leanback_action_more_details">More details</string>
     <string name="leanback_scrap">Get info</string>
-    <string name="leanback_unscrap">@string/scrap_remove</string>
     <string name="leanback_archos_video_webview">Supernova WebView</string>
-    <string name="file_access_error">Did not manage to access the file</string>
     <string name="always_leanback_on_tv">Always start in TV user inferface</string>
     <string name="always_leanback_on_tv_summary">Always start the application in TV user inferface, turn off if you want to start in classic UI on your TV.</string>
 
@@ -622,12 +583,8 @@
     <string name="system">System</string>
     <string name="keep_setting">Keep this setting globally</string>
 
-    <string name="sleep_timer_title">Sleep timer</string>
-    <string name="sleep_timer_description">Stop video after: </string>
     <string name="picture_in_picture">Picture in picture</string>
     <string name="cast_audio_background">Sound won\'t work while Supernova is in background</string>
-    <string name="rate_us">If you like this app, please support us by rating us 5 stars</string>
-    <string name="rate_us_title">☆ Support us</string>
     <string name="create_new_list">Create new list</string>
     <string name="add_to_list">Add to list</string>
     <string name="remove_from_list">Remove from list</string>

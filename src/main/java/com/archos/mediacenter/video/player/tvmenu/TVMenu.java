@@ -39,7 +39,6 @@ public class TVMenu extends LinearLayout implements FocusableTVCardView, TVSlave
 
     private static final Logger log = LoggerFactory.getLogger(TVMenu.class);
 
-    LinearLayout ll;
     Context mContext;
 
     private ArrayList<View> ti;
@@ -75,17 +74,6 @@ public class TVMenu extends LinearLayout implements FocusableTVCardView, TVSlave
         this.current=0;
         this.setOrientation(LinearLayout.VERTICAL);
     }
-    public TVMenu(Context context, AttributeSet attrs, int defStyle)
-    {
-
-        super(context, attrs, defStyle);
-        ll.setOrientation(LinearLayout.VERTICAL);
-        this.mContext=context;
-        ti = new ArrayList<View>();
-        current=0;
-        init();
-    }
-
     public TVMenu(Context context, AttributeSet attrs) {
         super(context, attrs);
         this.mContext=context;

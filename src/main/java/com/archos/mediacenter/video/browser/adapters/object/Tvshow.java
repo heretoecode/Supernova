@@ -107,14 +107,6 @@ public class Tvshow extends Base implements Serializable {
         mFilePath = filePath;
     }
 
-    public String getCountString(Context context) {
-        if (mSeasonCount > 1) {
-            return context.getResources().getQuantityString(R.plurals.Nseasons, mSeasonCount, mSeasonCount);
-        } else {
-            return context.getResources().getQuantityString(R.plurals.Nepisodes, mEpisodeCount, mEpisodeCount);
-        }
-    }
-
     public int getSeasonCount() {
         return mSeasonCount;
     }

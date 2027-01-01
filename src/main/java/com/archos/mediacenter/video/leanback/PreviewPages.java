@@ -2910,7 +2910,6 @@ public final class PreviewPages extends FrameLayout {
         spec.title = displayName(e);
         spec.show = e.media instanceof Tvshow;
         spec.watched = LibraryPageModel.watched(e);
-        spec.details = heroDetails;
         if (homeRow) {
             spec.details = () -> open(e, anchor);
             spec.detailsFirst = true;
@@ -3043,7 +3042,6 @@ public final class PreviewPages extends FrameLayout {
     }
 
     /** Set only while the hero's More builds its menu: adds Details at the top. */
-    private Runnable heroDetails;
 
     private Entry firstEpisode(Entry show) {
         Entry first = null;

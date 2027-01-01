@@ -597,7 +597,7 @@ public class UpdateNextTask
                     }
                     catch (IOException e)
                     {
-                        log.error("UpdateNextTask.Result: caught IOException ", DiagnosticRedactor.trace(e));
+                        log.error("UpdateNextTask.Result: caught IOException {}", DiagnosticRedactor.trace(e));
                     }
                 }
                 else if (log.isDebugEnabled())

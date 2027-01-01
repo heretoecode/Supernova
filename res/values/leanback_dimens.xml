@@ -16,25 +16,11 @@
 
 <resources>
 
-    <dimen name="poster_width">130dip</dimen>
-    <dimen name="poster_height">195dip</dimen>
 
-    <dimen name="poster_width_large">208dip</dimen>
-    <dimen name="poster_height_large">130dip</dimen>
 
-    <dimen name="trailer_width">160dip</dimen>
-    <dimen name="trailer_height">90dip</dimen>
 
-    <dimen name="details_poster_width">160dip</dimen>
-    <dimen name="details_poster_height">240dip</dimen>
 
-    <dimen name="details_backdrop_width">288dip</dimen>
-    <dimen name="details_backdrop_height">162dip</dimen>
 
-    <dimen name="list_thumbnail_width">112dip</dimen>
-    <dimen name="list_thumbnail_height">84dip</dimen>
 
-    <dimen name="list_item_title_text_size">22sp</dimen>
-    <dimen name="list_item_content_text_size">13sp</dimen>
 
 </resources>

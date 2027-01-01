@@ -210,6 +210,40 @@ public class Review0158cSearchTest
         }
     }
 
+    /** #383: halfway through "The Night Ferry" the page said nothing in the library matches "the". */
+    @Test
+    public void theAloneIsNotYetASearch() throws Exception
+    {
+        ActivityController<TopNavigationTest.Host> host =
+            Robolectric.buildActivity(TopNavigationTest.Host.class).setup().visible();
+        try
+        {
+            PreviewSearch search = new PreviewSearch(host.get(), 0, null);
+            TopNavigation nav = new TopNavigation(host.get(), search, n -> { }, () -> true);
+            nav.selectTab(5);
+            host.get().setContentView(nav);
+            PreviewSearchTestAccess.landing(search, new String[][] {{"Drama", "42", ""}}, new String[0][]);
+            EditText field = field(search);
+            for (String typed : new String[] {"the", "A ", "an"})
+            {
+                field.setText(typed);
+                Review0158Fixture.settle(nav);
+                assertFalse(typed + " is not looked for", PreviewSearchTestAccess.lookingUp(search));
+                assertEquals(View.GONE, search.findViewWithTag("search.nothing").getVisibility());
+                assertEquals(View.GONE, search.findViewWithTag("search.searching").getVisibility());
+                assertTrue("the page stays as it was", search.findViewWithTag("search.genre.Drama").isShown());
+            }
+            Review0158Fixture.save(nav, "search-the-alone");
+            field.setText("then");
+            assertTrue(PreviewSearchTestAccess.lookingUp(search));
+            PreviewSearchTestAccess.withoutLookingUp(search);
+        }
+        finally
+        {
+            host.pause().stop().destroy();
+        }
+    }
+
     /** R406: the services answer a moment after the library, when the remote is already on a result. */
     @Test
     public void theRemoteStaysOnItsResultWhenTheServicesAnswer() throws Exception

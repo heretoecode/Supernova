@@ -36,9 +36,7 @@
     <!-- Dialog box button -->
     <!--The fast scroll thumb will show one character from this string depending on the position in the list -->
     <!-- The string used in file/folder infos dialog. -->
-    <string name="video_sources">Çavkaniyên</string>
     <!-- Infos dialog tabs -->
-    <string name="info_tab_file">Agahdariya pelê</string>
     <!-- COVER ROLL -->
     <!-- The string used in main storage list -->
     <string name="internal_storage">Hundirî</string>
@@ -52,31 +50,17 @@
     <string name="resume">Berdewam bike</string>
     <string name="remote_resume">Ji nû ve destpêkirin</string>
     <string name="delete">Jêbirin</string>
-    <string name="confirm_delete_short">Jêbirinê piştrast bike</string>
     <string name="mark_as_watched">Lê temaşe kirin</string>
     <string name="mark_as_not_watched">Nişankirî nehatiye temaşekirin</string>
     <string name="scrap_remove">Agahdariyê hilînin</string>
     <!-- for small screens -->
     <string name="scrap_change">Agahdariya hemî beşan biguherînin</string>
-    <string name="scrap_change_title">Hemû xelekan diguhezin</string>
-    <string name="scrap_change_initializing">Dest pê dike…</string>
-    <string name="scrap_change_finalizing">Diqede…</string>
     <!-- Generic strings for Movies or TV shows -->
-    <string name="scrap_director">Derhêner</string>
-    <string name="scrap_plot">Komplo</string>
-    <string name="scrap_trailer">Rakêşekan</string>
-    <string name="scrap_cast">Kast</string>
-    <string name="scrap_genre_title">Cureyên</string>
     <!-- Specific strings for TV shows -->
     <!-- To be translated only in case there is a localized IMDB -->
     <string name="info_audio_vbr">VBR</string>
-    <string name="info_subtitle">Binnivîs</string>
     <string name="use_remote_resume">Cihê ji nû ve avakirina torê bi kar bîne?</string>
     <!-- VIDEO COVER ROLL -->
-    <plurals name="Nmovies">
-        <item quantity="one">1 fîlim</item>
-        <item quantity="other"><xliff:g id="count">%d</xliff:g> fîliman</item>
-    </plurals>
     <plurals name="Nepisodes">
         <!-- number of episodes is one -->
         <item quantity="one">1 beşa</item>

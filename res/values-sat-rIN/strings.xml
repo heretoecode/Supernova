@@ -36,9 +36,7 @@
     <!-- Dialog box button -->
     <!--The fast scroll thumb will show one character from this string depending on the position in the list -->
     <!-- The string used in file/folder infos dialog. -->
-    <string name="video_sources">ᱯᱷᱮᱰᱟᱛ</string>
     <!-- Infos dialog tabs -->
-    <string name="info_tab_file">ᱨᱮᱫ ᱵᱤᱵᱨᱚᱬ</string>
     <!-- COVER ROLL -->
     <!-- The string used in main storage list -->
     <string name="internal_storage">ᱵᱷᱤᱛᱨᱤ </string>
@@ -52,7 +50,6 @@
     <string name="resume">ᱮᱦᱳᱵ ᱟᱨᱩ</string>
     <string name="remote_resume">ᱨᱤᱢᱚᱴ ᱨᱮᱡᱩᱢ</string>
     <string name="delete">ᱢᱮᱴᱟᱣ ᱢᱮ </string>
-    <string name="confirm_delete_short">ᱢᱮᱴᱟᱣ ᱴᱷᱟᱹᱣᱠᱟᱹ ᱢᱮ</string>
     <string name="mark_as_watched">ᱢᱟᱨᱠ ᱧᱮᱞ ᱠᱮᱫᱟᱭ</string>
     <string name="mark_as_not_watched">ᱢᱟᱨᱠ ᱵᱟᱭ ᱧᱮᱞ ᱟᱠᱟᱫᱟ</string>
     <string name="scrap_remove">ᱵᱟᱰᱟᱭ ᱚᱪᱚᱜᱽ ᱢᱮ</string>
@@ -60,7 +57,6 @@
     <string name="scrap_change">ᱥᱟᱱᱟᱢ ᱮᱯᱤᱥᱚᱰ ᱨᱮᱭᱟᱜ ᱵᱟᱯᱟᱰᱟᱭ ᱵᱚᱫᱚᱞ ᱢᱮ</string>
     <!-- Generic strings for Movies or TV shows -->
     <!-- Specific strings for TV shows -->
-    <string name="imdb_title_url">https://www.imdb.com/title/</string>
     <!-- To be translated only in case there is a localized IMDB -->
     <string name="storage">ᱥᱴᱳᱨᱮᱡᱽ </string>
     <string name="rescan_storage">ᱥᱴᱚᱨᱮᱡᱽ ᱫᱚᱦᱲᱟ ᱥᱠᱮᱱ ᱢᱮ</string>
@@ -69,7 +65,6 @@
     <string name="preference_display_all_files">ᱵᱽᱨᱟᱣᱩᱡᱟᱨ ᱨᱮ ᱥᱟᱱᱟᱢ ᱨᱮᱫ ᱠᱚ ᱩᱫᱩᱜ ᱢᱮ</string>
     <string name="preference_display_all_files_summary">ᱱᱚᱱ-ᱵᱷᱤᱰᱤᱭᱳ ᱨᱮᱫ ᱠᱚ ᱦᱚᱸ ᱩᱫᱩᱜ ᱢᱮ</string>
     <string name="info_audio_vbr">VBR</string>
-    <string name="info_subtitle">ᱥᱟᱵᱽᱴᱟᱭᱤᱴᱟᱞ</string>
     <string name="use_remote_resume">ᱱᱮᱴᱣᱟᱨᱠ ᱨᱮᱡᱩᱢ ᱯᱚᱡᱤᱥᱚᱱ ᱵᱮᱵᱷᱟᱨ ᱢᱮ?</string>
     <!-- VIDEO COVER ROLL -->
     <!-- Media Center -->

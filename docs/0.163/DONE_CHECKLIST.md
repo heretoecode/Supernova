@@ -18,6 +18,12 @@ that found it run again on a test copy, is under "Health checks" below.
 | #376 a title in capitals was cut off at WEB, REAL, HD or MULTI | in the library itself: `NamesAsPeopleWriteThemTest.aTitleInCapitalsKeepsItsWords` | — | fixed (no picture) |
 | #377 Android called the screensaver and the search "Nova Video Player" | `tools/test_agreed_fixes_resources.py` (every language) | — | fixed (no picture) |
 | #378 Settings descriptions too dim, focused or not | `FocusedRowInkTest.theSecondLineIsInkToo` | `focused-row-settings` | done |
+| #379 one class, 21 methods and 62 texts and sizes that nothing used | the whole build and its tests; health check 75 | — | fixed (no picture) |
+| #380 two OpenSSL fixes | — | — | waits for the next engine build, as the issue says |
+| #381 two log lines that lost their details, two dead pieces | health check 76 | — | fixed (no picture) |
+| #382 the tab row stands 12 px higher than the rule | — | — | for the owner to decide |
+| #383 Search said nothing matches "the" | `Review0158cSearchTest.theAloneIsNotYetASearch` | `search-the-alone` | done |
+| #384 one new video could wait for its details | in the library itself: `NewVideoIsNoticedTest.oneNoticeIsEnough` | — | fixed (no picture) |
 
 ## Features
 

@@ -36,9 +36,7 @@
     <!-- Dialog box button -->
     <!--The fast scroll thumb will show one character from this string depending on the position in the list -->
     <!-- The string used in file/folder infos dialog. -->
-    <string name="video_sources">Források</string>
     <!-- Infos dialog tabs -->
-    <string name="info_tab_file">Fájlinfó</string>
     <!-- COVER ROLL -->
     <!-- The string used in main storage list -->
     <string name="internal_storage">Belső</string>
@@ -52,28 +50,17 @@
     <string name="resume">Folytatás</string>
     <string name="remote_resume">Távoli folytatás</string>
     <string name="delete">Törlés</string>
-    <string name="confirm_delete_short">Törlés megerősítése</string>
     <string name="mark_as_watched">Látottként jelölés</string>
     <string name="mark_as_not_watched">Nem látotként jelölés</string>
     <string name="scrap_remove">Leírás eltávolítása</string>
     <!-- for small screens -->
     <string name="scrap_change">Cserélje az összes epizód infóját</string>
-    <string name="scrap_change_title">Minden epizód változtatása</string>
-    <string name="scrap_change_initializing">Inicializálás…</string>
-    <string name="scrap_change_finalizing">Véglegesítés…</string>
     <!-- Generic strings for Movies or TV shows -->
-    <string name="scrap_director">Rendező</string>
-    <string name="scrap_plot">Filmterv</string>
-    <string name="scrap_trailer">Előzetesek</string>
-    <string name="scrap_cast">Szereplők</string>
-    <string name="scrap_genre_title">Műfajok</string>
     <!-- Specific strings for TV shows -->
-    <string name="episode_identification">%1$d. évad %2$d epizód</string>
     <string name="next_episode">Következő epizód</string>
     <string name="list_episodes">Epizódok mutatása</string>
     <string name="scrap_no_network">Nem kapcsolódik hálózathoz.</string>
     <string name="scraper_settigns">Poszterek és leírások</string>
-    <string name="imdb_title_url">https://www.imdb.com/title/</string>
     <!-- To be translated only in case there is a localized IMDB -->
     <string name="storage">Tárhely</string>
     <string name="rescan_storage">Tárhely újravizsgálása</string>
@@ -82,13 +69,8 @@
     <string name="preference_display_all_files">Az összes fájl megjelenítése a böngészőben</string>
     <string name="preference_display_all_files_summary">Nem csak videó fájlok mutatása</string>
     <string name="info_audio_vbr">VBR</string>
-    <string name="info_subtitle">Felirat</string>
     <string name="use_remote_resume">Hálózati folytatás használata?</string>
     <!-- VIDEO COVER ROLL -->
-    <plurals name="Nmovies">
-        <item quantity="one">1 film</item>
-        <item quantity="other"><xliff:g id="count">%d</xliff:g> film</item>
-    </plurals>
     <plurals name="Nepisodes">
         <!-- number of episodes is one -->
         <item quantity="one">1 epizód</item>
@@ -189,7 +171,6 @@
     <string name="get_subtitles_on_drive">Válassza ki a feliratokat a tárhelyen</string>
     <!-- Subloader -->
     <string name="get_subtitles_online">Feliratok lekérése online</string>
-    <string name="dialog_subloader_copying">Feliratok másolása…</string>
     <string name="opensubtitles_quota_download_remaining">OpenSubtitle letöltési kvóta: %1$d/%2$d maradt</string>
     <string name="dialog_subloader_credentials">Opensubtitles belépési adatok</string>
     <string name="dialog_subloader_credentials_empty">Érvényes felhasználónév és jelszó megadása szükséges!</string>
@@ -363,9 +344,6 @@
     <string name="sort_by_recently_added_episode_desc">Mostanában hozzáadott epizódok előbb</string>
     <string name="dec_choice_title">Dekóder választása</string>
     <string name="dec_choice_summary">Speciális beállítás, megszakíthatja a videó dekódolását.</string>
-    <string name="dec_hw_omx">Hardveres dekódolás (IOMX w/ swbuf)</string>
-    <string name="dec_hw_omxplus">Hardveres dekódolás (IOMX w/ hwbuf)</string>
-    <string name="dec_hw_omxcodec">Hardveres dekódolás (OMXCodec)</string>
     <string name="dec_hw_mediacodec">Hardveres dekódolás (MediaCodec)</string>
     <string name="dec_sw">Szoftveres dekódolás</string>
     <string name="dec_hw">Hardveres dekódolás</string>
@@ -456,27 +434,9 @@
     <string name="trakt_sync_trakt_resume_title">Trakt folytatási pozíció szinkronizálása</string>
     <string name="trakt_sync_trakt_resume">Trakt folytatási pozíció használata, amikor az későbbi a helyinél</string>
     <!-- Combined sign-in summary: "Signed in · <sync status>" -->
-    <string name="private_mode">Privát mód</string>
-    <string name="private_mode_description">Privát módban a következő funkciók nem elérhetőek:\n
-        - Lejátszott videók automatikus indexelése és vizsgálata\n
-        - Nemrég lejátszott lista\n
-        - Folytatási pontok\n
-        - Trakt szinkronizálás</string>
-    <string name="dont_show_again">Ne mutasd többet</string>
-    <string name="leanback_subtitles_integrated">Beépített</string>
-    <string name="leanback_subtitles_external">Külső</string>
-    <string name="leanback_posters_header">Poszter</string>
-    <string name="leanback_season_posters_header">Évad poszterek</string>
-    <string name="leanback_backdrops_header">Hátterek</string>
-    <string name="leanback_tvshow_backdrops_header">Sorozat háttérképe</string>
-    <string name="leanback_poster_changed">A poszter meg lett változtatva</string>
-    <string name="leanback_backdrop_changed">A háttér meg lett változtatva</string>
-    <string name="leanback_weblinks_header">Linkek</string>
     <string name="leanback_action_more_details">További részletek</string>
     <string name="leanback_scrap">Leírás lekérése</string>
-    <string name="leanback_unscrap">@string/scrap_remove</string>
     <string name="leanback_archos_video_webview">Supernova WebView</string>
-    <string name="file_access_error">A fájlhoz való hozzáférés sikertelen</string>
     <string name="interface_size">Felület mérete</string>
     <string name="interface_size_summary">Változtasson ezen, ha a felhasználói felület túl kicsi vagy túl nagy</string>
     <string name="interface_size_very_small">Nagyon kicsi (mdpi)</string>
@@ -500,12 +460,8 @@
     <string name="media_library_export_error">Hiba a médiakönyvtár exportálása során</string>
     <string name="system">Rendszer</string>
     <string name="keep_setting">Beállítás megjegyzése globálisan</string>
-    <string name="sleep_timer_title">Elalvás időzítő</string>
-    <string name="sleep_timer_description">Videó leállítása ennyi idő után: </string>
     <string name="picture_in_picture">Kép a képben</string>
     <string name="cast_audio_background">A hang nem fog működni, amíg a Supernova a háttérben fut</string>
-    <string name="rate_us">Ha tetszik ez az alkalmazás, kérjük, támogasson minket 5 csillaggal</string>
-    <string name="rate_us_title">☆ Támogasson minket</string>
     <string name="create_new_list">Új lista létrehozása</string>
     <string name="add_to_list">Hozzáadás listához</string>
     <string name="remove_from_list">Eltávolítás a listából</string>

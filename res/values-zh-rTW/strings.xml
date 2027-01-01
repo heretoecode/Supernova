@@ -36,9 +36,7 @@
     <!-- Dialog box button -->
     <!--The fast scroll thumb will show one character from this string depending on the position in the list -->
     <!-- The string used in file/folder infos dialog. -->
-    <string name="video_sources">來源</string>
     <!-- Infos dialog tabs -->
-    <string name="info_tab_file">檔案資訊</string>
     <!-- COVER ROLL -->
     <!-- The string used in main storage list -->
     <string name="internal_storage">內部儲存空間</string>
@@ -52,28 +50,17 @@
     <string name="resume">繼續播放</string>
     <string name="remote_resume">繼續播放</string>
     <string name="delete">刪除</string>
-    <string name="confirm_delete_short">確認刪除</string>
     <string name="mark_as_watched">設為「已觀看」</string>
     <string name="mark_as_not_watched">設為「尚未觀看」</string>
     <string name="scrap_remove">移除資訊</string>
     <!-- for small screens -->
     <string name="scrap_change">修改所有劇集的資訊</string>
-    <string name="scrap_change_title">修改所有劇集</string>
-    <string name="scrap_change_initializing">正在初始化&#8230;</string>
-    <string name="scrap_change_finalizing">正在完成…</string>
     <!-- Generic strings for Movies or TV shows -->
-    <string name="scrap_director">導演</string>
-    <string name="scrap_plot">劇情</string>
-    <string name="scrap_trailer">預告</string>
-    <string name="scrap_cast">演員</string>
-    <string name="scrap_genre_title">分類</string>
     <!-- Specific strings for TV shows -->
-    <string name="episode_identification">第 %1$d 季 第 %2$d 集</string>
     <string name="next_episode">下一集</string>
     <string name="list_episodes">劇集列表</string>
     <string name="scrap_no_network">未連線至網路。</string>
     <string name="scraper_settigns">海報和資料</string>
-    <string name="imdb_title_url">https://www.imdb.com/title/</string>
     <!-- To be translated only in case there is a localized IMDB -->
     <string name="storage">儲存空間</string>
     <string name="rescan_storage">重新掃描儲存空間</string>
@@ -82,12 +69,8 @@
     <string name="preference_display_all_files">在瀏覽器中顯示所有檔案</string>
     <string name="preference_display_all_files_summary">同時顯示非影片檔案</string>
     <string name="info_audio_vbr">VBR (可變位元率)</string>
-    <string name="info_subtitle">字幕</string>
     <string name="use_remote_resume">使用網路上的續播進度？</string>
     <!-- VIDEO COVER ROLL -->
-    <plurals name="Nmovies">
-        <item quantity="other"><xliff:g id="count">%d</xliff:g> 部電影</item>
-    </plurals>
     <plurals name="Nepisodes">
         <!-- number of episodes is one -->
         <!-- number of episodes is not equal to one -->
@@ -185,7 +168,6 @@
     <string name="get_subtitles_on_drive">選擇儲存裝置上的字幕</string>
     <!-- Subloader -->
     <string name="get_subtitles_online">從網路上取得字幕</string>
-    <string name="dialog_subloader_copying">正在複製字幕&#8230;</string>
     <string name="opensubtitles_quota_download_remaining">OpenSubtitles 下載剩餘額度: %1$d/%2$d</string>
     <string name="dialog_subloader_credentials">Opensubtitles 憑證</string>
     <string name="dialog_subloader_credentials_empty">您必須提供一組有效的使用者名稱及密碼！</string>
@@ -334,9 +316,6 @@
     <string name="sort_by_recently_added_episode_desc">最近新增的劇集在前</string>
     <string name="dec_choice_title">選擇解碼器</string>
     <string name="dec_choice_summary">進階設定，可能會導致影片解碼中斷。</string>
-    <string name="dec_hw_omx">硬體解碼 (IOMX w/ swbuf)</string>
-    <string name="dec_hw_omxplus">硬體解碼 (IOMX w/ hwbuf)</string>
-    <string name="dec_hw_omxcodec">硬體解碼 (OMXCodec)</string>
     <string name="dec_hw_mediacodec">硬體解碼 (MediaCodec)</string>
     <string name="dec_sw">軟體解碼</string>
     <string name="dec_hw">硬體解碼</string>
@@ -417,27 +396,9 @@
     <string name="trakt_sync_trakt_resume_title">同步 Trakt 的續播進度</string>
     <string name="trakt_sync_trakt_resume">如果比本裝置的觀看進度播放更長，就使用 Trakt 的續播進度</string>
     <!-- Combined sign-in summary: "Signed in · <sync status>" -->
-    <string name="private_mode">隱私模式</string>
-    <string name="private_mode_description">隱私模式時將停用下列功能：\n
-        - 自動索引和自動抓取播放影片的資料\n
-        - 最近播放\n
-        - 續播進度\n
-        - Trakt 同步</string>
-    <string name="dont_show_again">不再提示</string>
-    <string name="leanback_subtitles_integrated">內建</string>
-    <string name="leanback_subtitles_external">外部</string>
-    <string name="leanback_posters_header">海報</string>
-    <string name="leanback_season_posters_header">本季的海報</string>
-    <string name="leanback_backdrops_header">背景</string>
-    <string name="leanback_tvshow_backdrops_header">電視劇背景</string>
-    <string name="leanback_poster_changed">海報已變更</string>
-    <string name="leanback_backdrop_changed">背景已變更</string>
-    <string name="leanback_weblinks_header">連結</string>
     <string name="leanback_action_more_details">詳細資訊</string>
     <string name="leanback_scrap">取得影片資訊</string>
-    <string name="leanback_unscrap">@string/scrap_remove</string>
     <string name="leanback_archos_video_webview">Supernova WebView</string>
-    <string name="file_access_error">無法存取該檔案</string>
     <string name="interface_size">介面尺度</string>
     <string name="interface_size_summary">使用者介面太大或太小時請變更此選項</string>
     <string name="interface_size_very_small">非常小 (mdpi)</string>
@@ -459,12 +420,8 @@
     <string name="db_export_in_progress">資料庫匯出中</string>
     <string name="system">系统</string>
     <string name="keep_setting">記住此全域變數設定</string>
-    <string name="sleep_timer_title">睡眠定時器</string>
-    <string name="sleep_timer_description">停止播放時間：</string>
     <string name="picture_in_picture">畫中畫</string>
     <string name="cast_audio_background">Supernova 於後台運行時，聲音將無法運作</string>
-    <string name="rate_us">如果您喜歡這個應用程式，請用五顆星評分來支持我們</string>
-    <string name="rate_us_title">☆ 支持我們</string>
     <string name="create_new_list">建立新的播放清單</string>
     <string name="add_to_list">新增至播放清單</string>
     <string name="remove_from_list">從播放清單中移除</string>

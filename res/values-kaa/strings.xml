@@ -35,21 +35,17 @@
     <!-- Dialog box button -->
     <!--The fast scroll thumb will show one character from this string depending on the position in the list -->
     <!-- The string used in file/folder infos dialog. -->
-    <string name="video_sources">Derekler</string>
     <!-- Infos dialog tabs -->
-    <string name="info_tab_file">Fayl haqqında maǵlıwmat</string>
     <!-- COVER ROLL -->
     <!-- The string used in main storage list -->
     <string name="network_storage">Tarmaq</string>
     <!-- VIDEO -->
     <string name="resume">Dawam etiw</string>
     <string name="delete">Óshiriw</string>
-    <string name="confirm_delete_short">Óshiriw tastıyıqlaw</string>
     <string name="scrap_remove">Maǵlıwmattı óshiriw</string>
     <!-- for small screens -->
     <!-- Generic strings for Movies or TV shows -->
     <!-- Specific strings for TV shows -->
-    <string name="imdb_title_url">https://www.imdb.com/title/</string>
     <!-- To be translated only in case there is a localized IMDB -->
     <string name="preference_display_all_files">Barlıq fayllardı brauzerde kórsetiw</string>
     <string name="info_audio_vbr">VBR</string>
@@ -121,10 +117,8 @@
     <string name="codepage_extra_1258">(CP1258)</string>
     <string name="trakt_signin_title">Kiriw</string>
     <!-- Combined sign-in summary: "Signed in · <sync status>" -->
-    <string name="leanback_weblinks_header">Siltemeler</string>
     <string name="leanback_action_more_details">Kóbirek maǵlıwmat</string>
     <string name="leanback_scrap">Maǵlıwmattı alıw</string>
-    <string name="rate_us_title">☆ Bizdi qollap-quwatlań</string>
     <string name="create_new_list">Jańa dizim jaratıw</string>
     <string name="add_to_list">Dizimge qosıw</string>
     <string name="remove_from_list">Dizimnen alıp taslaw</string>

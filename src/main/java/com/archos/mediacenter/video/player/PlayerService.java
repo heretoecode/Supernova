@@ -1492,11 +1492,6 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
         mUiContext = context != null ? MiscUtils.getDisplayContext(context) : null;
     }
 
-    private Context getUiContext()
-    {
-        return mUiContext != null ? mUiContext : getApplicationContext();
-    }
-
     public void removePlayerFrontend(PlayerFrontend playerFrontend, boolean prepareForSurfaceSwitch)
     {
         if (mPlayerFrontend != playerFrontend)

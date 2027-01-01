@@ -36,9 +36,7 @@
     <!-- Dialog box button -->
     <!--The fast scroll thumb will show one character from this string depending on the position in the list -->
     <!-- The string used in file/folder infos dialog. -->
-    <string name="video_sources">المصدر</string>
     <!-- Infos dialog tabs -->
-    <string name="info_tab_file">معلومات الملف</string>
     <!-- COVER ROLL -->
     <!-- The string used in main storage list -->
     <string name="internal_storage">داخلي</string>
@@ -52,21 +50,15 @@
     <string name="resume">إعادة</string>
     <string name="remote_resume">المتابعة من اخر مشاهدة</string>
     <string name="delete">حذف</string>
-    <string name="confirm_delete_short">تأكيد الحذف</string>
     <string name="mark_as_watched">تحديد ك تم مشاهدته</string>
     <string name="mark_as_not_watched">تحديد ك لم يتم مشاهدته</string>
     <string name="scrap_remove">حذف المعلومات</string>
     <!-- for small screens -->
     <string name="scrap_change">Change info of all episodes</string>
     <!-- Generic strings for Movies or TV shows -->
-    <string name="scrap_director">مخرج</string>
-    <string name="scrap_plot">تحديد</string>
-    <string name="scrap_cast">ممثلين</string>
     <!-- Specific strings for TV shows -->
-    <string name="episode_identification">%1$dموسم %2$dحلقة </string>
     <string name="scrap_no_network">غير متصل بالشبكة.</string>
     <!-- To be translated only in case there is a localized IMDB -->
-    <string name="info_subtitle">ترجمة الفيلم:</string>
     <!-- VIDEO COVER ROLL -->
     <!-- Media Center -->
     <!-- VideoPlayer -->
@@ -136,7 +128,6 @@
     <string name="get_subtitles_on_drive">اختر الترجمة من وحدة التخزين</string>
     <!-- Subloader -->
     <string name="get_subtitles_online">الحصول على الترجمة من على الإنترنت</string>
-    <string name="dialog_subloader_copying">نسخ الترجمة</string>
     <!-- Subtitle Settings Dialog -->
     <string name="subtitle_sample_text">\"نموذج\"</string>
     <string name="subtitle_size_text">حجم:</string>

@@ -4678,7 +4678,7 @@ public class PlayerActivity extends AppCompatActivity
         if (mThumbnailDone == 0)
         {
             if (log.isDebugEnabled())
-                log.debug("XXT", "starting new Thread");
+                log.debug("starting the thread that makes the thumbnail");
             mThumbnailDone = 1;
             final ContentResolver cr = getContentResolver();
             final String posterPath = mPosterPath;

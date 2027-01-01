@@ -11,6 +11,9 @@ Things decided without asking, each with its reason, so they can be changed late
 - **#373.** A film in a folder named after another film and year keeps its own name when it has a year of its own.
 - **#374.** "Series 4" and the French, German, Spanish, Portuguese and Italian words for a season count as a season's folder.
 - **#376.** FRENCH, WEB and the like at the very end of a title in capitals still go; inside the title they stay.
+- **#383.** With only "the", "a" or "an" typed, Search stays as it was before typing; results start with the next word.
+- **#379.** One of the 63 stays: the see-through style is used by two screens in the manifest.
+- **#380** waits for the next engine build; neither hole can be reached from the app.
 
 ## #363 Connections
 

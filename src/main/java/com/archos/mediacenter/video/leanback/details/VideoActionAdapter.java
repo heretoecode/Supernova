@@ -218,15 +218,6 @@ public class VideoActionAdapter extends SparseArrayObjectAdapter {
         notifyChanged();
     }
 
-    public void setListEpisodesStatus(boolean visible) {
-        if (visible) {
-            set(ACTION_LIST_EPISODES, new Action(ACTION_LIST_EPISODES, mContext.getString(R.string.list_episodes)));
-        } else {
-            clear(ACTION_LIST_EPISODES);
-        }
-        notifyChanged();
-    }
-
     public void updateRemoteResume(Context context, Video video) {
         Video oldVideo = mCurrentVideo;
         mCurrentVideo = video;

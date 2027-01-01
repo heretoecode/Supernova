@@ -35,16 +35,6 @@ public final class ThemeManager
         return sInstance;
     }
 
-    public int getGridItemBackgroundColor()
-    {
-        return ContextCompat.getColor(mContext, R.color.theme_grid_item_slate);
-    }
-
-    public int getLeanbackHeaderColor()
-    {
-        return ContextCompat.getColor(mContext, R.color.theme_header_slate);
-    }
-
     public int getDetailsPrimaryColor()
     {
         return ContextCompat.getColor(mContext, R.color.theme_details_primary_slate);

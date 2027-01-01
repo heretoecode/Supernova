@@ -78,15 +78,6 @@ public class MiscUtils {
         return handler;
     }
 
-    public static boolean isGooglePlayServicesAvailable(Context context) {
-        try {
-            PackageInfo packageInfo = context.getPackageManager().getPackageInfo("com.google.android.gms", 0);
-            return packageInfo != null;
-        } catch (PackageManager.NameNotFoundException e) {
-            return false;
-        }
-    }
-
     public static boolean isAndroidTV(Context context) {
         UiModeManager uiModeManager = (UiModeManager) context.getSystemService(Context.UI_MODE_SERVICE);
         // Check if the UiModeManager object is null

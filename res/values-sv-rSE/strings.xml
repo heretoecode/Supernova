@@ -36,9 +36,7 @@
     <!-- Dialog box button -->
     <!--The fast scroll thumb will show one character from this string depending on the position in the list -->
     <!-- The string used in file/folder infos dialog. -->
-    <string name="video_sources">Källor</string>
     <!-- Infos dialog tabs -->
-    <string name="info_tab_file">Filinfo</string>
     <!-- COVER ROLL -->
     <!-- The string used in main storage list -->
     <string name="internal_storage">Intern</string>
@@ -51,32 +49,18 @@
     <string name="resume">Återuppta</string>
     <string name="remote_resume">Fjärråteruppta</string>
     <string name="delete">Radera</string>
-    <string name="confirm_delete_short">Bekräfta radering</string>
     <string name="mark_as_watched">Markera som sedd</string>
     <string name="mark_as_not_watched">Markera som ej sedd</string>
     <string name="scrap_remove">Ta bort information</string>
     <!-- for small screens -->
     <string name="scrap_change">Ändra info om alla avsnitt</string>
-    <string name="scrap_change_title">Ändrar alla avsnitt</string>
-    <string name="scrap_change_initializing">Initierar…</string>
-    <string name="scrap_change_finalizing">Slutför…</string>
     <!-- Generic strings for Movies or TV shows -->
-    <string name="scrap_director">Regissör</string>
-    <string name="scrap_plot">Handling</string>
-    <string name="scrap_trailer">Trailers</string>
-    <string name="scrap_cast">Roller</string>
-    <string name="scrap_genre_title">Genrer</string>
     <!-- Specific strings for TV shows -->
-    <string name="episode_identification">Säsong %1$d Avsnitt %2$d</string>
     <string name="next_episode">Nästa avsnitt</string>
     <string name="list_episodes">Lista avsnitt</string>
     <!-- To be translated only in case there is a localized IMDB -->
     <string name="use_remote_resume">Använd nätverkets återupptagningsposition?</string>
     <!-- VIDEO COVER ROLL -->
-    <plurals name="Nmovies">
-        <item quantity="one">1 film</item>
-        <item quantity="other"><xliff:g id="count">%d</xliff:g> filmer</item>
-    </plurals>
     <!-- Media Center -->
     <!-- VideoPlayer -->
     <string name="player_loading_video">Laddar video\u2026</string>
@@ -133,7 +117,6 @@
     <string name="get_subtitles_on_drive">Välj undertexter från lagring</string>
     <!-- Subloader -->
     <string name="get_subtitles_online">Hämta undertexter online</string>
-    <string name="dialog_subloader_copying">Kopierar undertexter…</string>
     <!-- Subtitle Settings Dialog -->
     <!-- Subtitle Delay Dialog -->
     <!-- Browser.CommonDetailsView -->

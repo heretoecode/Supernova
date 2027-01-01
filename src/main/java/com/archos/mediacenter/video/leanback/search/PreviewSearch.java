@@ -1220,7 +1220,8 @@ public final class PreviewSearch extends LinearLayout {
             cancellation.cancel();
         int request = ++generation;
         String search = value.trim();
-        if (search.isEmpty()) {
+        // #383: "the" alone is a title begun, not yet a word to look for; saying nothing matches it would be untrue.
+        if (PreviewSearchText.prepare(search).isEmpty()) {
             int previous = items.size();
             items.clear();
             lastQuery = "";

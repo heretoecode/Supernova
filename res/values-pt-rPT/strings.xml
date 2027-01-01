@@ -36,9 +36,7 @@
     <!-- Dialog box button -->
     <!--The fast scroll thumb will show one character from this string depending on the position in the list -->
     <!-- The string used in file/folder infos dialog. -->
-    <string name="video_sources">Fontes</string>
     <!-- Infos dialog tabs -->
-    <string name="info_tab_file">Info do ficheiro</string>
     <!-- COVER ROLL -->
     <!-- The string used in main storage list -->
     <string name="internal_storage">Interno</string>
@@ -53,24 +51,13 @@
     <string name="remote_resume">Continuar remotamente</string>
     <string name="delete">Eliminar</string>
     <!-- for small screens -->
-    <string name="scrap_change_initializing">A iniciar…</string>
-    <string name="scrap_change_finalizing">A finalizar&#8230;</string>
     <!-- Generic strings for Movies or TV shows -->
-    <string name="scrap_director">Realizador</string>
-    <string name="scrap_plot">Argumento</string>
-    <string name="scrap_trailer">Trailers</string>
-    <string name="scrap_genre_title">Géneros</string>
     <!-- Specific strings for TV shows -->
-    <string name="episode_identification">Temporada %1$d, episódio %2$d</string>
     <string name="next_episode">Episódio seguinte</string>
     <string name="list_episodes">Listar episódios</string>
     <!-- To be translated only in case there is a localized IMDB -->
     <string name="info_audio_vbr">VBR</string>
     <!-- VIDEO COVER ROLL -->
-    <plurals name="Nmovies">
-        <item quantity="one">1 filme</item>
-        <item quantity="other"><xliff:g id="count">%d</xliff:g> filmes</item>
-    </plurals>
     <plurals name="Nepisodes">
         <!-- number of episodes is one -->
         <item quantity="one">1 episódio</item>

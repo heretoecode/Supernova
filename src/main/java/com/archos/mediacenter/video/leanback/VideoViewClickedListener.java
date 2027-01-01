@@ -41,13 +41,6 @@ public class VideoViewClickedListener implements OnItemViewClickedListener {
 
     final private Activity mActivity;
 
-    private static void traceVideoDetailsLaunch(long launchUptimeMs, String event) {
-        if (log.isDebugEnabled()) {
-            log.debug("details timing: event={}, sinceTapMs={}", event,
-                    SystemClock.elapsedRealtime() - launchUptimeMs);
-        }
-    }
-
     public VideoViewClickedListener(Activity activity) {
         mActivity = activity;
     }

@@ -44,9 +44,6 @@ public class ThumbnailRequestHandler extends RequestHandler {
     public static final Uri buildUri(long videoId) {
         return Uri.parse(THUMBNAIL_SCHEME+"://"+Long.toString(videoId));
     }
-    public static final Uri buildUriNoThumbCreation(long videoId) {
-        return buildUri(videoId).buildUpon().appendQueryParameter("nothumbcreation", "1").build();
-    }
     @Override
     public boolean canHandleRequest(Request request) {
         return THUMBNAIL_SCHEME.equals(request.uri.getScheme());

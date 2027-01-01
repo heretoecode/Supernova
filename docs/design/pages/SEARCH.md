@@ -118,3 +118,4 @@ Supernova page for a streaming-only title.
 ## Later (parked, not for 0.158)
 Request titles not in the library through Seerr ("Not in your library" section with Request): REVISIT_LATER ›
 Discovery in Search.
+- **#383 (1 Jan 2027):** "the", "a" or "an" alone is not looked for; the page stays as before typing.

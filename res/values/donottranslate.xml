@@ -2,8 +2,6 @@
 <resources xmlns:android="http://schemas.android.com/apk/res/android">
 
 
-    <string name="tmdb_movie_title_url">https://www.themoviedb.org/movie/%1$s?language=%2$s</string>
-    <string name="tmdb_tvshow_title_url">https://www.themoviedb.org/tv/%1$s?language=%2$s</string>
 
     <string name="save_delay_setting_pref_key">save_setting_pref_key</string>
     <string name="save_audio_speed_setting_pref_key">save_audio_speed_setting_pref_key</string>
@@ -18,17 +16,10 @@
 
     <string name="nova">Supernova</string>
 
-    <string name="resolution_4k">4k</string>
     // do not say p since it can be i too
-    <string name="resolution_1080p">1080</string>
-    <string name="resolution_720p">720</string>
-    <string name="resolution_SD">SD</string>
     <string name="audio_7_1">7.1</string>
     <string name="audio_5_1">5.1</string>
     <string name="audio_2_0">2.0</string>
 
-    <string name="leanback_episode_SXEX_code">"S%1$02dE%2$02d"</string>
-    <string name="leanback_episode_details_for_general_list" comment="S01E05 - The Pager">"S%1$02dE%2$02d  -  %3$s"</string>
-    <string name="leanback_episode_name_for_season_list" comment="5. The Pager">"%1$d. %2$s"</string>
 
 </resources>

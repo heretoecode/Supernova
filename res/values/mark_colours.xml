@@ -3,6 +3,5 @@
     <color name="theme_background_slate">#172435</color>
     <color name="theme_header_slate">#101B2A</color>
     <color name="theme_details_primary_slate">#24364E</color>
-    <color name="theme_search_affordance_slate">#6888B0</color>
     <color name="theme_accent_slate">#9CBCE5</color>
 </resources>

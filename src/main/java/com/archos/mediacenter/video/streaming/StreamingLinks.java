@@ -70,12 +70,6 @@ public final class StreamingLinks
         return named(service, "netflix");
     }
 
-    /** Not a channel bought inside Prime Video ("MGM Plus Amazon Channel"). */
-    private static boolean isPrime(String service)
-    {
-        return named(service, "prime video");
-    }
-
     private static boolean named(String service, String name)
     {
         return service != null && service.toLowerCase(Locale.ROOT).contains(name);

@@ -1759,16 +1759,13 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
 
     public void videoPreferenceOsClick() {
         // Breaks AndroidTV acceptance: inappropriate content TV-AA rating on opensubtitles web site
-        //WebUtils.openWebLink(getActivity(), "https://www.opensubtitles.org/support");
     }
 
     public void videoPreferenceTmdbClick() {
         // Breaks AndroidTV acceptance: text is cut on edges
-        //WebUtils.openWebLink(getActivity(), "https://www.themoviedb.org/faq/general");
     }
 
     public void videoPreferenceTraktClick() {
-        //WebUtils.openWebLink(getActivity(), "https://trakt.tv/about");
     }
 
     public void onDestroy() {

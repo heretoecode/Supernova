@@ -35,9 +35,7 @@
     <!-- Dialog box button -->
     <!--The fast scroll thumb will show one character from this string depending on the position in the list -->
     <!-- The string used in file/folder infos dialog. -->
-    <string name="video_sources">ଉତ୍ସ</string>
     <!-- Infos dialog tabs -->
-    <string name="info_tab_file">ଫାଇଲ୍ ସୂଚନା</string>
     <!-- COVER ROLL -->
     <!-- The string used in main storage list -->
     <string name="internal_storage">ଅନ୍ତଃସ୍ଥ</string>
@@ -46,11 +44,7 @@
     <string name="mark_as_not_watched">ଦେଖିନଥିବା ପରି ଚିହ୍ନିତ କର</string>
     <!-- for small screens -->
     <!-- Generic strings for Movies or TV shows -->
-    <string name="scrap_director">ନିର୍ଦେଶକ</string>
-    <string name="scrap_cast">ପାତ୍ର</string>
-    <string name="scrap_genre_title">ଧରଣ</string>
     <!-- Specific strings for TV shows -->
-    <string name="episode_identification">ଋତୁ %1$d ଅଧ୍ୟାୟ %2$d</string>
     <string name="scraper_settigns">ପୋଷ୍ଟର୍ ଓ ସୂଚନା</string>
     <!-- To be translated only in case there is a localized IMDB -->
     <!-- VIDEO COVER ROLL -->
@@ -136,11 +130,5 @@
     <string name="codepage_extra_1257">(CP୧୨୫୭)</string>
     <string name="codepage_extra_1258">(CP୧୨୫୮)</string>
     <!-- Combined sign-in summary: "Signed in · <sync status>" -->
-    <string name="private_mode">ଘରୋଇ ମୋଡ୍</string>
-    <string name="dont_show_again">ପୁନଃ ଦେଖାନ୍ତୁନି</string>
-    <string name="leanback_subtitles_external">ବହିଃସ୍ଥ</string>
-    <string name="leanback_posters_header">ପୋଷ୍ଟର୍</string>
-    <string name="leanback_season_posters_header">ଋତୁଟିର ପୋଷ୍ଟର୍‌ଗୁଡ଼ା</string>
-    <string name="leanback_poster_changed">ପୋଷ୍ଟର୍ ପରିଵର୍ତ୍ତନ କରାଯାଇଛି</string>
     <string name="leanback_action_more_details">ଅଧିକ ଵିଵରଣୀ</string>
 </resources>

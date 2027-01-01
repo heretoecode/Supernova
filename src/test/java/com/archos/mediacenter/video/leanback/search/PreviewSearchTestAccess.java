@@ -66,6 +66,14 @@ public final class PreviewSearchTestAccess
         main.removeCallbacks(pending);
     }
 
+    /** Whether a search for what was typed is waiting to run. */
+    public static boolean lookingUp(PreviewSearch search)
+    {
+        android.os.Handler main = org.robolectric.util.ReflectionHelpers.getField(search, "main");
+        Runnable pending = org.robolectric.util.ReflectionHelpers.getField(search, "pending");
+        return pending != null && main.hasCallbacks(pending);
+    }
+
     /** Shows results as a finished search would: films, episodes and shows; a reason makes it a person match. */
     public static void results(PreviewSearch search, String typed, List<Object> media, List<String> reasons)
         throws Exception

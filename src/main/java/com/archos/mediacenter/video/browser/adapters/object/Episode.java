@@ -86,18 +86,6 @@ public class Episode extends Video implements Serializable {
         return mEpisodeDate;
     }
 
-    /** returns null if the date is not valid */
-    public String getEpisodeDateFormatted() {
-        if (mEpisodeDate>0) {
-            Date date = new Date(mEpisodeDate);
-            if (date != null) {
-                DateFormat formatter = DateFormat.getDateInstance();
-                return formatter.format(date);
-            }
-        }
-        return null;
-    }
-
     public float getEpisodeRating() {
         return mEpisodeRating;
     }

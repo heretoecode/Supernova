@@ -3122,19 +3122,6 @@ public final class PreviewMoviePage extends ScrollView {
         return heading;
     }
 
-    private void infoSection(LinearLayout page, String label, String value) {
-        if (value == null || value.trim().isEmpty())
-            return;
-        TextView heading = text(label, 18);
-        // A6: no blue anywhere (RULES): headings are white.
-        heading.setTextColor(0xFFFFFFFF);
-        heading.setPadding(0, dp(22), 0, dp(8));
-        page.addView(heading);
-        TextView content = text(value.trim(), 14);
-        content.setLineSpacing(dp(3), 1f);
-        page.addView(content);
-    }
-
     private static String titleStyle(String label) {
         StringBuilder out = new StringBuilder();
         for (String word : label.split(" ")) {

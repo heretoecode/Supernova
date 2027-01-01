@@ -144,14 +144,6 @@ public final class SubtitlePanelStyle {
         }
     }
 
-    public void scrollbar(ScrollView view) {
-        view.setScrollBarSize(px(6));
-        if (Build.VERSION.SDK_INT >= 29) {
-            view.setVerticalScrollbarThumbDrawable(surface(0xb36e7f90, 0, 3));
-            view.setVerticalScrollbarTrackDrawable(new ColorDrawable(Color.TRANSPARENT));
-        }
-    }
-
     public LinearLayout panel() {
         LinearLayout panel = new LinearLayout(context);
         panel.setOrientation(LinearLayout.VERTICAL);

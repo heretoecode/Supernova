@@ -64,14 +64,6 @@ public class VideoInfoCommonClass {
         return "";
     }
 
-    public static int getDarkerColor(int color) {
-        float[] hsv = new float[3];
-        Color.colorToHSV(color, hsv);
-        hsv[2] *= 0.4f; // value component
-        color = Color.HSVToColor(hsv);
-        return color;
-    }
-
     public static int getAlphaColor(int color, int alpha) {
         float[] hsv = new float[3];
         Color.colorToHSV(color, hsv);
@@ -146,80 +138,4 @@ public class VideoInfoCommonClass {
         return resources.getString(videoDecoderStringResId);
     }
 
-    public static CharSequence getAudioTrackString(VideoMetadata videoMetadata, Resources resources, Context c ) {
-        // Audio track(s)
-        int audioTrackNb = videoMetadata.getAudioTrackNb();
-        if (audioTrackNb > 0) {
-            SpannableStringBuilder lines=new SpannableStringBuilder();
-            boolean isRtl = c.getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
-            String dirMarker = isRtl ? "\u200F" : "\u200E";
-
-            for (int i = 0; i < audioTrackNb; i++) {
-                if (i > 0) {
-                    lines.append("\n");
-                }
-                StringBuilder sb=new StringBuilder();
-                sb.append(dirMarker);
-                VideoMetadata.AudioTrack audio = videoMetadata.getAudioTrack(i);
-                if (audioTrackNb == 1) {  // name of the track only if there is only one
-                    String language = generateTrackName(c, audio.name, audio.language, null, audio.disposition, true);
-                    if (!language.isEmpty()) sb.append(language).append(SEP); // avoid adding space if language is unknown
-                }
-                if (audioTrackNb > 1) {  // number and name of the track only if there are more than one track
-                    sb.append(Integer.toString(i + 1)).append('.').append(SEP);
-                    String language = generateTrackName(c, audio.name, audio.language, null, audio.disposition, true);
-                    if (!language.isEmpty()) sb.append(language).append(SEP); // avoid adding space if language is unknown
-                }
-                sb.append(audio.format).append(SEP);
-                sb.append(audio.channels).append(SEP);
-                if (audio.bitRate > 0) {
-                    sb.append(audio.bitRate).append("kb/s").append(SEP);
-                }
-                sb.append(audio.sampleRate).append("Hz").append(SEP);
-                if (audio.vbr) {
-                    sb.append(resources.getText(R.string.info_audio_vbr)).append(SEP);
-                }
-                lines.append(PreviewLanguageIcon.inline(c,audio.language,HtmlCompat.fromHtml(sb.toString(),HtmlCompat.FROM_HTML_MODE_LEGACY)));
-            }
-            return lines;
-        } else {
-            return null;
-        }
-    }
-    public static String getVideoTrackString(VideoMetadata videoMetadata, Resources resources ){
-
-        VideoMetadata.VideoTrack video = videoMetadata.getVideoTrack();
-        StringBuilder sb = new StringBuilder();
-        sb.append(video.format).append(SEP);
-
-        String profileName = VideoMetadata.getH264ProfileName(video.profile);
-        if (profileName != null) {
-            if (video.level != 0) {
-                sb.append('(').append(profileName).append(' ').append(video.level/(double)10).append(')').append(SEP);
-            } else {
-                sb.append('(').append(profileName).append(')').append(SEP);
-            }
-        }
-        sb.append(videoMetadata.getVideoWidth()).append('x').append(videoMetadata.getVideoHeight()).append(SEP);
-
-        if (video.bitRate != 0)
-            sb.append(video.bitRate).append("kb/s").append(SEP);
-        if (video.fpsRate > 0 && video.fpsScale >0) {
-            NumberFormat format = new DecimalFormat("#0.###");
-            double dFps = (double) video.fpsRate / (double) video.fpsScale;
-            String sFps = format.format(dFps);
-            sb.append(sFps).append("fps").append(SEP);
-        } else if (video.fps > 0)
-            sb.append(video.fps).append("fps").append(SEP);
-
-        switch (video.s3dMode) {
-            case VideoStore.Video.VideoColumns.ARCHOS_STEREO_3D_TB:       sb.append("3D-TB"); break;
-            case VideoStore.Video.VideoColumns.ARCHOS_STEREO_3D_SBS:      sb.append("3D-SBS"); break;
-            case VideoStore.Video.VideoColumns.ARCHOS_STEREO_3D_ANAGLYPH: sb.append("3D-Anaglyph"); break;
-            case VideoStore.Video.VideoColumns.ARCHOS_STEREO_3D_UNKNOWN:  sb.append("3D"); break;
-            default: break;
-        }
-
-        return sb.toString();
-    }
 }
