@@ -4,7 +4,7 @@ The brief is `TEST_EXPANSION_BRIEF.md`; every check's place, time and needs are 
 no check changes the app.** "Written, not run yet" means the check stands in `tools/health/checks/` and its own tests
 pass, but no emulator has seen it: expect its first run to find faults in the check as well as in the app.
 
-**Progress:** 80 of 80 written, 3 of 80 run on the signed 0.162.2 (41, 60, 74). Health run 1: 53071095192.
+**Progress:** 80 of 80 written, 11 of 80 run on the signed 0.162.2 (39, 40, 41, 47, 60, 74, 75, 76, 77, 78, 79).
 
 | Check | Tier | State | What it does, and what it found |
 | --- | --- | --- | --- |
@@ -46,15 +46,15 @@ pass, but no emulator has seen it: expect its first run to find faults in the ch
 | 36 Backup and restore | 2 | written, not run yet | Lived in, saved, wiped and put back, compared piece by piece; the 0.159.3 backup; five damaged ones that must be refused. |
 | 37 Database | 2 | written, not run yet | Every layout from 36 to today's, made by the app's own steps with a half-watched film in it; five kinds of damage; killed twelve times while scanning. |
 | 38 Storage permission | 3 | written, not run yet | Every page without the permission, a refused folder, a refused scan; given while it runs; taken from a full library. |
-| 39 Every internet address | 3 | written, not run yet | The app's own lines from Android's table, named from a record of the emulator's network |
-| 40 Libraries, holes and licences | 3 | written, not run yet | All 130 libraries and the engine's 16 C libraries (by commit) asked of the public list of known holes, NOVA's copies under the name they come from; every licence one the app may ship with, its text in the app, the list's versions the engine's own. |
+| 39 Every internet address | 3 | run on 0.162.2 | The app's own lines from Android's table, named from a record of the emulator's network **Ran:** every address in the code is a known service or a page shown, and nothing unexpected was asked over the network. No faults. |
+| 40 Libraries, holes and licences | 3 | run on 0.162.2 | All 130 libraries and the engine's 16 C libraries (by commit) asked of the public list of known holes, NOVA's copies under the name they come from; every licence one the app may ship with, its text in the app, the list's versions the engine's own. **Ran:** 146 asked about; 2 OpenSSL holes with fixes to take (#380), 14 others judged harmless here (tools/health/judged_holes.json). |
 | 41 The APK itself | 3 | run on 0.162.2 | The newest signed APK: debug switches, debug classes, old NOVA and Archos names in texts and in what other apps see, files only for building, and its size over every version still kept. **Ran:** 1 fault (#377). |
 | 42 Android ending the app on every screen | 1 | written, not run yet | Every place left and come back to twice: with Don't keep activities, and with the app's process ended. Same page, same thing under the remote, the film where it stood. Two machines. |
 | 43 Low memory, full storage, slow processor | 3 | written, not run yet | Slow processor, little memory, 40 MB and then nothing left on the disk; root |
 | 44 Clocks | 2 | written, not run yet | Midnight, the new year, a leap day, both clock changes, years back and ahead, five time zones, and Stop playing at. |
 | 45 Languages | 3 | written, not run yet | All 29 languages in two parts; the arrows too where the writing runs from the right |
 | 46 Screen sizes | 3 | written, not run yet | 720p, 4K and two sizes of larger letters, each place compared with 1080p |
-| 47 Other Android versions | 3 | written, not run yet | API 30, 34 and 37; ordinary images, for only API 36 has a television's |
+| 47 Other Android versions | 3 | run on 0.162.2 | API 30, 34 and 37; ordinary images, for only API 36 has a television's **Ran:** Android 14 and 17 scan, play, back up and keep their settings; one real fault, seen in their log (#384). |
 | 48 After a restart | 3 | written, not run yet | A real restart, what is left with Android, idle processor time, the network dropping |
 | 49 Everything at once | 3 | written, not run yet | Eleven things to do, four or five at once, nine rounds in each of two parts |
 | 50 Long random sessions | 3 | written, not run yet | About 15,000 presses an hour in each of four parts; the seed replays them |
@@ -82,11 +82,11 @@ pass, but no emulator has seen it: expect its first run to find faults in the ch
 | 72 Users switched rapidly | 3 | written, not run yet | Switched on pages, while scrolling, searching and mid-film |
 | 73 Fuzzing the readers | 3 | written, not run yet | Tried here. 41 readers (services' answers, subtitles, names, addresses, backups), 45 s each, from good examples damaged at random; fails only on a fault the reader doesn't declare, a stack that overflows, or two seconds over one input. |
 | 74 The file-name reader | 3 | run on 0.162.2 | 534 made-up names in 30 ways of writing, given to the reader just as the scanner gives them. **Ran:** 534 names, 6 faults (#372–#376; two of them share one issue). |
-| 75 Leftovers | 3 | written, not run yet | Tried here: 1 class, 26 methods and 63 texts, colours and sizes nothing uses. The libraries' source is read too. |
-| 76 Deeper code scanners | 3 | written, not run yet | Tried here: SpotBugs with its security rules, and PMD; the kinds that are usually real faults are findings (about 30 kinds), the rest a list. Every file read for keys as well. |
-| 77 What changed in the APK | 3 | written, not run yet | Permissions, what is open to other apps, Android versions, libraries, big files and the size of each part, beside the signed version before. |
-| 78 Repeatable builds | 3 | written, not run yet | Built twice from nothing and compared file by file. |
-| 79 Library updates | 3 | written, not run yet | The newest of every library and C library, those that close a hole first. A list, no findings. |
+| 75 Leftovers | 3 | run on 0.162.2 | Tried here: 1 class, 26 methods and 63 texts, colours and sizes nothing uses. The libraries' source is read too. **Ran:** 1 class, 21 methods and 63 texts and sizes unused (#379). |
+| 76 Deeper code scanners | 3 | run on 0.162.2 | Tried here: SpotBugs with its security rules, and PMD; the kinds that are usually real faults are findings (about 30 kinds), the rest a list. Every file read for keys as well. **Ran:** 106 places named, all looked through; 4 worth tidying (#381). From now on only what is new is told. |
+| 77 What changed in the APK | 3 | run on 0.162.2 | Permissions, what is open to other apps, Android versions, libraries, big files and the size of each part, beside the signed version before. **Ran:** nothing unexpected between the last two signed APKs. |
+| 78 Repeatable builds | 3 | run on 0.162.2 | Built twice from nothing and compared file by file. **Ran:** the same code gives the same APK but for the minute of the build, which About shows. |
+| 79 Library updates | 3 | run on 0.162.2 | The newest of every library and C library, those that close a hole first. A list, no findings. **Ran:** nothing to report; one library (Sardine) has no list to compare with. |
 | 80 Trends | 3 | written, not run yet | Each page's speed and memory in small charts, build by build, with slow creep told before a limit trips; the figures are check 52's. |
 
 ## Judgement calls
