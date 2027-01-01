@@ -137,6 +137,13 @@ public final class TitleRow extends LinearLayout
         show(title, about, icon, state, art, media);
     }
 
+    /** How much of a new copy has come, in hundredths, under its line; -1 for none. */
+    public void progress(int percent)
+    {
+        bar.setVisibility(percent < 0 ? GONE : VISIBLE);
+        bar.percent = percent;
+    }
+
     private void show(String title, String about, String icon, String state, Uri art, long media)
     {
         name.setText(title);
@@ -151,6 +158,12 @@ public final class TitleRow extends LinearLayout
                                 Picasso.get().load(art).resize(px(128), px(72)).centerCrop().noFade());
         }
         paint();
+    }
+
+    /** Room for this much of buttons after the pill, the same on every row of a page. */
+    public void roomForButtons(int px1080)
+    {
+        end.getLayoutParams().width = px(px1080);
     }
 
     /** OK on it is OK on its first button, where the remote lands. */

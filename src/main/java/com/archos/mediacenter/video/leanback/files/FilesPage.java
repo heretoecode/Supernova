@@ -69,6 +69,7 @@ public final class FilesPage extends LinearLayout
         requests = new YourRequests(context, rows, this::requestsChanged);
         careTags = new CareTags(context, rows, careHost);
         careSpace = new CareSpace(context, rows, careHost);
+        careCopies = new CareCopies(context, rows, careHost);
         setOrientation(VERTICAL);
         setBackground(new com.archos.mediacenter.video.leanback.PreviewUtilityBackground(context));
         setClipChildren(false);
@@ -1204,6 +1205,7 @@ public final class FilesPage extends LinearLayout
         rows.row(column, "edit", "To fix", "Titles that need a new match",
                  LibraryCareCounts.pill(toFix, "title", "titles"),
                  toFix > 0 ? () -> openCare("fix") : null, false);
+        careCopies.section(column);
         rows.heading(column, "Kept By You", "eye-off", true);
         int hidden = com.archos.mediacenter.video.leanback.HeroExclusions.titles(getContext(),
             com.archos.mediacenter.video.leanback.PreviewLibraryLoader.memoryCache()).size();
@@ -1247,6 +1249,7 @@ public final class FilesPage extends LinearLayout
 
     private final CareTags careTags;
     private final CareSpace careSpace;
+    private final CareCopies careCopies;
     private final CareTags.Host careHost = new CareTags.Host()
     {
         @Override
@@ -1374,6 +1377,11 @@ public final class FilesPage extends LinearLayout
         if (carePage.equals(CareSpace.PAGE))
         {
             careSpace.page(column);
+            return;
+        }
+        if (carePage.equals(CareCopies.PAGE))
+        {
+            careCopies.page(column);
             return;
         }
         String title = carePage;

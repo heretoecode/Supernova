@@ -17,3 +17,6 @@ picks - review"). From the owner's Gemini and ChatGPT lists; gentler HDR subtitl
 | `08` | The same panel with a problem: "One thing to fix", in plain words; faulty values in red with their effect; **Turn it on** fixes it there and then where the app can | Turn it on changes that setting and re-checks |
 
 Needs: Sonarr and Radarr connected for `05`–`06` (`pages/ARR_SPACE_NIGHT.md`, i06); everything else stands alone.
+
+**Built, 1 Jan (`05`, `06`, #366):** `leanback/files/CareCopies`, `WeakCopies`, `BetterCopies`, `requests/BetterCopy`. What
+counts as weak is in `docs/0.163/JUDGEMENT_CALLS.md`.

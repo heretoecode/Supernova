@@ -11,6 +11,7 @@ import com.archos.mediaprovider.video.VideoStoreImportImpl;
 import com.archos.mediascraper.BaseTags;
 
 import java.io.File;
+import java.util.Arrays;
 
 /**
  * Makes a finished copy the same title as the file it came from (TRANSFERS.md, "the copy is the same title"): the
@@ -20,18 +21,6 @@ final class CopiedTitle
 {
     /** How long the library is given to list the new file before the queue moves on and looks again later. */
     private static final long WAIT_MS = 30_000;
-
-    /** What the library knows of a file that belongs to the title, not to the file. */
-    private static final String[] CARRIED = {
-        VideoStore.Video.VideoColumns.BOOKMARK,
-        VideoStore.Video.VideoColumns.ARCHOS_BOOKMARK,
-        VideoStore.Video.VideoColumns.ARCHOS_LAST_TIME_PLAYED,
-        VideoStore.Video.VideoColumns.ARCHOS_PLAYER_PARAMS,
-        VideoStore.Video.VideoColumns.ARCHOS_PLAYER_SUBTITLE_DELAY,
-        VideoStore.Video.VideoColumns.ARCHOS_TRAKT_SEEN,
-        VideoStore.Video.VideoColumns.ARCHOS_TRAKT_LIBRARY,
-        VideoStore.Video.VideoColumns.ARCHOS_TRAKT_RESUME
-    };
 
     private CopiedTitle()
     {
@@ -121,13 +110,13 @@ final class CopiedTitle
         {
             return false;
         }
-        String[] columns = new String[CARRIED.length + 2];
-        System.arraycopy(CARRIED, 0, columns, 0, CARRIED.length);
-        columns[CARRIED.length] = VideoStore.Video.VideoColumns.ARCHOS_MEDIA_SCRAPER_ID;
-        columns[CARRIED.length + 1] = VideoStore.Video.VideoColumns.ARCHOS_MEDIA_SCRAPER_TYPE;
+        int progress = FileProgress.COLUMNS.length;
+        String[] columns = Arrays.copyOf(FileProgress.COLUMNS, progress + 2);
+        columns[progress] = VideoStore.Video.VideoColumns.ARCHOS_MEDIA_SCRAPER_ID;
+        columns[progress + 1] = VideoStore.Video.VideoColumns.ARCHOS_MEDIA_SCRAPER_TYPE;
         long match;
         int type;
-        ContentValues values = new ContentValues();
+        ContentValues values;
         try (Cursor kept = context.getContentResolver().query(VideoStore.Video.Media.EXTERNAL_CONTENT_URI, columns,
                  VideoStore.Video.VideoColumns._ID + "=?", new String[] {String.valueOf(original)}, null))
         {
@@ -135,15 +124,9 @@ final class CopiedTitle
             {
                 return false;
             }
-            for (int index = 0; index < CARRIED.length; index++)
-            {
-                if (!kept.isNull(index))
-                {
-                    values.put(CARRIED[index], kept.getString(index));
-                }
-            }
-            match = kept.getLong(CARRIED.length);
-            type = kept.getInt(CARRIED.length + 1);
+            values = FileProgress.of(kept);
+            match = kept.getLong(progress);
+            type = kept.getInt(progress + 1);
         }
         if (values.size() > 0)
         {

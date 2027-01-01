@@ -73,3 +73,19 @@ Things decided without asking, each with its reason, so they can be changed late
   show only when every episode here is finished. Only files that Radarr or Sonarr list by the same title, name and size
   go, and only after the server has been told to stop looking. Kept titles, and those to ask about in a week, stay.
   Whatever isn't certain stays. Each one is listed in Space Saver afterwards. There is no Undo for these.
+
+## #366 Worth a Better Copy
+
+- **Where it is:** a row in Library Care's own list, under To fix, and only with Radarr or Sonarr connected. The page is
+  called Worth a Better Copy throughout (the drawing's path says "Worth Upgrading").
+- **What counts as weak,** in the list's order: Low quality (below 720p, or a 720p film under 2 Mb/s) · Old format (AVI,
+  WMV, MPEG and the like) · Stereo only (1080p or 4K, films from 1995 and shows from 2008: older ones were often made that
+  way) · Low bitrate (1080p under 2.5 Mb/s, 4K under 8; half that for HEVC and AV1) · Mixed quality (a season below the
+  show's best). A season counts when half its episodes do. A film's best copy is the one judged. A file that hasn't been
+  looked into isn't listed, nor are films without a match, or Specials.
+- **"blocky in dark scenes"** and **"5.1 surround"** in the drawings aren't shown: nobody tells Supernova either.
+- **The search goes out when the Undo notice has gone.** For ten minutes the row says Searching, then "nothing better found
+  yet", with its buttons back; once the new file is there, Arrived until the library's next scan.
+- **If Radarr's or Sonarr's own quality setting is met already,** it wouldn't replace the copy, so it isn't asked and a
+  notice says so. Supernova never changes that setting.
+- **Your place carries over** for 60 days after asking, for every user, even when the new file has another name.

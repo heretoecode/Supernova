@@ -20,6 +20,7 @@ import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.details.PreviewMediaInfo;
 import com.archos.mediacenter.video.leanback.homescreen.HomeScreen;
 import com.archos.mediacenter.video.leanback.search.SearchLandingCache;
+import com.archos.mediacenter.video.leanback.files.BetterCopies;
 import com.archos.mediacenter.video.people.UserSwitch;
 import com.archos.mediacenter.video.people.UserViews;
 import com.archos.mediacenter.video.player.PrivateMode;
@@ -993,6 +994,7 @@ public final class PreviewLibraryLoader extends CursorLoader {
                 result.shows.size(), "episodes", result.episodes.size(), "different", different,
                 "trigger", LibraryBasis.trigger());
             UserViews.afterRead(getContext(), result);
+            BetterCopies.arrived(getContext(), result);
             if (different)
                 HomeScreen.libraryRead(getContext());
             job.step("finish");

@@ -45,6 +45,9 @@ that found it run again on a test copy, is under "Health checks" below.
 | #365 Done with it? as a film ends, and a week later | `FilmEndsTest.removeItLeavesThePlayer`, `FilmEndsTest.itWaitsForTheControlsAndGoesWithTheCredits`, `SpaceSaver0163Test.aWeekLaterHomeAsksOnceMore` | `space-i02-film-ends`, `space-i02-a-week-later` | done |
 | #365 Remove watched titles by themselves | `SpaceSaver0163Test.nothingEverGoesByItselfUnlessThatWasChosen`, `SpaceSaver0163Test.aFilmGoesAfterItsDaysAndRadarrHearsFirst`, `SpaceSaver0163Test.whateverIsNotCertainStays`, `SpaceSaver0163Test.aFilmStaysUntilEveryUserHasFinishedIt`, `SpaceSaver0163Test.aShowStaysWhileAnEpisodeIsLeftAndSonarrKeepsFetchingNewOnes` | — | fixed (no picture) |
 | #368 How was it? sent to Trakt | `FilmEndsTest.rateItThenKeepItAndTheFilmPlaysOn`, `FilmEndsTest.ratingAloneEndsWithTheRating` | `space-i02-film-ends`, `space-i02-film-ends-rated` | done |
+| #366 Files › Library Care › Worth a Better Copy: weak copies, worst first | `BetterCopy0163Test.weakCopiesAreListedWorstFirstEachWithOneLabel`, `BetterCopy0163Test.keepTakesItOffForGoodAndUndoBringsItBack`, `BetterCopy0163Test.withoutAServerThereIsNoSuchRow` | `better-copy-05` | done |
+| #366 Find a better copy, its progress in the row | `BetterCopy0163Test.findAsksRadarrOnceTheNoticeHasGoneAndShowsItComing`, `BetterCopy0163Test.undoAsksNobody`, `BetterCopySearchTest` | `better-copy-06` | done |
+| #366 Your place carries over to the new copy | `BetterCopy0163Test.theNewCopyGoesOnWhereTheOldOneWasEvenAfterThatHasGone`, `BetterCopy0163Test.eachEpisodeGetsItsOwnPlaceAndTheOthersAreWaitedFor` | — | fixed (no picture) |
 
 ## Health checks
 
