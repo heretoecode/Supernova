@@ -23,14 +23,17 @@ VIDEOS = 75
 PICTURED = 40
 
 
-def swallowed(log, process):
-    """[(where in the app's code, what, the log)] of each error caught by Android's binder in our process. Pure."""
+def swallowed(log):
+    """[(where in the app's code, what, the log)] of each error of ours that Android's binder caught. Pure.
+
+    Ours by the code it names: the app may have been started again since, as another process.
+    """
     found, lines = {}, log.splitlines()
     for at, line in enumerate(lines):
         if "Caught a RuntimeException from the binder" not in line:
             continue
         parts = line.split()
-        if len(parts) < 5 or parts[2] != str(process):
+        if len(parts) < 5:
             continue
         mine = [other for other in lines[at:at + 60] if other.split()[2:4] == parts[2:4]]
         frame = next((re.search(r"at ((?:com\.archos|app\.supernova)[^ ]*)", one)[1] for one in mine
@@ -178,7 +181,7 @@ class Bench(Report):
 
     def swallowed(self):
         """Errors of the app's own that Android caught and only wrote in its log: nothing crashes, something is lost."""
-        for where, what, lines in swallowed(adb("logcat", "-d", "-v", "threadtime", timeout=120), remote.alive()):
+        for where, what, lines in swallowed(adb("logcat", "-d", "-v", "threadtime", timeout=120)):
             self.find("Behind the scenes", f"{what} at {where}, which Android swallowed", area="crash",
                       key="swallowed|" + where, evidence={"log": lines})
 
