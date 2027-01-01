@@ -129,11 +129,6 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
     // do not use cn Cantonese = zh-hk, Chinese (Hong Kong)
     // add zh-tw, Chinese (Taiwan)
 
-    // crowdin nova translation languages
-    // cd Video/res; (ls -d values-* | grep -Ev '(-w|-sw).*dp' | grep -Ev '(notouch|land)' | sed -E 's/values-//; s/-r/-/' | sort && echo "en") | sort | gpaste -sd "|"
-    public final static String UI_LANGUAGES =
-        "ar|cs-CZ|de|el-GR|en|es|fa-IR|fr|hu-HU|it|iw|kaa|kmr-TR|ko|lt-LT|nl|or-IN|pl|pt-BR|pt-PT|ru|sk-SK|sv-SE|ta-IN|tr-TR|uk-UA|vi-VN|zh-CN|zh-TW";
-
     // should we provide adaptive refresh rate for all (not only on TV)
     private static final boolean REFRESHRATE_FORALL = true;
 
@@ -177,8 +172,6 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
     public static final String KEY_TRAKT = "preferences_video_trakt";
     public static final String KEY_TRAKT_SYNC_PROGRESS = "trakt_sync_resume";
 
-    public static final String KEY_UI_LANG = "ui_lang";
-    public static final String KEY_UI_LANG_SYSTEM = "syst";
     public static final String KEY_DEC_CHOICE = "dec_choice";
     public static final String KEY_AUDIO_INTERFACE_CHOICE = "audio_interface_choice";
     public static final String KEY_AUDIO_DECODER_CHOICE = "audio_decoder_choice";
@@ -242,7 +235,6 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
     private PreferenceCategory mScraperCategory = null;
     private ListPreference mSubtitlesFavLangPreferences = null;
     private CheckBoxPreference mSubtitlesShowFullForLocalAudioPreference = null;
-    private ListPreference mUiLang = null;
     private MultiSelectListPreference mSubtitlesDownloadLanguagePreferences = null;
     private ListPreference mTMDbScraperLanguagePreferences = null;
     private ListPreference mAudioTrackFavoriteLanguage = null;
@@ -300,10 +292,6 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
     List<String> TMDbLanguageListEntries = new ArrayList<>();
     List<String> TMDbLanguageListEntryValues = new ArrayList<>();
     int TMDbSystemLanguageIndex = -1;
-
-    int UiSystemLanguageIndex = -1;
-    List<String> UiLanguageListEntries = new ArrayList<>();
-    List<String> UiLanguageListEntryValues = new ArrayList<>();
 
     public VideoPreferencesCommon(PreferenceFragmentCompat preferencesFragment) {
         mPreferencesFragment = preferencesFragment;
@@ -776,7 +764,6 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
     }
 
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
-        CustomApplication.loadLocale(getResources());
         mSharedPreferences = getPreferenceManager().getSharedPreferences();
         // Load the preferences from an XML resource
         resetPassthroughPref(mSharedPreferences);
@@ -1279,45 +1266,6 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
         if (systemAudioLanguageIndex >= 0)
             mAudioTrackFavoriteLanguage.setValueIndex(systemAudioLanguageIndex);
 
-        mUiLang = (ListPreference)findPreference(KEY_UI_LANG);
-        buildUILanguageList(UI_LANGUAGES, UiLanguageListEntries, UiLanguageListEntryValues);
-        // Set entries and entry values for the ListPreference
-        mUiLang.setEntries(UiLanguageListEntries.toArray(new CharSequence[0]));
-        mUiLang.setEntryValues(UiLanguageListEntryValues.toArray(new CharSequence[0]));
-
-        // set default value of the ListPreference to the System first entry
-        UiSystemLanguageIndex =
-            findLanguageIndex(UiLanguageListEntryValues,
-                              getPreferenceManager().getSharedPreferences().getString(KEY_UI_LANG, KEY_UI_LANG_SYSTEM));
-        if (UiSystemLanguageIndex >= 0)
-            mUiLang.setValueIndex(UiSystemLanguageIndex);
-        if (log.isDebugEnabled())
-            log.debug("onCreatePreferences: mUiLang UiSystemLanguageIndex {}", UiSystemLanguageIndex);
-
-        // Update summary to reflect the current setting
-        String selectedLocale =
-            getPreferenceManager().getSharedPreferences().getString(KEY_UI_LANG, KEY_UI_LANG_SYSTEM);
-        if (log.isDebugEnabled())
-            log.debug("onCreatePreferences: mUiLang selectedLocale {}", selectedLocale);
-        mUiLang.setSummary(getLocaleDisplayName(selectedLocale));
-        mUiLang.setOnPreferenceChangeListener((preference, newValue) -> {
-            String newLocale = (String)newValue;
-            // modify mUiLang summary to concatenate getLocaleDisplayName(newLocale)
-            mUiLang.setSummary(getLocaleDisplayName(newLocale));
-            if (log.isDebugEnabled())
-                log.debug("onCreatePreferences: mUiLang newLocale {}", newLocale);
-            CustomApplication.setLocale(newLocale, getResources());
-            // commit all the settings changes before restarting the activity
-            SharedPreferences.Editor editor = PreferenceManager.getDefaultSharedPreferences(getContext()).edit();
-            editor.putString(KEY_UI_LANG, newLocale);
-            editor.apply();
-            // TODO MARC BUG: does not change the title string.preferences of preferences_video.xml but all the rest is ok
-            restartActivity(); // not enough to clear all the cached fragments
-            //restartApplication(); // not enough when returning to settings
-            //getActivity().recreate();
-            return true;
-        });
-
         ListPreference lp = (ListPreference)findPreference("codepage");
         int cp = MediaFactory.getCodepage();
         int cpStringID = getCodepageStringId(cp);
@@ -1656,84 +1604,6 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
         languageEntries.addAll(sortedLanguages.keySet());
         languageEntryValues.addAll(sortedLanguages.values());
     }
-
-    private void buildUILanguageList(String languages, List<String> languageEntries, List<String> languageEntryValues) {
-        String[] languageCodeArray = languages.split("\\|");
-
-        // R136 (owner, 12 Dec): the first choice reads "Same as the TV" (it follows the TV's language).
-        languageEntries.add(SAME_AS_THE_TV);
-        languageEntryValues.add(KEY_UI_LANG_SYSTEM);
-
-        // Use a TreeMap to keep the languages sorted as they are added
-        TreeMap<String, String> sortedLanguages = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
-
-        for (String s : languageCodeArray) {
-            Locale locale = getLocaleFromCode(s);
-            String currentLocaleLanguage = uiLanguageName(locale);
-            sortedLanguages.put(currentLocaleLanguage, s);
-        }
-
-        // Add the sorted languages to the listEntries and listEntryValues
-        languageEntries.addAll(sortedLanguages.keySet());
-        languageEntryValues.addAll(sortedLanguages.values());
-    }
-
-    /** Languages Java cannot name, which would otherwise show their raw code (owner 2 Nov 2026: "kmr (Turkey)"). */
-    private static final Map<String, String> UNNAMED_LANGUAGES = Map.of("kmr", "Kurmanji");
-
-    /** Display name for an interface language, replacing a raw ISO code with a readable name where Java has none. */
-    static String uiLanguageName(Locale locale) {
-        String name = locale.getDisplayName(locale);
-        String language = locale.getLanguage();
-        String readable = UNNAMED_LANGUAGES.get(language);
-        if (readable != null && name.startsWith(language))
-            name = readable + name.substring(language.length());
-        return capitalised(name, locale);
-    }
-
-    /** R136: the first interface-language choice, which follows the TV's language. */
-    public static final String SAME_AS_THE_TV = "Same as the TV";
-
-    /** R136 (owner, 12 Dec): native names start with a capital ("Español", "Français", "Lietuvių"). */
-    static String capitalised(String name, Locale locale) {
-        if (name == null || name.isEmpty())
-            return name;
-        int first = name.codePointAt(0);
-        int width = Character.charCount(first);
-        String head = new String(Character.toChars(first)).toUpperCase(locale);
-        return head + name.substring(width);
-    }
-
-    public static Locale getLocaleFromCode(String code) {
-        //log.trace("getLocaleFromCode: code {}", code);
-        if (code == null || code.isEmpty())
-            return Locale.getDefault();
-        // forLanguageTag requires BCP-47 format with '-' separator; stored values may use '_'
-        Locale locale = Locale.forLanguageTag(code.replace('_', '-'));
-        // forLanguageTag returns an empty Locale (not null) for unrecognised tags
-        if (locale.toLanguageTag().equals("und"))
-            return Locale.getDefault();
-        return locale;
-    }
-
-    private String getLocaleDisplayName(String localeCode) {
-        if (localeCode.equalsIgnoreCase(KEY_UI_LANG_SYSTEM)) {
-            return getResources().getString(R.string.system);
-        }
-        Locale locale = getLocaleFromCode(localeCode);
-        return locale.getDisplayName(locale);
-    }
-
-    // TODO MARC remove unused
-
-    private void restartActivity() {
-        //Intent intent = getActivity().getIntent();
-        //getActivity().finish();
-        //startActivity(intent);
-        getActivity().recreate(); // other way
-    }
-
-    private static boolean DBG = false;
 
     private void rescanPath(String s) {
         isMediaScannerScanning(getActivity().getContentResolver());

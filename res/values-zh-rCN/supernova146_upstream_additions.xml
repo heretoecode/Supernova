@@ -1,5 +1,0 @@
-<?xml version='1.0' encoding='utf-8'?>
-<resources>
-  <string name="subtitles_show_full_for_local_audio_title">显示本地语言音频的字幕</string>
-  <string name="subtitles_show_full_for_local_audio_summary">默认关闭，因此仅强制字幕会在音频与字幕语言匹配时自动选中；开启后完整字幕也可自动选中</string>
-</resources>

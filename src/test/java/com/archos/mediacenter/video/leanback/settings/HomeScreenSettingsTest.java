@@ -40,7 +40,6 @@ import org.robolectric.util.ReflectionHelpers;
 import org.slf4j.LoggerFactory;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 
 /** #78: Settings › Library › Shield Home Screen, its panel, and Android's question (`home-screen-rows-v1/tv/01`–`03`). */
@@ -67,7 +66,6 @@ public final class HomeScreenSettingsTest
     {
         app = RuntimeEnvironment.getApplication();
         ReflectionHelpers.setStaticField(ViewModelProvider.AndroidViewModelFactory.class, "_instance", null);
-        ReflectionHelpers.setStaticField(CustomApplication.class, "systemLocale", Locale.getDefault());
         ReflectionHelpers.setStaticField(CustomApplication.class, "mContext", app);
         ReflectionHelpers.setStaticField(CustomApplication.class, "log",
                                          LoggerFactory.getLogger(CustomApplication.class));

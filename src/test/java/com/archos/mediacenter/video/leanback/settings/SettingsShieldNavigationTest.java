@@ -20,7 +20,6 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.time.Duration;
 import java.util.HashSet;
-import java.util.Locale;
 import java.util.Set;
 import org.junit.*;
 import org.junit.runner.RunWith;
@@ -47,7 +46,6 @@ public class SettingsShieldNavigationTest {
             ViewModelProvider.AndroidViewModelFactory.class, "_instance", null);
         PreviewAsyncFixtures.offlineTransport();
         Application app = RuntimeEnvironment.getApplication();
-        ReflectionHelpers.setStaticField(CustomApplication.class, "systemLocale", Locale.getDefault());
         ReflectionHelpers.setStaticField(CustomApplication.class, "mContext", app);
         ReflectionHelpers.setStaticField(
             CustomApplication.class, "log", LoggerFactory.getLogger(CustomApplication.class));

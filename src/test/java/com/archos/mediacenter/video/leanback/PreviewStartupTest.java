@@ -31,7 +31,6 @@ import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.*;
 import org.robolectric.shadows.ShadowContentResolver;
 import java.time.Duration;
-import java.util.Locale;
 import static org.junit.Assert.*;
 import static org.mockito.Mockito.*;
 import org.robolectric.util.ReflectionHelpers;
@@ -60,7 +59,6 @@ public class PreviewStartupTest {
         ReflectionHelpers.setStaticField(
             CustomApplication.class, "log", LoggerFactory.getLogger(CustomApplication.class));
         ReflectionHelpers.setStaticField(CustomApplication.class, "mContext", context);
-        ReflectionHelpers.setStaticField(CustomApplication.class, "systemLocale", Locale.UK);
         storage = mockStatic(ExtStorageManager.class);
         storage.when(ExtStorageManager::getExtStorageManager).thenReturn(mock(ExtStorageManager.class));
         try {

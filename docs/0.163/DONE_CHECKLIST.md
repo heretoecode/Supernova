@@ -21,7 +21,7 @@ that found it run again on a test copy, is under "Health checks" below.
 | #379 one class, 21 methods and 62 texts and sizes that nothing used | the whole build and its tests; health check 75 | — | fixed (no picture) |
 | #380 two OpenSSL fixes | engine build 53107465262; health check 40 | — | fixed (no picture) |
 | #381 two log lines that lost their details, two dead pieces | health check 76 | — | fixed (no picture) |
-| #382 the tab row stands 12 px higher than the rule | — | — | for the owner to decide |
+| #382 the tab row on Files and Settings stood 12 px higher than the rule (owner: 116 px) | `R27SharedTabRowTest`; health check 54 | `r127-files-tabs`, `r127-settings-tabs` | done |
 | #383 Search said nothing matches "the" | `Review0158cSearchTest.theAloneIsNotYetASearch` | `search-the-alone` | done |
 | #384 one new video could wait for its details | in the library itself: `NewVideoIsNoticedTest.oneNoticeIsEnough` | — | fixed (no picture) |
 | #385 a hero without its picture was an empty box | `R456HeroWithoutItsPictureTest.thePosterComesInTheBackdropsPlace`, `R456HeroWithoutItsPictureTest.aBackdropThatIsThereStays` | `r456-hero-with-its-poster` | done |
@@ -34,7 +34,7 @@ that found it run again on a test copy, is under "Health checks" below.
 | #393 NOVA's box with Exit after a No to Android's question | `R464NotAllowedToSeeVideosTest.aNoIsOneBoxThatNeverLeavesTheApp`, `R464NotAllowedToSeeVideosTest.filesSaysSoOnThisDevice`, `R464NotAllowedToSeeVideosTest.onlyAFilmOnThisDeviceNeedsIt` | `r464-the-box`, `r464-this-device` | done |
 | #394 a film over SMB gave up after a short outage | in the library itself: `LostLineIsHungUpTest.nobodyWaitsForAGoodbye`, `LostLineIsHungUpTest.aServerThatHangsUpIsHungUpOnToo`; health check 22 | — | fixed (no picture) |
 | #395 a title looked up while TMDB stumbled was put down as not found | in the library itself: `NoAnswerIsNotNotFoundTest`, `AutoScrapeServicePersistenceTest`; health check 26 | — | fixed (no picture) |
-| #396 29 languages offered, nearly everything in English | — | — | for the owner to decide |
+| #396 29 languages offered, nearly everything in English (owner: take the setting and the translations out) | `R467EnglishOnlyTest` | — | fixed (no picture) |
 | #397 Theora films never played | in the engine itself: `test/test_video_formats.py`; health check 15 | — | fixed (no picture) |
 | #398 a damaged library stood empty until the next start | `R469LibraryMadeAnewTest.itIsReadAgainAtOnceAndTheViewerIsTold`, `R469LibraryMadeAnewTest.withNoPageInFrontTheNextOneTells`; health check 37 | `r469-library-read-again` | done |
 | #399 Files, Transfers and About forgot where the remote stood | `WhereWasITest.filesReopensOnYourLibrary`, `TransfersTabTest.itComesBackOnTheRowItWasLeftOn`, `SettingsWorkspaceTest.aboutComesBackOnTheRowItWasLeftOn` | — | fixed (no picture) |
@@ -43,7 +43,12 @@ that found it run again on a test copy, is under "Health checks" below.
 | #402 rows packed and headings cut with Android's larger letters | `R74R84CustomiseHomeTest.withLargerLettersNoRowIsCutEither`; health check 46 | `r473-customise-home-letters-130` | done |
 | #403 the player's clock over a bright picture | `R474ClockShadeTest.theClockReadsOverAWhitePicture`, `R474ClockShadeTest.itComesAndGoesWithTheClock`; health check 53 | `r474-player-clock` | done |
 | #388 tests that let faults through: 6 of the first 10 classes | `LibraryPageModelTest`, `LibraryHealthDecisionsTest`, `PreviewVariantsDecisionsTest`, `VideoMetadataTest`, `VideoCursorMapperTest`, `PreviewMatchSearchTest.aMatchSaysWhatItIs` | — | not proven: the other classes come in the next build, and health check 58 counts again |
-| #387 "Season 1" has no icon | — | — | for the owner to decide |
+| #387 "Season 1" has no icon (owner: an exception, no icon) | nothing to change; RULES and DETAILS.md say so | — | fixed (no picture) |
+| #404 Search's genre cards stretched when a row isn't full | `R207SearchArtworkReadyTest`; health check 1 | `r207-search-first-frame` | done |
+| #405 a backup couldn't be put back with a film on the device itself | `BackupOperationModelTest.aFilmOnTheDeviceItselfDoesNotStopTheRestore`; health check 36 | — | fixed (no picture) |
+| #406 a newer Samba's own changes to a folder were never noticed | in the library itself: `FoldersAreAskedAfreshTest.noFolderIsBorrowed`; health checks 32 and 49 | — | fixed (no picture) |
+| #407 a copy to a full television blamed the server | `TransfersTest.aFullDriveIsNotTheServersDoing`, `TransfersTest.withRoomLeftItIsTheServerThatIsAskedAgain`; health check 31 | — | fixed (no picture) |
+| #408 OK pressed twice quickly opened a title's Details twice | `R479OnePressTest.fiveQuickPressesOpenItOnce`, `R479OnePressTest.backHereTheNextPressCountsAgain`, `R479OnePressTest.anotherPageOrAnotherAppIsNoSecondPress`; health check 14 | — | fixed (no picture) |
 
 ## Features
 

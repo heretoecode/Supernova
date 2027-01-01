@@ -8,7 +8,6 @@ import com.archos.environment.ArchosUtils;
 import com.archos.mediacenter.video.CustomApplication;
 import com.archos.mediacenter.video.leanback.settings.VideoSettingsFragment;
 import com.squareup.picasso.Picasso;
-import java.util.Locale;
 import org.junit.After;
 import org.junit.Before;
 import org.robolectric.RuntimeEnvironment;
@@ -27,7 +26,6 @@ abstract class SettingsOnScreen
         Shadows.shadowOf(app.getPackageManager()).setSystemFeature("android.software.leanback", true);
         PreviewAsyncFixtures.offlineTransport();
         ReflectionHelpers.setStaticField(ViewModelProvider.AndroidViewModelFactory.class, "_instance", null);
-        ReflectionHelpers.setStaticField(CustomApplication.class, "systemLocale", Locale.getDefault());
         ReflectionHelpers.setStaticField(CustomApplication.class, "mContext", app);
         ReflectionHelpers.setStaticField(CustomApplication.class, "log",
                                          LoggerFactory.getLogger(CustomApplication.class));

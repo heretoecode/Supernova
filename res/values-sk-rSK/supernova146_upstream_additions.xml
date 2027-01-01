@@ -1,5 +1,0 @@
-<?xml version='1.0' encoding='utf-8'?>
-<resources>
-  <string name="subtitles_show_full_for_local_audio_title">Zobraziť titulky pre zvuk v lokálnom jazyku</string>
-  <string name="subtitles_show_full_for_local_audio_summary">Táto funkcia je štandardne vypnutá, takže sa automaticky vyberajú len vynútené titulky, ak zvuk zodpovedá jazyku titulkov; jej zapnutím sa automaticky vyberajú aj úplné titulky</string>
-</resources>

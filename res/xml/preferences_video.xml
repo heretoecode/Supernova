@@ -7,15 +7,6 @@
         app:iconSpaceReserved="false">
         <Preference android:key="preferences_version" android:title="Build"
             android:selectable="true" app:iconSpaceReserved="false"/>
-        <ListPreference
-            android:dialogTitle="@string/ui_language_title"
-            android:entries="@array/entries_list_preference"
-            android:entryValues="@array/entryvalues_list_preference"
-            android:key="ui_lang"
-            android:persistent="true"
-            android:summary="@string/UiLang_summary"
-            android:title="@string/UiLang_title"
-            app:iconSpaceReserved="false"/>
     </PreferenceCategory>
     <PreferenceCategory android:key="streaming_category" android:title="@string/streaming_title" app:iconSpaceReserved="false"/>
     <PreferenceCategory

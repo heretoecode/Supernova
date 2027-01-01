@@ -35,8 +35,7 @@ public class R129R131FlagsTest
         Context c = RuntimeEnvironment.getApplication();
         List<String> missing = new ArrayList<>();
         for (String list : new String[] {
-                 field("OPENSUBTITLES_LANGUAGES"), VideoPreferencesCommon.TMDB_LANGUAGES,
-                 VideoPreferencesCommon.UI_LANGUAGES})
+                 field("OPENSUBTITLES_LANGUAGES"), VideoPreferencesCommon.TMDB_LANGUAGES})
         {
             for (String code : list.split("\\|"))
             {

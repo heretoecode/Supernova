@@ -1,5 +1,0 @@
-<?xml version='1.0' encoding='utf-8'?>
-<resources>
-  <string name="subtitles_show_full_for_local_audio_title">Показывать субтитры для аудио на локальном языке</string>
-  <string name="subtitles_show_full_for_local_audio_summary">Отключено по умолчанию, поэтому только принудительные субтитры автоматически выбираются, когда аудио соответствует вашему языку субтитров; включите чтобы также авто-выбирать полные субтитры</string>
-</resources>

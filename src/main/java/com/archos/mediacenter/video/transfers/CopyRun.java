@@ -77,7 +77,11 @@ final class CopyRun extends Thread implements FileCopier.Gate
         }
         catch (Exception lost)
         {
-            if (asked == Transfers.Asked.NOTHING)
+            if (asked == Transfers.Asked.NOTHING && noRoom(lost))
+            {
+                refused(new FileCopier.WriteFailure(new IOException(lost)));
+            }
+            else if (asked == Transfers.Asked.NOTHING)
             {
                 later(Transfer.Why.UNREACHABLE, lost);
             }
@@ -88,6 +92,20 @@ final class CopyRun extends Thread implements FileCopier.Gate
             stoodAside();
             queue.ended(this);
         }
+    }
+
+    /**
+     * #407: on a full drive anything can fail first, the note of how far the copy is as well as the copy itself. That
+     * is not the server's doing.
+     */
+    private boolean noRoom(Exception lost)
+    {
+        if (why(lost) == Transfer.Why.FULL)
+        {
+            return true;
+        }
+        Surroundings.Drive drive = world.drive(new File(transfer.root));
+        return drive != null && drive.free() < Math.min(BlockLog.BLOCK, transfer.size - transfer.done);
     }
 
     /**
@@ -556,7 +574,7 @@ final class CopyRun extends Thread implements FileCopier.Gate
                 }
             }
             String words = String.valueOf(at.getMessage());
-            if (words.contains("ENOSPC") || words.contains("No space left"))
+            if (words.contains("ENOSPC") || words.contains("No space left") || words.contains("disk is full"))
             {
                 return Transfer.Why.FULL;
             }

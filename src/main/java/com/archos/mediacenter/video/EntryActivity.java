@@ -40,7 +40,6 @@ public class EntryActivity extends AppCompatActivity {
         // Apply theme before super.onCreate() to avoid visual flash
         // EntryActivity uses launcher theme which is already neutral black
         // The TV activity applies its own theme.
-        ((CustomApplication) getApplication()).loadLocale();
         super.onCreate(savedInstanceState);
         
         // Apply window theme after super.onCreate()
@@ -60,9 +59,4 @@ public class EntryActivity extends AppCompatActivity {
                 .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
     }
 
-    @Override
-    protected void onResume() {
-        super.onResume();
-        ((CustomApplication) getApplication()).loadLocale();
-    }
 }

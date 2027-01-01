@@ -13,7 +13,6 @@ import com.archos.environment.ArchosUtils;
 import com.archos.mediacenter.video.CustomApplication;
 import com.archos.mediacenter.video.leanback.settings.VideoSettingsFragment;
 import com.squareup.picasso.Picasso;
-import java.util.Locale;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -72,7 +71,6 @@ public class R27SharedTabRowTest
         Shadows.shadowOf(app.getPackageManager()).setSystemFeature("android.software.leanback", true);
         PreviewAsyncFixtures.offlineTransport();
         ReflectionHelpers.setStaticField(ViewModelProvider.AndroidViewModelFactory.class, "_instance", null);
-        ReflectionHelpers.setStaticField(CustomApplication.class, "systemLocale", Locale.getDefault());
         ReflectionHelpers.setStaticField(CustomApplication.class, "mContext", app);
         ReflectionHelpers.setStaticField(CustomApplication.class, "log",
                                          LoggerFactory.getLogger(CustomApplication.class));
@@ -104,8 +102,8 @@ public class R27SharedTabRowTest
         // R178 (owner, 14 Dec): the one small box is 66 px; its top stays where the 52 px box's was.
         assertEquals("The 66 px box on Files: " + both, 66, files.box);
         assertEquals("The 66 px box on Settings: " + both, 66, settings.box);
-        assertEquals("Same place: " + both, files.centre, settings.centre, 4);
-        assertEquals("Box top about 116 px down (R127): " + both, 149, files.centre, 14);
+        assertEquals("Same place: " + both, files.centre, settings.centre, 1);
+        assertEquals("Box top 116 px down (R127, #382): " + both, 116 + 33, files.centre, 2);
         // R179: the line exactly 12 px under the boxes on both (Files had 7, Settings 4-5).
         assertEquals("12 px from Files' boxes to the line: " + both, 12, files.lineBelow, 1);
         assertEquals("12 px from Settings' boxes to the line: " + both, 12, settings.lineBelow, 1);

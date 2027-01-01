@@ -57,7 +57,8 @@ public final class PreviewMatchSearch extends LinearLayout {
         // where it was opened from. Replaces the 0.156 side panel.
         // Opened from a title (owner, 16 Nov 2026; fix-match-from-details/v2): Files › Library Care's page,
         // the tab row with Library Care open, the path, and where Back returns to.
-        setPadding(dp(48), dp(8), dp(48), dp(20));
+        // #382: the tab row at the same height as on Files itself.
+        setPadding(dp(48), PageTabs.top(context), dp(48), dp(20));
         setBackground(new PreviewUtilityBackground(context));
         com.archos.mediacenter.video.leanback.files.FilesTabsPicture tabs =
             new com.archos.mediacenter.video.leanback.files.FilesTabsPicture(context);

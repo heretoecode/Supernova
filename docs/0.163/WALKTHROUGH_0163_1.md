@@ -41,8 +41,7 @@ build. The list is long because the build is: take it a page an evening.
 - **Library Care › Worth a Better Copy.**
 - **Your Library › Your Requests.**
 
-## For you to decide
-- The tab row stands 12 px higher than the rule says (104 px, not 116). Move it, or change the rule? (#382)
-- Settings offers 29 languages, but nearly every page is in English whichever you pick. Take the row out until there are
-  translations? That is what I'd do. (#396)
-- "Season 1" on a show's page has no icon, though every heading should. An icon, or an exception? (#387)
+## Files and Settings
+- The tab row stands 12 px lower, as you chose. (#382)
+- Settings › System starts with Backup: Interface language is gone. (#396)
+- Settings › System › Restore, if you have a film on the Shield itself: it now works. (#405)

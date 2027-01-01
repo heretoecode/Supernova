@@ -82,7 +82,7 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
         // R181 + R185 (owner, 14 Dec; RULES §1): the tabs and the rows on the one side margin, the top bar's edges
         // (they were 84 px in: 28 dp here and 14 dp on the panel).
         int side = TvLayout.sideMargin(getContext());
-        setPadding(side, 0, side, dp(27));
+        setPadding(side, PageTabs.top(getContext()), side, dp(27));
         setClipChildren(false);
         // Approved 2 Nov 2026: no page title on top-level pages; the top bar shows where you are.
         stage = new FrameLayout(getContext());

@@ -35,7 +35,6 @@ import java.nio.file.StandardCopyOption;
 import java.time.Duration;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 import org.junit.*;
 import org.junit.runner.RunWith;
@@ -65,7 +64,6 @@ public class SettingsWorkspaceTest {
         PreviewAsyncFixtures.offlineTransport();
         ReflectionHelpers.setStaticField(ViewModelProvider.AndroidViewModelFactory.class,
                                          "_instance", null);
-        ReflectionHelpers.setStaticField(CustomApplication.class, "systemLocale", Locale.getDefault());
         ReflectionHelpers.setStaticField(CustomApplication.class, "mContext", app);
         ReflectionHelpers.setStaticField(CustomApplication.class, "log",
                                          LoggerFactory.getLogger(CustomApplication.class));

@@ -30,8 +30,8 @@ public final class PageTabs extends LinearLayout
 
     /**
      * R27 (owner, 10 Dec 2026): one tab row for Files, Settings, Details and Search. Files' words and icons (18 sp,
-     * capitals about 22 px at 1080p), the small focus box (52 px, 20 px corners), the row's box centred about 130 px
-     * down (straight under the 104 px top bar), a line under the row.
+     * capitals about 22 px at 1080p), the small focus box (52 px, 20 px corners), its place (TOP_DP) and a line
+     * under the row.
      */
     /** R127 (RULES §4, measured from settings-0158-25/tv/03): words 28 px, icons 26 px, 12 px before the word. */
     public static final float TEXT_SP = 14f;
@@ -41,6 +41,8 @@ public final class PageTabs extends LinearLayout
     public static final float CORNER_DP = SupernovaStyle.SMALL_BOX_RADIUS_DP;
     /** R180 + R181: boxes in a tab row or toolbar are 16 px apart at 1080p. */
     public static final float BOX_GAP_DP = 8f;
+    /** #382 (owner, 1 Jan 2027): on Files and Settings the boxes start at 116 px at 1080p, 12 px under the top bar. */
+    public static final float TOP_DP = 6f;
     /** R179: the line sits 12 px under the boxes at 1080p. */
     public static final float LINE_GAP_DP = 6f;
     /** A tab's word as on every tab row: Files' size, regular weight, its icon. */
@@ -52,6 +54,11 @@ public final class PageTabs extends LinearLayout
         label.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
         PreviewIcon.apply(label, icon, ICON);
         label.setCompoundDrawablePadding(SupernovaStyle.dp(label.getContext(), ICON_GAP_DP));
+    }
+
+    public static int top(Context context)
+    {
+        return SupernovaStyle.dp(context, TOP_DP);
     }
 
     public static int boxHeight(Context context)

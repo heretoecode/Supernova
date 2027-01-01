@@ -1,5 +1,0 @@
-<?xml version='1.0' encoding='utf-8'?>
-<resources>
-  <string name="subtitles_show_full_for_local_audio_title">Afficher les sous-titres pour l\'audio de langue locale</string>
-  <string name="subtitles_show_full_for_local_audio_summary">Désactivé par défaut: seuls les sous-titres forcés sont sélectionnés automatiquement lorsque la piste audio correspond à la langue de vos sous-titres; activez cette option pour sélectionner aussi automatiquement les sous-titres complet</string>
-</resources>

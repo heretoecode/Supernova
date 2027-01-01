@@ -37,7 +37,6 @@ import android.view.KeyEvent;
 import android.view.ViewConfiguration;
 
 import com.archos.mediacenter.video.leanback.files.ClearOut;
-import com.archos.mediacenter.video.CustomApplication;
 import com.archos.mediacenter.video.DensityTweak;
 import com.archos.mediacenter.video.EntryActivity;
 import com.archos.mediacenter.video.R;
@@ -104,7 +103,6 @@ public class MainActivityLeanback extends LeanbackActivity {
     public void onResumeFragments(){
         if (log.isDebugEnabled()) log.debug("onResumeFragments");
         super.onResumeFragments();
-        CustomApplication.loadLocale(getResources());
 
         new DensityTweak(this)
                 .applyUserDensity();
@@ -128,8 +126,6 @@ public class MainActivityLeanback extends LeanbackActivity {
     protected void onCreate(Bundle savedInstanceState) {
         log.warn("onCreate: MainActivityLeanback instance created: {}", this.hashCode());
         
-        ((CustomApplication) getApplication()).loadLocale();
-
         super.onCreate(savedInstanceState);
         getWindow().setBackgroundDrawable(new PreviewStartupSurface(this));
         // P46: back on Home after something went wrong; say so once.

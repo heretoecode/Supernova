@@ -1,5 +1,0 @@
-<?xml version='1.0' encoding='utf-8'?>
-<resources>
-  <string name="subtitles_show_full_for_local_audio_title">Mostrar subtítulos para lenguaje local de audio</string>
-  <string name="subtitles_show_full_for_local_audio_summary">Desactivado por defecto, por lo que los subtítulos forzados serán autoseleccionados cuando el audio coincida con el idioma de subtítulos; habilitar para autoseleccionar subtítulos completos</string>
-</resources>

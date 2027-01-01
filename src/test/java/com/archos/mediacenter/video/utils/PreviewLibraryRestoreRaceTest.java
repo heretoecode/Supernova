@@ -37,7 +37,6 @@ public class PreviewLibraryRestoreRaceTest {
     @Before
     public void setup() {
         PreviewAsyncFixtures.offlineTransport();
-        ReflectionHelpers.setStaticField(CustomApplication.class, "systemLocale", Locale.getDefault());
         ReflectionHelpers.setStaticField(CustomApplication.class, "mContext", RuntimeEnvironment.getApplication());
         ReflectionHelpers.setStaticField(
             CustomApplication.class, "log", LoggerFactory.getLogger(CustomApplication.class));

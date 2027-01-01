@@ -304,6 +304,10 @@ android {
     aaptOptions {
         additionalParameters '--no-version-vectors'
     }
+    androidResources {
+        // #396 (owner, 1 Jan 2027): Supernova speaks English; the libraries' translations stay out too.
+        localeFilters += ['en']
+    }
     buildTypes {
         println("buildTypes archivesBaseName : " + archivesNameValue)
         release {

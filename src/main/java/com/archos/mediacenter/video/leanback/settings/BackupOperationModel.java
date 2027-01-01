@@ -5,6 +5,7 @@ import android.net.Uri;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
+import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader;
 import com.archos.mediacenter.video.utils.backup.*;
 import java.io.*;
@@ -114,6 +115,23 @@ public final class BackupOperationModel extends AndroidViewModel {
             updates.postValue(latest);
     }
 
+    /** #405: which step stopped, on what and where. The failure's own words stay out: they can name a file. */
+    private static void report(Phase phase, Exception failure) {
+        Throwable cause = failure;
+        while (cause.getCause() != null && cause.getCause() != cause)
+            cause = cause.getCause();
+        String where = "unknown";
+        for (StackTraceElement step : cause.getStackTrace()) {
+            if (!step.getClassName().startsWith("com.archos."))
+                continue;
+            String name = step.getClassName();
+            where = name.substring(name.lastIndexOf('.') + 1) + "." + step.getMethodName() + ":" + step.getLineNumber();
+            break;
+        }
+        Diagnostics.event("backup_step_failed", "phase", phase.name().toLowerCase(Locale.ROOT), "failure_class",
+            cause.getClass().getSimpleName(), "where", where);
+    }
+
     private interface Work {
         void run(AtomicBoolean cancelled) throws Exception;
     }
@@ -153,7 +171,11 @@ public final class BackupOperationModel extends AndroidViewModel {
                         ? "Backup could not be prepared. Existing backups and application data were retained."
                         : phase == Phase.IMPORTING
                         ? "Backup could not be validated. No settings or library state were changed."
+                        : phase == Phase.PREPARING_RESTORE
+                        ? "The backup could not be put back. Nothing was changed; a diagnostics report says why."
                         : "Operation could not finish. Review the current state before retrying.";
+                    if (!interrupted)
+                        report(phase, failure);
                     state(interrupted ? Phase.CANCELLED : Phase.FAILED, text,
                         imported == null ? exportCategories : imported.categories(), 0, recovery);
                 } finally {

@@ -78,7 +78,7 @@ public final class FilesPage extends LinearLayout
         // Content lines up with the top bar's edges (one side margin, owner 18 Nov 2026; RULES §1).
         int side = TvLayout.sideMargin(context);
         // R27 (owner, 10 Dec): the tab row sits straight under the top bar, its box centred about 130 px down.
-        setPadding(0, 0, 0, 0);
+        setPadding(0, com.archos.mediacenter.video.leanback.PageTabs.top(context), 0, 0);
         top = new LinearLayout(context);
         top.setPadding(side, 0, side, 0);
         top.setClipChildren(false);

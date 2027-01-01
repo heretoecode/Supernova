@@ -22,10 +22,12 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import androidx.annotation.Nullable;
 import androidx.fragment.app.FragmentActivity;
 
 import android.view.KeyEvent;
 
+import com.archos.mediacenter.video.leanback.OnePress;
 import com.archos.mediacenter.video.leanback.PageInFront;
 import com.archos.mediacenter.video.leanback.TopNavigation;
 import com.archos.mediacenter.video.leanback.ReopenMemory;
@@ -36,6 +38,7 @@ import org.slf4j.LoggerFactory;
 
 /** Hosts TV video search and preserves its navigation state. */
 public class VideoSearchActivity extends FragmentActivity {
+    private final OnePress onePress = new OnePress();
     private PreviewSearch previewSearch;
     private boolean newSearchIntent;
     private final ActivityResultLauncher<Intent> voice =
@@ -85,6 +88,12 @@ public class VideoSearchActivity extends FragmentActivity {
         nav.setScrolled(true);
         setContentView(nav);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+    }
+
+    @Override
+    public void startActivityForResult(Intent intent, int request, @Nullable Bundle options) {
+        if (!onePress.again(intent))
+            super.startActivityForResult(intent, request, options);
     }
 
     /** Voice search with the Shield remote's microphone (the keyboard's Voice key and the Search button). */
@@ -152,6 +161,7 @@ public class VideoSearchActivity extends FragmentActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        onePress.back();
         PageInFront.arrived(this);
         if (previewSearch != null)
             previewSearch.resumed();

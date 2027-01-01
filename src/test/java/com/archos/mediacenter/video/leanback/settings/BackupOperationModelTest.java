@@ -154,6 +154,46 @@ public class BackupOperationModelTest {
         }
     }
 
+    /** #405 (R476): one film on the device itself, and nothing at all could be put back. */
+    @Test
+    public void aFilmOnTheDeviceItselfDoesNotStopTheRestore() throws Exception {
+        long choices = com.archos.mediaprovider.video.VideoStore.paramsFromTracks(1, 2);
+        try (var helper = new VideoOpenHelper(app)) {
+            var db = helper.getWritableDatabase();
+            db.execSQL("INSERT INTO files(_id,remote_id,media_type,_data,Archos_playerParams,Archos_lastTimePlayed)"
+                + " VALUES(10,10,3,'/storage/emulated/0/Movies/Lantern #2 (2001).mkv'," + choices + ",1000),"
+                + "(11,11,3,'smb://box/films/Harbour (2002).mkv'," + choices + ",1000)");
+        }
+        Set<BackupCategory> both = Set.of(BackupCategory.APPEARANCE, BackupCategory.TITLE_PLAYBACK);
+        model.create(both);
+        phase(BackupOperationModel.Phase.EXPORT_READY);
+        ByteArrayOutputStream saved = new ByteArrayOutputStream();
+        model.publish(new VerifiedBackupPublication.Destination() {
+            @Override
+            public OutputStream openWrite() {
+                return saved;
+            }
+            @Override
+            public InputStream openRead() {
+                return new ByteArrayInputStream(saved.toByteArray());
+            }
+            @Override
+            public boolean removeIncomplete() {
+                return false;
+            }
+        });
+        phase(BackupOperationModel.Phase.EXPORTED);
+        model.open(new ByteArrayInputStream(saved.toByteArray()));
+        model.preview(both);
+        phase(BackupOperationModel.Phase.RESTORE_PREVIEW);
+        model.confirm();
+        phase(BackupOperationModel.Phase.RESTORED);
+        for (long film : new long[] {10, 11})
+            assertTrue("its choices found film " + film, prefs.contains(TitlePlaybackOverrides.key(film)));
+        JSONObject waiting = new JSONObject(prefs.getString(PortableTitlePlayback.PENDING, "{}"));
+        assertEquals("none is without its film", 0, waiting.getJSONArray("rows").length());
+    }
+
     @Test
     public void validatedReviewAndPreviewDoNotWriteUntilExplicitConfirm() throws Exception {
         model.open(new ByteArrayInputStream(archive()));

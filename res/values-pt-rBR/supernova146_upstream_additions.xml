@@ -1,5 +1,0 @@
-<?xml version='1.0' encoding='utf-8'?>
-<resources>
-  <string name="subtitles_show_full_for_local_audio_title">Mostrar legendas para áudio de idioma local</string>
-  <string name="subtitles_show_full_for_local_audio_summary">Desligado por padrão, então apenas a seleção automática de legendas forçadas quando o áudio corresponder ao idioma da legenda; habilite também para selecionar automaticamente legendas completas</string>
-</resources>

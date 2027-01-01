@@ -69,7 +69,7 @@ final class SettingsChoiceDialog {
 
     private static boolean language(String key) {
         return Arrays
-            .asList("ui_lang", "favSubLang", "favAudioLang", "languages_list",
+            .asList("favSubLang", "favAudioLang", "languages_list",
                     VideoPreferencesCommon.KEY_SCRAPER_FAV_LANG)
             .contains(key);
     }

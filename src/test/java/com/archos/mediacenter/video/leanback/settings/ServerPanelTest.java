@@ -37,7 +37,6 @@ import org.robolectric.annotation.GraphicsMode;
 import org.robolectric.util.ReflectionHelpers;
 import org.slf4j.LoggerFactory;
 
-import java.util.Locale;
 
 /** #363: Services › Requests, Sonarr and Radarr, and a server's panel, every row of it pressed. */
 @RunWith(RobolectricTestRunner.class)
@@ -54,7 +53,6 @@ public final class ServerPanelTest
     {
         app = RuntimeEnvironment.getApplication();
         ReflectionHelpers.setStaticField(ViewModelProvider.AndroidViewModelFactory.class, "_instance", null);
-        ReflectionHelpers.setStaticField(CustomApplication.class, "systemLocale", Locale.getDefault());
         ReflectionHelpers.setStaticField(CustomApplication.class, "mContext", app);
         ReflectionHelpers.setStaticField(CustomApplication.class, "log",
                                          LoggerFactory.getLogger(CustomApplication.class));

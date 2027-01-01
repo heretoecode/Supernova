@@ -149,7 +149,6 @@ public final class PreviewSettings {
             });
             categories.get("Sources & Storage").addPreference(trust);
         }
-        move(root, categories.get("Appearance"), "ui_lang");
         move(root, categories.get("About"), "preferences_version");
         for (String key :
             new String[] {

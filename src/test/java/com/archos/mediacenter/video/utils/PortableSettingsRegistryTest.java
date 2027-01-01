@@ -113,7 +113,9 @@ public class PortableSettingsRegistryTest {
         source.edit().putBoolean("supernova_screensaver_words", false).commit();
         JSONObject colours = PortableSettingsRegistry.export(source, Category.APPEARANCE);
         colours.getJSONObject("values")
-            .put("app_theme", new JSONObject().put("type", "CHOICE").put("value", "slate"));
+            .put("app_theme", new JSONObject().put("type", "CHOICE").put("value", "slate"))
+            // #396: before 0.163.1, a language could be chosen.
+            .put("ui_lang", new JSONObject().put("type", "LANGUAGE").put("value", "fr"));
         assertTrue(PortableSettingsRegistry.replace(target, Category.APPEARANCE, colours).commit());
         assertEquals(source.getAll(), target.getAll());
     }
@@ -146,14 +148,5 @@ public class PortableSettingsRegistryTest {
         JSONObject withBadValue = PortableSettingsRegistry.export(source, Category.SUBTITLES);
         assertFalse(withBadValue.toString().contains("CANARY"));
         assertTrue(withBadValue.getJSONObject("values").has("subtitles_hide_default"));
-    }
-
-    /** P54d (owner's report, 3 Dec): "Follow the system" (stored as "syst") no longer stops every backup. */
-    @Test
-    public void theInterfaceLanguageFollowingTheSystemIsBackedUp() throws Exception {
-        SharedPreferences source = prefs("owner-ui-lang");
-        source.edit().putString("ui_lang", "syst").commit();
-        JSONObject appearance = PortableSettingsRegistry.export(source, Category.APPEARANCE);
-        assertEquals("syst", appearance.getJSONObject("values").getJSONObject("ui_lang").getString("value"));
     }
 }

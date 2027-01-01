@@ -1,5 +1,6 @@
 package com.archos.mediacenter.video.leanback.search;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertSame;
 
@@ -82,6 +83,15 @@ public class R207SearchArtworkReadyTest
             search.measure(View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY),
                            View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY));
             search.layout(0, 0, 1920, 1080);
+            View first = search.findViewWithTag("search.genre.Drama");
+            for (String genre : genres)
+            {
+                // #404: six genres are a row of four and one of two; the two stretched to twice the size.
+                View card = search.findViewWithTag("search.genre." + genre);
+                assertNotNull(genre, card);
+                assertEquals(genre + " is as wide as the first", first.getWidth(), card.getWidth(), 1);
+                assertEquals(genre + " is as tall", first.getHeight(), card.getHeight(), 1);
+            }
             PreviewPagesTest.capture(search, "r207-search-first-frame");
         }
         finally

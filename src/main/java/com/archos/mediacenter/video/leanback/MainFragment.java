@@ -23,7 +23,6 @@ import androidx.loader.app.LoaderManager;
 import androidx.loader.content.Loader;
 import com.archos.filecorelibrary.ExtStorageManager;
 import com.archos.filecorelibrary.ExtStorageReceiver;
-import com.archos.mediacenter.video.CustomApplication;
 import com.archos.mediacenter.video.R;
 import com.archos.mediacenter.video.data.BackgroundWork;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
@@ -42,7 +41,6 @@ import java.util.List;
  */
 public class MainFragment extends Fragment implements LoaderManager.LoaderCallbacks<Cursor>
 {
-    private String currentLocale;
     private Overlay mOverlay;
     private TopNavigation mNavigation;
     private PreviewPages mPreviewPages;
@@ -50,13 +48,6 @@ public class MainFragment extends Fragment implements LoaderManager.LoaderCallba
     private boolean mPreviewHasResumed;
     private Context viewingReceiverContext;
     private Context storageReceiverContext;
-
-    @Override
-    public void onCreate(Bundle savedInstanceState)
-    {
-        super.onCreate(savedInstanceState);
-        currentLocale = CustomApplication.getUiLocale(getContext());
-    }
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle state)
@@ -219,7 +210,6 @@ public class MainFragment extends Fragment implements LoaderManager.LoaderCallba
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState)
     {
-        CustomApplication.loadLocale(getResources());
         super.onViewCreated(view, savedInstanceState);
         PrivateModeUIHelper.addPrivateModeIndicator(requireActivity(), view);
         mOverlay = new Overlay(this);
@@ -285,10 +275,6 @@ public class MainFragment extends Fragment implements LoaderManager.LoaderCallba
         else if (mPreviewHasResumed)
             library.forceLoad();
         mPreviewHasResumed = true;
-        CustomApplication.loadLocale(getResources());
-        // A language chosen in Settings: every word on the page is drawn again.
-        if (!currentLocale.equals(CustomApplication.getUiLocale(getContext())))
-            requireActivity().recreate();
         mOverlay.resume();
         PrivateModeUIHelper.updatePrivateModeIndicator(getView());
         mPreviewPages.setFiles(drives());

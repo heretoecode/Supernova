@@ -713,6 +713,27 @@ public final class TransfersTest
         assertEquals(Why.FULL, look("1").why);
     }
 
+    /** #407: on a full drive something else than the copy itself may fail first; that blamed the server. */
+    @Test public void aFullDriveIsNotTheServersDoing() throws Exception
+    {
+        world.put(FILM, SMALL);
+        world.breaks = new IllegalStateException("The note of this copy couldn't be kept");
+        world.whileLookingAtTheDrive = () -> world.whileLookingAtTheDrive = () -> world.free = 0;
+        queue.add(copy("1", FILM, "The Salt Road"));
+        untilState("1", State.STOPPED);
+        assertEquals(Why.FULL, look("1").why);
+    }
+
+    @Test public void withRoomLeftItIsTheServerThatIsAskedAgain() throws Exception
+    {
+        world.put(FILM, SMALL);
+        world.breaks = new IllegalStateException("The line went");
+        queue.add(copy("1", FILM, "The Salt Road"));
+        until("waits for the server", () -> look("1").why == Why.UNREACHABLE);
+        assertEquals(State.WAITING, look("1").state);
+        assertEquals(Why.FULL, CopyRun.why(new IllegalStateException("database or disk is full (code 13)")));
+    }
+
     @Test public void aClockPutBackKeepsNoCopyWaiting() throws Exception
     {
         world.put(FILM, SMALL);

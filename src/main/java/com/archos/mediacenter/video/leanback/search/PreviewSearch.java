@@ -495,6 +495,9 @@ public final class PreviewSearch extends LinearLayout {
             row.addView(genreCard(landing.genres.get(i)), shareOfRow(i % SearchLanding.GENRES_ACROSS,
                                                                      SearchLanding.GENRES_ACROSS));
         }
+        // #404: a row that isn't full keeps the cards' one size, as the people's row does.
+        for (int i = shown; i % SearchLanding.GENRES_ACROSS != 0; i++)
+            row.addView(new View(activity), shareOfRow(i % SearchLanding.GENRES_ACROSS, SearchLanding.GENRES_ACROSS));
         genreHeading.setVisibility(shown > 0 ? VISIBLE : GONE);
         spaceAbove(discover, recent);
         spaceAbove(genreHeading, above);

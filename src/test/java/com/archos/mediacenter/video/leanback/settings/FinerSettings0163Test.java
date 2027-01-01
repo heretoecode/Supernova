@@ -50,7 +50,6 @@ import org.robolectric.shadows.ShadowDialog;
 import org.robolectric.util.ReflectionHelpers;
 import org.slf4j.LoggerFactory;
 
-import java.util.Locale;
 
 /** #367: the finer settings on their tabs, each drawn whole, and what their rows do (FINER_SETTINGS.md). */
 @RunWith(RobolectricTestRunner.class)
@@ -71,7 +70,6 @@ public class FinerSettings0163Test
         Shadows.shadowOf(app.getPackageManager()).setSystemFeature("android.software.leanback", true);
         PreviewAsyncFixtures.offlineTransport();
         ReflectionHelpers.setStaticField(ViewModelProvider.AndroidViewModelFactory.class, "_instance", null);
-        ReflectionHelpers.setStaticField(CustomApplication.class, "systemLocale", Locale.getDefault());
         ReflectionHelpers.setStaticField(CustomApplication.class, "mContext", app);
         ReflectionHelpers.setStaticField(CustomApplication.class, "log",
                                          LoggerFactory.getLogger(CustomApplication.class));

@@ -19,6 +19,7 @@ import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.KeyEvent;
 
+import androidx.annotation.Nullable;
 import androidx.fragment.app.FragmentActivity;
 
 import com.archos.mediacenter.video.leanback.homescreen.HomeScreen;
@@ -28,6 +29,7 @@ import com.archos.mediacenter.video.leanback.settings.TraktSignedOut;
 /** Provides shared lifecycle and key handling for TV activities. */
 public abstract class LeanbackActivity extends FragmentActivity {
 
+    private final OnePress onePress = new OnePress();
     private final TraktSignedOut traktSignedOut = new TraktSignedOut(this);
 
     /**
@@ -54,8 +56,15 @@ public abstract class LeanbackActivity extends FragmentActivity {
     }
 
     @Override
+    public void startActivityForResult(Intent intent, int request, @Nullable Bundle options) {
+        if (!onePress.again(intent))
+            super.startActivityForResult(intent, request, options);
+    }
+
+    @Override
     public void onResume(){
         super.onResume();
+        onePress.back();
         traktSignedOut.listen();
         PageInFront.arrived(this);
     }

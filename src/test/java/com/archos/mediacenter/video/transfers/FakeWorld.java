@@ -29,6 +29,8 @@ final class FakeWorld implements Surroundings
     volatile boolean companionsFail;
     volatile boolean deleteFails;
     volatile long free = 500 * GB;
+    /** What goes wrong as the copy begins, if anything does. */
+    volatile RuntimeException breaks;
     /** The room in one folder, where it isn't the same as everywhere. */
     final Map<String, Long> roomAt = new ConcurrentHashMap<>();
     /** The folders whose drive is pulled out. */
@@ -116,6 +118,10 @@ final class FakeWorld implements Surroundings
 
             @Override public InputStream open(long from)
             {
+                if (breaks != null)
+                {
+                    throw breaks;
+                }
                 return new Line(bytes, (int) from);
             }
 

@@ -157,3 +157,13 @@ Things decided without asking, each with its reason, so they can be changed late
   1.15 the hero's small line can stand behind the top bar's words: both read well at the Shield's usual size.
 - **#403** the clock has its own corner of the shade, not a band along the whole top: the middle of the picture stays as
   it is.
+- **#382** the Fix match page, which shows Files' tabs, moved to the same height (it stood 4 px lower).
+- **#396** the setting, all 29 translations and the code that switched the language are out. The television's own date and
+  number habits still apply. A language chosen before no longer does anything.
+- **#405** a restore that can't be prepared now says that nothing was changed, and the diagnostics report says which step
+  stopped and where, without naming a file.
+- **#406** a folder on a Windows share is asked for afresh every time, as older servers always were. Opening a folder twice
+  costs a moment; missing a film costs more.
+- **#407** a copy that fails while the drive has no room for the rest of it stops with "full", whatever failed first. With
+  room left it is still the server that is asked again.
+- **#408** from one page, each kind of page opens once until you are back there, or eight seconds have gone by.

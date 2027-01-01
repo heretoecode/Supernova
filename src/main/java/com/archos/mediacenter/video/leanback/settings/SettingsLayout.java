@@ -162,7 +162,6 @@ final class SettingsLayout {
                                                 Requests.SPACE_SAVER, Requests.REMOVE_WATCHED},
              "Ratings", new String[] {"omdb_api_key"});
         page(5,
-             "General", new String[] {"ui_lang"},
              "Screensaver", new String[] {Screensaver.OPEN, Screensaver.SHOWS, Screensaver.EVERY,
                                           Screensaver.WORDS},
              "Backup", new String[] {"supernova_backup_what", AutoBackup.KEY, "supernova_backups_folder",
@@ -262,7 +261,6 @@ final class SettingsLayout {
         copy("streaming_providers_{country}", "Your services", "Shown first, in your order");
         copy("streaming_preferred_{country}", "Show first",
              "Listed first when a title is on several of your services");
-        copy("ui_lang", "Interface language", "The words in Supernova");
         copy("trakt_live_scrobbling", "Scrobble while watching", "Trakt shows what you are watching now");
         copy("trakt_sync_resume", "Sync resume points", "Carry on where you stopped on another device");
         copy("trakt_getfull", "Sync your library to Trakt", "Your films and shows appear in your Trakt collection");
@@ -565,7 +563,6 @@ final class SettingsLayout {
         ICONS.put(PlayerChoices.RATE_PAUSE, "pause");
         ICONS.put(PlayerChoices.PICTURE_FORMAT, "picture");
         ICONS.put("omdb_api_key", "trophy");
-        ICONS.put("ui_lang", "language");
         ICONS.put(Screensaver.OPEN, "picture");
         ICONS.put(Screensaver.SHOWS, "film");
         ICONS.put(Screensaver.EVERY, "stopwatch");

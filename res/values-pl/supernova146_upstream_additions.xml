@@ -1,5 +1,0 @@
-<?xml version='1.0' encoding='utf-8'?>
-<resources>
-  <string name="subtitles_show_full_for_local_audio_title">Pokaż napisy w języku ścieżki dźwiękowej</string>
-  <string name="subtitles_show_full_for_local_audio_summary">Domyślnie wyłączone, co znaczy, że tylko napisy wymuszone będą wyświetlane; włącz, jeśli chcesz pełnych napisów</string>
-</resources>

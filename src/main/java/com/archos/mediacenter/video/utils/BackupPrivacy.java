@@ -62,10 +62,10 @@ public final class BackupPrivacy {
         "supernova_backup_resume", "supernova_integration_trakt",
         "supernova_integration_opensubtitles", "text_asset", "time", "title", "total", "trakt_category",
         "trakt_force_pull", "trakt_force_push", "trakt_getfull", "trakt_last_sync", "trakt_live_scrobbling",
-        "trakt_signin", "trakt_sync_resume", "trakt_wipe", "type", "ui_lang", "ui_zoom", "uimode",
+        "trakt_signin", "trakt_sync_resume", "trakt_wipe", "type", "ui_zoom", "uimode",
         "uimode_leanback", "used", "user_id", "user_paused_video", "username", "value", "version",
-        // R386: no longer settings, but a backup from before they went still holds them.
-        "app_theme", "try_new_ui"));
+        // R386, #396: no longer settings, but a backup from before they went still holds them.
+        "app_theme", "try_new_ui", "ui_lang"));
     private static final Set<String> NAMED = new HashSet<>(
         Arrays.asList("supernova_library_health_v1"));
 

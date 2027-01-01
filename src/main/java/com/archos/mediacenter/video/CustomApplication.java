@@ -30,8 +30,6 @@ import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
-import android.content.res.Configuration;
-import android.content.res.Resources;
 import android.media.AudioDeviceCallback;
 import android.media.AudioDeviceInfo;
 import android.media.AudioAttributes;
@@ -78,7 +76,6 @@ import com.archos.mediacenter.video.player.Player;
 import com.archos.mediacenter.video.player.PrivateMode;
 import com.archos.mediacenter.video.transfers.Transfers;
 import com.archos.mediacenter.video.utils.CodecDiscovery;
-import com.archos.mediacenter.video.utils.LocaleConfigParser;
 import com.archos.mediacenter.video.utils.MigrationBackup;
 import com.archos.mediacenter.video.utils.OpenSubtitlesApiHelper;
 import com.archos.mediacenter.video.utils.OpenSubtitlesCredentialsDialog;
@@ -112,7 +109,6 @@ import java.io.InputStream;
 import java.beans.PropertyChangeListener;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Locale;
 
 import java.lang.reflect.Field;
 import java.util.Map;
@@ -655,9 +651,6 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
 
     private boolean mAutoScraperActive;
 
-    private static Locale defaultLocale;
-    private static Locale systemLocale;
-
     public CustomApplication() {
         super();
         mAutoScraperActive = false;
@@ -686,25 +679,6 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
     public static void resetLastVideoPlayed() {
         setLastVideoPlayedUri(null);
         setLastVideoPlayedId(-42);
-    }
-
-    private void getDefaultLocale() {
-        getDefaultLocale(this);
-    }
-
-    private static void getDefaultLocale(Context context) {
-        // Get the locales from the locales_config.xml
-        List<Locale> locales = LocaleConfigParser.getLocales(context);
-        if (log.isDebugEnabled())
-            log.debug("getDefaultLocale: locales={}", locales);
-        // Assuming the first locale in the list is the one configured for the application
-        if (!locales.isEmpty()) {
-            defaultLocale = locales.get(0);
-        } else {
-            defaultLocale = Locale.getDefault();
-        }
-        if (log.isDebugEnabled())
-            log.debug("getDefaultLocale: systemLocale={}, defaultLocale={}", systemLocale, defaultLocale);
     }
 
     /**
@@ -955,12 +929,6 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
             prepareRandom();
             NetworkInitialization.start(mContext);
         }, "SupernovaRandom").start();
-
-        systemLocale = Locale.getDefault();
-        getDefaultLocale();
-        loadLocale();
-        if (log.isDebugEnabled())
-            log.debug("onCreate: systemLocale={}, defaultLocale={}", systemLocale, defaultLocale);
 
         // RULES §24 (owner, 4 Dec 2026): a minute after start, the library repairs itself in the background.
         new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(
@@ -1731,57 +1699,6 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
         return new int[] {
             0, 0, 0, 0, 0, 0, 0, 0
         };
-    }
-
-    static boolean DBG = false;
-
-    public void loadLocale() {
-        // Warning no log.debug at this stage
-        getDefaultLocale();
-        if (getApplicationContext() == null)
-            return;
-        //log.debug("loadLocale: load locale from preferences: {}", language);
-        setLocale(getUiLocale(getApplicationContext()));
-    }
-
-    public static void loadLocale(Resources resources) {
-        // Warning no log.debug at this stage
-        // log.debug("loadLocale: load locale from preferences: {}", language);
-        getDefaultLocale(CustomApplication.getAppContext());
-        setLocale(getUiLocale(CustomApplication.getAppContext()), resources);
-    }
-
-    public static String getUiLocale(Context context) {
-        if (context == null)
-            return VideoPreferencesCommon.KEY_UI_LANG_SYSTEM;
-        return PreferenceManager.getDefaultSharedPreferences(context).getString(
-            VideoPreferencesCommon.KEY_UI_LANG, VideoPreferencesCommon.KEY_UI_LANG_SYSTEM);
-    }
-
-    public void setLocale(String localeCode) {
-        setLocale(localeCode, getResources());
-    }
-
-    @SuppressLint("AppBundleLocaleChanges")
-    @SuppressWarnings("deprecation") // updateConfiguration: needed for locale injection pre-API 33
-    public static void setLocale(String localeCode, Resources resources) {
-        // Warning no log.debug at this stage
-        Locale locale;
-        if (localeCode == null || localeCode.isEmpty()
-            || localeCode.equalsIgnoreCase(VideoPreferencesCommon.KEY_UI_LANG_SYSTEM)) {
-            locale = systemLocale; // Use system default language
-            if (DBG)
-                Log.d("CustomApplication", "setLocale: use system default language = " + locale);
-        } else {
-            //log.debug("setLocale: use language {}", lang);
-            if (DBG)
-                Log.d("CustomApplication", "setLocale: use localeCode " + localeCode);
-            locale = VideoPreferencesCommon.getLocaleFromCode(localeCode);
-        }
-        Locale.setDefault(locale);
-        Configuration config = new Configuration();
-        config.setLocale(locale); // Use setLocale() instead of deprecated locale field
-        resources.updateConfiguration(config, resources.getDisplayMetrics());
     }
 
     public static CustomApplication getApplication() {

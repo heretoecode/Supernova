@@ -19,7 +19,6 @@ import com.archos.mediacenter.video.leanback.details.PreviewMoviePage;
 import com.archos.mediacenter.video.leanback.settings.VideoSettingsFragment;
 import com.squareup.picasso.Picasso;
 import java.util.HashMap;
-import java.util.Locale;
 import java.util.Map;
 import org.junit.After;
 import org.junit.Before;
@@ -53,7 +52,6 @@ public class R200BlackPixelsTest
         Shadows.shadowOf(app.getPackageManager()).setSystemFeature("android.software.leanback", true);
         PreviewAsyncFixtures.offlineTransport();
         ReflectionHelpers.setStaticField(ViewModelProvider.AndroidViewModelFactory.class, "_instance", null);
-        ReflectionHelpers.setStaticField(CustomApplication.class, "systemLocale", Locale.getDefault());
         ReflectionHelpers.setStaticField(CustomApplication.class, "mContext", app);
         ReflectionHelpers.setStaticField(CustomApplication.class, "log",
                                          LoggerFactory.getLogger(CustomApplication.class));

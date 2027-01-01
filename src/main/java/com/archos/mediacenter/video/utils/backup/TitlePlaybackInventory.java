@@ -28,7 +28,8 @@ public final class TitlePlaybackInventory {
             var video = physical.video(row.getLong("id"));
             if (video == null)
                 throw new IOException("Receiving playback file inventory is incomplete");
-            String uri = video.getFileUri() == null ? video.getFilePath() : video.getFileUri().toString();
+            // #405: capture() guards the address as the library keeps it ("/storage/…" for a file on the device).
+            String uri = video.getFilePath();
             StringBuilder hash = new StringBuilder();
             try {
                 for (byte b : MessageDigest.getInstance("SHA-256").digest(new JSONArray()

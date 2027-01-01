@@ -1,0 +1,93 @@
+package com.archos.mediacenter.video.leanback;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.robolectric.Shadows.shadowOf;
+
+import android.app.Application;
+import android.content.Intent;
+import android.net.Uri;
+import com.archos.mediacenter.video.leanback.details.PreviewShowActivity;
+import com.archos.mediacenter.video.leanback.details.VideoDetailsActivity;
+import java.time.Duration;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.android.controller.ActivityController;
+import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowSystemClock;
+
+/** #408 (R479): OK pressed a few times quickly opened a title's Details as many times, one on top of another. */
+@RunWith(RobolectricTestRunner.class)
+@Config(application = Application.class, sdk = 28, qualifiers = "w960dp-h540dp-land-xhdpi")
+public class R479OnePressTest
+{
+    /** A page of the app, with nothing on it. */
+    public static final class Page extends LeanbackActivity
+    {
+    }
+
+    private static Intent details(Page page)
+    {
+        return new Intent(page, VideoDetailsActivity.class);
+    }
+
+    private static Intent next(Page page)
+    {
+        return shadowOf(page).getNextStartedActivity();
+    }
+
+    @Test
+    public void fiveQuickPressesOpenItOnce()
+    {
+        Page page = Robolectric.buildActivity(Page.class).setup().get();
+        for (int i = 0; i < 5; i++)
+        {
+            page.startActivity(details(page));
+            ShadowSystemClock.advanceBy(Duration.ofMillis(200));
+        }
+        assertNotNull(next(page));
+        assertNull("once is enough", next(page));
+    }
+
+    @Test
+    public void backHereTheNextPressCountsAgain()
+    {
+        ActivityController<Page> life = Robolectric.buildActivity(Page.class).setup();
+        Page page = life.get();
+        page.startActivity(details(page));
+        assertNotNull(next(page));
+        life.pause().stop().restart().start().resume();
+        page.startActivity(details(page));
+        assertNotNull(next(page));
+    }
+
+    @Test
+    public void anotherPageOrAnotherAppIsNoSecondPress()
+    {
+        Page page = Robolectric.buildActivity(Page.class).setup().get();
+        page.startActivity(details(page));
+        page.startActivity(new Intent(page, PreviewShowActivity.class));
+        page.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://example.com/a")));
+        page.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://example.com/a")));
+        int opened = 0;
+        while (next(page) != null)
+        {
+            opened++;
+        }
+        assertEquals(4, opened);
+    }
+
+    @Test
+    public void aPageThatNeverCameCanBeAskedForAgain()
+    {
+        Page page = Robolectric.buildActivity(Page.class).setup().get();
+        page.startActivity(details(page));
+        assertNotNull(next(page));
+        ShadowSystemClock.advanceBy(Duration.ofSeconds(9));
+        page.startActivity(details(page));
+        assertNotNull(next(page));
+    }
+}

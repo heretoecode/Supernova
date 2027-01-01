@@ -47,7 +47,6 @@ public final class PortableSettingsRegistry {
     static {
         rules(Category.APPEARANCE, Type.INT, "preview_accent41 user_defined_density");
         rules(Category.APPEARANCE, Type.BOOLEAN, "enable_sponsor");
-        rules(Category.APPEARANCE, Type.LANGUAGE, "ui_lang");
         rules(Category.AUDIO, Type.BOOLEAN,
             "force_passthrough audio_speed_audiotrack enable_dynamic_audio_delay player_spatialization_enabled disable_downmix enable_downmix_androidtv prefer_original_audio_track");
         rules(Category.AUDIO, Type.CHOICE,
@@ -144,7 +143,7 @@ public final class PortableSettingsRegistry {
      * R386: settings Supernova no longer has. A backup from before they went may hold them; they are left out, and
      * the rest of it is restored.
      */
-    private static final Set<String> GONE = Set.of("app_theme", "hide_watched", "smart_recently_rows",
+    private static final Set<String> GONE = Set.of("app_theme", "ui_lang", "hide_watched", "smart_recently_rows",
                                                          "enable_tv_refreshrate_switch_mode",
                                                          "player_pref_format_key", "player_pref_auto_format_key");
     private static final Map<String, Set<String>> CHOICES = new HashMap<>();
@@ -269,8 +268,7 @@ public final class PortableSettingsRegistry {
                         return false;
                 return ((Set<?>) value).size() <= 300;
             case LANGUAGE:
-                // P54d (owner's report, 3 Dec): "Follow the system" for the interface language is stored as "syst".
-                return string(value, "(?:|system|syst|none|auto|[A-Za-z]{2,3}(?:[-_][A-Za-z0-9]{2,8})*)", 64);
+                return string(value, "(?:|system|none|auto|[A-Za-z]{2,3}(?:[-_][A-Za-z0-9]{2,8})*)", 64);
             case COLUMNS:
                 return string(value,
                     "(?:|(?:TITLE|YEAR|SEASONS|EPISODES|DURATION|RESOLUTION|HDR|AUDIO|SIZE|AVERAGE|ADDED|MODIFIED|CODEC|BITRATE|CONTAINER|PATH)(?:,(?:TITLE|YEAR|SEASONS|EPISODES|DURATION|RESOLUTION|HDR|AUDIO|SIZE|AVERAGE|ADDED|MODIFIED|CODEC|BITRATE|CONTAINER|PATH))*)",
