@@ -384,7 +384,7 @@ install and restore test.
 
 **Signed, 31 Dec 2026 (0.162.1, code 1622).** Everything below is built, check 4's causes included; what is proven and what
 isn't is in `docs/0.162/DONE_CHECKLIST.md`. Next: the owner's walkthrough (`docs/0.162/WALKTHROUGH_0162_1.md`).
-**Then 0.162.2** (31 Dec, code 1623): the audit's second opinion (check 14), 19 faults put right, and #343, sorting off the
+**Then 0.162.2, signed 1 Jan 2027** (code 1623): the audit's second opinion (check 14), 19 faults put right, and #343, sorting off the
 screen's thread (`docs/0.162/BRIEF_0162_2.md`). The audit is closed with it.
 **For the build after it:** what the walkthrough finds; NOVA 6.6.17 once it is out (the display mode fix first).
 **0.163.1, the builder (owner, 1 Jan 2027; `docs/0.163/BRIEF_0163_1.md`):** fixes from the inspector and the walkthrough
