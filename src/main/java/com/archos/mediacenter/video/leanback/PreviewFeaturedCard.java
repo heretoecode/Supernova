@@ -11,6 +11,7 @@ import android.text.TextUtils;
 import android.view.*;
 import android.widget.*;
 import androidx.appcompat.widget.AppCompatImageView;
+import com.archos.mediacenter.video.R;
 import com.archos.mediacenter.video.data.BackgroundWork;
 import com.archos.mediacenter.video.diagnostics.ArtworkRequest;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Entry;
@@ -208,6 +209,7 @@ final class PreviewFeaturedCard extends FrameLayout {
         };
         image.setScaleType(backdrop ? ImageView.ScaleType.CENTER_CROP : ImageView.ScaleType.FIT_CENTER);
         rounded(image, c);
+        image.setTag(R.id.hero_poster, e == null ? null : e.media.getPosterUri());
         if (uri != null)
             loadArtwork(image, uri, backdrop);
         return image;
@@ -230,8 +232,17 @@ final class PreviewFeaturedCard extends FrameLayout {
     private void loadArtwork(ImageView image, Uri uri, boolean backdrop) {
         // #299: at once when it is in memory; one that comes late fades in.
         RequestCreator request = heroArtwork(getContext(), uri, backdrop);
+        // #385: a backdrop that isn't there gives way to the title's poster, never to an empty card.
+        Runnable poster = !backdrop || poster(image) == null ? null : () -> {
+            image.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            loadArtwork(image, poster(image), false);
+        };
         ArtworkRequest.load(
-            image, uri, 0, "home.featured", backdrop ? "backdrop" : "poster", request, true);
+            image, uri, 0, "home.featured", backdrop ? "backdrop" : "poster", request, true, poster);
+    }
+
+    private static Uri poster(ImageView image) {
+        return (Uri) image.getTag(R.id.hero_poster);
     }
 
     void resetMotion() {
@@ -250,7 +261,9 @@ final class PreviewFeaturedCard extends FrameLayout {
 
     /** P102: the backdrop the hero is showing now, for Details' first frame; null for a poster or nothing yet. */
     android.graphics.drawable.Drawable shownBackdrop() {
-        return activeBackdrop ? activeArt.getDrawable() : null;
+        // #385: the card may show the poster, when its backdrop wasn't there.
+        boolean backdrop = activeBackdrop && activeArt.getScaleType() == ImageView.ScaleType.CENTER_CROP;
+        return backdrop ? activeArt.getDrawable() : null;
     }
 
     /** R220 / R242: the title logo the hero is showing now, for Details' first frame; null when it shows text. */
