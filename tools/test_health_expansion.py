@@ -711,6 +711,22 @@ class PiecesTest(unittest.TestCase):
                 '<item quantity="one">%d file</item><item quantity="other">%d files</item></plurals></resources>')
             self.assertEqual([name for name, _ in grammar.forms(Path(folder))], ["a"])
 
+    def test_62_where_the_threads_wait(self):
+        from checks import arm
+        told = """
+----- pid 21 at 2027-01-01 -----
+
+"player" sysTid=21
+    #00 pc 1 libc.so (read)
+
+"idle" sysTid=22
+    #00 pc 1 libc.so (wait)
+
+"codec" sysTid=23
+    #00 pc 1 libavos.so (decode)
+"""
+        self.assertEqual([one[0].split('"')[1] for one in arm.stacks(told)], ["player", "codec"])
+
     def test_71_halves(self):
         from checks import undo_killed
         before = {"library": 75, "matched": 70, "settings": {"a": 1, "b": 2}}

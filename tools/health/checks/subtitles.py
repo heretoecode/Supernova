@@ -123,7 +123,8 @@ def beside(bench, folder):
 
 def opened(bench, name, where, needed=True):
     if not cinema.play(name):
-        bench.find(where, f"the film never starts: {cinema.told().get('error') or ''}", area="player")
+        bench.find(where, f"the film never starts: {cinema.told().get('error') or ''}", area="player",
+                   evidence={"the player said": cinema.FIRST_STEPS[-4:], "log": cinema.player_log()})
         bench.alive(where)
         return False
     tracks = wait_for_tracks()

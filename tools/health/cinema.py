@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Playing a sample and looking at what comes of it (the test expansion): what the player says, and what is seen."""
 import io
+import re
 import time
 
 import media
@@ -12,6 +13,10 @@ KINDS = {"mkv": "video/x-matroska", "mp4": "video/mp4", "avi": "video/x-msvideo"
          "webm": "video/webm", "wmv": "video/x-ms-wmv", "ogv": "video/ogg"}
 #: The controls and the title go by themselves after this long.
 CONTROLS = 9
+
+
+#: What the player said, step by step, of the film opened last.
+FIRST_STEPS = []
 
 
 def told():
@@ -32,10 +37,19 @@ def play(name, folder=media.ON_DEVICE, wait=25):
     return started(wait)
 
 
+def player_log(most=60):
+    """What the app's player and Android's decoders said last, for a film that doesn't start."""
+    lines = shell("logcat -d -v time -t 4000", timeout=60).splitlines()
+    return [line[:200] for line in lines
+            if re.search(r"avos|MediaCodec|CCodec|ACodec|sfdec|AudioTrack|Player", line, re.I)][-most:]
+
+
 def started(wait=25):
     until = time.time() + wait
+    FIRST_STEPS.clear()
     while time.time() < until:
         now = told()
+        FIRST_STEPS.append({name: now.get(name) for name in ("state", "at", "of", "wide", "decoder", "error")})
         if now.get("state") == "playing" and now.get("at", 0) > 0:
             return True
         if now.get("error"):

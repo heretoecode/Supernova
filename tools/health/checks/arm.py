@@ -7,6 +7,8 @@ whole app, dealt over three machines. What they find here and not on the usual e
 import importlib
 import re
 
+import cinema
+import media
 import plan
 import remote
 from remote import shell
@@ -57,9 +59,45 @@ def engine(bench):
     bench.out_of_player()
 
 
+def stacks(told, most=12):
+    """The threads of the app that wait in its own code or are its main one, from debuggerd -b. Pure, for its test."""
+    kept = []
+    for thread in re.split(r"\n\s*\n", told):
+        lines = thread.strip().splitlines()
+        if lines and lines[0].startswith('"') and ("sysTid=" in lines[0]) and (
+                not kept or re.search(r"avos|avcodec|PlayerActivity|player\.Player|HealthProbe", thread)):
+            kept.append([line.strip()[:150] for line in lines[:14]])
+    return kept[:most]
+
+
+def plain_and_lively(bench):
+    """Run 10: films with nothing but a dark field never began here. Is it the size, the stillness, or neither?"""
+    try:
+        for plain in (False, True):
+            for size in ((640, 360), (1920, 1080)):
+                name = f"{'Still' if plain else 'Lively'} {size[1]}.mkv"
+                film = bench.folder / name
+                media.ffmpeg("-f", "lavfi", "-i", media.scene(*size, 24, 30, plain=plain), "-f", "lavfi", "-i",
+                             "sine=f=330:r=48000:d=30", "-map", "0:v", "-map", "1:a", *media.H264, "-g", "48", "-c:a",
+                             "aac", film)
+                media.push(film)
+                bench.did(name)
+                plays = cinema.play(name)
+                bench.measured.setdefault("starts", {})[name] = plays
+                if not plays:
+                    bench.find("The player on ARM: " + name, "the film never starts", area="player",
+                               evidence={"the player said": cinema.FIRST_STEPS[-4:], "log": cinema.player_log(),
+                                         "where its threads wait": stacks(shell(
+                                             f"debuggerd -b {(remote.alive() or ['0'])[0]}", timeout=90))})
+                cinema.close(bench)
+    finally:
+        media.clear()
+
+
 def run(bench):
     machine(bench)
     engine(bench)
+    plain_and_lively(bench)
     for number in bench.share(AGAIN):
         check = plan.CHECKS[number]
         if not check.built:

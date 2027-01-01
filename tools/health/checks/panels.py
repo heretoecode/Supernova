@@ -52,6 +52,20 @@ def dream():
         shell("svc power stayon true")
 
 
+def windows():
+    """The app's windows from the top down, and whether each asks for the screen to stay on."""
+    told = shell("dumpsys window windows | grep -E '^ *Window #|fl=|mHoldScreen'")
+    kept, name = [], ""
+    for line in told.splitlines():
+        if "Window #" in line:
+            name = line.strip()[:110]
+        elif "fl=" in line and APP in name:
+            kept.append(f"{name}: {'KEEPS THE SCREEN ON' if 'KEEP_SCREEN_ON' in line else 'says nothing of the screen'}")
+        elif "mHoldScreen" in line:
+            kept.append(line.strip()[:160])
+    return kept
+
+
 class Panels:
     def __init__(self, bench):
         self.bench = bench
@@ -149,20 +163,29 @@ class Saver:
         press("wake", pause=1)
 
     def never(self, where):
-        """Nothing is pressed for three times as long as Android waits."""
+        """Nothing is pressed for nearly twice as long as Android waits, and the film isn't touched either."""
         self.bench.did(where)
-        ended = time.time() + SOON * 3
+        told = []
+        ended = time.time() + SOON * 1.8
         while time.time() < ended:
-            if cinema.told().get("at", 0) > 60_000:
-                # The film is no longer than this wait: back to its beginning
-                cinema.choose("place", 1000)
-            now = wakefulness()
-            if now and now != "Awake" and cinema.told().get("state") == "playing":
-                self.bench.find(where, f"the television is {now} while the film plays", area="player", serious=True,
-                                key="saver in play")
+            now, film = wakefulness(), cinema.told()
+            told.append((round(ended - time.time()), now, film.get("state"), film.get("at")))
+            if now and now != "Awake":
+                holds = shell("dumpsys power | grep -iE 'wake_lock|mUserActivity|mHolding|mDreams'")
+                time.sleep(4)
+                later = cinema.told()
+                if film.get("state") == "playing":
+                    self.bench.find(where, f"the television is {now} while the film plays", area="player",
+                                    serious=True, key="saver in play|" + where,
+                                    evidence={"s left, television, film, ms": told, "four seconds later": later,
+                                              "what keeps Android awake": holds[:1500], "windows": windows()})
+                else:
+                    self.bench.find(where, f"the television is {now}, and the film is {film.get('state')}, which "
+                                    "nobody asked for", area="player", key="saver, stopped|" + where,
+                                    evidence={"s left, television, film, ms": told, "windows": windows()})
                 press("wake", pause=2)
                 return
-            time.sleep(5)
+            time.sleep(4)
 
     def comes(self):
         where = "A film paused for long"
@@ -200,12 +223,19 @@ def run(bench):
     saver = Saver(bench)
     saver.soon()
     try:
-        if bench.film("Ferry"):
-            cinema.choose("place", 1000)
-            saver.never("A film playing")
-            check.panel()
-            saver.never("A film playing behind the panel")
-            press("back", "back", pause=1)
+        trials = (("A film playing", lambda: None), ("A film playing, after a jump", lambda: cinema.choose("place", 9000)),
+                  ("A film playing behind the panel", check.panel),
+                  ("A film playing under its controls", lambda: press("down", pause=1)))
+        for where, before in trials:
+            if not bench.film("Ferry"):
+                bench.skip(where, "no film plays")
+                continue
+            before()
+            if remote.front()[1] == "PlayerActivity" and cinema.told().get("state") == "playing":
+                saver.never(where)
+            else:
+                bench.skip(where, f"{remote.front()[1]} is in front, the film is {cinema.told().get('state')}")
+            bench.out_of_player()
         if remote.front()[1] != "PlayerActivity":
             bench.film("Lighthouse")
         saver.comes()
