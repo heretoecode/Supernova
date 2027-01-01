@@ -1,0 +1,132 @@
+{
+  "ANDROID_WEB_VIEW_JAVASCRIPT_INTERFACE": {
+    "PreviewTrailer.java": 1
+  },
+  "BAD_HEXA_CONVERSION": {
+    "CardPosters.java": 1
+  },
+  "DontUseFloatTypeForLoopIndices": {
+    "PosterCaption.java": 1
+  },
+  "FS_BAD_DATE_FORMAT_FLAG_COMBO": {
+    "Clock.java": 1,
+    "PlayerController.java": 2
+  },
+  "FinalizeDoesNotCallSuperFinalize": {
+    "TextureSurfaceRenderer.java": 1
+  },
+  "HE_EQUALS_USE_HASHCODE": {
+    "SubtitleManager.java": 1
+  },
+  "ICAST_IDIV_CAST_TO_DOUBLE": {
+    "CopyRun.java": 1,
+    "PlayerControlsRelativeLayout.java": 2,
+    "TVCardView.java": 1,
+    "TVMenuAdapter.java": 2
+  },
+  "IS2_INCONSISTENT_SYNC": {
+    "OpenSteps.java": 1,
+    "SeekThumbnails.java": 5,
+    "SurfaceController.java": 10,
+    "UpdateNextTask.java": 1,
+    "VideoEffectRenderer.java": 3
+  },
+  "ImplicitSwitchFallThrough": {
+    "StereoDiveEffect.java": 1
+  },
+  "InvalidLogMessageFormat": {
+    "PlayerActivity.java": 1,
+    "UpdateNextTask.java": 1
+  },
+  "LI_LAZY_INIT_UPDATE_STATIC": {
+    "CustomApplication.java": 1,
+    "PlayerBrightnessManager.java": 1,
+    "RemoteDelay.java": 1
+  },
+  "NP_NULL_ON_SOME_PATH": {
+    "FixMatchShowFragment.java": 1,
+    "PlayerActivity.java": 1,
+    "PlayerController.java": 1,
+    "PreviewMoviePage.java": 1,
+    "PreviewPlaybackLoading.java": 1
+  },
+  "NP_NULL_PARAM_DEREF": {
+    "PlayerController.java": 2
+  },
+  "NP_UNWRITTEN_FIELD": {
+    "TVMenu.java": 1
+  },
+  "NS_DANGEROUS_NON_SHORT_CIRCUIT": {
+    "Player.java": 1,
+    "Transfers.java": 1
+  },
+  "OBJECT_DESERIALIZATION": {
+    "LibraryCopy.java": 1
+  },
+  "OBL_UNSATISFIED_OBLIGATION": {
+    "BackupRows.java": 1,
+    "OnboardingRestore.java": 1
+  },
+  "OS_OPEN_STREAM": {
+    "Diagnostics.java": 1,
+    "LibraryCopy.java": 1,
+    "ScanHistoryStore.java": 1
+  },
+  "OverrideBothEqualsAndHashcode": {
+    "SubtitleManager.java": 1
+  },
+  "REDOS": {
+    "AboutHistory.java": 1,
+    "BackupFormat.java": 1,
+    "DiagnosticLocations.java": 4,
+    "Diagnostics.java": 1,
+    "ForgivingMatchSearch.java": 1,
+    "FoundationVersion.java": 1,
+    "LogicalBackupArchive.java": 1,
+    "PlaybackAgeOverlay.java": 1,
+    "PlaybackParts.java": 1,
+    "StreamingRepository.java": 1
+  },
+  "RE_POSSIBLE_UNINTENDED_PATTERN": {
+    "ConnectionFormPage.java": 1
+  },
+  "SING_SINGLETON_GETTER_NOT_SYNCHRONIZED": {
+    "ExternalPlayerResultListener.java": 1,
+    "PlayerBrightnessManager.java": 1
+  },
+  "SQL_INJECTION_ANDROID": {
+    "BackupPrivacy.java": 10,
+    "CanonicalMatchExecutor.java": 3,
+    "CanonicalNativeRecovery.java": 1,
+    "MeasuredFiles.java": 1
+  },
+  "SSD_DO_NOT_USE_INSTANCE_LOCK_ON_SHARED_STATIC_DATA": {
+    "CustomApplication.java": 2
+  },
+  "SWL_SLEEP_WITH_LOCK_HELD": {
+    "ChaptersDbClient.java": 1
+  },
+  "UL_UNRELEASED_LOCK": {
+    "RestoreJournal.java": 1
+  },
+  "UR_UNINIT_READ": {
+    "TVMenu.java": 1
+  },
+  "UR_UNINIT_READ_CALLED_FROM_SUPER_CONSTRUCTOR": {
+    "AudioSpeedPickerAbstract.java": 2,
+    "SubtitleDelayPickerAbstract.java": 3
+  },
+  "UWF_NULL_FIELD": {
+    "KeyboardInput.java": 1
+  },
+  "UWF_UNWRITTEN_FIELD": {
+    "PreviewPages.java": 1
+  },
+  "UselessPureMethodCall": {
+    "SeekThumbnails.java": 1
+  },
+  "VO_VOLATILE_INCREMENT": {
+    "Player.java": 2,
+    "PlayerService.java": 3
+  }
+}
