@@ -721,6 +721,96 @@ class PiecesTest(unittest.TestCase):
                "01-01 10:00:02.1 1 1 W Activity: com.other not allowed\n")
         self.assertEqual(len(versions.complaints(log)), 1)
 
+    def test_26_56_66_67_the_pretend_services(self):
+        import pretend
+        world = pretend.World()
+        status, kind, body = pretend.answer(world, "tmdb", "GET", "/3/search/movie", {"query": ["A Kettle"]}, {}, {})
+        self.assertEqual((status, json.loads(body)["results"][0]["title"]), (200, "A Kettle"))
+        self.assertEqual(json.loads(pretend.answer(world, "tmdb", "GET", "/3/tv/9/season/2", {}, {}, {})[2])
+                         ["episodes"][0]["season_number"], 2)
+        signed = {"Authorization": "Bearer " + pretend.TOKEN}
+        activities = ("trakt", "GET", "/sync/last_activities", {}, {})
+        self.assertEqual(pretend.answer(world, *activities, {})[0], 401)
+        self.assertEqual(pretend.answer(world, *activities, signed)[0], 200)
+        world.trakt["expired"] = True
+        self.assertEqual(pretend.answer(world, *activities, signed)[0], 401)
+        self.assertEqual(pretend.answer(world, "trakt", "POST", "/oauth/token", {}, {}, {})[0], 200)
+        self.assertEqual(pretend.answer(world, *activities, signed)[0], 200, "renewed")
+        pretend.answer(world, "trakt", "POST", "/sync/history", {}, {"movies": [{"ids": {"tmdb": 7}}]}, signed)
+        self.assertEqual(world.trakt["sent"][0]["what"], [("movie", 7)])
+        self.assertIsNone(pretend.spoiled("drop", 200, "application/json", b"{}"))
+        self.assertEqual(pretend.spoiled("busy", 200, "application/json", b"{}")[0], 429)
+        with self.assertRaises(ValueError):
+            json.loads(pretend.spoiled("nonsense", 200, "application/json", b"{}")[2])
+
+    def test_66_the_pretend_name_server(self):
+        import pretend
+        asked = (b"\0\1\1\0\0\1\0\0\0\0\0\0\3api\5trakt\2tv\0", b"\0\1")
+        question, newer = asked[0] + b"\0\1" + asked[1], asked[0] + b"\0\x1c" + asked[1]
+        self.assertEqual(pretend.asked_name(question)[:2], ("api.trakt.tv", 1))
+        self.assertTrue(pretend.named(question, "fine").endswith(b"\x0a\0\2\2"))
+        self.assertEqual(pretend.named(question, "unknown")[3] & 15, 3)
+        self.assertIsNone(pretend.named(question, "silent"))
+        self.assertEqual(pretend.named(question, "six")[6:8], b"\0\0")
+        self.assertEqual(pretend.named(newer, "six")[6:8], b"\0\1")
+        from checks import addresses
+        self.assertEqual(addresses.found_names(pretend.named(question, "fine")), [("api.trakt.tv", "10.0.2.2")])
+
+    def test_39_a_record_of_the_network(self):
+        import socket
+        import struct
+        from checks import addresses
+
+        def packet(there, port, carried, kind=6, source=40000):
+            if kind == 6:
+                body = struct.pack(">HHIIBBHHH", source, port, 1, 1, 5 << 4, 24, 999, 0, 0) + carried
+            else:
+                body = struct.pack(">HHHH", source, port, 8 + len(carried), 0) + carried
+            head = struct.pack(">BBHHHBBH4s4s", 0x45, 0, 20 + len(body), 0, 0, 64, kind, 0,
+                               socket.inet_aton("10.0.2.15"), socket.inet_aton(there))
+            frame = b"\0" * 12 + b"\x08\0" + head + body
+            return struct.pack("<IIII", 1, 0, len(frame), len(frame)) + frame
+        name = b"api.trakt.tv"
+        hello = b"\3\3" + b"r" * 32 + b"\0" + b"\0\2\x13\1" + b"\1\0"
+        named = struct.pack(">HHHBH", 0, len(name) + 5, len(name) + 3, 0, len(name)) + name
+        hello += struct.pack(">H", len(named)) + named
+        hello = b"\x16\3\1" + struct.pack(">H", len(hello) + 4) + b"\1\0" + struct.pack(">H", len(hello)) + hello
+        self.assertEqual(addresses.greeted(hello), "api.trakt.tv")
+        record = (b"\xd4\xc3\xb2\xa1" + b"\0" * 20 + packet("1.2.3.4", 443, hello)
+                  + packet("5.6.7.8", 80, b"GET /films?api_key=made-up HTTP/1.1"))
+        names, lines = addresses.read(record)
+        self.assertEqual(names, {"1.2.3.4": {"api.trakt.tv"}})
+        self.assertEqual(lines[("1.2.3.4", 443)], "protected")
+        self.assertTrue(lines[("5.6.7.8", 80)].startswith(b"GET"))
+        table = ("  0: 0F02000A:9C40 04030201:01BB 01 0:0 00:0 0 10123 0 1\n"
+                 "  1: 0F02000A:9C41 08070605:0050 01 0:0 00:0 0 10999 0 1\n")
+        self.assertEqual(addresses.lines_of(table, 10123), {("1.2.3.4", 443)})
+        with tempfile.TemporaryDirectory() as folder:
+            report = benches.Report(folder, 39, "addresses")
+            report.find = lambda where, what, **more: report.findings.append((where, what))
+            with contextlib.redirect_stdout(io.StringIO()):
+                addresses.judge(report, {("1.2.3.4", 443), ("5.6.7.8", 80), ("10.0.2.2", 445)}, names, lines)
+            self.assertEqual([where for where, _ in report.findings], ["5.6.7.8, port 80"] * 3)
+
+    def test_56_how_the_services_are_asked(self):
+        from checks import services
+        one = {"service": "tmdb", "host": "api.themoviedb.org", "address": "/3/movie/1?api_key=x", "method": "GET",
+               "secure": True, "at": 0.0}
+        self.assertEqual(services.unsafe([one]), [], "TMDB takes its key no other way")
+        self.assertEqual(len(services.unsafe([{**one, "secure": False}, {**one, "address": "/a?access_token=b"}])), 2)
+        self.assertEqual(services.too_often([one] * 5), [])
+        self.assertEqual(len(services.too_often([{**one, "address": f"/{at}", "at": at / 10} for at in range(300)])), 1)
+        self.assertEqual(len(services.too_often([{**one, "at": at * 90.0} for at in range(20)])), 1)
+
+    def test_a_run_said_aloud_is_heard_whole(self):
+        import aloud
+        data = random.Random(4).randbytes(20_000)
+        lines = ["2027-01-01T00:00:00Z " + line for line in aloud.packed("supernova-checks-1/01/finding-00.png.jpg",
+                                                                         data)]
+        self.assertGreater(len(lines), 2)
+        self.assertEqual(aloud.heard("\n".join(["noise", *lines])), {"supernova-checks-1/01/finding-00.png.jpg": data})
+        self.assertEqual(aloud.heard("\n".join(lines[1:])), {}, "half a file is none")
+
     def test_1_a_switch_that_does_nothing_is_found(self):
         television = Television()
         television.dead.add("switch")

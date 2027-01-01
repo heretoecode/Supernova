@@ -338,6 +338,10 @@ jobs:
             find reports/trends -name trends.html -exec cp {} summary/ \;
           fi
           gather | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: The same aloud, for those who can read the log but not fetch the files
+        run: |
+          python3 -c "import PIL" 2> /dev/null || { sudo apt-get update -q; sudo apt-get install -y -q python3-pil; }
+          /usr/bin/python3 tools/health/aloud.py --say summary reports
       - name: Keep it, to compare the next run with
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

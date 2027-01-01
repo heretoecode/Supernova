@@ -4,7 +4,7 @@ The brief is `TEST_EXPANSION_BRIEF.md`; every check's place, time and needs are 
 no check changes the app.** "Written, not run yet" means the check stands in `tools/health/checks/` and its own tests
 pass, but no emulator has seen it: expect its first run to find faults in the check as well as in the app.
 
-**Progress:** 75 of 80 written, 0 of 80 run.
+**Progress:** 80 of 80 written, 0 of 80 run.
 
 | Check | Tier | State | What it does, and what it found |
 | --- | --- | --- | --- |
@@ -33,7 +33,7 @@ pass, but no emulator has seen it: expect its first run to find faults in the ch
 | 23 Player panels | 3 | written, not run yet | Every row and list of Playback Settings opened and closed over a playing film; no screensaver in play, one after a long pause, and back. |
 | 24 A long film and a whole season | 3 | written, not run yet | Three hours of film in real time, and a season played back to back three times |
 | 25 Scanning | 2 | written, not run yet | Nineteen files named every way (deep, copies, two parts, specials, double and dated episodes, a TMDB number, odd names), six that must be left out, scanned three times, then added, renamed, moved and taken away. |
-| 26 Providers offline, slow or failing | 3 | not written yet | |
+| 26 Providers offline, slow or failing | 3 | written, not run yet | Nine ways of failing and the network gone, against pretend services; new films meanwhile |
 | 27 Every sort with a big library | 3 | written, not run yet | Fourteen hard names, 5,000 films and 200 shows; every choice of Sort on Movies, TV Shows and a page of one's own, both ways round, first rows read from the screen and compared; seconds measured. |
 | 28 Watched state | 3 | written, not run yet | Stopped at 10, 50, 90 and 97.5 per cent, by the menu, an episode and its show, two people. Trakt's side is in check 67. |
 | 29 Users and tags | 2 | written, not run yet | Two people, their group, the first user and Guest against a film for each of sixteen sets of owners; the child's Home, Movies and Search read; progress alone and together; tags; a user deleted. |
@@ -46,7 +46,7 @@ pass, but no emulator has seen it: expect its first run to find faults in the ch
 | 36 Backup and restore | 2 | written, not run yet | Lived in, saved, wiped and put back, compared piece by piece; the 0.159.3 backup; five damaged ones that must be refused. |
 | 37 Database | 2 | written, not run yet | Every layout from 36 to today's, made by the app's own steps with a half-watched film in it; five kinds of damage; killed twelve times while scanning. |
 | 38 Storage permission | 3 | written, not run yet | Every page without the permission, a refused folder, a refused scan; given while it runs; taken from a full library. |
-| 39 Every internet address | 3 | not written yet | |
+| 39 Every internet address | 3 | written, not run yet | The app's own lines from Android's table, named from a record of the emulator's network |
 | 40 Libraries, holes and licences | 3 | written, not run yet | All 130 libraries and the engine's 16 C libraries (by commit) asked of the public list of known holes, NOVA's copies under the name they come from; every licence one the app may ship with, its text in the app, the list's versions the engine's own. |
 | 41 The APK itself | 3 | written, not run yet | The newest signed APK: debug switches, debug classes, old NOVA and Archos names in texts and in what other apps see, files only for building, and its size over every version still kept. |
 | 42 Android ending the app on every screen | 1 | written, not run yet | Every place left and come back to twice: with Don't keep activities, and with the app's process ended. Same page, same thing under the remote, the film where it stood. Two machines. |
@@ -63,7 +63,7 @@ pass, but no emulator has seen it: expect its first run to find faults in the ch
 | 53 Accessibility | 3 | written, not run yet | What a screen reader has to say, and contrast measured in the picture |
 | 54 The design rules, measured | 1 | written, not run yet | Every place, at rest and one step down: tab boxes, gaps, corners, headings, cards, hero, panels, focus colours and no blue words from the app's own word; the 1 px edge, the 4 px ring and the black page from a screenshot. Every figure kept. The focused card is measured as 432×243, the later decision in RULES §14d (the brief says 440×248). |
 | 55 Installing | 2 | written, not run yet | On the ARM machine: each signed version still kept under the newest, an older one refused, and the first pages every way, with the debug build. |
-| 56 Pretend services | 3 | not written yet | |
+| 56 Pretend services | 3 | written, not run yet | Trakt allowed, run out, busy, locked and taken away; OMDb; IntroDB; how each is asked |
 | 57 Android TV features | 3 | written, not run yet | Watch Next, the television's own search, other remotes, the screensaver over pages |
 | 58 Mutation testing | 3 | written, not run yet | Tried here: 14 of 16 faults noticed in 40 s. Sixteen kinds of fault, one at a time, only on lines the tests run, other classes every night; a class is a finding when most of eight or more pass unnoticed. |
 | 59 Wobbly tests | 3 | written, not run yet | Every test at least three times, for up to five hours, every second round with the processor kept busy. |
@@ -73,8 +73,8 @@ pass, but no emulator has seen it: expect its first run to find faults in the ch
 | 63 Standby mid-film | 3 | written, not run yet | Moments to ten minutes, panel open, paused, while opening, and on six pages |
 | 64 Other inputs | 3 | written, not run yet | Controller, keyboard and wheel as pretend devices (uinput); mouse clicks; microphone |
 | 65 Interruptions | 3 | written, not run yet | The sound taken for a moment, quieter and for good; Settings in front; notifications |
-| 66 Awkward networks | 3 | not written yet | |
-| 67 Changes from elsewhere | 3 | not written yet | |
+| 66 Awkward networks | 3 | written, not run yet | The name server failing in three ways, newer addresses only, odd ports, an unsigned certificate |
+| 67 Changes from elsewhere | 3 | written, not run yet | Watched and left in the middle elsewhere, here at the same time, and disagreeing |
 | 68 The diagnostics report | 3 | written, not run yet | Saved from its row, read for private things; the app's own ones with the clock moved |
 | 69 Supernova's own screensaver | 3 | written, not run yet | An hour and three quarters, then thirty quick starts |
 | 70 Grammar | 3 | written, not run yet | A library with none, one and two of each |
@@ -90,6 +90,48 @@ pass, but no emulator has seen it: expect its first run to find faults in the ch
 | 80 Trends | 3 | written, not run yet | Each page's speed and memory in small charts, build by build, with slow creep told before a limit trips; the figures are check 52's. |
 
 ## Judgement calls
+
+How the work was done:
+
+- Compiling and unit-testing these tools, and trying the checks that need no television, counted as writing them: that
+  was done before the go, on the inspector's own machine. Nothing ran on GitHub or an emulator.
+- The work is on `claude/test-expansion`, as the brief says.
+- Some checks run things the brief leaves open: ARM is tried in an Android container (redroid) on GitHub's ARM machine,
+  for there is no ARM emulator for Linux; older Androids are ordinary images, for only the newest has a television's.
+- The full set takes longer than two hours until it has been tuned: the long ones (soak, marathon, month, random keys)
+  run beside the others, each on a machine of its own.
+
+What only the debug build has (`src/debug`): more questions the robot can ask the app, a switch for the processor the APK
+is built for, and trust in the pretend services' certificate. None of it is in a signed APK.
+
+What counts as a fault:
+
+- A focused row card is measured as 432×243 (`RULES.md`), not 440×248 (the brief and the summary in `CLAUDE.md`).
+- Words: at most two lines for an ordinary long subtitle; the rule of one or many; what ends in "…" is a fault only where
+  it is a short name to press. Paths, files and descriptions may end so.
+- Contrast: 4.5 to 1, and 3 to 1 for large letters, as the public rules for the web ask; `RULES.md` has no number.
+- Search may take 2.5 s (4 s with a huge library) on the emulator. What search is kind about is only noted.
+- Sorting is judged as a person sorts ("The" left out, accents beside their letters).
+- "A child never sees an adult title" is tested as a title given to one user alone.
+- Dates as episode numbers and anime numbering are counted, not called faults.
+- Findings in the tests themselves (weakened code no test notices), leftovers and newer libraries are lists to choose
+  from, not faults of the app.
+- Of the code scanners' kinds only those that are usually real become findings.
+- The mock-up comparison gives a score for eyes to follow up, never a fault by itself.
+
+What was left out or stands in:
+
+- Rows that wipe accounts or settings are opened, not carried out, in the checks that press everything; each has its own
+  check instead.
+- Long lists in Settings are sampled, five values each.
+- VC-1 can't be made with free tools: WMV 8 stands in.
+- Seerr and Jellyfin aren't in the app yet: a WebDAV server stands in for the unsigned certificate.
+- HDMI itself can't be unplugged on an emulator: standby and waking stand in.
+- One real public film's TMDB number (Big Buck Bunny) is used where a real answer is needed; all else is made up.
+- Old databases are made by the app's own steps, backwards from today's, not from old releases.
+- Where the clock is moved, public time zones were picked for their rules alone.
+- Trakt's disagreement with the app's own watched state is in check 67, with the pretend Trakt.
+- The libraries' versions come from the published list (`RUNTIME_SBOM.json`), which conformance proves.
 
 ## Needs a change to the app's main code (for the next fix build)
 
