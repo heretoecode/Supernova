@@ -159,7 +159,8 @@ Signed in (`05c`), languages (`04`) and Font (`06`) as drawn.
   "Streaming availability from JustWatch", nothing to press.
 
 ## System (`17-b3-system`)
-- **General:** Interface language (›).
+- **General:** ~~Interface language (›)~~ taken out (owner, 1 Jan 2027, #396), with its leftover translations: nearly
+  every word of Supernova is English whichever was chosen. Audio and subtitle languages stay as they are.
 - **Backup:** What to back up (Everything · Settings only · Choose; Choose opens the six groups, `18` left: Settings ·
   Home rows and library pages · Viewing history · Fixed matches and hidden titles · Connections · Subtitle fonts) ·
   Backups folder (› Change: folder picker) · Back up now (action, progress and Stop in the row) · Restore (› "3
@@ -236,7 +237,7 @@ These win over anything older on this sheet.
   a status line and **New code** (focused, works). A code that runs out says so and dims. On sign-in it closes by
   itself with "Signed in to Trakt as …"; Back closes it.
 - **JustWatch:** "Streaming availability from JustWatch" with its logo under Where to watch, plain text, not focusable.
-- **Interface language:** native names capitalised; the first choice is **"Same as the TV"** with a TV icon.
+- **Interface language** (taken out, owner 1 Jan 2027, #396; history): native names capitalised; the first choice is **"Same as the TV"** with a TV icon.
 - **What to back up:** "Choose ›" (it opens a menu); second line "Everything, settings only, or pick the parts".
   **Backups folder › Change** opens the one folder picker (RULES §7b).
 - **About** (`tv/02`): our icon with no box round it; What's New and Earlier versions show a dot before each note;

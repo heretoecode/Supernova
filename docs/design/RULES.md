@@ -109,7 +109,8 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
 ## 4. Tabs
 - Plain words on one line, each with its own icon (Details tabs, Files tabs; §18), under the top bar, **about 48 px
   below it at 1080p** (owner, 12 Dec, R127).
-- **Files and Settings: one identical tab row (owner, 12 Dec), measured from `settings-0158-25/tv/03`.** Moving
+- **Files and Settings: one identical tab row (owner, 12 Dec), measured from `settings-0158-25/tv/03`; the
+  116 px below confirmed 1 Jan 2027, #382: the app stood at 104).** Moving
   between the two pages, nothing in the tab row moves or changes size. At 1080p: the tab boxes' top 116 px from the
   top of the screen (about 46 px under the top bar's words); words 28 px, regular weight; icons 26 px, 12 px before
   the word; each tab the one small-box shape (66 px tall, 20 px corners, 22 px sides), 16 px apart; the first tab's
@@ -147,6 +148,8 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
 
 ## 5. Sections, headings, lines and gaps
 - **Every section heading has an icon**, then the heading in white, 32 px, medium weight (§26).
+  **Exception (owner, 1 Jan 2027, #387):** the season headings of a show ("Season 1") have none: the same icon would
+  stand there once for every season.
 - **A heading sits closer to its own content than to what is above it:** about 26 px below, 64 px above. Sections
   are separated by that gap, **never by a line**.
 - **Lines only between rows you can select**, never under the last row. Exception (owner, 12 Nov): long read-only lists
