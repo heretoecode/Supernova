@@ -83,7 +83,7 @@ No Container (the file name shows it), no Revenue, no Bitrate (list-view column 
 episode shows its own scores where they exist, otherwise "Unknown".
 
 ## Episodes tab (`tv/06`, `tv/26`)
-- One shared row per season, heading "Season 1" (not focusable). An episode's own page lists its whole show the same
+- One shared row per season, heading "Season 1" (not focusable; no icon, owner 1 Jan 2027, #387). An episode's own page lists its whole show the same
   way; there Down from the tab lands on the episode itself (R387, 0.161.1).
 - **Season card first in each row (A, `tv/26`):** same size as an episode card; the season's own 2:3 poster whole on
   the left; "Season 1", "10 episodes · 2 watched" (or "not started" / "all watched"), "Open season ›". OK opens the
