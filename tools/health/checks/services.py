@@ -37,11 +37,46 @@ def trusted():
     return True
 
 
+def detour():
+    """
+    Every question after a name goes to the pretend name server. The emulator's own flag for that changes nothing on
+    the newer images, whose wireless network has another name server; so Android's own firewall turns the questions.
+    """
+    shell("settings put global private_dns_mode off")
+    for kind in ("udp", "tcp"):
+        rule = f"OUTPUT -p {kind} --dport 53"
+        turn = f"{rule} -j DNAT --to-destination {pretend.HOST}:{pretend.NAMES}"
+        shell(f"iptables -t nat -C {turn} 2> /dev/null || iptables -t nat -I {turn}")
+        shell(f"ip6tables -C {rule} -j REJECT 2> /dev/null || ip6tables -I {rule} -j REJECT")
+
+
+def astray():
+    """The services whose real address the emulator would still go to."""
+    return [name for name in pretend.SERVICES
+            if f"({pretend.HOST})" not in shell(f"ping -c 1 -W 1 {name} 2>&1 | head -1")]
+
+
+def led():
+    """True once every service's name leads to the pretend ones; what Android remembered from before is dropped."""
+    detour()
+    for _ in range(4):
+        lost = astray()
+        if not lost:
+            return True
+        print("  still at their real address:", ", ".join(lost), flush=True)
+        for state in ("enable", "disable"):
+            shell(f"cmd connectivity airplane-mode {state}")
+            time.sleep(6)
+    return False
+
+
 def ready(bench):
-    """The services as new, trusted, and the app started with them."""
+    """The services as new, trusted, and the app started with them. Never with the real ones in their place."""
     pretend.wish("clear")
     if not trusted():
         raise SystemExit("pretend.sh has not run: there are no pretend services to ask")
+    if not led():
+        raise SystemExit("the emulator does not go to the pretend services, and the real ones are left in peace")
     bench.restart()
     time.sleep(5)
 

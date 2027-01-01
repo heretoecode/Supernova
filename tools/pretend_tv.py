@@ -361,6 +361,8 @@ class Television:
                 self.running, self.pid, self.stack, self.menu = True, self.pid + 1, ["home"], None
             self.stack = [one for one in self.stack if one != "outside"] or ["home"]
             return "TotalTime: 900"
+        if command.startswith("ping "):
+            return f"PING {command.split()[5]} (10.0.2.2) 56(84) bytes of data."
         if command.startswith("df "):
             return "/dev/data 9000000 1000000 8000000 12% /data"
         if command.startswith("am kill"):

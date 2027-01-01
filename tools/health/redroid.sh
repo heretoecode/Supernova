@@ -15,12 +15,26 @@ if ! sudo modprobe binder_linux devices=binder,hwbinder,vndbinder; then
   echo "NOT POSSIBLE: this machine's kernel ($(uname -r)) has no binder, which Android can't run without"
   exit 78
 fi
-sudo docker run -d --name shield --privileged --memory 3g -v "$PWD/android-data:/data" -p 6555:5555 "$image" \
-  androidboot.redroid_width=1920 androidboot.redroid_height=1080 androidboot.redroid_dpi=320 \
-  androidboot.redroid_fps=60 androidboot.redroid_gpu_mode=guest androidboot.use_memfd=true
+launch() {
+  sudo docker rm -f shield > /dev/null 2>&1 || true
+  sudo rm -rf "$PWD/android-data"
+  sudo docker run -d --name shield --privileged --memory 3g -v "$PWD/android-data:/data" -p 6555:5555 "$image" \
+    androidboot.redroid_width=1920 androidboot.redroid_height=1080 androidboot.redroid_dpi=320 \
+    androidboot.redroid_fps=60 androidboot.redroid_gpu_mode=guest androidboot.use_memfd=true
+}
+launch
+launches=1
 # Not at 5555 outside: adb would find it there by itself as well, and have two of it
 adb start-server
 for _ in $(seq 100); do
+  # On some machines Android gives up in its first seconds and leaves; the next start usually holds
+  if [ "$(sudo docker inspect -f '{{.State.Running}}' shield)" != true ] && [ "$launches" -lt 6 ]; then
+    echo "Android left again at start $launches:"
+    sudo dmesg | grep -E "init: .*(critical|reboot|Reboot|failed|fatal|signal)" | tail -12 | cut -c1-220 || true
+    adb disconnect localhost:6555 > /dev/null 2>&1 || true
+    launch
+    launches=$((launches + 1))
+  fi
   adb connect localhost:6555 > /dev/null 2>&1 || true
   [ "$(adb shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ] && break
   sleep 3

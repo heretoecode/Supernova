@@ -23,7 +23,7 @@ import urllib.request
 
 DOOR = 8470
 NAMES = 53
-NAMES_AT = "127.0.0.77"
+NAMES_AT = "127.0.0.1"
 #: This machine as the emulator sees it, and the same in the newer kind of address.
 HOST, HOST_SIX = "10.0.2.2", "fec0::2"
 SERVICES = {"api.themoviedb.org": "tmdb", "image.tmdb.org": "pictures", "api.trakt.tv": "trakt",
