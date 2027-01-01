@@ -77,7 +77,8 @@ def focused_box(page):
         ink = rgb(one.told.get("ink"))
         if one.text and one.seen and ink and ink[0] > 0x60:
             light = min(ink[1:]) > 0xA0
-            told.append(("words in the focused box are dark", f"{one.told['ink']} on “{one.text[:30]}”", INK, not light))
+            told.append(("words in the focused box are dark", f"{one.told['ink']} on “{one.text[:30]}”", INK,
+                         not light))
     return told
 
 
@@ -119,7 +120,8 @@ def headings(page):
         near = [one for one in solid if one.number not in family and one.left < view.right + 700
                 and one.right > view.left - 20]
         below = [one.top + (one.told.get("letters") or [0])[0] for one in near if one.top >= view.bottom - 8]
-        above = [one.top + (one.told.get("letters") or [0, one.height])[1] for one in near if one.bottom <= view.top + 8]
+        above = [one.top + (one.told.get("letters") or [0,
+                                                        one.height])[1] for one in near if one.bottom <= view.top + 8]
         if below:
             gap = min(below) - foot
             told.append((f"about 26 px under the heading “{view.text}”", round(gap), 26, 14 <= gap <= 44))

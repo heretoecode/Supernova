@@ -21,9 +21,11 @@ TWO = "Where does it go?\nNobody knows."
 BESIDE = [
     ("plain SRT", PLAIN, "utf-8", 1, 1, "foot"), ("SRT with a byte mark", PLAIN, "utf-8-sig", 1, 1, "foot"),
     ("two lines", TWO, "utf-8", 2, 2, "foot"), ("a long line", LONG, "utf-8", 1, 2, "foot"),
-    ("a very long line", VERY_LONG, "utf-8", 2, 14, ""), ("Latin-1", "Un café à la crème, s’il te plaît", "cp1252", 1, 1, "foot"),
+    ("a very long line", VERY_LONG, "utf-8", 2, 14, ""),
+    ("Latin-1", "Un café à la crème, s’il te plaît", "cp1252", 1, 1, "foot"),
     ("UTF-16", PLAIN, "utf-16", 1, 1, "foot"), ("Cyrillic of old", "Паром уходит в полночь", "cp1251", 1, 1, "foot"),
-    ("Arabic", "العبّارة تغادر عند منتصف الليل", "utf-8", 1, 1, "foot"), ("Japanese", "真夜中に船が出る", "utf-8", 1, 1, "foot"),
+    ("Arabic", "العبّارة تغادر عند منتصف الليل", "utf-8", 1, 1, "foot"),
+    ("Japanese", "真夜中に船が出る", "utf-8", 1, 1, "foot"),
     ("Greek of old", "Το πλοίο φεύγει τα μεσάνυχτα", "cp1253", 1, 1, "foot"),
     ("marks for italics", "<i>The ferry</i> leaves at <b>midnight</b>", "utf-8", 1, 1, "foot"),
     ("Windows line ends", PLAIN, "crlf", 1, 1, "foot")]

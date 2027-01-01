@@ -128,7 +128,8 @@ class Watched:
             time.sleep(8)
             theirs = state(entry(FILM))
             if mine != "watched" or theirs != "not started":
-                self.bench.find(where, f"for the one who marked it, it is {mine}; for the other, {theirs}", area="users",
+                self.bench.find(where, f"for the one who marked it, it is {mine}; for the other, {theirs}",
+                                area="users",
                                 serious=True)
             # Put back, so that the second round starts as the first did
             ask("person", what="watch_as", who=who)

@@ -92,7 +92,7 @@ def _table():
         (37, "Database", 2, emulator, "databases", 45, 1, fresh + ("root",)),
         (38, "Storage permission", 3, emulator, "permission", 20, 1, ("fresh",)),
         (39, "Every internet address", 3, emulator, "addresses", 40, 1, fresh + ("root", "capture"), True),
-        (40, "Libraries, holes and licences", 3, build, "holes", 25, 1, ()),
+        (40, "Libraries, holes and licences", 3, files, "holes", 25, 1, ()),
         (41, "The APK itself", 3, files, "apk", 5, 1, ("signed",)),
         (42, "Android ending the app on every screen", 1, emulator, "ended", 75, 2, library),
         (43, "Low memory, full storage, slow processor", 3, emulator, "poorbox", 60, 1, root, True),
@@ -131,7 +131,7 @@ def _table():
         (76, "Deeper code scanners", 3, build, "scanners", 45, 1, ()),
         (77, "What changed in the APK", 3, files, "apk_changes", 5, 1, ("signed",)),
         (78, "Repeatable builds", 3, build, "repeatable", 60, 1, ()),
-        (79, "Library updates", 3, build, "updates", 20, 1, ()),
+        (79, "Library updates", 3, files, "updates", 20, 1, ()),
         (80, "Trends", 3, files, "trends", 5, 1, ("reports",)),
     ]
     return {row[0]: Check(*row) for row in rows}

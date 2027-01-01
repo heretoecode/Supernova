@@ -19,7 +19,8 @@ ROOT = "/sdcard/Movies/Supernova/Sorting"
 #: In the order a person would put them, each with a year of its own; the twins differ in their year alone.
 HARD = [("2 Spoons", 1961), ("10 Spoons", 1962), ("Aardvark Lane", 1963), ("A Able Seaman", 1964), ("The Ácorn", 1965),
         ("Ämber Ashes", 1966), ("¡Ay, Kettles!", 1967), ("Éclair Street", 1968), ("Eclipse Street", 1969),
-        ("Spoon Story 2", 1970), ("Spoon Story 10", 1971), ("Twin Spoons", 1972), ("Twin Spoons", 1973), ("zebra", 1974)]
+        ("Spoon Story 2", 1970), ("Spoon Story 10", 1971), ("Twin Spoons", 1972), ("Twin Spoons", 1973),
+        ("zebra", 1974)]
 MANY = "5000,200,20"
 #: The page must stand in its new order by then, in s, on a machine without a graphics chip.
 SLOW = 6.0

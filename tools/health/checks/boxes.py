@@ -13,9 +13,12 @@ from checks import texts
 from places import after, all_places, bar, tab
 from remote import ask, press
 
-WORDS = {"nothing": "", "spaces only": "     ", "a thousand letters": "Marmalade " * 100, "emoji": "🎬👩‍👩‍👧‍👦🇮🇪 Kettle 🫖",
-         "right to left": "الفنارة الورقية", "both ways": "Film שלום (1984) سلام", "quotes": "O'Brien \"the\" `kettle` \\ ",
-         "a database's words": "'; DROP TABLE video; --", "an address's signs": "a/b?c=d&e=%20#f%", "a web page": "<b>x</b>",
+WORDS = {"nothing": "", "spaces only": "     ", "a thousand letters": "Marmalade " * 100,
+         "emoji": "🎬👩‍👩‍👧‍👦🇮🇪 Kettle 🫖",
+         "right to left": "الفنارة الورقية", "both ways": "Film שלום (1984) سلام",
+         "quotes": "O'Brien \"the\" `kettle` \\ ",
+         "a database's words": "'; DROP TABLE video; --", "an address's signs": "a/b?c=d&e=%20#f%",
+         "a web page": "<b>x</b>",
          "several lines": "one\ntwo\nthree", "nothing to see": "\u200b\u200e\u2060", "accents": "Žižek Ångström ñandú"}
 #: A name is asked for here: blank ones must not be made.
 NAMES = ("Your own page's name", "A new user", "A new tag")
@@ -28,7 +31,8 @@ def boxes():
             ("Your own page's name", after(movies, places.CUSTOMISE.pattern, r"Name.*")),
             ("OMDb key", after(tab("settings", "settings.tab.4"), "settings.preference.omdb_api_key")),
             ("A connection's address", after(tab("network", "semantic:tabs.1"), r"Add a connection.*")),
-            ("A new user", after(people, r"Add a user.*", r"Name.*")), ("A new tag", after(people, r"Add a tag.*|New tag.*",
+            ("A new user", after(people, r"Add a user.*", r"Name.*")),
+            ("A new tag", after(people, r"Add a tag.*|New tag.*",
                                                                                        r"Name.*"))]
 
 
@@ -73,7 +77,8 @@ def one(bench, name, kind, words, before):
         if view is not box and view.text.strip() and view.text.strip() not in words:
             for what in texts.wrong_words(view.text):
                 if "<b>" not in words and "%" not in words:
-                    bench.find(where, f"the page says “{view.text[:60]}”: {what}", area="design", key=f"says|{name}|{what}")
+                    bench.find(where, f"the page says “{view.text[:60]}”: {what}", area="design",
+                               key=f"says|{name}|{what}")
 
 
 def left(bench, name, kind, words):

@@ -1,9 +1,9 @@
 """Check 22: a slow or dropping connection while a film plays.
 
-A film of 6 Mbit/s from a share, over a line that is made poor: too slow, cut for a moment, hung, and the server gone and
-back. What is measured: how long the picture stands still, whether the ring shows meanwhile (PLAYER.md: after half a
-second of standing still), whether the film goes on by itself at the same place, and, when the server stays away for more
-than a minute, whether the message comes with Try again, and that Try again works.
+A film of 6 Mbit/s from a share, over a line that is made poor: too slow, cut for a moment, hung, and the server gone
+and back. What is measured: how long the picture stands still, whether the ring shows meanwhile (PLAYER.md: after half a
+second of standing still), whether the film goes on by itself at the same place, and, when the server stays away for
+more than a minute, whether the message comes with Try again, and that Try again works.
 """
 import time
 

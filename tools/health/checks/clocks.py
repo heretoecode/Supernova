@@ -16,7 +16,8 @@ from remote import press, shell
 #: (what, the time zone, just before it). Zones are of places picked for their rules, no more.
 MOMENTS = [
     ("midnight", "UTC", "2027-03-10 23:58:30"), ("the new year", "UTC", "2026-12-31 23:58:30"),
-    ("a leap day", "UTC", "2028-02-28 23:58:30"), ("the clocks going forward", "America/New_York", "2027-03-14 01:58:30"),
+    ("a leap day", "UTC", "2028-02-28 23:58:30"),
+    ("the clocks going forward", "America/New_York", "2027-03-14 01:58:30"),
     ("the clocks going back", "America/New_York", "2027-11-07 01:58:30")]
 #: Clocks that are plainly wrong, as after a power cut without internet.
 WRONG = [("years back", "2009-01-01 00:00:10"), ("years ahead", "2037-06-01 12:00:00")]

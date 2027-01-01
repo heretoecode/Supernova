@@ -1,0 +1,34 @@
+// What the health checks need to know of the app's tests to run some of them without Gradle (the test expansion):
+// everything compiled, then the class path and the switches, as JSON. An init script, so no build of the app has it.
+gradle.projectsEvaluated {
+    def app = gradle.rootProject
+    def tests = app.tasks.named("testNoamazonReleaseUnitTest")
+    def compiling = app.tasks.named("compileNoamazonReleaseJavaWithJavac")
+    app.tasks.register("healthClassPath") {
+        // What the tests need, and not the tests themselves
+        dependsOn tests.get().taskDependencies.getDependencies(tests.get())
+        doLast {
+            def task = tests.get()
+            def told = [classpath: task.classpath.files.collect { it.path },
+                        jvm: task.allJvmArgs.findAll { !it.contains("jacoco") },
+                        folder: task.workingDir.path,
+                        compile: compiling.get().classpath.files.collect { it.path },
+                        classes: compiling.get().destinationDirectory.get().asFile.path]
+            new File(System.getenv("SUPERNOVA_HEALTH_OUT")).text = groovy.json.JsonOutput.toJson(told)
+        }
+    }
+    // The scanners of check 76, fetched like any library, each into a folder of its own
+    app.tasks.register("healthScanners") {
+        doLast {
+            def asked = new groovy.json.JsonSlurper().parse(new File(System.getenv("SUPERNOVA_HEALTH_IN")))
+            asked.each { name, coordinates ->
+                def found = app.configurations.detachedConfiguration(
+                    *coordinates.collect { app.dependencies.create(it) })
+                app.copy {
+                    from found
+                    into new File(System.getenv("SUPERNOVA_HEALTH_OUT"), name)
+                }
+            }
+        }
+    }
+}

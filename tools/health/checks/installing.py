@@ -74,7 +74,8 @@ def settings():
 
 def crashed():
     log = adb("logcat", "-d", "-v", "threadtime", timeout=120)
-    return next((line[-200:] for line in log.splitlines() if "FATAL EXCEPTION" in line or "ANR in " + remote.APP in line),
+    return next((line[-200:] for line in log.splitlines()
+                 if "FATAL EXCEPTION" in line or "ANR in " + remote.APP in line),
                 "")
 
 

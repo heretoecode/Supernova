@@ -4,7 +4,7 @@ The brief is `TEST_EXPANSION_BRIEF.md`; every check's place, time and needs are 
 no check changes the app.** "Written, not run yet" means the check stands in `tools/health/checks/` and its own tests
 pass, but no emulator has seen it: expect its first run to find faults in the check as well as in the app.
 
-**Progress:** 44 of 80 written, 0 of 80 run.
+**Progress:** 56 of 80 written, 0 of 80 run.
 
 | Check | Tier | State | What it does, and what it found |
 | --- | --- | --- | --- |
@@ -47,8 +47,8 @@ pass, but no emulator has seen it: expect its first run to find faults in the ch
 | 37 Database | 2 | written, not run yet | Every layout from 36 to today's, made by the app's own steps with a half-watched film in it; five kinds of damage; killed twelve times while scanning. |
 | 38 Storage permission | 3 | written, not run yet | Every page without the permission, a refused folder, a refused scan; given while it runs; taken from a full library. |
 | 39 Every internet address | 3 | not written yet | |
-| 40 Libraries, holes and licences | 3 | not written yet | |
-| 41 The APK itself | 3 | not written yet | |
+| 40 Libraries, holes and licences | 3 | written, not run yet | All 130 libraries and the engine's 16 C libraries (by commit) asked of the public list of known holes, NOVA's copies under the name they come from; every licence one the app may ship with, its text in the app, the list's versions the engine's own. |
+| 41 The APK itself | 3 | written, not run yet | The newest signed APK: debug switches, debug classes, old NOVA and Archos names in texts and in what other apps see, files only for building, and its size over every version still kept. |
 | 42 Android ending the app on every screen | 1 | written, not run yet | Every place left and come back to twice: with Don't keep activities, and with the app's process ended. Same page, same thing under the remote, the film where it stood. Two machines. |
 | 43 Low memory, full storage, slow processor | 3 | not written yet | |
 | 44 Clocks | 2 | written, not run yet | Midnight, the new year, a leap day, both clock changes, years back and ahead, five time zones, and Stop playing at. |
@@ -65,8 +65,8 @@ pass, but no emulator has seen it: expect its first run to find faults in the ch
 | 55 Installing | 2 | written, not run yet | On the ARM machine: each signed version still kept under the newest, an older one refused, and the first pages every way, with the debug build. |
 | 56 Pretend services | 3 | not written yet | |
 | 57 Android TV features | 3 | not written yet | |
-| 58 Mutation testing | 3 | not written yet | |
-| 59 Wobbly tests | 3 | not written yet | |
+| 58 Mutation testing | 3 | written, not run yet | Tried here: 14 of 16 faults noticed in 40 s. Sixteen kinds of fault, one at a time, only on lines the tests run, other classes every night; a class is a finding when most of eight or more pass unnoticed. |
+| 59 Wobbly tests | 3 | written, not run yet | Every test at least three times, for up to five hours, every second round with the processor kept busy. |
 | 60 Coverage | 1 | written, not run yet | Reads the coverage report that every conformance run already keeps, and lists what no test touches by area: whole classes first. Only an area that fell since the last health run is a finding. |
 | 61 Artwork while scrolling | 2 | written, not run yet | Home, Movies, TV Shows, your own page and a row: at the owner's pace, held down, and over the same ground again. The app times every card from coming into sight to its picture, and counts how many are grey at once. |
 | 62 On an ARM machine | 1 | written, not run yet | Android 11 in a container on GitHub's free ARM machine (Google has no emulator for it), with the Shield's own engine: the engine's libraries, then the playback, focus and coming-back checks again, over three machines. |
@@ -80,14 +80,14 @@ pass, but no emulator has seen it: expect its first run to find faults in the ch
 | 70 Grammar | 3 | not written yet | |
 | 71 Undo after a kill | 3 | not written yet | |
 | 72 Users switched rapidly | 3 | not written yet | |
-| 73 Fuzzing the readers | 3 | not written yet | |
-| 74 The file-name reader | 3 | not written yet | |
-| 75 Leftovers | 3 | not written yet | |
-| 76 Deeper code scanners | 3 | not written yet | |
-| 77 What changed in the APK | 3 | not written yet | |
-| 78 Repeatable builds | 3 | not written yet | |
-| 79 Library updates | 3 | not written yet | |
-| 80 Trends | 3 | not written yet | |
+| 73 Fuzzing the readers | 3 | written, not run yet | Tried here. 41 readers (services' answers, subtitles, names, addresses, backups), 45 s each, from good examples damaged at random; fails only on a fault the reader doesn't declare, a stack that overflows, or two seconds over one input. |
+| 74 The file-name reader | 3 | written, not run yet | Tried here: 511 made-up names in 30 ways of writing. Seven findings already, see below. |
+| 75 Leftovers | 3 | written, not run yet | Tried here: 1 class, 26 methods and 63 texts, colours and sizes nothing uses. The libraries' source is read too. |
+| 76 Deeper code scanners | 3 | written, not run yet | Tried here: SpotBugs with its security rules, and PMD; the kinds that are usually real faults are findings (about 30 kinds), the rest a list. Every file read for keys as well. |
+| 77 What changed in the APK | 3 | written, not run yet | Permissions, what is open to other apps, Android versions, libraries, big files and the size of each part, beside the signed version before. |
+| 78 Repeatable builds | 3 | written, not run yet | Built twice from nothing and compared file by file. |
+| 79 Library updates | 3 | written, not run yet | The newest of every library and C library, those that close a hole first. A list, no findings. |
+| 80 Trends | 3 | written, not run yet | Each page's speed and memory in small charts, build by build, with slow creep told before a limit trips; the figures are check 52's. |
 
 ## Judgement calls
 

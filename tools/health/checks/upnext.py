@@ -89,7 +89,8 @@ def one(bench, case, known, how="left alone"):
         return
     said = panel()
     if bool(said) != bool(following):
-        bench.find(where, "no Up Next panel comes" if following else "an Up Next panel comes: " + " | ".join(said)[:200],
+        bench.find(where,
+                   "no Up Next panel comes" if following else "an Up Next panel comes: " + " | ".join(said)[:200],
                    area="player", key="panel|" + where)
     if said and number and not any(number in line for line in said):
         bench.find(where, f"the panel doesn't say {number}: " + " | ".join(said)[:200], area="player")

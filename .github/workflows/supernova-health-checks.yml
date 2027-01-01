@@ -335,6 +335,7 @@ jobs:
           if [ -f tools/health/checks/trends.py ] && { [ -z "$ONLY" ] || [[ ",$ONLY," == *,80,* ]]; }; then
             mkdir -p reports/trends
             python3 tools/health/check.py --out reports/trends --seed "$SEED" 80 || true
+            find reports/trends -name trends.html -exec cp {} summary/ \;
           fi
           gather | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Keep it, to compare the next run with

@@ -90,7 +90,7 @@ def each_place(bench):
         bench.did(place.name)
         bench.measured.setdefault("places", {})[place.name] = {
             "frames": seen.get("frames"), "slow": seen.get("slow"), "frozen": seen.get("frozen"),
-            "longest_ms": seen.get("longest_ms"), "memory": memory}
+            "longest_ms": seen.get("longest_ms"), "still_after_s": round(took, 1), "memory": memory}
         for kind in ("java", "native"):
             if memory.get(kind, 0) > LIMITS[kind]:
                 bench.find(place.name, f"its {kind} memory is {memory[kind]} MB, over {LIMITS[kind]}",

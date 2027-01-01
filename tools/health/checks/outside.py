@@ -120,7 +120,8 @@ class Outside:
         known = cards()
         self.bench.measured["cards on the home screen"] = len(known)
         if not known:
-            self.bench.skip("the cards on the home screen", "there are none; the emulator's launcher may not ask for any")
+            self.bench.skip("the cards on the home screen",
+                            "there are none; the emulator's launcher may not ask for any")
         for title, intent in known[:10]:
             where = f"The card {title} on the home screen"
             self.bench.did(where)
@@ -138,7 +139,8 @@ class Outside:
         """Nothing of this may take the app down, and the player must say so and let go."""
         player = cinema.PLAYER
         opener = f"{APP}/com.archos.mediacenter.video.leanback.homescreen.HomeScreenOpen"
-        asked = {"a file that isn't there": f"-a android.intent.action.VIEW -d file:///sdcard/none.mkv -t video/* -n {player}",
+        asked = {"a file that isn't there":
+                 f"-a android.intent.action.VIEW -d file:///sdcard/none.mkv -t video/* -n {player}",
                  "the player with no address": f"-n {player}",
                  "a picture as a film": "-a android.intent.action.VIEW -d file:///sdcard/Movies/Samples/picture.mp4 "
                                         f"-t video/mp4 -n {player}",

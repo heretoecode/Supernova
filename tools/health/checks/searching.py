@@ -106,7 +106,8 @@ class Searching:
             self.write("")
             time.sleep(0.8)
             self.write(words)
-            self.bench.measured.setdefault("kindnesses nobody asked for", {})[called] = self.waits(wanted, 5) is not None
+            self.bench.measured.setdefault("kindnesses nobody asked for", {})[called] = self.waits(wanted,
+                                                                                                   5) is not None
 
     def nothing(self):
         for called, words in NOTHING:

@@ -33,13 +33,15 @@ def state(bench):
     library = ask("library")
     kept = {name: value for name, value in benches.prefs().items() if not NOISE.search(name)}
     return {"words": sorted(set(page.texts())), "library": library.get("videos"), "matched": library.get("matched"),
-            "settings": kept, "icons": sorted(icon for view in page.shown() if view.focusable for icon in view.icons_in())}
+            "settings": kept,
+            "icons": sorted(icon for view in page.shown() if view.focusable for icon in view.icons_in())}
 
 
 def lost(before, after):
     """What isn't back. Pure, for its test."""
     wrong = []
-    gone = [words for words in before["words"] if words not in after["words"] and not re.search(r"\d:\d\d|ago|now", words)]
+    gone = [words for words in before["words"] if words not in after["words"] and not re.search(r"\d:\d\d|ago|now",
+                                                                                                words)]
     if gone:
         wrong.append("these words are not back: " + ", ".join(f"“{one[:40]}”" for one in gone[:4]))
     for what in ("library", "matched"):
@@ -144,7 +146,8 @@ def times_out(bench, ways, name, target, how, row):
     if not SHOWN[0] <= took <= SHOWN[1]:
         bench.find(where, f"its notice stood for {took:.0f} s, not about 6", area="design", key="shown")
     if pages.look().focus is None:
-        bench.find(where, "when the notice went, nothing was under the remote", area="finding the way", key="after notice")
+        bench.find(where, "when the notice went, nothing was under the remote", area="finding the way",
+                   key="after notice")
 
 
 def run(bench):

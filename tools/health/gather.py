@@ -27,7 +27,8 @@ def read(folder):
         if number == 0:
             continue
         whole = checks.setdefault(number, {
-            "check": number, "name": told["name"], "parts": 0, "seconds": 0, "covered": 0, "skipped": [], "findings": [],
+            "check": number, "name": told["name"], "parts": 0, "seconds": 0, "covered": 0, "skipped": [],
+            "findings": [],
             "measured": {}, "failed": []})
         whole["parts"] += 1
         whole["seconds"] = max(whole["seconds"], told["seconds"])

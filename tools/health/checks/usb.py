@@ -145,7 +145,8 @@ class Usb:
     def one_copy(self, machine, file, where):
         self.bench.did(where)
         ask("copy", address=machine.address("smb") + file.name.replace(" ", "%20"))
-        ended = until(lambda: (servers.copies().get(file.name) or {}).get("state") in ("FINISHED", "STOPPED", "NEEDS_OK")
+        ended = until(lambda: (servers.copies().get(file.name) or {}).get("state") in ("FINISHED", "STOPPED",
+                                                                                       "NEEDS_OK")
                       and servers.copies()[file.name], 150)
         one = ended or servers.copies().get(file.name, {})
         self.bench.measured[where] = {name: one.get(name) for name in ("state", "why", "hold", "tries")}

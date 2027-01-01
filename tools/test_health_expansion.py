@@ -194,7 +194,8 @@ class PiecesTest(unittest.TestCase):
 
     def test_35_a_secret_is_found_in_every_spelling_and_in_a_zip(self):
         secret = leaks.PLANTED["a password"]
-        for way in (secret, secret.upper(), quote("x" + secret), base64.b64encode(b"ab" + secret.encode() + b"c").decode(),
+        for way in (secret, secret.upper(), quote("x" + secret),
+                    base64.b64encode(b"ab" + secret.encode() + b"c").decode(),
                     secret.encode().hex()):
             self.assertIn("a password", {kind for kind, _ in leaks.inside(b"before " + way.encode() + b" after")}, way)
         self.assertEqual(set(), leaks.inside(b"nothing to see here"))
@@ -297,7 +298,8 @@ class PiecesTest(unittest.TestCase):
         empty = page.Page({})
         self.assertEqual([], buttons.outcome("menu", main, main, empty, False))
         self.assertEqual("played", buttons.outcome("menu", main, main, empty, True)[0][0])
-        self.assertEqual("left", buttons.outcome("menu", main, ("com.android.launcher", "Launcher"), empty, False)[0][0])
+        self.assertEqual("left",
+                         buttons.outcome("menu", main, ("com.android.launcher", "Launcher"), empty, False)[0][0])
         self.assertEqual([], buttons.outcome("back", main, ("com.android.launcher", "Launcher"), empty, False))
 
     def test_9_what_undo_did_not_bring_back(self):
@@ -329,7 +331,8 @@ class PiecesTest(unittest.TestCase):
         left, top, right, bottom = box
         wide, tall = right - left, bottom - top
         draw.rectangle(box, fill=(96, 96, 96))
-        places = ((left, top), (right - wide / 4, top), (left, bottom - tall / 4), (right - wide / 4, bottom - tall / 4))
+        places = ((left, top), (right - wide / 4, top), (left, bottom - tall / 4),
+                  (right - wide / 4, bottom - tall / 4))
         for (x, y), colour in zip(places, colours or [colour for _, colour in media.CORNERS]):
             draw.rectangle((x, y, x + wide / 4, y + tall / 4), fill=colour)
         x, side = left + wide * (0.5 + (lamp - 2) / 8), wide / 16
@@ -463,7 +466,8 @@ class PiecesTest(unittest.TestCase):
 
     def test_12_the_way_out(self):
         from checks import back
-        home, menu, bar = ("Main", 1, "home", "card", ()), ("Main", 2, "home", "row", ()), ("Main", 1, "home", "bar", ())
+        home, menu, bar = ("Main", 1, "home", "card", ()), ("Main", 2, "home", "row", ()), ("Main", 1, "home", "bar",
+                                                                                            ())
         self.assertEqual("", back.judged([menu, home, bar]))
         self.assertIn("did nothing", back.judged([menu, home, home]))
         self.assertIn("came round", back.judged([home, menu, home]))
@@ -506,6 +510,111 @@ class PiecesTest(unittest.TestCase):
         from checks import searching
         self.assertNotIn("orchard", searching.answers(["Orchard", "q"], "orchard "))
         self.assertIn("orchard", searching.answers(["orchard", "The Copper Orchard"], "orchard"))
+
+    def test_40_holes_by_all_their_names(self):
+        holes = importlib.import_module("checks.holes")
+        query = {"package": {"name": "a:b"}, "version": "1"}
+        hole = {"id": "GHSA-1", "aliases": ["CVE-1"], "summary": "Bad", "affected": [
+            {"package": {"name": "a:b"}, "ranges": [{"events": [{"introduced": "0"}, {"fixed": "1.2"}]}]},
+            {"package": {"name": "a:other"}, "ranges": [{"events": [{"fixed": "9"}]}]}]}
+        told = holes.told(hole, query)
+        self.assertEqual(["1.2"], told["fixed"])
+        again = dict(told, id="CVE-1", also=["GHSA-1"])
+        gone = dict(told, id="CVE-2", also=[], withdrawn=True)
+        self.assertEqual(1, len(holes.once([told, again, gone])))
+        self.assertIn("org.jupnp:org.jupnp 3.0.6", [name for name, _ in holes.libraries()])
+
+    def test_40_licences(self):
+        holes = importlib.import_module("checks.holes")
+        listed = [{"coordinate": "a:b:1", "licence": "Apache-2.0 OR EPL-1.0"},
+                  {"coordinate": "c:d:1", "licence": "Odd-1"}]
+        catalogue = [{"name": "zlib", "version": "v1", "licence": "Zlib", "text_asset": "z"}]
+        engine = [{"name": "zlib", "tag": "v2"}, {"name": "lost", "tag": "v1"}]
+        wrong = dict(holes.licence_faults(listed, catalogue, engine, lambda _: "x" * 500))
+        self.assertEqual({"c:d:1", "zlib", "lost"}, set(wrong))
+
+    def test_41_and_77_read_the_manifest(self):
+        apk = importlib.import_module("apk")
+        name = "    A: http://schemas.android.com/apk/res/android:"
+        tree = "\n".join(["E: manifest (line=2)", "  E: uses-permission (line=3)",
+                          name + 'name(0x01010003)="a.CAMERA" (Raw: "a")',
+                          "  E: application (line=4)", name + "debuggable(0x0101000f)=true", "  E: activity (line=5)",
+                          name + 'name(0x01010003)="a.Open"', name + "exported(0x01010010)=true"])
+        new = dict(apk.manifest(tree), files={"lib/x.so": 1}, parts={"code": 4096}, size=9)
+        self.assertEqual({"debuggable": "true"}, new["switches"])
+        old = {"permissions": set(), "features": set(), "components": {}, "sdk": {}, "files": {}, "parts": {},
+               "size": 9}
+        changes = importlib.import_module("checks.apk_changes").compared(new, old)
+        self.assertEqual(["a.CAMERA"], changes["permissions asked for"])
+        self.assertEqual(["activity a.Open"], changes["newly open to other apps"])
+        self.assertEqual({"code": 4}, changes["KB more, by part"])
+
+    def test_41_old_names_and_creep(self):
+        itself = importlib.import_module("checks.apk")
+        self.assertEqual({"a": "Nova sponsor"},
+                         itself.leftovers({"a": "Nova sponsor", "b": "A fork of NOVA", "c": "Innovation"}))
+        self.assertIn("20 %", itself.grown([("3", 120), ("2", 110), ("1", 100)]))
+        self.assertEqual("", itself.grown([("3", 105), ("2", 110), ("1", 100)]))
+
+    def test_58_faults_only_where_tests_go(self):
+        mutation = importlib.import_module("checks.mutation")
+        text = 'int a() {\n    if (b == c)\n        return 1 + 1;\n    // d == e\n    log("f == g");\n}'
+        self.assertEqual([(2, " == ", " != ")], mutation.places(text, {2, 4, 5}))
+        self.assertIn("if (b != c)", mutation.changed(text, (2, " == ", " != ")))
+
+    def test_59_wobbly_is_not_broken(self):
+        wobbly = importlib.import_module("checks.wobbly")
+        rounds = [{"a": "", "b": "x", "c": ""}, {"a": "", "b": "x", "c": "y"}]
+        self.assertEqual({"c": ["", "y"]}, wobbly.wobbled(rounds))
+
+    def test_73_every_reader_is_there(self):
+        fuzzing = importlib.import_module("checks.fuzzing")
+        source = Path(__file__).resolve().parents[1] / "src/main/java"
+        for reader in fuzzing.readers():
+            file = source / (reader["class"].replace(".", "/") + ".java")
+            # The libraries' own are not in this checkout
+            if file.exists():
+                self.assertIn(reader["method"] + "(", file.read_text(), reader["name"])
+
+    def test_74_judges_a_name(self):
+        names = importlib.import_module("checks.names")
+        film = ("way", "/a", "film", "Été & Kettle", 2001, None, None)
+        self.assertEqual("", names.judged(film, {"kind": "film", "title": "Ete and Kettle", "year": "2001"}))
+        self.assertIn("year", names.judged(film, {"kind": "film", "title": "Ete Kettle", "year": None}))
+        self.assertIn("an episode", names.judged(film, {"kind": "episode", "title": "Ete"}))
+        told = names.told_of([("w", "A", "a", "x"), ("w", "B", "b", "x"), ("v", "A", "c", "x")], {"w": 3, "v": 9})
+        self.assertEqual(["name|w", "name|A"], [one[0] for one in told])
+
+    def test_75_what_is_put_together_is_used(self):
+        leftovers = importlib.import_module("checks.leftovers")
+        self.assertEqual({"string audio_5_1"},
+                         leftovers.put_together(["string audio_5_1", "string lone"], ['get("audio_" + a)']))
+        code = {Path("A.java"): "class A\n{\n    void used()\n    {\n    }\n\n    void lone()\n    {\n    }\n}"}
+        used = leftovers.words([*code.values(), "used"])
+        self.assertEqual(["A.lone"], leftovers.unused_methods(code, used))
+
+    def test_76_a_key_is_told_without_itself(self):
+        scanners = importlib.import_module("checks.scanners")
+        key = "AIza" + "x" * 35
+        self.assertEqual([("a.java:2", "a Google key")], scanners.secrets({"a.java": "\n" + key}))
+
+    def test_78_what_differs_between_two_builds(self):
+        repeatable = importlib.import_module("checks.repeatable")
+        first, second = {"a": ("1", 0), "b": ("2", 1), "c": ("3", 2)}, {"a": ("1", 0), "b": ("9", 1), "d": ("3", 2)}
+        self.assertEqual({"only in the first": ["c"], "only in the second": ["d"], "not the same inside": ["b"]},
+                         repeatable.differences(first, second))
+
+    def test_79_the_newest_that_is_not_a_preview(self):
+        updates = importlib.import_module("checks.updates")
+        self.assertEqual("1.3", updates.newest("1.2", ["1.1", "1.3", "2.0-beta1", "20040616"]))
+        self.assertEqual("", updates.newest("1.2", ["1.2", "1.1"]))
+        self.assertEqual(["VER-2-16-0"], updates.like("VER-2-15-0", ["VER-2-16-0", "VER-2-16-0-docs", "v3"]))
+
+    def test_80_slow_creep(self):
+        trends = importlib.import_module("checks.trends")
+        self.assertTrue(trends.creeping([("1", 300), ("2", 400), ("3", 390), ("4", 500), ("5", 600)], "ms"))
+        self.assertFalse(trends.creeping([("1", 600), ("2", 300), ("3", 650), ("4", 300), ("5", 610)], "ms"))
+        self.assertFalse(trends.creeping([("1", 10), ("2", 20), ("3", 30), ("4", 40)], "ms"))
 
     def test_1_a_switch_that_does_nothing_is_found(self):
         television = Television()

@@ -48,7 +48,8 @@ def read(bench, where):
         page = pages.look()
         texts.judge(bench, where, page)
         said += [view.text for view in page.everything if view.text.strip()]
-        if not any(view.told.get("tag") == "about.rightScroll" and view.told.get("more_below") for view in page.shown()):
+        if not any(view.told.get("tag") == "about.rightScroll" and view.told.get("more_below")
+                   for view in page.shown()):
             break
         press("down", "down", "down", pause=0.15)
     return said

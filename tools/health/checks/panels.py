@@ -115,7 +115,8 @@ class Saver:
 
     def as_it_was(self):
         for (space, name), value in self.before.items():
-            shell(f"settings delete {space} {name}" if value in ("null", "") else f"settings put {space} {name} {value}")
+            shell(f"settings delete {space} {name}" if value in ("null",
+                                                                 "") else f"settings put {space} {name} {value}")
         press("wake", pause=1)
 
     def never(self, where):

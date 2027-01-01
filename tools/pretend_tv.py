@@ -228,7 +228,8 @@ class Television:
                                   "tag": "settings.value", "size": 28, "ink": "#FFFFFFFF", "weight": 400})
                 left += item.wide + 40
             top += rows[number][0].tall + 24
-        opened = [view for view in views if re.search(r"tabs?\.0$", view.get("semantic", "")) and not view.get("focused")]
+        opened = [view for view in views if re.search(r"tabs?\.0$",
+                                                      view.get("semantic", "")) and not view.get("focused")]
         for view in opened:
             view["back"]["colour"] = "#29FFFFFF"
         return views

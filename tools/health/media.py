@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Sample films for the playback checks (the test expansion), made here with ffmpeg: nothing in them is anybody's.
 
-The picture is four coloured corners round a grey middle with four lamps, one lit each second, so that a screenshot tells
-whether the colours, the shape and the movement are right. Each sound track hums its own note. Subtitles say their own number.
+The picture is four coloured corners round a grey middle with four lamps, one lit each second, so that a screenshot
+tells whether the colours, the shape and the movement are right. Each sound track hums its own note. Subtitles say their
+own number.
 """
 import struct
 import subprocess
@@ -12,7 +13,8 @@ from pathlib import Path
 from remote import adb, shell
 
 ON_DEVICE = "/sdcard/Movies/Samples"
-#: Top left, top right, bottom left, bottom right: red, green, blue and yellow, strong enough for any decoder's rounding.
+#: Top left, top right, bottom left, bottom right: red, green, blue and yellow, strong enough for any decoder's
+#: rounding.
 CORNERS = [("red", (255, 0, 0)), ("green", (0, 255, 0)), ("blue", (0, 0, 255)), ("yellow", (255, 255, 0))]
 
 
@@ -33,7 +35,8 @@ def scene(wide, tall, rate, seconds, plain=False):
         [(0, 0), (f"iw-{half}", 0), (0, f"ih-{quarter}"), (f"iw-{half}", f"ih-{quarter}")])]
     lamp = wide // 16
     # Four lamps in a row across the middle, one lit each second: movement, and which second it is
-    boxes += [f"drawbox=x={wide // 2 + (number - 2) * lamp * 2}:y=ih/2-{lamp // 2}:w={lamp}:h={lamp}:color=white:t=fill:"
+    boxes += [f"drawbox=x={wide // 2 + (number - 2) * lamp * 2}:y=ih/2-{lamp // 2}:w={lamp}"
+              f":h={lamp}:color=white:t=fill:"
               f"enable='eq(mod(floor(t),4),{number})'" for number in range(4)]
     return f"color=c=0x606060:s={wide}x{tall}:r={rate}:d={seconds}," + ",".join(boxes)
 
@@ -170,7 +173,8 @@ def quiet_film(folder, name, seconds=60, tracks=(), chapters=0, size=(1920, 1080
 
 def srt(cues):
     """[(from second, to second, words)] as a .srt's text."""
-    return "\n".join(f"{n}\n{clock(start)} --> {clock(end)}\n{words}\n" for n, (start, end, words) in enumerate(cues, 1))
+    return "\n".join(f"{n}\n{clock(start)} --> {clock(end)}\n{words}\n" for n,
+                     (start, end, words) in enumerate(cues, 1))
 
 
 def clock(seconds, mark=","):
