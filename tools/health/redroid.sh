@@ -11,7 +11,8 @@ sudo apt-get install -y -q adb > /dev/null
 if ! find "/lib/modules/$(uname -r)" -name "binder_linux*" | grep -q .; then
   sudo apt-get install -y -q "linux-modules-extra-$(uname -r)" > /dev/null || true
 fi
-if ! sudo modprobe binder_linux devices=binder,hwbinder,vndbinder; then
+binder() { sudo modprobe binder_linux devices=binder,hwbinder,vndbinder; }
+if ! binder; then
   echo "NOT POSSIBLE: this machine's kernel ($(uname -r)) has no binder, which Android can't run without"
   exit 78
 fi
@@ -28,11 +29,19 @@ launches=1
 sudo ip address add 10.0.2.2/32 dev docker0
 # Not at 5555 outside: adb would find it there by itself as well, and have two of it
 adb start-server
-for _ in $(seq 100); do
+for _ in $(seq 160); do
   # On some machines Android gives up in its first seconds and leaves; the next start usually holds
   if [ "$(sudo docker inspect -f '{{.State.Running}}' shield)" != true ] && [ "$launches" -lt 6 ]; then
     echo "Android left again at start $launches:"
-    sudo dmesg | grep -E "init: .*(critical|reboot|Reboot|failed|fatal|signal)" | tail -12 | cut -c1-220 || true
+    sudo dmesg | grep -E "init: .*(critical|reboot|Reboot|failed|fatal|signal)|binder" | tail -12 | cut -c1-220 || true
+    # One machine in a few leaves in the same way every time, its services waiting for one another: a clean binder
+    sudo docker rm -f shield > /dev/null 2>&1 || true
+    sudo rmmod binder_linux 2>&1 | head -2 || true
+    sleep 2
+    binder || true
+    sudo systemctl restart docker || true
+    sudo ip address add 10.0.2.2/32 dev docker0 2> /dev/null || true
+    echo "$(uname -r), binder: $(ls /dev/binderfs /dev/*binder 2> /dev/null | tr '\n' ' ')"
     adb disconnect localhost:6555 > /dev/null 2>&1 || true
     launch
     launches=$((launches + 1))
