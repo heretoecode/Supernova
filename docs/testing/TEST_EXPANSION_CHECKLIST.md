@@ -4,7 +4,7 @@ The brief is `TEST_EXPANSION_BRIEF.md`; every check's place, time and needs are 
 no check changes the app.** "Written, not run yet" means the check stands in `tools/health/checks/` and its own tests
 pass, but no emulator has seen it: expect its first run to find faults in the check as well as in the app.
 
-**Progress:** 80 of 80 written, 68 of 80 run on the signed 0.162.2 (2, 3, 4, 5, 6, 7, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 30, 31, 32, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 56, 57, 58, 59, 60, 61, 62, 63, 65, 66, 68, 69, 70, 72, 73, 74, 75, 76, 77, 78, 79).
+**Progress:** 80 of 80 written, 69 of 80 run on the signed 0.162.2 (2, 3, 4, 5, 6, 7, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 30, 31, 32, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 56, 57, 58, 59, 60, 61, 62, 63, 65, 66, 68, 69, 70, 72, 73, 74, 75, 76, 77, 78, 79).
 
 | Check | Tier | State | What it does, and what it found |
 | --- | --- | --- | --- |
@@ -17,7 +17,7 @@ pass, but no emulator has seen it: expect its first run to find faults in the ch
 | 7 Every pop-up | 2 | run on 0.162.2 | Everything that opens over any place: one Back closes it and nothing else, and the remote is where it came from. **Ran:** 93 titles gone through; nothing but what #384 already says |
 | 8 Every text box | 2 | written, not run yet | Seven boxes (Search, Fix match, a page's name, the OMDb key, a connection's address, a new user, a new tag), each with thirteen kinds of words, emoji, Arabic, blanks and a thousand letters among them; and typed on the app's own keyboard. |
 | 9 Every Undo | 2 | written, not run yet | Every row that acts at once is looked up in every menu; the notice comes, stands about six seconds, and Undo brings the page, the library and the settings back. |
-| 10 What's New | 2 | written, not run yet | About's version, What's New and all earlier versions read on the screen from top to foot and laid beside the release history file. |
+| 10 What's New | 2 | run on 0.162.2 | About's version, What's New and all earlier versions read on the screen from top to foot and laid beside the release history file. **Ran:** every line of What's New and the earlier versions, more than 9,000, stands on the screen as the release history has it. |
 | 11 Focus | 1 | run on 0.162.2 | On every place 45 presses chosen by the seed; after each the page is read (something under the remote, on the screen, one white box, the open tab still marked), and the app keeps its own diary of moments without focus. Two machines. **Ran:** 33 places, 45 presses on each: the focus was never lost and never went to the top bar unasked. |
 | 12 Back from any depth | 3 | run on 0.162.2 | From every place until the app lets go, each press seen to do something; then films opened from one another, five deep, and the same way back. **Ran:** 39 titles; nothing but what #384 already says |
 | 13 Ways in from outside | 3 | run on 0.162.2 | A file by path, content address and http, with the app closed, open and playing; the assistant's search; every card on Android TV's home screen; six kinds of nonsense. **Ran:** eighteen ways in, a film with a place to start at included: each lands where it should. Nothing found; the emulator's home screen asked for no cards. |
