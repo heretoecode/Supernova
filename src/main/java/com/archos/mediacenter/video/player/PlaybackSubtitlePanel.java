@@ -660,6 +660,8 @@ final class PlaybackSubtitlePanel extends LinearLayout implements SupernovaStyle
         t.addView(label);
         t.setContentDescription(name + " tab");
         t.setOnFocusChangeListener((v, focused) -> {
+            // Also before the panel is on screen, when its tree doesn't tell of focus yet: the white box is there at once.
+            paintTabs();
             if (focused && !building && tab != id)
                 showTab(id);
         });

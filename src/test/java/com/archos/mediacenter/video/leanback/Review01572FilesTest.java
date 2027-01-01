@@ -60,6 +60,12 @@ public class Review01572FilesTest
             com.archos.mediacenter.video.connections.NetworkDeviceDiscovery.Membership.NEW);
     }
 
+    @org.junit.Before
+    public void videosAllowed()
+    {
+        com.archos.mediacenter.video.leanback.files.VideosAllowed.give();
+    }
+
     @Test
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
     public void everyFilesActionPressed() throws Exception

@@ -310,6 +310,7 @@ public class TrackInfoController implements OnMenuItemClickListener, OnItemClick
         return false;
     }
 
+    @Override
     public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
         boolean dismiss = false;
         TrackItem item = mTrackItemList.get(position);

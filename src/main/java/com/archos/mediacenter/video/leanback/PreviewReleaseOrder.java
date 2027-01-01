@@ -31,7 +31,7 @@ public final class PreviewReleaseOrder {
     public static Comparator<Entry> comparator(boolean ascending) {
         Comparator<LocalDate> dates = ascending ? Comparator.naturalOrder() : Comparator.reverseOrder();
         return Comparator.comparing(PreviewReleaseOrder::date, Comparator.nullsLast(dates))
-            .thenComparing(PreviewPages::displayName, String.CASE_INSENSITIVE_ORDER)
+            .thenComparing(PreviewPages::displayName, TitleOrder.BY_NAME)
             .thenComparing(Entry::key);
     }
     private PreviewReleaseOrder() {

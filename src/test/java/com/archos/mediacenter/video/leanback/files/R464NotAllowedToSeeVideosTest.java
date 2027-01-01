@@ -184,6 +184,23 @@ public final class R464NotAllowedToSeeVideosTest
         return page;
     }
 
+    /** Health check 38: the access taken away in Android's settings, with no question asked since. */
+    @Test
+    public void openingThisDeviceWithoutAccessAlwaysSaysSo()
+    {
+        AtomicReference<String> opened = new AtomicReference<>();
+        FilesPage page = files(opened);
+        row(page, "This device").performClick();
+        idle();
+        assertNull("nothing to see there", opened.get());
+        assertNotNull(box());
+        box().dismiss();
+        saysYes();
+        row(page, "This device").performClick();
+        idle();
+        assertEquals("This device", opened.get());
+    }
+
     @Test
     public void filesSaysSoOnThisDevice() throws Exception
     {

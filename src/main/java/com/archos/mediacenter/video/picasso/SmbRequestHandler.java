@@ -57,7 +57,7 @@ public class SmbRequestHandler extends RequestHandler {
         try {
             inputStream = editor.getInputStream();
         } catch (IOException e) {
-            Log.e(TAG, "Failed to get the input stream for "+request.uri, e);
+            Log.e(TAG, "Failed to get the input stream: " + e.getClass().getName());
             return null;
         }
 
@@ -74,7 +74,7 @@ public class SmbRequestHandler extends RequestHandler {
             try {
                 inputStream = editor.getInputStream();
             } catch (IOException e) {
-                Log.e(TAG, "Failed to get the input stream for " + request.uri, e);
+                Log.e(TAG, "Failed to get the input stream: " + e.getClass().getName());
                 return null;
             }
         }

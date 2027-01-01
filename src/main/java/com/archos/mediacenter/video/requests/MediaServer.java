@@ -27,8 +27,8 @@ public enum MediaServer
     /** Not the app's settings: backups hold those. */
     static final String STORE = "media-servers";
     /** http:// or https:// if typed, the server, its port if typed, and what follows; no name and password in it. */
-    private static final Pattern ADDRESS = Pattern.compile("(?i)(?:(https?)://)?(\\[[0-9a-f:]+\\]|[^/:?#@\\s\\[\\]]+)"
-                                                           + "(?::(\\d{1,5}))?(/[^?#\\s]*)?(?:[?#]\\S*)?");
+    private static final Pattern ADDRESS = Pattern.compile(
+        "(?i)(?:(https?)://)?(\\[[0-9a-f:]++\\]|[^/:?#@\\s\\[\\]]++)(?::(\\d{1,5}+))?(/[^?#\\s]*+)?(?:[?#]\\S*+)?");
     private static final int SHOWN = 4;
     private static final String DOTS = "••••••••";
 

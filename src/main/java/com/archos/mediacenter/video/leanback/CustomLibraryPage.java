@@ -399,7 +399,7 @@ public final class CustomLibraryPage {
         }
         Comparator<Entry> order = sort.equals("year") ? Comparator.comparingInt(Entry::year)
             : sort.equals("added") ? Comparator.comparingLong(e -> e.added)
-                                   : Comparator.comparing(PreviewPages::displayName, String.CASE_INSENSITIVE_ORDER);
+                                   : Comparator.comparing(PreviewPages::displayName, TitleOrder.BY_NAME);
         if (descending)
             order = order.reversed();
         result.sort(order.thenComparing(Entry::key));

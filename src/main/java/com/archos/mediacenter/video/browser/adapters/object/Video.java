@@ -206,19 +206,6 @@ public class Video extends Base implements Serializable {
     public void setRemoteResumeMs(int resumeMs) {
         mRemoteResume = resumeMs;
     }
-    /**
-     * @return the guessed definition according to the file name, i.e. one of ARCHOS_DEFINITION_SD, ARCHOS_DEFINITION_720P, ARCHOS_DEFINITION_1080P
-     */
-    public int getGuessedDefinition() {
-        return mGuessedDefinition;
-    }
-
-    /**
-     * turns calculated width and height DB or metadata information into one of ARCHOS_DEFINITION_SD, ARCHOS_DEFINITION_720P, ARCHOS_DEFINITION_1080P
-     * ore returns getGuessedDefinition when not available
-     * @return
-     */
-
     private String mPreviewBackdrop;
     public void setPreviewBackdrop(String uri) {
         mPreviewBackdrop = uri;

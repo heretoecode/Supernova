@@ -74,7 +74,7 @@ final class PreviewPeople {
             return;
         Uri uri = Uri.parse("https://image.tmdb.org/t/p/w185" + path);
         ArtworkRequest.load(view, uri, media, "details.people", "portrait",
-            Picasso.get()
+            () -> Picasso.get()
                 .load(uri)
                 .fit()
                 .centerCrop()

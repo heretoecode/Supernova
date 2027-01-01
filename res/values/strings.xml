@@ -65,7 +65,6 @@
     <string name="mark_as_watched">Mark watched</string>
     <string name="mark_as_not_watched">Mark not watched</string>
 
-    <string name="scrap_remove">Remove info</string>
     <string name="scrap_change">Fix match</string>
 
 
@@ -86,22 +85,11 @@
     <string name="rescan_storage_summary">Rescan internal, SD Card and USB storage devices</string>
     <string name="preference_display_all_files">Display all files in browser</string>
     <string name="preference_display_all_files_summary">Display non-video files too</string>
-    <string name="info_audio_vbr">VBR</string>
     <string name="use_remote_resume">Use network resume position?</string>
     <!-- VIDEO COVER ROLL -->
 
 
-    <plurals name="Nepisodes">
-        <!-- number of episodes is one -->
-        <item quantity="one">1 episode</item>
-        <!-- number of episodes is not equal to one -->
-        <item quantity="other"><xliff:g id="count">%d</xliff:g> episodes</item>
-    </plurals>
 
-    <plurals name="Nseasons">
-        <item quantity="one">1 season</item>
-        <item quantity="other"><xliff:g id="count">%d</xliff:g> seasons</item>
-    </plurals>
 
     <!-- Media Center -->
 

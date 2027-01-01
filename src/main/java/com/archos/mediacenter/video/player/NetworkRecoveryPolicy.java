@@ -5,7 +5,10 @@ public final class NetworkRecoveryPolicy
 {
     public static final long LONG_PAUSE_MS = 60000;
     public static final long RETRY_WINDOW_MS = 30000;
+    /** So many are made at once; the ones after them wait a little first, for the server may be on its way back. */
     public static final int MAX_RECOVERIES = 2;
+    /** A film that stops again after this many isn't the server's doing: the file itself can't be read there. */
+    static final int MAX_IN_ALL = 6;
     /** A server that has gone away is given this long to come back before the film is given up (0.161.2, R421). */
     public static final long GIVE_UP_AFTER_MS = 60_000;
     /** One opening may take this long; then it is let go and another tried. */
@@ -72,13 +75,23 @@ public final class NetworkRecoveryPolicy
         }
         if (readFailure)
         {
-            if (attempts >= MAX_RECOVERIES)
+            if (attempts >= MAX_IN_ALL)
                 return false;
             attempts++;
         }
         recovering = true;
         return true;
     }
+
+    /**
+     * How long the recovery just begun waits (#394). A server that comes back may drop the line once or twice more;
+     * the third stop within half a minute ended the film, though a server has a whole minute to come back.
+     */
+    long delayMs()
+    {
+        return attempts > MAX_RECOVERIES ? BETWEEN_TRIES_MS : 0;
+    }
+
     public void finished()
     {
         recovering = false;

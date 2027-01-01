@@ -1,6 +1,7 @@
 package com.archos.mediacenter.video.people;
 
 import com.archos.mediacenter.video.leanback.PickerIcons;
+import com.archos.mediacenter.video.leanback.TitleOrder;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -163,7 +164,7 @@ public final class Suggestions
         }
         watchers(watchedBy, usual, all);
         all.sort(Comparator.<Suggestion>comparingInt(one -> -one.strength)
-                     .thenComparing(one -> one.title.name, String.CASE_INSENSITIVE_ORDER));
+                     .thenComparing(one -> one.title.name, TitleOrder.BY_NAME));
         for (Suggestion one : all)
         {
             List<Suggestion> has = byTitle.computeIfAbsent(one.title.title, k -> new ArrayList<>());

@@ -60,6 +60,8 @@ public class R474ClockShadeTest
         // A clock sets itself when it comes on the screen; here it is twenty to ten.
         clock.setText("21:40");
         layout();
+        // One line, kept to the right: it moves into view just before it is drawn.
+        root.getViewTreeObserver().dispatchOnPreDraw();
         Bitmap image = Bitmap.createBitmap(1920, 1080, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(image);
         canvas.drawColor(Color.WHITE);
@@ -74,6 +76,19 @@ public class R474ClockShadeTest
         root.layout(0, 0, 1920, 1080);
     }
 
+    private static int whiteIn(Bitmap image, View view)
+    {
+        int count = 0;
+        for (int x = view.getLeft(); x < view.getRight(); x++)
+        {
+            for (int y = view.getTop(); y < view.getBottom(); y++)
+            {
+                count += image.getPixel(x, y) == Color.WHITE ? 1 : 0;
+            }
+        }
+        return count;
+    }
+
     private static double contrastWithWhite(int background)
     {
         return 1.05 / (Color.luminance(background) + 0.05);
@@ -83,6 +98,7 @@ public class R474ClockShadeTest
     public void theClockReadsOverAWhitePicture() throws Exception
     {
         Bitmap image = draw();
+        root.setBackgroundColor(Color.rgb(150, 190, 230));
         PreviewPagesTest.capture(root, "r474-player-clock");
         int beside = clock.getLeft() - 4;
         int under = clock.getBottom() + 4;
@@ -90,6 +106,7 @@ public class R474ClockShadeTest
                    contrastWithWhite(image.getPixel(beside, clock.getTop())) >= 4.5);
         assertTrue("under it " + contrastWithWhite(image.getPixel(clock.getRight() - 2, under)),
                    contrastWithWhite(image.getPixel(clock.getRight() - 2, under)) >= 4.5);
+        assertTrue("and its letters are there", whiteIn(image, clock) > 100);
         assertEquals("the middle of the picture is as it was", Color.WHITE, image.getPixel(1200, 300));
         assertEquals("and under the clock's corner too", Color.WHITE, image.getPixel(1900, 300));
     }

@@ -96,7 +96,7 @@ public final class HeroExclusions
         for (PreviewLibraryLoader.Entry entry : all)
             if (excluded(context, entry))
                 found.add(entry);
-        found.sort((a, b) -> PreviewPages.displayName(a).compareToIgnoreCase(PreviewPages.displayName(b)));
+        found.sort((a, b) -> TitleOrder.BY_NAME.compare(PreviewPages.displayName(a), PreviewPages.displayName(b)));
         return found;
     }
 

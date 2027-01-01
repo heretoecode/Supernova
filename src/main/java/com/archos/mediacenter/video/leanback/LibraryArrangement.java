@@ -166,7 +166,7 @@ final class LibraryArrangement
         if (sort == 1)
         {
             Comparator<Entry> words =
-                Comparator.comparing(PreviewPages.titlesForSort(context), String.CASE_INSENSITIVE_ORDER);
+                Comparator.comparing(PreviewPages.titlesForSort(context), TitleOrder.BY_NAME);
             titles.sort(ascending ? words : words.reversed());
         }
         return columns.apply(titles);
@@ -175,7 +175,7 @@ final class LibraryArrangement
     /** The titles by when they were added (0), name (1), release (2), or their place on Trakt's charts (3, 4). */
     static List<Entry> sortEntries(List<Entry> input, int sort, boolean ascending, PreviewDiscovery discovery)
     {
-        Comparator<Entry> byName = Comparator.comparing(PreviewPages::displayName, String.CASE_INSENSITIVE_ORDER);
+        Comparator<Entry> byName = Comparator.comparing(PreviewPages::displayName, TitleOrder.BY_NAME);
         Comparator<Entry> order;
         if (sort >= 3)
         {

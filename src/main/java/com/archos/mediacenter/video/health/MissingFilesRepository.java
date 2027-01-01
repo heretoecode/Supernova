@@ -9,6 +9,7 @@ import android.os.Build;
 import androidx.preference.PreferenceManager;
 import com.archos.filecorelibrary.MetaFile2;
 import com.archos.filecorelibrary.webdav.ScanIoScope;
+import com.archos.mediacenter.video.leanback.TitleOrder;
 import com.archos.mediacenter.utils.ShortcutDbAdapter;
 import com.archos.mediacenter.video.foundation.ShownName;
 import com.archos.mediacenter.video.leanback.LibraryAttentionCount;
@@ -153,7 +154,7 @@ public final class MissingFilesRepository
                     chosen = source;
             missing.add(new MissingFile(row, titles.get(row.id()), chosen, since instanceof Long ? (long)since : 0));
         }
-        missing.sort(java.util.Comparator.comparing(row -> row.title, String.CASE_INSENSITIVE_ORDER));
+        missing.sort(java.util.Comparator.comparing(row -> row.title, TitleOrder.BY_NAME));
         return new Inventory(missing, LibraryAttentionCount.count(indexed, metadata, active));
     }
 

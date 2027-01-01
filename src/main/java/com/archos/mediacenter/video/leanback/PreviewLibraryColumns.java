@@ -220,11 +220,11 @@ public final class PreviewLibraryColumns {
             if (ak != bk)
                 return ak ? -1 : 1;
             int compare = numeric ? Long.compare(number(a, column), number(b, column))
-                                  : words.apply(a).compareToIgnoreCase(words.apply(b));
+                                  : TitleOrder.BY_NAME.compare(words.apply(a), words.apply(b));
             if (!up)
                 compare = -compare;
             return compare != 0 ? compare
-                                : PreviewPages.displayName(a).compareToIgnoreCase(PreviewPages.displayName(b));
+                                : TitleOrder.BY_NAME.compare(PreviewPages.displayName(a), PreviewPages.displayName(b));
         });
         return copy;
     }

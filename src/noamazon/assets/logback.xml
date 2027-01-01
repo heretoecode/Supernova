@@ -7,12 +7,16 @@
   background thread once the external files directory is available.
 -->
 <configuration>
+    <!-- "words": the line without a server's address (health check 35); see LogWords. -->
+    <conversionRule conversionWord="words"
+        converterClass="com.archos.mediacenter.video.diagnostics.LogWords"/>
+
     <appender name="logcat" class="ch.qos.logback.classic.android.LogcatAppender">
         <tagEncoder>
             <pattern>%logger{200}</pattern>
         </tagEncoder>
         <encoder>
-            <pattern>%msg%n</pattern>
+            <pattern>%words%n</pattern>
         </encoder>
         <filter class="ch.qos.logback.classic.filter.LevelFilter">
             <level>DEBUG</level>

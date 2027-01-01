@@ -8,6 +8,7 @@ import com.squareup.picasso.Picasso;
 import com.squareup.picasso.RequestCreator;
 import java.util.Map;
 import java.util.WeakHashMap;
+import java.util.function.Supplier;
 
 /** UI-thread Picasso adapter. Records no URL, file path, title or person name. */
 public final class ArtworkRequest {
@@ -19,14 +20,24 @@ public final class ArtworkRequest {
         boolean placeholderOnFailure) {
         load(view, uri, media, surface, type, request, placeholderOnFailure, null);
     }
-    /** {@code otherwise} runs once the picture couldn't be had, unless the view has moved on to another. */
+    /** Each load makes its own request (#410): Picasso never takes one with {@code fit()} a second time. */
+    public static void load(ImageView view, Uri uri, long media, String surface, String type,
+        Supplier<RequestCreator> request, boolean placeholderOnFailure) {
+        load(view, uri, media, surface, type, request, placeholderOnFailure, null);
+    }
+    /** A request made once and kept for every load: only for one without {@code fit()}. */
     public static void load(ImageView view, Uri uri, long media, String surface, String type, RequestCreator request,
         boolean placeholderOnFailure, Runnable otherwise) {
+        load(view, uri, media, surface, type, () -> request, placeholderOnFailure, otherwise);
+    }
+    /** {@code otherwise} runs once the picture couldn't be had, unless the view has moved on to another. */
+    private static void load(ImageView view, Uri uri, long media, String surface, String type,
+        Supplier<RequestCreator> request, boolean placeholderOnFailure, Runnable otherwise) {
         cancel(view);
         ArtworkTrace trace = new ArtworkTrace(media, surface, type, source(uri));
         ACTIVE.put(view, trace);
         PagePictures.again(view, () -> load(view, uri, media, surface, type, request, placeholderOnFailure, otherwise));
-        request.into(view, new Callback() {
+        request.get().into(view, new Callback() {
             @Override
             public void onSuccess() {
                 trace.ready("picasso_unspecified");

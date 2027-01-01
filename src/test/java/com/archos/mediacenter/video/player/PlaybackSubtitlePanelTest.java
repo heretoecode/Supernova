@@ -251,6 +251,20 @@ public class PlaybackSubtitlePanelTest {
         layout(main);
     }
 
+    /** Health check 11: focus given before the panel was on screen left its tab grey until the next key. */
+    @Test
+    public void theTabHasItsWhiteBoxFromTheStart() {
+        PlaybackSubtitlePanel fresh =
+            new PlaybackSubtitlePanel(host.get(), model, PlaybackSubtitlePanel.TAB_SUBTITLES);
+        fresh.focusTab();
+        View tab = fresh.findViewWithTag("playback.tab:" + PlaybackSubtitlePanel.TAB_SUBTITLES);
+        assertTrue(tab.isFocused());
+        android.graphics.drawable.GradientDrawable box =
+            (android.graphics.drawable.GradientDrawable) tab.getBackground();
+        assertEquals(com.archos.mediacenter.video.leanback.SupernovaStyle.FOCUS_FILL, box.getColor().getDefaultColor());
+        fresh.close();
+    }
+
     /** #369 (`ideas-v1/tv/03`): Night mode, Clearer dialogue and the time it comes on, each with what it does. */
     @Test
     public void forQuietEvenings() throws Exception {

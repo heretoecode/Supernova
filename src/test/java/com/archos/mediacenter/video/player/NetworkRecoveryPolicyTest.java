@@ -25,8 +25,15 @@ public class NetworkRecoveryPolicyTest
         assertFalse(policy.begin(1));
         policy.finished();
         assertTrue(policy.begin(2));
+        assertEquals("two at once", 0, policy.delayMs());
         policy.finished();
-        assertFalse(policy.begin(3));
+        for (int again = 3; again <= NetworkRecoveryPolicy.MAX_IN_ALL; again++)
+        {
+            assertTrue("the server may be on its way back: " + again, policy.begin(3));
+            assertEquals(NetworkRecoveryPolicy.BETWEEN_TRIES_MS, policy.delayMs());
+            policy.finished();
+        }
+        assertFalse("but not for ever", policy.begin(3));
         assertTrue(policy.begin(4, false));
         policy.finished();
         assertTrue(policy.begin(5, false));

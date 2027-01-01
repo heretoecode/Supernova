@@ -31,6 +31,7 @@ import com.archos.mediacenter.video.leanback.details.ThemeTune;
 import com.archos.mediacenter.video.player.MainAudio;
 import com.archos.mediacenter.video.player.PlayerChoices;
 import com.archos.mediacenter.video.player.SegmentSkippingPolicy;
+import com.archos.mediacenter.video.player.ShowSubtitles;
 import com.archos.mediacenter.video.player.SubtitleManager;
 import com.squareup.picasso.Picasso;
 
@@ -109,6 +110,21 @@ public class FinerSettings0163Test
             root.layout(0, 0, 1920, height);
         }
         Shadows.shadowOf(Looper.getMainLooper()).idle();
+    }
+
+    /** Health check 36: an old backup's value of another kind closed the app as Settings opened. */
+    @Test
+    public void aValueOfAnotherKindDoesNotKeepSettingsFromOpening()
+    {
+        host.pause().stop().destroy();
+        prefs.edit().putBoolean(ShowSubtitles.ROW, true).putBoolean(PlayerChoices.JUMP_BACK, true)
+            .putString(PlayerChoices.END_TIME, "yes").commit();
+        host = Robolectric.buildActivity(TopNavigationTest.Host.class).setup().visible();
+        SettingsPrefsFragment fragment = new SettingsPrefsFragment();
+        host.get().getSupportFragmentManager().beginTransaction().replace(android.R.id.content, fragment).commitNow();
+        assertNotNull(fragment.workspace);
+        assertFalse(prefs.getAll().get(PlayerChoices.JUMP_BACK) instanceof Boolean);
+        assertFalse(prefs.getAll().get(PlayerChoices.END_TIME) instanceof String);
     }
 
     private View row(String key)

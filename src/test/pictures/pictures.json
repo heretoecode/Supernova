@@ -881,9 +881,9 @@
    {
     "state": "The clock over a bright picture",
     "picture": "r474-player-clock",
-    "sha256": "3eecd09e93cea34d94f18591a38b7943709acfc45b60adf8180d17e0aaf4de29",
+    "sha256": "2760dfe0673ad82b9425fd1ef16d5d74ff8a0cd55b56b8d99ab9355c5e2bd948",
     "approved": "1 Jan 2027",
-    "why": "#403: the shade behind it"
+    "why": "#403: the clock over a bright picture"
    }
   ],
   "SETTINGS": [

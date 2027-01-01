@@ -919,7 +919,8 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
             "preview-extra-duration", "gb-certificates-v1", "preview_title_logos", "preview_discovery",
             "opensubtitles_credentials", "player",
             "supernova_person_photos", "supernova_tmdb_gone", "studio_logos",
-            "supernova_better_copies", "supernova_space_saver_choices");
+            "supernova_better_copies", "supernova_space_saver_choices", "supernova_library_made_anew",
+            "preview-technical-v1", "files_library_care", "supernova_logins");
         com.archos.mediacenter.video.leanback.PreviewUtilityBackground.prepare(mContext);
         // must be done after context is available
         log = LoggerFactory.getLogger(CustomApplication.class);

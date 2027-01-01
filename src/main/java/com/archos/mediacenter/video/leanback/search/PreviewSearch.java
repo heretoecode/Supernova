@@ -1718,7 +1718,7 @@ public final class PreviewSearch extends LinearLayout {
             String value = name.apply(item);
             return value == null ? "" : value;
         };
-        list.sort(Comparator.comparingInt(rank).reversed().thenComparing(safe, String.CASE_INSENSITIVE_ORDER));
+        list.sort(Comparator.comparingInt(rank).reversed().thenComparing(safe, TitleOrder.BY_NAME));
     }
 
     /** Shows what a search found (main thread): results, the streaming group, or the nothing-found panel. */

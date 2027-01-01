@@ -402,7 +402,7 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
         reconnectEvent(request, "started");
         if (PlayerService.sPlayerService != null)
             PlayerService.sPlayerService.seekThumbnailBuffering(true);
-        reopen(request, 0);
+        reopen(request, networkRecovery.delayMs());
         return true;
     }
 

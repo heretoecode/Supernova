@@ -44,11 +44,14 @@ public final class AccessBox
         return new AccessBox(activity).build(activity, gone);
     }
 
-    /** Opens something on this device, or asks for the access it needs first (ONBOARDING.md `02`, Not now). */
+    /**
+     * Opens something on this device, or asks for the access it needs first (ONBOARDING.md `02`, Not now), whether
+     * Android's question was answered No, never came, or the access was taken away since.
+     */
     static void before(Context context, Runnable open)
     {
         Activity activity = activity(context);
-        if (activity == null || !FileAccess.refused(context))
+        if (activity == null || FileAccess.canSeeVideos(context))
         {
             open.run();
             return;

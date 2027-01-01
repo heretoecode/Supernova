@@ -74,6 +74,11 @@ page, in `WALKTHROUGH_0163_1.md`.
 - A copy to a full television says it is full, not that the server can't be reached (#407)
 - OK pressed twice quickly opens a title once (#408)
 - A film or episode that a group leaves in the end credits counts as watched for everyone in the group (#409)
+- The app no longer closes by itself when you go back to a Details page that has pictures of people (#410)
+- Titles that start with an accented letter stand beside the plain one, É under E, and 2 comes before 10 (#411)
+- An SFTP server that has been set up anew can be trusted again, from its folder in Files
+- OK on a film without a match plays it, instead of opening Fix match
+- DVD subtitles show in their own colours, and never black on a dark scene (#412)
 - Search's genre cards are all one size (#404), and the tab row on Files and Settings stands where the rule says (#382)
 - Interface language is gone: nearly everything was English whichever you picked (#396)
 - Two security fixes in OpenSSL (#380), and leftovers nothing used (#379, #381)

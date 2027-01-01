@@ -153,6 +153,7 @@ public class FilesPageTest
     @Test
     public void thisDeviceListsStorageAndOpensIt()
     {
+        VideosAllowed.give();
         Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
         FilesPage page = new FilesPage(activity);
         activity.setContentView(page);

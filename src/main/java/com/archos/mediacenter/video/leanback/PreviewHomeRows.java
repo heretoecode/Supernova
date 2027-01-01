@@ -243,12 +243,12 @@ public final class PreviewHomeRows {
             if (available.containsKey(key))
                 result.add(available.get(key));
         Comparator<Entry> order = row.sort.equals("title")
-            ? Comparator.comparing(PreviewPages.titlesForSort(context), String.CASE_INSENSITIVE_ORDER)
+            ? Comparator.comparing(PreviewPages.titlesForSort(context), TitleOrder.BY_NAME)
             : row.sort.equals("year") ? Comparator.comparingInt(Entry::year)
                                       : Comparator.comparingLong((Entry e) -> e.added);
         if (row.descending)
             order = order.reversed();
-        result.sort(order.thenComparing(PreviewPages::displayName, String.CASE_INSENSITIVE_ORDER));
+        result.sort(order.thenComparing(PreviewPages::displayName, TitleOrder.BY_NAME));
         return row.maximum > 0 && result.size() > row.maximum ? new ArrayList<>(result.subList(0, row.maximum))
                                                               : result;
     }

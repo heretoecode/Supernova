@@ -180,8 +180,20 @@ final class FinerRows
         }
     }
 
+    /** A value of another kind, from an old backup, is as good as none: Android would close the app over it. */
+    private static void keptAs(Context context, String key, Class<?> kind)
+    {
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        Object kept = prefs.getAll().get(key);
+        if (kept != null && !kind.isInstance(kept))
+        {
+            prefs.edit().remove(key).apply();
+        }
+    }
+
     private static void toggle(Context context, PreferenceGroup into, String key, boolean first)
     {
+        keptAs(context, key, Boolean.class);
         SwitchPreferenceCompat toggle = new SwitchPreferenceCompat(context);
         toggle.setKey(key);
         toggle.setTitle(SettingsLayout.copy(key)[0]);
@@ -191,6 +203,7 @@ final class FinerRows
 
     private static void list(Context context, PreferenceGroup into, String key, String first)
     {
+        keptAs(context, key, String.class);
         String[][] choices = SettingsLayout.choices(key);
         ListPreference list = new ListPreference(context);
         list.setKey(key);

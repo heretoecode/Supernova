@@ -50,6 +50,16 @@ that found it run again on a test copy, is under "Health checks" below.
 | #407 a copy to a full television blamed the server | `TransfersTest.aFullDriveIsNotTheServersDoing`, `TransfersTest.withRoomLeftItIsTheServerThatIsAskedAgain`; health check 31 | — | fixed (no picture) |
 | #408 OK pressed twice quickly opened a title's Details twice | `R479OnePressTest.fiveQuickPressesOpenItOnce`, `R479OnePressTest.backHereTheNextPressCountsAgain`, `R479OnePressTest.anotherPageOrAnotherAppIsNoSecondPress`; health check 14 | — | fixed (no picture) |
 | #409 a film a group left in its credits counted for none of its members | `R480GroupStopsInCreditsTest.leftInTheCreditsItCountsForEveryMember`, `R480GroupStopsInCreditsTest.leftHalfWayItCountsForNobody`; health check 29 | — | fixed (no picture) |
+| #410 the app crashed when a Details page further back got its pictures of people back, also as the player closed | `R481PortraitsComeBackTest.aPortraitThatHadItsSizeIsLoadedAgainAndAgain`; health checks 56, 67 | — | fixed (no picture) |
+| #411 titles that start with an accented letter stood after Z, and 10 before 2 | `R482TitleOrderTest.anAccentedLetterStandsBesideThePlainOne`, `R482TitleOrderTest.figuresCountAsNumbers`, `R482TitleOrderTest.theLibraryPageSortsThisWay`; health check 27 | — | fixed (no picture) |
+| #412 DVD subtitles came out black where their letters are white, and never in their own colours | in the engine itself: `test/test_dvd_subtitle_colours.py`; health check 17 | — | fixed (no picture) |
+| Seen in the replay: the player's Settings opened with its tab grey, though the remote was on it | `PlaybackSubtitlePanelTest.theTabHasItsWhiteBoxFromTheStart`; health check 11 | — | fixed (no picture) |
+| Seen in the replay: a setting kept as another kind of value closed the app | `FinerSettings0163Test.aValueOfAnotherKindDoesNotKeepSettingsFromOpening`; health check 36 | — | fixed (no picture) |
+| Seen in the replay: this device's storage opened without a word when access had been taken away | `R464NotAllowedToSeeVideosTest.openingThisDeviceWithoutAccessAlwaysSaysSo`; health check 38 | — | fixed (no picture) |
+| Seen in the replay: a share's address stood in Android's log when a scan couldn't open it | `LogWithoutServersTest.aFailedScanDoesNotNameItsServer`, `LogWithoutServersTest.everyLineOfTheLogPassesHere`; health check 35 | — | fixed (no picture) |
+| Seen in the replay: OK on a film without a match opened Fix match instead of playing it | `PreviewMoviePageTest.unmatchedHeroExposesTheExistingMatchHandlerAndHonestPlaceholders`; health check 19 | — | fixed (no picture) |
+| Seen in the replay: an SFTP server that has been set up anew was refused for ever, without a word | `AnotherKeyTest`; health check 31 | — | fixed (no picture) |
+| Seen in the replay: a film over SMB gave up when its server, just back, dropped the line again (#394) | `NetworkRecoveryPolicyTest.readFailuresCannotLoopButIntentionalPauseReopensDoNotConsumeReadRetryBudget`; health check 22 | — | fixed (no picture) |
 
 ## Features
 

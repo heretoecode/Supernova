@@ -128,7 +128,9 @@ public class PreviewMoviePageTest {
             assertEquals(View.VISIBLE, match.getVisibility());
             assertNotNull(PreviewPagesTest.findText(page, "Not matched"));
             assertNotNull(PreviewPagesTest.findText(page, "Not matched · Synopsis unavailable"));
-            play.requestFocus();
+            page.clearFocus();
+            page.requestFocus();
+            assertSame("the remote begins on Play, not on the button above it", play, page.findFocus());
             page.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_UP));
             assertSame(match, page.findFocus());
             match.performClick();

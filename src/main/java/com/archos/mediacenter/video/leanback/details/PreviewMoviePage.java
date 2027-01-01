@@ -982,6 +982,9 @@ public final class PreviewMoviePage extends ScrollView {
     protected boolean onRequestFocusInDescendants(int direction, Rect from) {
         if (from == null && getScrollY() > 0 && openTab() != null && openTab().requestFocus())
             return true;
+        // A title without a match has a button above Play; OK on a page just opened still plays (health check 19).
+        if (from == null && matchMetadata.getVisibility() == VISIBLE && play.getVisibility() == VISIBLE)
+            return play.requestFocus();
         return super.onRequestFocusInDescendants(direction, from);
     }
 
@@ -2239,7 +2242,7 @@ public final class PreviewMoviePage extends ScrollView {
                                                                                        uri.toString());
                     ArtworkRequest.load(
                         portrait, uri, diagnosticMedia(), "details." + section, "portrait",
-                        Picasso.get()
+                        () -> Picasso.get()
                             .load(uri)
                             .fit()
                             .centerCrop()

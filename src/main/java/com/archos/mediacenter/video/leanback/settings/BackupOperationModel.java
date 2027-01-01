@@ -128,7 +128,7 @@ public final class BackupOperationModel extends AndroidViewModel {
             where = name.substring(name.lastIndexOf('.') + 1) + "." + step.getMethodName() + ":" + step.getLineNumber();
             break;
         }
-        Diagnostics.event("backup_step_failed", "phase", phase.name().toLowerCase(Locale.ROOT), "failure_class",
+        Diagnostics.event("backup_step_failed", "phase", phase.name().toLowerCase(Locale.ROOT), "reason",
             cause.getClass().getSimpleName(), "where", where);
     }
 

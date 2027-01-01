@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <configuration scan="true" scanPeriod="60 seconds">
+    <!-- "words": the line without a server's address (health check 35); see LogWords. -->
+    <conversionRule conversionWord="words"
+        converterClass="com.archos.mediacenter.video.diagnostics.LogWords"/>
+
     <property name="LOG_DIR" value="${nova.logback.dir}"/>
 
     <appender name="logcat" class="ch.qos.logback.classic.android.LogcatAppender">
@@ -9,7 +13,7 @@
         </tagEncoder>
         <encoder>
             <!--<pattern>[%thread] %-5level %logger{36} - %msg%n</pattern>-->
-            <pattern>%msg%n</pattern>
+            <pattern>%words%n</pattern>
         </encoder>
         <filter class="ch.qos.logback.classic.filter.LevelFilter">
             <!-- exclude trace from logcat-->
@@ -21,7 +25,7 @@
         <file>${LOG_DIR}/nova.log</file>
         <encoder>
             <!--<pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>-->
-            <pattern>%msg%n</pattern>
+            <pattern>%words%n</pattern>
         </encoder>
         <filter class="ch.qos.logback.classic.filter.LevelFilter">
             <!-- exclude trace from logcat-->

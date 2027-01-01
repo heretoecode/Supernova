@@ -1,6 +1,7 @@
 package com.archos.mediacenter.video.leanback.files;
 
 import com.archos.mediacenter.video.leanback.HeadingReveal;
+import com.archos.mediacenter.video.leanback.TitleOrder;
 import com.archos.mediacenter.video.leanback.TvLayout;
 import com.archos.mediacenter.video.leanback.LibraryItemMenu;
 import com.archos.mediacenter.video.leanback.UndoNotice;
@@ -415,6 +416,7 @@ public final class FolderBrowser extends LinearLayout
         LIST.submit(() -> {
             List<MetaFile2> files;
             boolean signIn = false;
+            boolean stranger = false;
             try
             {
                 files = new ArrayList<>(RawListerFactoryWithUpnp.getRawListerForUrl(folder).getFileList());
@@ -422,10 +424,12 @@ public final class FolderBrowser extends LinearLayout
             catch (Exception failed)
             {
                 files = null;
-                signIn = LoginCheck.wanted(getContext(), folder, top, failed);
+                stranger = AnotherKey.shown(failed);
+                signIn = !stranger && LoginCheck.wanted(getContext(), folder, top, failed);
             }
             List<MetaFile2> result = files;
             boolean asksLogin = signIn;
+            boolean anotherKey = stranger;
             main.post(() -> {
                 if (asked != generation)
                 {
@@ -435,7 +439,14 @@ public final class FolderBrowser extends LinearLayout
                 boolean holding = parked || holder.isFocused();
                 if (result == null)
                 {
-                    unopened(asksLogin);
+                    if (anotherKey)
+                    {
+                        showedAnotherKey(folder);
+                    }
+                    else
+                    {
+                        unopened(asksLogin);
+                    }
                     unpark(holding);
                     return;
                 }
@@ -459,21 +470,39 @@ public final class FolderBrowser extends LinearLayout
     private void unopened(boolean asksLogin)
     {
         items.removeAllViews();
-        String name = names.peekLast();
-        if (asksLogin && name.startsWith("/"))
-        {
-            // One of a connection's several folders: the login is the connection's.
-            name = PlaceName.within(getContext(), path.peekLast());
-        }
-        String why = asksLogin ? LoginCheck.words(name) : "This folder can't be opened right now";
+        String why = asksLogin ? LoginCheck.words(connection()) : "This folder can't be opened right now";
         items.addView(text(why, 15, SupernovaStyle.TEXT_SECONDARY));
         if (!asksLogin)
         {
             return;
         }
         Uri root = path.peekLast();
-        TextView button = button("people", "Log in", () -> login.accept(root));
-        button.setTag("files.folder.log-in");
+        offer("files.folder.log-in", button("people", "Log in", () -> login.accept(root)));
+    }
+
+    /** The server isn't the one it was: only the person at the remote can say that this is right. */
+    private void showedAnotherKey(Uri folder)
+    {
+        items.removeAllViews();
+        items.addView(text(AnotherKey.words(connection()), 15, SupernovaStyle.TEXT_SECONDARY));
+        items.addView(text(AnotherKey.WHY, 13, SupernovaStyle.TEXT_SECONDARY));
+        offer("files.folder.trust", button("check", "It's still my server", () -> LIST.submit(() -> {
+            AnotherKey.trust(folder);
+            main.post(this::load);
+        })));
+    }
+
+    private String connection()
+    {
+        String name = names.peekLast();
+        // One of a connection's several folders: its name is the connection's.
+        return name.startsWith("/") ? PlaceName.within(getContext(), path.peekLast()) : name;
+    }
+
+    /** What can be done about a folder that didn't open. */
+    private void offer(String tag, TextView button)
+    {
+        button.setTag(tag);
         LayoutParams below = gap();
         below.leftMargin = 0;
         below.topMargin = dp(12);
@@ -667,7 +696,7 @@ public final class FolderBrowser extends LinearLayout
         }
         else
         {
-            result = a.getName().compareToIgnoreCase(b.getName());
+            result = TitleOrder.BY_NAME.compare(a.getName(), b.getName());
         }
         return reversed ? -result : result;
     }

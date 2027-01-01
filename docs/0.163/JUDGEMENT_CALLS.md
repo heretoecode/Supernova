@@ -169,3 +169,19 @@ Things decided without asking, each with its reason, so they can be changed late
 - **#408** from one page, each kind of page opens once until you are back there, or eight seconds have gone by.
 - **#409** an episode left in its credits is also finished for Continue Watching, so the next one is up. It went by the
   file's own mark until now, which said the same.
+- **#411** figures in a name count as numbers, so "2 Spoons" comes before "10 Spoons": the rules didn't say, and it is how a
+  person would shelve them. The same order is used wherever names are sorted: library pages, lists, Home rows, Search,
+  Library Care, and files and folders.
+- **#412** a DVD's subtitles show in its own colours. Only without a palette, or with one that leaves nothing to read on a
+  dark scene, are they painted white with a black edge. The edge is what touches the clear part around the letters.
+- **Access taken away:** opening this device's storage always asks for it, also when nobody had said No. The row at the top
+  of This Device still comes only after a No.
+- **Android's log:** servers' addresses are taken out where every line passes, not in the two hundred places that write
+  them. The public services' names (TMDB, Trakt) go too; the diagnostics report still has those.
+- **The time on the player's bar** is 4.49 to 1 on a test card's pure yellow, where 4.5 is asked. The bar stays as approved.
+- **#394, again:** a film whose line drops a third time within half a minute is tried four times more, three seconds apart,
+  before the message comes. So a file that is damaged on a server takes up to about half a minute to say so.
+- **#397, again:** the first fix switched on the Theora decoder but not the .ogv file it comes in. Both are on now.
+- **An SFTP server with another key than before:** its folder now says "Box doesn't show the key it had before", why that
+  can be, and has the button "It's still my server". The old setting for it stood on no page any more. Nothing is trusted
+  without that press.

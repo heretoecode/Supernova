@@ -1,5 +1,4 @@
 <resources>
-    <color name="theme_grid_item_slate">#27374D</color>
     <color name="theme_background_slate">#172435</color>
     <color name="theme_header_slate">#101B2A</color>
     <color name="theme_details_primary_slate">#24364E</color>
