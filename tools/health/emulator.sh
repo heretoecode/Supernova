@@ -31,6 +31,12 @@ mkdir -p "$HOME/.android"
 [ -f "$HOME/.android/adbkey" ] || adb keygen "$HOME/.android/adbkey"
 "$(dirname "$0")/start.sh"
 adb shell getprop ro.product.cpu.abilist
+# The older images are a phone's: Google's own apps would take both processors for minutes, and no Shield has them so
+if [[ $image == *google_apis* ]]; then
+  for app in com.google.android.gms com.google.android.googlequicksearchbox com.google.android.apps.messaging; do
+    adb shell pm disable-user --user 0 "$app" || true
+  done
+fi
 adb shell settings put global window_animation_scale 1
 # Room for a whole run of random buttons, so an early crash is still there at the end
 adb logcat -G 16M
