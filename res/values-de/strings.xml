@@ -225,8 +225,8 @@
     because the right part of the quote is
     not visible otherwise -->
     <string name="quotation_format">&#x201C;%s&#x201D;&#x2003;</string>
-    <string name="error_permission_storage">Nova Video Player benötigt eine Speicherberechtigung, um lokale Videos zu lesen. Bitte erteilen Sie diese Erlaubnis.</string>
-    <string name="error_permission_all_file_access">Nova Video Player benötigt alle Berechtigungen auf den externen Speicher, um lokale Video-/NFO-Dateien korrekt zu verwalten. Bitte erteilen Sie diese Berechtigung.</string>
+    <string name="error_permission_storage">Supernova benötigt eine Speicherberechtigung, um lokale Videos zu lesen. Bitte erteilen Sie diese Erlaubnis.</string>
+    <string name="error_permission_all_file_access">Supernova benötigt alle Berechtigungen auf den externen Speicher, um lokale Video-/NFO-Dateien korrekt zu verwalten. Bitte erteilen Sie diese Berechtigung.</string>
     <string name="allow">Erlauben</string>
     <string name="exit">Beenden</string>
     <!-- torrent -->
@@ -243,7 +243,7 @@
     <string name="preferences_force_software_decoding_summary">Sie können diese Option ausprobieren, wenn einige Videos nicht richtig abgespielt werden</string>
     <string name="preferences_force_audio_passthrough">Audio-Passthrough</string>
     <string name="preferences_force_audio_passthrough_disabled">Deaktiviert (empfohlen)</string>
-    <string name="preferences_force_audio_passthrough_enable">Nova-Verkapselung (experimentell)</string>
+    <string name="preferences_force_audio_passthrough_enable">Supernova-Verkapselung (experimentell)</string>
     <string name="preferences_force_audio_passthrough_enable2">Systemverkapselung</string>
     <string name="preferences_force_audio_passthrough_ac3">Universell (AC3 Rekodierung)</string>
     <string name="preferences_force_audio_passthrough_summary">Komprimiertes Audio über HDMI oder S/PDIF übertragen. ⚠ Experimentell, kann darin resultieren, dass A/V nicht synchron ist</string>
@@ -510,7 +510,7 @@
     <string name="leanback_action_more_details">Mehr Details</string>
     <string name="leanback_scrap">Info erhalten</string>
     <string name="leanback_unscrap">Beschreibung löschen</string>
-    <string name="leanback_archos_video_webview">Nova Video WebView</string>
+    <string name="leanback_archos_video_webview">Supernova WebView</string>
     <string name="file_access_error">Es ist nicht gelungen, auf die Datei zuzugreifen</string>
     <string name="always_leanback_on_tv">Immer in der TV-Benutzeroberfläche starten</string>
     <string name="always_leanback_on_tv_summary">Anwendung immer in TV-Benutzeroberfläche starten. Deaktivieren, um in der klassischen Oberfläche auf dem Fernseher zu starten.</string>
@@ -520,7 +520,7 @@
     <string name="interface_size_small">Klein (Hdpi)</string>
     <string name="interface_size_standard">Standard (Xhdpi)</string>
     <string name="interface_size_large">Groß (Xxhdpi)</string>
-    <string name="error_permission_display_over_apps">Fenstermodus benötigt spezielle Berechtigungen, um über anderen Apps angezeigt zu werden. Bitte gewähren Sie Nova Video Player diese Berechtigung, um in den Fenstermodus zu wechseln.</string>
+    <string name="error_permission_display_over_apps">Fenstermodus benötigt spezielle Berechtigungen, um über anderen Apps angezeigt zu werden. Bitte gewähren Sie Supernova diese Berechtigung, um in den Fenstermodus zu wechseln.</string>
     <string name="nfo_export_in_progress">.nfo-Export im Gange</string>
     <string name="rescrap_in_progress">Rescraping der ganzen Bibliothek</string>
     <string name="rescrap_movies_in_progress">Rescraping aller Filme</string>
@@ -548,7 +548,7 @@
     <string name="sleep_timer_title">Sleep-Timer</string>
     <string name="sleep_timer_description">Video stoppen nach: </string>
     <string name="picture_in_picture">Bild-in-Bild</string>
-    <string name="cast_audio_background">Sound funktioniert nicht, wenn Nova Video Player im Hintergrund ist</string>
+    <string name="cast_audio_background">Sound funktioniert nicht, wenn Supernova im Hintergrund ist</string>
     <string name="rate_us">Wenn Sie diese App mögen, unterstützen Sie uns bitte, indem Sie uns mit 5 Sternen bewerten</string>
     <string name="rate_us_title">☆ Uns unterstützen</string>
     <string name="create_new_list">Neue Liste erstellen</string>
@@ -557,7 +557,7 @@
     <string name="warning_swdec">Warnung: Hardware-Decodierung deaktiviert!</string>
     <string name="list_title">Listenname</string>
     <string name="refreshrate_failed">Gewünschte Aktualisierungsrate konnte nicht festgelegt werden</string>
-    <string name="enable_sponsor_title">Nova Sponsor-Link aktivieren</string>
+    <string name="enable_sponsor_title">Supernova Sponsor-Link aktivieren</string>
     <string name="enable_sponsor_summary">Sponsor-Link für Spenden aktivieren: Jeder Beitrag hilft.</string>
     <string name="hdr_capability">HDR-Bildschirmfunktionen:</string>
     <string name="hdmi_audio_capabilities">HDMI-Receiver Audio-Fähigkeiten:</string>
@@ -565,7 +565,7 @@
     <string name="max_audio_channels">Maximale Anzahl an Audiokanälen:</string>
     <string name="supported_refresh_rates">Unterstützte Aktualisierungsraten:</string>
     <string name="external_player_service_title">Externe Player-Wiedergabe</string>
-    <string name="external_player_service_description">Nova Video Player bietet Inhalte für einen externen Player an</string>
+    <string name="external_player_service_description">Supernova bietet Inhalte für einen externen Player an</string>
     <string name="stop">Stopp</string>
     <string name="s_visual_impaired">sehbehindert</string>
     <string name="s_audio_description">Audiodeskription</string>

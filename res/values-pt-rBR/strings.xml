@@ -225,8 +225,8 @@
     because the right part of the quote is
     not visible otherwise -->
     <string name="quotation_format">&#x201C;%s&#x201D;&#x2003;</string>
-    <string name="error_permission_storage">O Nova Video Player precisa de permissão de armazenamento para acessar vídeos locais. Por favor, conceda esta permissão.</string>
-    <string name="error_permission_all_file_access">O Nova Video Player precisa de todas as permissões de gerenciamento de armazenamento externo para gerenciar vídeos locais/arquivos NFO corretamente, por favor, conceda essa permissão.</string>
+    <string name="error_permission_storage">O Supernova precisa de permissão de armazenamento para acessar vídeos locais. Por favor, conceda esta permissão.</string>
+    <string name="error_permission_all_file_access">O Supernova precisa de todas as permissões de gerenciamento de armazenamento externo para gerenciar vídeos locais/arquivos NFO corretamente, por favor, conceda essa permissão.</string>
     <string name="allow">Permitir</string>
     <string name="exit">Sair</string>
     <!-- torrent -->
@@ -243,7 +243,7 @@
     <string name="preferences_force_software_decoding_summary">Você pode tentar esta opção se alguns vídeos não estiverem sendo reproduzidos corretamente.</string>
     <string name="preferences_force_audio_passthrough">Passagem direta de áudio</string>
     <string name="preferences_force_audio_passthrough_disabled">Desativado (recomendado)</string>
-    <string name="preferences_force_audio_passthrough_enable">Encapsulamento do Nova (experimental)</string>
+    <string name="preferences_force_audio_passthrough_enable">Encapsulamento do Supernova (experimental)</string>
     <string name="preferences_force_audio_passthrough_enable2">Encapsulamento do sistema</string>
     <string name="preferences_force_audio_passthrough_ac3">Universal (recodificação AC3)</string>
     <string name="preferences_force_audio_passthrough_summary">Transmite áudio compactado via HDMI ou S/PDIF. ⚠️ Experimental: pode resultar em dessincronização de áudio e vídeo.</string>
@@ -297,7 +297,7 @@
     <string name="prefer_original_audio_track_summary">Use a faixa correspondente ao idioma original do filme ou da série quando disponível.</string>
     <string name="ui_language_title">Escolher idioma da interface</string>
     <string name="UiLang_title">Idioma da interface</string>
-    <string name="UiLang_summary">Defina o idioma da interface do Nova. Escolha \"Sistema\" para usar o padrão do sistema.</string>
+    <string name="UiLang_summary">Defina o idioma da interface do Supernova. Escolha \"Sistema\" para usar o padrão do sistema.</string>
     <string name="ui_mode_title">Modo de interface</string>
     <string name="ui_mode_summary">Escolha entre a interface para TV e a interface para Tablet/Celular.</string>
     <string name="preferences_video_about">Sobre</string>
@@ -513,7 +513,7 @@
     <string name="leanback_action_more_details">Mais detalhes</string>
     <string name="leanback_scrap">Obter Informações</string>
     <string name="leanback_unscrap">@string/scrap_remove</string>
-    <string name="leanback_archos_video_webview">Nova Video WebView</string>
+    <string name="leanback_archos_video_webview">Supernova WebView</string>
     <string name="file_access_error">Não foi possível acessar o arquivo</string>
     <string name="always_leanback_on_tv">Sempre iniciar na interface para TV</string>
     <string name="always_leanback_on_tv_summary">Sempre iniciar o aplicativo na interface para TV. Desative se quiser iniciar na interface clássica na TV.</string>
@@ -523,7 +523,7 @@
     <string name="interface_size_small">Pequeno (hdpi)</string>
     <string name="interface_size_standard">Padrão (xhdpi)</string>
     <string name="interface_size_large">Grande (xhdpi)</string>
-    <string name="error_permission_display_over_apps">O modo janela requer permissões especiais para ser exibido sobre outros aplicativos. Por favor, conceda esta permissão ao Nova Video Player para alternar para o modo janela.</string>
+    <string name="error_permission_display_over_apps">O modo janela requer permissões especiais para ser exibido sobre outros aplicativos. Por favor, conceda esta permissão ao Supernova para alternar para o modo janela.</string>
     <string name="nfo_export_in_progress">Exportação NFO em andamento</string>
     <string name="rescrap_in_progress">Atualizando informações de toda a biblioteca</string>
     <string name="rescrap_movies_in_progress">Atualizando informações de todos os filmes</string>
@@ -551,7 +551,7 @@
     <string name="sleep_timer_title">Temporizador</string>
     <string name="sleep_timer_description">Parar o vídeo após: </string>
     <string name="picture_in_picture">Picture-in-picture</string>
-    <string name="cast_audio_background">O áudio não funcionará com o Nova Video Player em segundo plano</string>
+    <string name="cast_audio_background">O áudio não funcionará com o Supernova em segundo plano</string>
     <string name="rate_us">Gosta do aplicativo? Apoie-nos com uma avaliação de 5 estrelas</string>
     <string name="rate_us_title">• Apoie-nos</string>
     <string name="create_new_list">Criar nova lista</string>
@@ -560,7 +560,7 @@
     <string name="warning_swdec">Aviso: decodificação por hardware desativada!</string>
     <string name="list_title">Título da lista</string>
     <string name="refreshrate_failed">Falha ao definir a taxa de atualização desejada</string>
-    <string name="enable_sponsor_title">Ativar link de patrocinador do Nova</string>
+    <string name="enable_sponsor_title">Ativar link de patrocinador do Supernova</string>
     <string name="enable_sponsor_summary">Ativar link de patrocinador para doações: cada contribuição ajuda.</string>
     <string name="hdr_capability">Recursos HDR da tela:</string>
     <string name="hdmi_audio_capabilities">Recursos de áudio do receiver HDMI:</string>
@@ -568,7 +568,7 @@
     <string name="max_audio_channels">Máximo de canais de áudio:</string>
     <string name="supported_refresh_rates">Taxas de atualização compatíveis:</string>
     <string name="external_player_service_title">Reprodução em player externo</string>
-    <string name="external_player_service_description">O Nova Video Player fornece conteúdo para um player externo</string>
+    <string name="external_player_service_description">O Supernova fornece conteúdo para um player externo</string>
     <string name="stop">Parar</string>
     <string name="s_visual_impaired">deficientes visuais</string>
     <string name="s_audio_description">audiodescrição</string>

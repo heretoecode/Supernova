@@ -235,7 +235,8 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
   heading is always whole, and the tops of its cards peek in under a soft fade over the page's foot with a small down
   arrow. Never a heading cut through. Mock-up `tab-grey-box/02`.
 - **Focused row ink (owner, 27 Dec 2026, #322):** on a focused row the title and icon are full ink #0B0D12, the
-  second line ink that reads as about 75% (the same #0B0D12: its small thin letters soften it; as built in 0.162.1),
+  second line too (owner, 1 Jan 2027, #378: 0.162's read as grey). A row's second line is 22 px or larger with a hairline
+  round it, focused or not, so that `#C9D3E6` and `#0B0D12` are the colours the eye sees,
   and a storage bar's used part ink with its empty part ink at about 20%.
 - **Heading over a list of rows (owner, 27 Dec 2026, #325):** a heading's letters end about 19 px above the top of its
   first row's focus box at 1080p, so a focused first row looks as if the heading sits just above it; about 64 px of

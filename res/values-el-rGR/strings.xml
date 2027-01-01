@@ -187,8 +187,8 @@
     because the right part of the quote is
     not visible otherwise -->
     <string name="quotation_format">&#x201C;%s&#x201D;&#x2003;</string>
-    <string name="error_permission_storage">Το Nova Video Player χρειάζεται άδεια προσβασης στον αποθηκευτικό χώρο για να διαβάσει τοπικά βίντεο, παρακαλώ, παραχωρήστε αυτό το δικαίωμα.</string>
-    <string name="error_permission_all_file_access">Το Nova Video Player χρειάζεται όλα τα δικαιώματα διαχείρισης εξωτερικού χώρου αποθήκευσης για τη σωστή διαχείριση τοπικών βίντεο/αρχείων NFO, παρακαλώ, παραχωρήστε αυτό το δικαίωμα.</string>
+    <string name="error_permission_storage">Το Supernova χρειάζεται άδεια προσβασης στον αποθηκευτικό χώρο για να διαβάσει τοπικά βίντεο, παρακαλώ, παραχωρήστε αυτό το δικαίωμα.</string>
+    <string name="error_permission_all_file_access">Το Supernova χρειάζεται όλα τα δικαιώματα διαχείρισης εξωτερικού χώρου αποθήκευσης για τη σωστή διαχείριση τοπικών βίντεο/αρχείων NFO, παρακαλώ, παραχωρήστε αυτό το δικαίωμα.</string>
     <string name="allow">Να επιτρέπεται</string>
     <string name="exit">Έξοδος</string>
     <!-- torrent -->
@@ -373,7 +373,7 @@
     <string name="leanback_action_more_details">Περισσότερες λεπτομέρειες</string>
     <string name="leanback_scrap">Λήψη πληροφοριών</string>
     <string name="leanback_unscrap">@string/scrap_remove</string>
-    <string name="leanback_archos_video_webview">Nova Video WebView</string>
+    <string name="leanback_archos_video_webview">Supernova WebView</string>
     <string name="file_access_error">Δεν ήταν δυνατή η πρόσβαση στο αρχείο</string>
     <string name="interface_size_very_small">Πολύ μικρό (mdpi)</string>
     <string name="interface_size_small">Μικρό (hdpi)</string>
@@ -396,7 +396,7 @@
     <string name="sleep_timer_title">Xρονοδιακόπτης ύπνου</string>
     <string name="sleep_timer_description">Διακοπή βίντεο μετά: </string>
     <string name="picture_in_picture">Εικόνα σε Εικόνα</string>
-    <string name="cast_audio_background">Ο ήχος δεν θα λειτουργεί όσο το Nova Video Player βρίσκεται στο παρασκήνιο</string>
+    <string name="cast_audio_background">Ο ήχος δεν θα λειτουργεί όσο το Supernova βρίσκεται στο παρασκήνιο</string>
     <string name="rate_us">Αν σας αρέσει αυτή η εφαρμογή, παρακαλούμε να μας υποστηρίξετε αξιολογώντας μας 5 αστέρια</string>
     <string name="rate_us_title">☆ Υποστηρίξτε μας</string>
     <string name="create_new_list">Δημιουργία νέας λίστας</string>
@@ -405,6 +405,6 @@
     <string name="warning_swdec">Προειδοποίηση: η αποκωδικοποίηση υλικού απενεργοποιήθηκε!</string>
     <string name="list_title">Τίτλος λίστας</string>
     <string name="refreshrate_failed">Αποτυχία ορισμού επιθυμητού ρυθμού ανανέωσης</string>
-    <string name="enable_sponsor_title">Ενεργοποίηση συνδέσμου χορηγίας Nova</string>
+    <string name="enable_sponsor_title">Ενεργοποίηση συνδέσμου χορηγίας Supernova</string>
     <string name="enable_sponsor_summary">Ενεργοποίηση συνδέσμου χορηγίας για δωρεές: κάθε συνεισφορά βοηθά.</string>
 </resources>

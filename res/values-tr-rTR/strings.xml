@@ -212,8 +212,8 @@
     because the right part of the quote is
     not visible otherwise -->
     <string name="quotation_format">&#x201C;%s&#x201D;&#x2003;</string>
-    <string name="error_permission_storage">Nova Video Player\'ın yerel videoları okumak için depolama iznine ihtiyacı var; lütfen bu izni verin.</string>
-    <string name="error_permission_all_file_access">Nova Video Player\'ın yerel videoları ve NFO dosyalarını düzgün bir şekilde yönetebilmesi için tüm harici depolama yönetimi izinlerine ihtiyacı vardır; lütfen bu izni verin.</string>
+    <string name="error_permission_storage">Supernova\'ın yerel videoları okumak için depolama iznine ihtiyacı var; lütfen bu izni verin.</string>
+    <string name="error_permission_all_file_access">Supernova\'ın yerel videoları ve NFO dosyalarını düzgün bir şekilde yönetebilmesi için tüm harici depolama yönetimi izinlerine ihtiyacı vardır; lütfen bu izni verin.</string>
     <string name="allow">İzin ver</string>
     <string name="exit">Çık</string>
     <!-- torrent -->
@@ -230,7 +230,7 @@
     <string name="preferences_force_software_decoding_summary">Bazı videolar düzgün oynatılmıyorsa bu seçeneği deneyebilirsiniz</string>
     <string name="preferences_force_audio_passthrough">Ses geçişi</string>
     <string name="preferences_force_audio_passthrough_disabled">Devre dışı (önerilir)</string>
-    <string name="preferences_force_audio_passthrough_enable">Nova kapsülleme (deneysel)</string>
+    <string name="preferences_force_audio_passthrough_enable">Supernova kapsülleme (deneysel)</string>
     <string name="preferences_force_audio_passthrough_enable2">Sistem kapsülleme</string>
     <string name="preferences_force_audio_passthrough_ac3">Evrensel (AC3 kodlaması)</string>
     <string name="preferences_force_audio_passthrough_summary">Sıkıştırılmış sesi HDMI veya S/PDIF üzerinden iletin. ⚠ Deneysel bir özellik olduğundan ses ve görüntü senkronizasyonunda sorunlara yol açabilir</string>
@@ -279,7 +279,7 @@
     <string name="favAudioLang_summary">Favori ses parçası dilinizi seçin</string>
     <string name="ui_language_title">Kullanıcı arayüzü dilini seçin</string>
     <string name="UiLang_title">Kullanıcı arayüzü dili</string>
-    <string name="UiLang_summary">Nova kullanıcı arayüzü dilini ayarlayın, sistem varsayılanını kullanmak için sistemi seçin</string>
+    <string name="UiLang_summary">Supernova kullanıcı arayüzü dilini ayarlayın, sistem varsayılanını kullanmak için sistemi seçin</string>
     <string name="ui_mode_title">Kullanıcı arayüzü modu</string>
     <string name="ui_mode_summary">TV ve Tablet/Telefon kullanıcı arayüzü arasında seçim yapın</string>
     <string name="preferences_video_about">Hakkında</string>
@@ -482,7 +482,7 @@
     <string name="leanback_action_more_details">Daha fazla bilgi</string>
     <string name="leanback_scrap">Bilgi Al</string>
     <string name="leanback_unscrap">@string/scrap_remove</string>
-    <string name="leanback_archos_video_webview">Nova Video Web Görünümü</string>
+    <string name="leanback_archos_video_webview">Supernova Web Görünümü</string>
     <string name="file_access_error">Dosyaya erişilmiyor</string>
     <string name="always_leanback_on_tv">Her zaman TV kullanıcı arayüzünden başla</string>
     <string name="always_leanback_on_tv_summary">Uygulamayı her zaman TV kullanıcı arayüzünden başlatın; TV\'nizde klasik kullanıcı arayüzünden başlatmak istiyorsanız, bunu kapatın.</string>
@@ -492,7 +492,7 @@
     <string name="interface_size_small">Küçük (hdpi)</string>
     <string name="interface_size_standard">Standart (xhdpi)</string>
     <string name="interface_size_large">Büyük (xxhdpi)</string>
-    <string name="error_permission_display_over_apps">Pencere modu, diğer uygulamaların önünde görüntülenmek için özel izinlere ihtiyaç duyar. Lütfen Nova Video Player\'a pencere moduna geçmek için bu izni verin.</string>
+    <string name="error_permission_display_over_apps">Pencere modu, diğer uygulamaların önünde görüntülenmek için özel izinlere ihtiyaç duyar. Lütfen Supernova\'a pencere moduna geçmek için bu izni verin.</string>
     <string name="nfo_export_in_progress">NFO dışa aktarımı devam ediyor</string>
     <string name="rescrap_in_progress">Tüm kütüphaneyi yeniden tarama</string>
     <string name="rescrap_movies_in_progress">Tüm filmler yeniden taranıyor</string>
@@ -516,7 +516,7 @@
     <string name="sleep_timer_title">Uyku zamanlayıcısı</string>
     <string name="sleep_timer_description">Videoyu şu tarihten sonra durdur: </string>
     <string name="picture_in_picture">Fotoğraf içinde fotoğraf</string>
-    <string name="cast_audio_background">Nova Video Player arka plandayken ses çalışmaz</string>
+    <string name="cast_audio_background">Supernova arka plandayken ses çalışmaz</string>
     <string name="rate_us">Bu uygulamayı beğendiyseniz, lütfen bize 5 yıldız vererek destek olun</string>
     <string name="rate_us_title">☆ Bize destek olun</string>
     <string name="create_new_list">Yeni liste oluştur</string>
@@ -525,7 +525,7 @@
     <string name="warning_swdec">Uyarı: Donanım kod çözme devre dışı!</string>
     <string name="list_title">Liste başlığı</string>
     <string name="refreshrate_failed">İstenen yenileme hızı ayarlanamadı</string>
-    <string name="enable_sponsor_title">Nova sponsor bağlantısını etkinleştir</string>
+    <string name="enable_sponsor_title">Supernova sponsor bağlantısını etkinleştir</string>
     <string name="enable_sponsor_summary">Bağışlar için sponsor bağlantısını etkinleştirin: Her katkı önemlidir.</string>
     <string name="hdr_capability">HDR ekran özellikleri:</string>
     <string name="hdmi_audio_capabilities">HDMI alıcısının ses özellikleri:</string>
@@ -533,6 +533,6 @@
     <string name="max_audio_channels">Maksimum ses kanalı sayısı:</string>
     <string name="supported_refresh_rates">Desteklenen yenileme hızları:</string>
     <string name="external_player_service_title">Harici oynatıcıda oynatma</string>
-    <string name="external_player_service_description">Nova Video Player, harici bir oynatıcıya içerik sağlar</string>
+    <string name="external_player_service_description">Supernova, harici bir oynatıcıya içerik sağlar</string>
     <string name="stop">Dur</string>
 </resources>

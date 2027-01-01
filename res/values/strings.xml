@@ -264,8 +264,8 @@
     not visible otherwise -->
     <string name="quotation_format">&#x201C;%s&#x201D;&#x2003;</string>
 
-    <string name="error_permission_storage">SUPERNOVA Video Player needs storage permission to read local videos, please, grant this permission.</string>
-    <string name="error_permission_all_file_access">SUPERNOVA Video Player needs all external storage management permission to properly manage local videos/NFO files, please, grant this permission.</string>
+    <string name="error_permission_storage">Supernova needs storage permission to read local videos, please, grant this permission.</string>
+    <string name="error_permission_all_file_access">Supernova needs all external storage management permission to properly manage local videos/NFO files, please, grant this permission.</string>
     <string name="allow">Allow</string>
     <string name="exit">Exit</string>
     <!-- torrent -->
@@ -285,7 +285,7 @@
     <string name="preferences_force_software_decoding_summary">You may try this option if some videos are not playing correctly</string>
     <string name="preferences_force_audio_passthrough">Audio passthrough</string>
     <string name="preferences_force_audio_passthrough_disabled">Disabled (recommended)</string>
-    <string name="preferences_force_audio_passthrough_enable">Nova encapsulation (experimental)</string>
+    <string name="preferences_force_audio_passthrough_enable">Supernova encapsulation (experimental)</string>
     <string name="preferences_force_audio_passthrough_enable2">System encapsulation</string>
     <string name="preferences_force_audio_passthrough_ac3">Universal (AC3 recoding)</string>
     <string name="preferences_force_audio_passthrough_summary">Transmit compressed audio over HDMI or S/PDIF. ⚠ Experimental may result in A/V out of sync</string>
@@ -582,7 +582,7 @@
     <string name="leanback_action_more_details">More details</string>
     <string name="leanback_scrap">Get info</string>
     <string name="leanback_unscrap">@string/scrap_remove</string>
-    <string name="leanback_archos_video_webview">Nova Video WebView</string>
+    <string name="leanback_archos_video_webview">Supernova WebView</string>
     <string name="file_access_error">Did not manage to access the file</string>
     <string name="always_leanback_on_tv">Always start in TV user inferface</string>
     <string name="always_leanback_on_tv_summary">Always start the application in TV user inferface, turn off if you want to start in classic UI on your TV.</string>
@@ -594,7 +594,7 @@
     <string name="interface_size_standard">Standard (xhdpi)</string>
     <string name="interface_size_large">Large (xxhdpi)</string>
 
-    <string name="error_permission_display_over_apps">Window mode needs special permissions to be displayed in front of other apps. Please, grant SUPERNOVA Video Player this permission to switch to window mode.</string>
+    <string name="error_permission_display_over_apps">Window mode needs special permissions to be displayed in front of other apps. Please, grant Supernova this permission to switch to window mode.</string>
 
     <string name="nfo_export_in_progress">NFO export in progress</string>
     <string name="rescrap_in_progress">Rescraping whole library</string>
@@ -625,7 +625,7 @@
     <string name="sleep_timer_title">Sleep timer</string>
     <string name="sleep_timer_description">Stop video after: </string>
     <string name="picture_in_picture">Picture in picture</string>
-    <string name="cast_audio_background">Sound won\'t work while SUPERNOVA Video Player is in background</string>
+    <string name="cast_audio_background">Sound won\'t work while Supernova is in background</string>
     <string name="rate_us">If you like this app, please support us by rating us 5 stars</string>
     <string name="rate_us_title">☆ Support us</string>
     <string name="create_new_list">Create new list</string>
@@ -637,7 +637,7 @@
 
 
     <string name="refreshrate_failed">Failed to set desired refresh rate</string>
-    <string name="enable_sponsor_title">Enable Nova sponsor link</string>
+    <string name="enable_sponsor_title">Enable Supernova sponsor link</string>
     <string name="enable_sponsor_summary">Enable sponsor link for donations: every contribution helps.</string>
 
     <string name="hdr_capability">HDR screen capabilities:</string>
@@ -648,7 +648,7 @@
 
 
     <string name="external_player_service_title">External player playback</string>
-    <string name="external_player_service_description">SUPERNOVA Video Player provides content for an external player</string>
+    <string name="external_player_service_description">Supernova provides content for an external player</string>
     <string name="stop">Stop</string>
 
     <string name="s_visual_impaired">visual impaired</string>

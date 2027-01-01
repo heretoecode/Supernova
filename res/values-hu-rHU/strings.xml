@@ -218,8 +218,8 @@
     because the right part of the quote is
     not visible otherwise -->
     <string name="quotation_format">&#x201C;%s&#x201D;&#x2003;</string>
-    <string name="error_permission_storage">A Nova Video Player-nek fájl hozzáféréshez van szüksége a helyi videók olvasásához. Kérjük, ezt engedélyezze.</string>
-    <string name="error_permission_all_file_access">A Nova Video Player-nek hozzáférésre van szüksége minden fájlhoz ahhoz, hogy kezelni tudja a helyi video/NFO fájlokat. Kéjük, ezt engedélyezze.</string>
+    <string name="error_permission_storage">A Supernova-nek fájl hozzáféréshez van szüksége a helyi videók olvasásához. Kérjük, ezt engedélyezze.</string>
+    <string name="error_permission_all_file_access">A Supernova-nek hozzáférésre van szüksége minden fájlhoz ahhoz, hogy kezelni tudja a helyi video/NFO fájlokat. Kéjük, ezt engedélyezze.</string>
     <string name="allow">Engedélyezés</string>
     <string name="exit">Kilépés</string>
     <!-- torrent -->
@@ -236,7 +236,7 @@
     <string name="preferences_force_software_decoding_summary">Kipróbálhatja ezt a beállítást, ha néhány videó hibásan jelenik meg</string>
     <string name="preferences_force_audio_passthrough">Hangtovábbítás</string>
     <string name="preferences_force_audio_passthrough_disabled">Letiltva (ajánlott)</string>
-    <string name="preferences_force_audio_passthrough_enable">Nova csomagolás (kísérleti)</string>
+    <string name="preferences_force_audio_passthrough_enable">Supernova csomagolás (kísérleti)</string>
     <string name="preferences_force_audio_passthrough_enable2">Rendszer csomagolás</string>
     <string name="preferences_force_audio_passthrough_ac3">Univerzális (AC3 átkódolás)</string>
     <string name="preferences_force_audio_passthrough_summary">Tömörített hang továbbítása HDMI vagy S/PDIF csatlakozókra. ⚠ Kísérleti, A/V szinkronizációs hiba lehetséges</string>
@@ -285,7 +285,7 @@
     <string name="favAudioLang_summary">Válassza ki az előnyben részesített hangsávot</string>
     <string name="ui_language_title">Felhasználói felület nyelvének kiválasztása</string>
     <string name="UiLang_title">Felhasználói felület nyelve</string>
-    <string name="UiLang_summary">A NOVA felhasználói felület nyelvének beállítása. Válassza a Rendszer opciót a rendszer nyelvének használatához</string>
+    <string name="UiLang_summary">A Supernova felhasználói felület nyelvének beállítása. Válassza a Rendszer opciót a rendszer nyelvének használatához</string>
     <string name="ui_mode_title">Felhasználói felület módja</string>
     <string name="ui_mode_summary">Válasszon TV vagy Tablet/Telefon felület között</string>
     <string name="preferences_video_about">Névjegy</string>
@@ -475,7 +475,7 @@
     <string name="leanback_action_more_details">További részletek</string>
     <string name="leanback_scrap">Leírás lekérése</string>
     <string name="leanback_unscrap">@string/scrap_remove</string>
-    <string name="leanback_archos_video_webview">Nova Video WebView</string>
+    <string name="leanback_archos_video_webview">Supernova WebView</string>
     <string name="file_access_error">A fájlhoz való hozzáférés sikertelen</string>
     <string name="interface_size">Felület mérete</string>
     <string name="interface_size_summary">Változtasson ezen, ha a felhasználói felület túl kicsi vagy túl nagy</string>
@@ -483,7 +483,7 @@
     <string name="interface_size_small">Kicsi (hdpi)</string>
     <string name="interface_size_standard">Szabványos (xhdpi)</string>
     <string name="interface_size_large">Nagy (xxhdpi)</string>
-    <string name="error_permission_display_over_apps">Az ablak módnak speciális engedélyekre van szüksége ahhoz, hogy más alkalmazások előtt megjelenjen. Kérjük, adja meg a Nova Video Playernek ezt az engedélyt, hogy ablak módba váltson.</string>
+    <string name="error_permission_display_over_apps">Az ablak módnak speciális engedélyekre van szüksége ahhoz, hogy más alkalmazások előtt megjelenjen. Kérjük, adja meg a Supernovanek ezt az engedélyt, hogy ablak módba váltson.</string>
     <string name="nfo_export_in_progress">NFO exportálás folyamatban</string>
     <string name="rescrap_in_progress">A teljes könyvtár újrafeldolgozása folyamatban</string>
     <string name="rescrap_movies_in_progress">Összes film újrafeldolgozása folyamatban</string>
@@ -503,7 +503,7 @@
     <string name="sleep_timer_title">Elalvás időzítő</string>
     <string name="sleep_timer_description">Videó leállítása ennyi idő után: </string>
     <string name="picture_in_picture">Kép a képben</string>
-    <string name="cast_audio_background">A hang nem fog működni, amíg a Nova Videó Lejátszó a háttérben fut</string>
+    <string name="cast_audio_background">A hang nem fog működni, amíg a Supernova a háttérben fut</string>
     <string name="rate_us">Ha tetszik ez az alkalmazás, kérjük, támogasson minket 5 csillaggal</string>
     <string name="rate_us_title">☆ Támogasson minket</string>
     <string name="create_new_list">Új lista létrehozása</string>
@@ -512,7 +512,7 @@
     <string name="warning_swdec">Figyelem: hardveres dekódolás kikapcsolva!</string>
     <string name="list_title">Lista címe</string>
     <string name="refreshrate_failed">Hiba a kívánt frissítési érték beállítása közben</string>
-    <string name="enable_sponsor_title">Nova támogatói link bekapcsolása</string>
+    <string name="enable_sponsor_title">Supernova támogatói link bekapcsolása</string>
     <string name="enable_sponsor_summary">Támogatói link bekapcsolása adományokhoz: minden hozzájárulás segít.</string>
     <string name="hdr_capability">A HDR kijelző tulajdonságai:</string>
     <string name="hdmi_audio_capabilities">A HDMI vevő hangtulajdonságai:</string>

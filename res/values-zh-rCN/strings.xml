@@ -222,8 +222,8 @@
     because the right part of the quote is
     not visible otherwise -->
     <string name="quotation_format">&#x201C;%s&#x201D;&#x2003;</string>
-    <string name="error_permission_storage">Nova 视频播放器需要存储权限才能读取本地视频，请授予此权限。</string>
-    <string name="error_permission_all_file_access">Nova 视频播放器需要所有外部存储管理权限来正确管理本地视频 / NFO 文件，请授予此权限。</string>
+    <string name="error_permission_storage">Supernova需要存储权限才能读取本地视频，请授予此权限。</string>
+    <string name="error_permission_all_file_access">Supernova需要所有外部存储管理权限来正确管理本地视频 / NFO 文件，请授予此权限。</string>
     <string name="allow">允许</string>
     <string name="exit">退出</string>
     <!-- torrent -->
@@ -240,7 +240,7 @@
     <string name="preferences_force_software_decoding_summary">如果某些视频播放不正确，您可以尝试此选项</string>
     <string name="preferences_force_audio_passthrough">音频直通</string>
     <string name="preferences_force_audio_passthrough_disabled">已禁用（推荐）</string>
-    <string name="preferences_force_audio_passthrough_enable">Nova 封装（实验性）</string>
+    <string name="preferences_force_audio_passthrough_enable">Supernova 封装（实验性）</string>
     <string name="preferences_force_audio_passthrough_enable2">系统封装</string>
     <string name="preferences_force_audio_passthrough_ac3">通用（AC3 重编码）</string>
     <string name="preferences_force_audio_passthrough_summary">通过 HDMI 或 S/PDIF 传输压缩音频。⚠实验性功能，可能导致 A/V不同步</string>
@@ -294,7 +294,7 @@
     <string name="prefer_original_audio_track_summary">如果可用，使用与电影或节目原始语言匹配的音轨</string>
     <string name="ui_language_title">选择用户界面语言</string>
     <string name="UiLang_title">显示语言</string>
-    <string name="UiLang_summary">设置 Nova 用户界面语言，选择系统来使用系统默认语言</string>
+    <string name="UiLang_summary">设置 Supernova 用户界面语言，选择系统来使用系统默认语言</string>
     <string name="ui_mode_title">用户界面模式</string>
     <string name="ui_mode_summary">在电视、平板电脑/手机用户界面之间选择</string>
     <string name="preferences_video_about">关于</string>
@@ -510,7 +510,7 @@
     <string name="leanback_action_more_details">更多详细信息</string>
     <string name="leanback_scrap">获取信息</string>
     <string name="leanback_unscrap">@string/scrap_remove</string>
-    <string name="leanback_archos_video_webview">Nova 视频 WebView</string>
+    <string name="leanback_archos_video_webview">Supernova 视频 WebView</string>
     <string name="file_access_error">无法访问文件</string>
     <string name="always_leanback_on_tv">始终以电视用户界面启动</string>
     <string name="always_leanback_on_tv_summary">始终以电视用户界面启动应用程序；如果要在电视上以经典用户界面启动，请关闭此选项。</string>
@@ -520,7 +520,7 @@
     <string name="interface_size_small">小 (hdpi)</string>
     <string name="interface_size_standard">标准 (xhdpi)</string>
     <string name="interface_size_large">大 (xxhdpi)</string>
-    <string name="error_permission_display_over_apps">窗口模式需要特殊权限才能在其他应用前端显示。请授予 Nova 视频播放器此项权限以切换到窗口模式。</string>
+    <string name="error_permission_display_over_apps">窗口模式需要特殊权限才能在其他应用前端显示。请授予 Supernova此项权限以切换到窗口模式。</string>
     <string name="nfo_export_in_progress">正在导出 NFO</string>
     <string name="rescrap_in_progress">重新刮削整个媒体库</string>
     <string name="rescrap_movies_in_progress">正在重新刮削所有电影</string>
@@ -548,7 +548,7 @@
     <string name="sleep_timer_title">睡眠定时器</string>
     <string name="sleep_timer_description">定时停止视频播放： </string>
     <string name="picture_in_picture">画中画</string>
-    <string name="cast_audio_background">当 Nova 视频播放器处于后台时声音将无法工作</string>
+    <string name="cast_audio_background">当 Supernova处于后台时声音将无法工作</string>
     <string name="rate_us">如果您喜欢这个应用，请给我们5星评级来支持我们</string>
     <string name="rate_us_title">☆ 支持我们</string>
     <string name="create_new_list">创建新的列表</string>
@@ -557,7 +557,7 @@
     <string name="warning_swdec">警告：硬件解码已禁用！</string>
     <string name="list_title">列出标题</string>
     <string name="refreshrate_failed">设置所需刷新率失败</string>
-    <string name="enable_sponsor_title">启用 Nova 赞助链接</string>
+    <string name="enable_sponsor_title">启用 Supernova 赞助链接</string>
     <string name="enable_sponsor_summary">启用捐赠赞助链接：每个捐赠都有帮助。</string>
     <string name="hdr_capability">HDR 屏幕功能：</string>
     <string name="hdmi_audio_capabilities">HDMI 接收器音频功能：</string>
@@ -565,7 +565,7 @@
     <string name="max_audio_channels">最大音频声道数：</string>
     <string name="supported_refresh_rates">支持的刷新率：</string>
     <string name="external_player_service_title">外部播放器播放</string>
-    <string name="external_player_service_description">Nova 视频播放器为外部播放器提供内容</string>
+    <string name="external_player_service_description">Supernova为外部播放器提供内容</string>
     <string name="stop">停止</string>
     <string name="s_visual_impaired">视障人士</string>
     <string name="s_audio_description">音频描述</string>

@@ -211,8 +211,14 @@ public final class FloatingPanel
                 {
                     TextView text = (TextView) words.getChildAt(n);
                     boolean soft = "second".equals(text.getTag());
-                    text.setTextColor(soft ? (focused ? SupernovaStyle.TEXT_SECONDARY_ON_FOCUS
-                                                      : SupernovaStyle.TEXT_SECONDARY) : ink);
+                    if (soft)
+                    {
+                        SupernovaStyle.secondLine(text, focused);
+                    }
+                    else
+                    {
+                        text.setTextColor(ink);
+                    }
                 }
             }
             if (child instanceof ImageView && ((ImageView) child).getDrawable() instanceof SwitchMark)

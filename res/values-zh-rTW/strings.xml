@@ -207,8 +207,8 @@
     because the right part of the quote is
     not visible otherwise -->
     <string name="quotation_format">&#x201C;%s&#x201D;&#x2003;</string>
-    <string name="error_permission_storage">Nova Video Player 需要存取權限才能讀取本機的影片，請授予該權限。</string>
-    <string name="error_permission_all_file_access">Nova Video Player 需要外部裝置存取權限才能正確管理本機的影片及 nfo 檔案，請授予該權限。</string>
+    <string name="error_permission_storage">Supernova 需要存取權限才能讀取本機的影片，請授予該權限。</string>
+    <string name="error_permission_all_file_access">Supernova 需要外部裝置存取權限才能正確管理本機的影片及 nfo 檔案，請授予該權限。</string>
     <string name="allow">允許</string>
     <string name="exit">退出</string>
     <!-- torrent -->
@@ -225,7 +225,7 @@
     <string name="preferences_force_software_decoding_summary">假如部分影片播放不正常，您可以嘗試開啟此選項</string>
     <string name="preferences_force_audio_passthrough">原始音訊傳遞</string>
     <string name="preferences_force_audio_passthrough_disabled">已停用 (推薦)</string>
-    <string name="preferences_force_audio_passthrough_enable">Nova 封裝 (實驗性)</string>
+    <string name="preferences_force_audio_passthrough_enable">Supernova 封裝 (實驗性)</string>
     <string name="preferences_force_audio_passthrough_enable2">系統封裝</string>
     <string name="preferences_force_audio_passthrough_summary">藉由 HDMI 或 S/PDIF 傳送壓縮音訊 (⚠ 實驗性功能，可能會導致影音的不同步)</string>
     <string name="preferences_parser_sync_mode">剖析器同步模式</string>
@@ -262,7 +262,7 @@
     <string name="favAudioLang_summary">選擇您喜愛的音軌語言</string>
     <string name="ui_language_title">選擇使用者介面語言</string>
     <string name="UiLang_title">使用者介面語言</string>
-    <string name="UiLang_summary">設定 Nova 的使用者介面語言，選擇「系統」以使用系統預設值</string>
+    <string name="UiLang_summary">設定 Supernova 的使用者介面語言，選擇「系統」以使用系統預設值</string>
     <string name="ui_mode_title">使用者介面模式</string>
     <string name="ui_mode_summary">選擇使用者介面是電視或平板/手機</string>
     <string name="preferences_video_about">關於</string>
@@ -436,7 +436,7 @@
     <string name="leanback_action_more_details">詳細資訊</string>
     <string name="leanback_scrap">取得影片資訊</string>
     <string name="leanback_unscrap">@string/scrap_remove</string>
-    <string name="leanback_archos_video_webview">Nova Video WebView</string>
+    <string name="leanback_archos_video_webview">Supernova WebView</string>
     <string name="file_access_error">無法存取該檔案</string>
     <string name="interface_size">介面尺度</string>
     <string name="interface_size_summary">使用者介面太大或太小時請變更此選項</string>
@@ -444,7 +444,7 @@
     <string name="interface_size_small">小 (hdpi)</string>
     <string name="interface_size_standard">標準 (xhdpi)</string>
     <string name="interface_size_large">大 (xxhdpi)</string>
-    <string name="error_permission_display_over_apps">視窗模式需要取得顯示在其他應用程式上層的特殊權限，請允許 Nova Video Player 該項權限以切換到視窗模式。</string>
+    <string name="error_permission_display_over_apps">視窗模式需要取得顯示在其他應用程式上層的特殊權限，請允許 Supernova 該項權限以切換到視窗模式。</string>
     <string name="nfo_export_in_progress">NFO 檔案匯出中</string>
     <string name="rescrap_in_progress">正在重新抓取整個媒體庫的資料</string>
     <string name="rescrap_movies_in_progress">正在重新抓取所有電影的資料</string>
@@ -462,7 +462,7 @@
     <string name="sleep_timer_title">睡眠定時器</string>
     <string name="sleep_timer_description">停止播放時間：</string>
     <string name="picture_in_picture">畫中畫</string>
-    <string name="cast_audio_background">Nova Video Player 於後台運行時，聲音將無法運作</string>
+    <string name="cast_audio_background">Supernova 於後台運行時，聲音將無法運作</string>
     <string name="rate_us">如果您喜歡這個應用程式，請用五顆星評分來支持我們</string>
     <string name="rate_us_title">☆ 支持我們</string>
     <string name="create_new_list">建立新的播放清單</string>
@@ -471,6 +471,6 @@
     <string name="warning_swdec">警告：硬體解碼已停用！</string>
     <string name="list_title">清單標題</string>
     <string name="refreshrate_failed">設定重新整理頻率失敗</string>
-    <string name="enable_sponsor_title">開啟 Nova 贊助連結</string>
+    <string name="enable_sponsor_title">開啟 Supernova 贊助連結</string>
     <string name="enable_sponsor_summary">開啟捐贈贊助連結：每分捐獻都有幫助。</string>
 </resources>

@@ -206,8 +206,8 @@
     because the right part of the quote is
     not visible otherwise -->
     <string name="quotation_format">&#x201C;%s&#x201D;&#x2003;</string>
-    <string name="error_permission_storage">Trình phát băng hình Nova cần có quyền lưu trữ để đọc băng hình cục bộ, vui lòng cấp quyền này.</string>
-    <string name="error_permission_all_file_access">Trình phát băng hình Nova cần tất cả quyền quản lý bộ nhớ ngoài để quản lý đúng cách các tệp băng hình/NFO cục bộ, vui lòng cấp quyền này.</string>
+    <string name="error_permission_storage">Supernova cần có quyền lưu trữ để đọc băng hình cục bộ, vui lòng cấp quyền này.</string>
+    <string name="error_permission_all_file_access">Supernova cần tất cả quyền quản lý bộ nhớ ngoài để quản lý đúng cách các tệp băng hình/NFO cục bộ, vui lòng cấp quyền này.</string>
     <string name="allow">Cho phép</string>
     <string name="exit">Thoát</string>
     <!-- torrent -->
@@ -224,7 +224,7 @@
     <string name="preferences_force_software_decoding_summary">Bạn có thể thử tùy chọn này nếu một số băng hình phát không chính xác</string>
     <string name="preferences_force_audio_passthrough">Truyền tải âm thanh</string>
     <string name="preferences_force_audio_passthrough_disabled">Tắt (khuyến nghị)</string>
-    <string name="preferences_force_audio_passthrough_enable">Đóng gói Nova (thử nghiệm)</string>
+    <string name="preferences_force_audio_passthrough_enable">Đóng gói Supernova (thử nghiệm)</string>
     <string name="preferences_force_audio_passthrough_enable2">Đóng gói hệ thống</string>
     <string name="preferences_force_audio_passthrough_summary">Truyền âm thanh nén qua HDMI hoặc S/PDIF. ⚠ Thử nghiệm có thể dẫn đến A/V không đồng bộ</string>
     <string name="preferences_parser_sync_mode">Chế độ đồng bộ hóa trình phân tích cú pháp</string>
@@ -435,7 +435,7 @@
     <string name="leanback_action_more_details">Thêm chi tiết</string>
     <string name="leanback_scrap">Nhận thông tin</string>
     <string name="leanback_unscrap">@string/scrap_remove</string>
-    <string name="leanback_archos_video_webview">Nova Video WebView</string>
+    <string name="leanback_archos_video_webview">Supernova WebView</string>
     <string name="file_access_error">Không quản lý để truy cập tệp</string>
     <string name="interface_size">Kích thước giao diện</string>
     <string name="interface_size_summary">Thay đổi điều này trong trường hợp giao diện người dùng quá nhỏ hoặc quá lớn</string>
@@ -443,7 +443,7 @@
     <string name="interface_size_small">Nhỏ (hdpi)</string>
     <string name="interface_size_standard">Tiêu chuẩn (xhdpi)</string>
     <string name="interface_size_large">Lớn (xxhdpi)</string>
-    <string name="error_permission_display_over_apps">Chế độ cửa sổ cần có quyền đặc biệt để hiển thị trước các ứng dụng khác. Vui lòng cấp cho Trình phát băng hình Nova quyền này để chuyển sang chế độ cửa sổ.</string>
+    <string name="error_permission_display_over_apps">Chế độ cửa sổ cần có quyền đặc biệt để hiển thị trước các ứng dụng khác. Vui lòng cấp cho Supernova quyền này để chuyển sang chế độ cửa sổ.</string>
     <string name="nfo_export_in_progress">Đang tiến hành xuất NFO</string>
     <string name="rescrap_in_progress">Đang thu thập lại toàn bộ thư viện</string>
     <string name="rescrap_movies_in_progress">Đang thu thập lại tất cả các phim</string>
@@ -461,7 +461,7 @@
     <string name="sleep_timer_title">Hẹn giờ ngủ</string>
     <string name="sleep_timer_description">Dừng băng hình sau: </string>
     <string name="picture_in_picture">Ảnh trong ảnh</string>
-    <string name="cast_audio_background">Âm thanh sẽ không hoạt động khi Trình phát băng hình Nova ở chế độ nền</string>
+    <string name="cast_audio_background">Âm thanh sẽ không hoạt động khi Supernova ở chế độ nền</string>
     <string name="rate_us">Nếu bạn thích ứng dụng này, hãy ủng hộ chúng tôi bằng cách đánh giá chúng tôi 5 sao</string>
     <string name="rate_us_title">☆ Hỗ trợ chúng tôi</string>
     <string name="create_new_list">Tạo danh sách mới</string>
@@ -470,6 +470,6 @@
     <string name="warning_swdec">Cảnh báo: giải mã phần cứng bị vô hiệu hóa!</string>
     <string name="list_title">Tiêu đề danh sách</string>
     <string name="refreshrate_failed">Không thể đặt tốc độ làm mới mong muốn</string>
-    <string name="enable_sponsor_title">Kích hoạt liên kết nhà tài trợ Nova</string>
+    <string name="enable_sponsor_title">Kích hoạt liên kết nhà tài trợ Supernova</string>
     <string name="enable_sponsor_summary">Bật liên kết nhà tài trợ để quyên góp: mọi đóng góp đều có ích.</string>
 </resources>

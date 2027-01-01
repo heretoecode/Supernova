@@ -393,6 +393,21 @@ public final class SupernovaStyle {
         view.invalidate();
     }
 
+    /**
+     * #378 (owner, 1 Jan 2027): the line under a row's name was too dim to read, though its colour was the right one:
+     * most of so thin a letter is its blended edge. A hairline round it, focused or not, lets the colour be seen.
+     */
+    public static void secondLine(TextView view, boolean focused) {
+        int ink = focused ? TEXT_SECONDARY_ON_FOCUS : TEXT_SECONDARY;
+        if (view.getCurrentTextColor() != ink)
+            view.setTextColor(ink);
+        view.getPaint().setStyle(Paint.Style.FILL_AND_STROKE);
+        view.getPaint().setStrokeWidth(view.getTextSize() * SECOND_LINE_HAIRLINE);
+        view.invalidate();
+    }
+
+    private static final float SECOND_LINE_HAIRLINE = .02f;
+
     public static void inkIcons(TextView view, int ink) {
         Drawable[] sets = concat(view.getCompoundDrawables(), view.getCompoundDrawablesRelative());
         for (Drawable d : sets) {

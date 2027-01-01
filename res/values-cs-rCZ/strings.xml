@@ -199,8 +199,8 @@
     because the right part of the quote is
     not visible otherwise -->
     <string name="quotation_format">&#x201C;%s&#x201D;&#x2003;</string>
-    <string name="error_permission_storage">Nova Video Player vyžaduje oprávnění k úložišti pro možnost načtení lokálních souborů. Prosím potvrďte toto oprávnění.</string>
-    <string name="error_permission_all_file_access">Nova Video Player vyžaduje všechna oprávnění k externím úložištím pro možnost správy lokálních video a NFO souborů, prosím udělte toto oprávnění.</string>
+    <string name="error_permission_storage">Supernova vyžaduje oprávnění k úložišti pro možnost načtení lokálních souborů. Prosím potvrďte toto oprávnění.</string>
+    <string name="error_permission_all_file_access">Supernova vyžaduje všechna oprávnění k externím úložištím pro možnost správy lokálních video a NFO souborů, prosím udělte toto oprávnění.</string>
     <string name="allow">Povolit</string>
     <string name="exit">Ukončit</string>
     <!-- torrent -->
@@ -249,7 +249,7 @@
     <string name="favAudioLang_summary">Zvote oblíbenou jazykovou audio stopu</string>
     <string name="ui_language_title">Vyberte jazyk uživatelského rozhraní</string>
     <string name="UiLang_title">Jazyk uživatelského rozhraní</string>
-    <string name="UiLang_summary">Nastavte jazyk uživatelského rozhraní pro NOVA, vyberte systém pro použití systémového jazyka</string>
+    <string name="UiLang_summary">Nastavte jazyk uživatelského rozhraní pro Supernova, vyberte systém pro použití systémového jazyka</string>
     <string name="ui_mode_title">Režim uživatelského rozhraní</string>
     <string name="ui_mode_summary">Vyberte rozhraní pro TV nebo pro tablet/telefon</string>
     <string name="preferences_video_about">O aplikaci</string>
@@ -417,7 +417,7 @@
     <string name="leanback_action_more_details">Více podrobností</string>
     <string name="leanback_scrap">Získat popis</string>
     <string name="leanback_unscrap">@string/scrap_remove</string>
-    <string name="leanback_archos_video_webview">Nova Video Basic WebView</string>
+    <string name="leanback_archos_video_webview">Supernova Basic WebView</string>
     <string name="file_access_error">Nezdařil se přístup k souboru</string>
     <string name="interface_size">Velikost rozhraní</string>
     <string name="interface_size_summary">Změňte toto nastavení v případě že uživatelské rozhraní je příliš malé nebo příliš velké</string>
@@ -425,7 +425,7 @@
     <string name="interface_size_small">Malé (hdpi)</string>
     <string name="interface_size_standard">Standardní (xhdpi)</string>
     <string name="interface_size_large">Velké (xxhdpi)</string>
-    <string name="error_permission_display_over_apps">Režim okna vyžaduje speciální oprávnění, aby bylo možné aplikaci zobrazit navrch před všemi ostatními aplikacemi. Prosím nastavte aplikaci Nova Video Player oprávnění pro přepnutí do režimu okna.</string>
+    <string name="error_permission_display_over_apps">Režim okna vyžaduje speciální oprávnění, aby bylo možné aplikaci zobrazit navrch před všemi ostatními aplikacemi. Prosím nastavte aplikaci Supernova oprávnění pro přepnutí do režimu okna.</string>
     <string name="nfo_export_in_progress">Probíhá export NFO</string>
     <string name="rescrap_in_progress">Probíhá opětovné získání informací pro celou knihovnu</string>
     <string name="rescrap_movies_in_progress">Probíhá opětovné získávání informací pro všechny filmy</string>
@@ -443,7 +443,7 @@
     <string name="sleep_timer_title">Časovač uspání</string>
     <string name="sleep_timer_description">Zastavit video po: </string>
     <string name="picture_in_picture">Obraz v obraze</string>
-    <string name="cast_audio_background">Zvuk nebude fungovat dokud je Nova Video Player spuštěn na pozadí</string>
+    <string name="cast_audio_background">Zvuk nebude fungovat dokud je Supernova spuštěn na pozadí</string>
     <string name="rate_us">Pokud se vám tato aplikace líbí, prosím podpořte nás a ohodnoťte jí 5 hvězdičkami</string>
     <string name="rate_us_title">☆ Podpořte nás</string>
     <string name="create_new_list">Vytvořit nový playlist</string>
@@ -452,7 +452,7 @@
     <string name="warning_swdec">Varování: hardwarové dekódování vypnuto!</string>
     <string name="list_title">Název</string>
     <string name="refreshrate_failed">Nepodařilo se nastavit požadovanou obnovovací frekvenci</string>
-    <string name="enable_sponsor_title">Aktivovat odkaz na sponzorské dary pro aplikaci Nova</string>
+    <string name="enable_sponsor_title">Aktivovat odkaz na sponzorské dary pro aplikaci Supernova</string>
     <string name="enable_sponsor_summary">Aktivovat odkaz na sponzorské dary: každý příspěvek pomůže.</string>
     <string name="max_audio_channels">Maximální počet audio kanálů:</string>
     <string name="supported_refresh_rates">Podporované obnovovací frekvence:</string>

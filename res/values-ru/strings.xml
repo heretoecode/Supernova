@@ -216,8 +216,8 @@
     because the right part of the quote is
     not visible otherwise -->
     <string name="quotation_format">&#x201C;%s&#x201D;&#x2003;</string>
-    <string name="error_permission_storage">Nova Video Player требуется разрешение на чтение локальных видео, пожалуйста, предоставьте это разрешение.</string>
-    <string name="error_permission_all_file_access">Nova Video Player требуется доступ к внешнему хранилищу для корректной работы с локальными видео/NFO файлами. Пожалуйста, предоставьте это разрешение.</string>
+    <string name="error_permission_storage">Supernova требуется разрешение на чтение локальных видео, пожалуйста, предоставьте это разрешение.</string>
+    <string name="error_permission_all_file_access">Supernova требуется доступ к внешнему хранилищу для корректной работы с локальными видео/NFO файлами. Пожалуйста, предоставьте это разрешение.</string>
     <string name="allow">Разрешить</string>
     <string name="exit">Выйти</string>
     <!-- torrent -->
@@ -234,7 +234,7 @@
     <string name="preferences_force_software_decoding_summary">Вы можете попробовать эту опцию, если некоторые видео проигрываются не правильно</string>
     <string name="preferences_force_audio_passthrough">Прямой проброс звука</string>
     <string name="preferences_force_audio_passthrough_disabled">Отключено (рекомендуется)</string>
-    <string name="preferences_force_audio_passthrough_enable">Инкапсуляция Nova (экспериментальная)</string>
+    <string name="preferences_force_audio_passthrough_enable">Инкапсуляция Supernova (экспериментальная)</string>
     <string name="preferences_force_audio_passthrough_enable2">Системная инкапсуляция</string>
     <string name="preferences_force_audio_passthrough_ac3">Универсальный (AC3 recoding)</string>
     <string name="preferences_force_audio_passthrough_summary">Передача сжатого аудио через HDMI или S/PDIF. ⚠ Может привести к рассинхронизации звука и видео</string>
@@ -488,7 +488,7 @@
     <string name="leanback_action_more_details">Подробнее</string>
     <string name="leanback_scrap">Получить информацию</string>
     <string name="leanback_unscrap">@string/scrap_remove</string>
-    <string name="leanback_archos_video_webview">Nova Video WebView</string>
+    <string name="leanback_archos_video_webview">Supernova WebView</string>
     <string name="file_access_error">Не удалось получить доступ к файлу</string>
     <string name="interface_size">Размер интерфейса</string>
     <string name="interface_size_summary">Измените, если интерфейс пользователя слишком мал или велик</string>
@@ -496,7 +496,7 @@
     <string name="interface_size_small">Маленький (hdpi)</string>
     <string name="interface_size_standard">Стандартный (xhdpi)</string>
     <string name="interface_size_large">Большой (xxhdpi)</string>
-    <string name="error_permission_display_over_apps">В оконном режиме требуются специальные разрешения для отображения поверх других приложений. Предоставьте Nova Video Player такое разрешение для переключения в оконный режим.</string>
+    <string name="error_permission_display_over_apps">В оконном режиме требуются специальные разрешения для отображения поверх других приложений. Предоставьте Supernova такое разрешение для переключения в оконный режим.</string>
     <string name="nfo_export_in_progress">Выполняется экспорт NFO</string>
     <string name="rescrap_in_progress">Распознавание во всей библиотеке</string>
     <string name="rescrap_movies_in_progress">Распознавание всех фильмов</string>
@@ -514,7 +514,7 @@
     <string name="sleep_timer_title">Таймер сна</string>
     <string name="sleep_timer_description">Остановить видео через: </string>
     <string name="picture_in_picture">Картинка в картинке</string>
-    <string name="cast_audio_background">Звук не будет работать, когда Nova Video Player находится в фоновом режиме</string>
+    <string name="cast_audio_background">Звук не будет работать, когда Supernova находится в фоновом режиме</string>
     <string name="rate_us">Если Вам нравится это приложение, пожалуйста, поддержите нас, оценив на 5 звезд</string>
     <string name="rate_us_title">☆ Поддержите нас</string>
     <string name="create_new_list">Создать новый список</string>
@@ -523,6 +523,6 @@
     <string name="warning_swdec">Аппаратное декодирование отключено</string>
     <string name="list_title">Заголовок списка</string>
     <string name="refreshrate_failed">Не удалось задать желаемую частоту обновления</string>
-    <string name="enable_sponsor_title">Ссылка для поддержки Nova</string>
+    <string name="enable_sponsor_title">Ссылка для поддержки Supernova</string>
     <string name="enable_sponsor_summary">Перейти по ссылке для пожертвований: важна любая помощь проекту.</string>
 </resources>

@@ -38,7 +38,7 @@
   <string name="opensubtitles_summary_quota_exhausted">Εξάντληση ποσόστωσης</string>
   <string name="subtitle_background_text">Φόντο υποτίτλων</string>
   <string name="subtitle_bg_opacity_text">Αδιαφάνεια φόντου</string>
-  <string name="preferences_force_audio_passthrough_enable">Ενθυλάκωση του Nova (πειραματικό)</string>
+  <string name="preferences_force_audio_passthrough_enable">Ενθυλάκωση του Supernova (πειραματικό)</string>
   <string name="preferences_force_audio_passthrough_enable2">Ενθυλακιασμός συστήματος</string>
   <string name="preferences_force_audio_passthrough_ac3">Universal (επανακωδικοποίηση AC3)</string>
   <string name="preferences_force_passthrough_summary">Αν το πέρασμα είναι ενεργοποιημένο, επιβάλλετε ακόμα και αν ο κωδικοποιητής ήχου δεν υποστηρίζεται από τον δέκτη AV, αντί να ελέγξετε τις δυνατότητες του δέκτη AV</string>
@@ -139,7 +139,7 @@
   <string name="always_leanback_on_tv_summary">Η εφαρμογή ξεκινά πάντα με το περιβάλλον χρήστη της τηλεόρασης. Απενεργοποιήστε τη ρύθμιση αυτή αν θέλετε να ξεκινά με το κλασικό περιβάλλον χρήστη στην τηλεόρασή σας.</string>
   <string name="interface_size">Μέγεθος διεπαφής</string>
   <string name="interface_size_summary">Αλλάξτε αυτό σε περίπτωση που το περιβάλλον χρήστη είναι πολύ μικρό ή πολύ μεγάλο</string>
-  <string name="error_permission_display_over_apps">Η λειτουργία παραθύρου χρειάζεται ειδικά δικαιώματα για να εμφανίζεται μπροστά από άλλες εφαρμογές. Παρακαλούμε, παραχωρήστε στο Nova Video Player αυτό το δικαίωμα για εναλλαγή σε λειτουργία παραθύρου.</string>
+  <string name="error_permission_display_over_apps">Η λειτουργία παραθύρου χρειάζεται ειδικά δικαιώματα για να εμφανίζεται μπροστά από άλλες εφαρμογές. Παρακαλούμε, παραχωρήστε στο Supernova αυτό το δικαίωμα για εναλλαγή σε λειτουργία παραθύρου.</string>
   <string name="recreate_sort_titles_title">Επαναδημιουργία τίτλων ταξινόμησης</string>
   <string name="recreate_sort_titles_summary">Επανυπολογισμός τίτλων ταξινόμησης για ταινίες, τηλεοπτικές εκπομπές και συλλογές</string>
   <string name="recreate_sort_titles_in_progress">Αναδημιουργία τίτλων ταξινόμησης σε εξέλιξη</string>
@@ -156,7 +156,7 @@
   <string name="max_audio_channels">Μέγιστος αριθμός καναλιών ήχου:</string>
   <string name="supported_refresh_rates">Υποστηριζόμενοι ρυθμοί ανανέωσης:</string>
   <string name="external_player_service_title">Αναπαραγωγή εξωτερικού αναπαραγωγού</string>
-  <string name="external_player_service_description">Το Nova Video Player παρέχει περιεχόμενο για έναν εξωτερικό αναπαραγωγό</string>
+  <string name="external_player_service_description">Το Supernova παρέχει περιεχόμενο για έναν εξωτερικό αναπαραγωγό</string>
   <string name="stop">Τερματισμός</string>
   <string name="s_visual_impaired">προβλήματα όρασης</string>
   <string name="s_audio_description">ηχητική περιγραφή</string>

@@ -210,8 +210,8 @@
     because the right part of the quote is
     not visible otherwise -->
     <string name="quotation_format">“%s” </string>
-    <string name="error_permission_storage">Nova Video Player צריך את הרשאת האחסון כדי לקרוא קבצי וידאו מקומיים, אנא הענק הרשאה זו.</string>
-    <string name="error_permission_all_file_access">Nova Video Player צריך את הרשאת הניהול של כל האחסון החיצוני, כדי לנהל קבצי וידאו/NFO מקומיים בצורה נכונה, אנא הענק הרשאה זו.</string>
+    <string name="error_permission_storage">Supernova צריך את הרשאת האחסון כדי לקרוא קבצי וידאו מקומיים, אנא הענק הרשאה זו.</string>
+    <string name="error_permission_all_file_access">Supernova צריך את הרשאת הניהול של כל האחסון החיצוני, כדי לנהל קבצי וידאו/NFO מקומיים בצורה נכונה, אנא הענק הרשאה זו.</string>
     <string name="allow">אפשר</string>
     <string name="exit">יציאה</string>
     <!-- torrent -->
@@ -434,7 +434,7 @@
     <string name="leanback_action_more_details">פרטים נוספים</string>
     <string name="leanback_scrap">קבל מידע</string>
     <string name="leanback_unscrap">@string/scrap_remove</string>
-    <string name="leanback_archos_video_webview">Nova Video WebView</string>
+    <string name="leanback_archos_video_webview">Supernova WebView</string>
     <string name="file_access_error">לא ניתן לגשת לקובץ</string>
     <string name="interface_size">גודל ממשק</string>
     <string name="interface_size_summary">שנה זאת במקרה שממשק המשתמש קטן מידי או גדול מידי</string>
@@ -442,7 +442,7 @@
     <string name="interface_size_small">קטן (hdpi)</string>
     <string name="interface_size_standard">רגיל (xhdpi)</string>
     <string name="interface_size_large">גדול (xxhdpi)</string>
-    <string name="error_permission_display_over_apps">מצב חלון צריך הרשאה מיוחדת לצורך הצגה מעל יישומים אחרים. אנא הענק הרשאה זו ל-Nova Video Player כדי לעבור למצב חלון.</string>
+    <string name="error_permission_display_over_apps">מצב חלון צריך הרשאה מיוחדת לצורך הצגה מעל יישומים אחרים. אנא הענק הרשאה זו ל-Supernova כדי לעבור למצב חלון.</string>
     <string name="nfo_export_in_progress">ייצוא NFO מתבצע</string>
     <string name="rescrap_in_progress">סורק פרטי מדיה בכל הספרייה</string>
     <string name="rescrap_movies_in_progress">סורק פרטי מדיה של כל הסרטים</string>
@@ -460,7 +460,7 @@
     <string name="sleep_timer_title">טיימר שינה</string>
     <string name="sleep_timer_description">הפסק וידאו אחרי: </string>
     <string name="picture_in_picture">תמונה בתוך תמונה</string>
-    <string name="cast_audio_background">השמע לא יעבוד כאשר Nova Video Player רץ ברקע</string>
+    <string name="cast_audio_background">השמע לא יעבוד כאשר Supernova רץ ברקע</string>
     <string name="rate_us">אם אתה אוהב את האפליקציה, אנא תמוך בנו עם דירוג של 5 כוכבים</string>
     <string name="rate_us_title">☆ תמוך בנו</string>
     <string name="create_new_list">צור רשימה חדשה</string>

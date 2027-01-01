@@ -216,8 +216,8 @@
     because the right part of the quote is
     not visible otherwise -->
     <string name="quotation_format">&#x201C;%s&#x201D;&#x2003;</string>
-    <string name="error_permission_storage">Nova Video Player потребує доступ до сховища для читання локальних відео, будь ласка, надайте цей дозвіл.</string>
-    <string name="error_permission_all_file_access">Nova Video Player потребує весь доступ до управління зовнішніми сховищами, щоб правильно керувати локальними відео/NFO файлами, будь ласка, надайте цей дозвіл.</string>
+    <string name="error_permission_storage">Supernova потребує доступ до сховища для читання локальних відео, будь ласка, надайте цей дозвіл.</string>
+    <string name="error_permission_all_file_access">Supernova потребує весь доступ до управління зовнішніми сховищами, щоб правильно керувати локальними відео/NFO файлами, будь ласка, надайте цей дозвіл.</string>
     <string name="allow">Дозволити</string>
     <string name="exit">Вийти</string>
     <!-- torrent -->
@@ -234,7 +234,7 @@
     <string name="preferences_force_software_decoding_summary">Можете спробувати цей параметр, якщо деякі відеозаписи не відтворюються коректно</string>
     <string name="preferences_force_audio_passthrough">Пряме виведення звуку</string>
     <string name="preferences_force_audio_passthrough_disabled">Вимкнено (рекомендовано)</string>
-    <string name="preferences_force_audio_passthrough_enable">Інкапсуляція Nova (експериментальна)</string>
+    <string name="preferences_force_audio_passthrough_enable">Інкапсуляція Supernova (експериментальна)</string>
     <string name="preferences_force_audio_passthrough_enable2">Системна інкапсуляція</string>
     <string name="preferences_force_audio_passthrough_ac3">Універсальний режим (перекодування AC3)</string>
     <string name="preferences_force_audio_passthrough_summary">Передача стисненого аудіо через HDMI або S/PDIF. ⚠ Може призвести до розсинхронізації звуку та відео</string>
@@ -482,7 +482,7 @@
     <string name="leanback_action_more_details">Детальніше</string>
     <string name="leanback_scrap">Отримати інформацію</string>
     <string name="leanback_unscrap">@string/scrap_remove</string>
-    <string name="leanback_archos_video_webview">Nova Video WebView</string>
+    <string name="leanback_archos_video_webview">Supernova WebView</string>
     <string name="file_access_error">Не вдалося отримати доступ до файлу</string>
     <string name="always_leanback_on_tv">Завжди запускати в інтерфейсі TV</string>
     <string name="always_leanback_on_tv_summary">Завжди запускати застосунок в інтерфейсі TV. Вимкніть, якщо на телевізорі потрібно запускати класичний інтерфейс.</string>
@@ -492,7 +492,7 @@
     <string name="interface_size_small">Малий (hdpi)</string>
     <string name="interface_size_standard">Стандартний (xhdpi)</string>
     <string name="interface_size_large">Великий (xxhdpi)</string>
-    <string name="error_permission_display_over_apps">У віконному режимі потрібні спеціальні дозволи для відображення поверх інших додатків. Надайте Nova Video Player такий дозвіл для перемикання у віконний режим.</string>
+    <string name="error_permission_display_over_apps">У віконному режимі потрібні спеціальні дозволи для відображення поверх інших додатків. Надайте Supernova такий дозвіл для перемикання у віконний режим.</string>
     <string name="nfo_export_in_progress">Виконується експорт NFO</string>
     <string name="rescrap_in_progress">Розпізнавання у всій бібліотеці</string>
     <string name="rescrap_movies_in_progress">Розпізнавання всіх фільмів</string>
@@ -516,7 +516,7 @@
     <string name="sleep_timer_title">Таймер сну</string>
     <string name="sleep_timer_description">Зупинити відео через: </string>
     <string name="picture_in_picture">Картинка в картинці</string>
-    <string name="cast_audio_background">Звук не працюватиме у фоновому режимі Nova Video Player</string>
+    <string name="cast_audio_background">Звук не працюватиме у фоновому режимі Supernova</string>
     <string name="rate_us">Якщо Вам подобається цей додаток, будь ласка, підтримайте нас, оцінивши на 5 зірок</string>
     <string name="rate_us_title">☆ Підтримайте нас</string>
     <string name="create_new_list">Створити новий список</string>
@@ -525,7 +525,7 @@
     <string name="warning_swdec">Апаратне декодування вимкнено</string>
     <string name="list_title">Назва списку</string>
     <string name="refreshrate_failed">Не вдалося задати бажану частоту оновлення</string>
-    <string name="enable_sponsor_title">Посилання для підтримки Nova</string>
+    <string name="enable_sponsor_title">Посилання для підтримки Supernova</string>
     <string name="enable_sponsor_summary">Перейти за посиланням для пожертвувань: важлива будь-яка допомога проєкту.</string>
     <string name="hdr_capability">Підтримувані HDR-формати екрана:</string>
     <string name="hdmi_audio_capabilities">Підтримувані аудіоформати HDMI-ресивера:</string>
@@ -533,6 +533,6 @@
     <string name="max_audio_channels">Максимальна кількість аудіоканалів:</string>
     <string name="supported_refresh_rates">Підтримувані частоти оновлення:</string>
     <string name="external_player_service_title">Відтворення у зовнішньому плеєрі</string>
-    <string name="external_player_service_description">Nova Video Player надає вміст для зовнішнього плеєра</string>
+    <string name="external_player_service_description">Supernova надає вміст для зовнішнього плеєра</string>
     <string name="stop">Зупинити</string>
 </resources>

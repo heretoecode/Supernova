@@ -210,8 +210,8 @@
     because the right part of the quote is
     not visible otherwise -->
     <string name="quotation_format">&#x201C;%s&#x201D;&#x2003;</string>
-    <string name="error_permission_storage">Nova Video Player برای خواندن ویدیوهای محلی به مجوز ذخیره‌سازی نیاز دارد، لطفاً این اجازه را بدهید.</string>
-    <string name="error_permission_all_file_access">Nova Video Player برای مدیریت صحیح ویدیوها/فایل‌های NFO به تمام مجوزهای مدیریت حافظه خارجی نیاز دارد، لطفاً این مجوز را اعطا کنید.</string>
+    <string name="error_permission_storage">Supernova برای خواندن ویدیوهای محلی به مجوز ذخیره‌سازی نیاز دارد، لطفاً این اجازه را بدهید.</string>
+    <string name="error_permission_all_file_access">Supernova برای مدیریت صحیح ویدیوها/فایل‌های NFO به تمام مجوزهای مدیریت حافظه خارجی نیاز دارد، لطفاً این مجوز را اعطا کنید.</string>
     <string name="allow">اجازه دادن</string>
     <string name="exit">خروج</string>
     <!-- torrent -->
@@ -228,7 +228,7 @@
     <string name="preferences_force_software_decoding_summary">اگر برخی ویدیوها پخش نمی شوند، می توانید این گزینه را امتحان کنید</string>
     <string name="preferences_force_audio_passthrough">عبور صدا</string>
     <string name="preferences_force_audio_passthrough_disabled">غیرفعال (توصیه شده)</string>
-    <string name="preferences_force_audio_passthrough_enable">کپسوله‌سازی Nova (آزمایشی)</string>
+    <string name="preferences_force_audio_passthrough_enable">کپسوله‌سازی Supernova (آزمایشی)</string>
     <string name="preferences_force_audio_passthrough_enable2">کپسوله‌سازی سیستم</string>
     <string name="preferences_force_audio_passthrough_summary">صدای فشرده شده را از طریق HDMI یا S/PDIF منتقل کنید. ⚠ آزمایشی ممکن است منجر به عدم هماهنگی A/V شود</string>
     <string name="preferences_parser_sync_mode">حالت همگام‌سازی تجزیه‌گر</string>
@@ -265,7 +265,7 @@
     <string name="favAudioLang_summary">زبان صوتی مورد نظر خود را انتخاب کنید</string>
     <string name="ui_language_title">انتخاب زبان رابط کاربری</string>
     <string name="UiLang_title">زبان رابط کاربری</string>
-    <string name="UiLang_summary">زبان رابط کاربری Nova را انتخاب کنید، سیستم را انتخاب کنید تا از زبان پیشفرض سیستم استفاده شود</string>
+    <string name="UiLang_summary">زبان رابط کاربری Supernova را انتخاب کنید، سیستم را انتخاب کنید تا از زبان پیشفرض سیستم استفاده شود</string>
     <string name="ui_mode_title">حالت رابط کاربری</string>
     <string name="ui_mode_summary">بین رابط تلویزیون و تلفن/تبلت یکی را انتخاب کنید</string>
     <string name="preferences_video_about">درباره</string>

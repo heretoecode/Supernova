@@ -197,7 +197,7 @@
     because the right part of the quote is
     not visible otherwise -->
     <string name="quotation_format">“%s” </string>
-    <string name="error_permission_storage">Nova Video Player ha bisogno dell\'autorizzazione sull\'archiviazione per leggere i video locali. Concedi questa autorizzazione</string>
+    <string name="error_permission_storage">Supernova ha bisogno dell\'autorizzazione sull\'archiviazione per leggere i video locali. Concedi questa autorizzazione</string>
     <string name="allow">Concedi</string>
     <string name="exit">Esci</string>
     <!-- torrent -->
@@ -213,7 +213,7 @@
     <string name="preferences_force_software_decoding_summary">Potresti provare questa opzione nel caso in cui alcuni video non vengano riprodotti correttamente</string>
     <string name="preferences_force_audio_passthrough">Passthrough audio</string>
     <string name="preferences_force_audio_passthrough_disabled">Disabilitato (consigliato)</string>
-    <string name="preferences_force_audio_passthrough_enable">Incapsulamento Nova (sperimentale)</string>
+    <string name="preferences_force_audio_passthrough_enable">Incapsulamento Supernova (sperimentale)</string>
     <string name="preferences_force_audio_passthrough_enable2">Incapsulamento di sistema</string>
     <string name="preferences_force_audio_passthrough_ac3">Universale (ricodifica AC3)</string>
     <string name="preferences_force_audio_passthrough_summary">Trasmettere audio compresso su HDMI o S/PDIF. ⚠ Sperimentale può causare A/V fuori sincronizzazione</string>
@@ -413,7 +413,7 @@
     <string name="leanback_action_more_details">Più dettagli</string>
     <string name="leanback_scrap">Ottieni una descrizione</string>
     <string name="leanback_unscrap">@string/scrap_remove</string>
-    <string name="leanback_archos_video_webview">Nova Video Basic WebView</string>
+    <string name="leanback_archos_video_webview">Supernova Basic WebView</string>
     <string name="file_access_error">Non sono riuscito ad aprire il file</string>
     <string name="always_leanback_on_tv">Avvia sempre con l\'interfaccia utente TV</string>
     <string name="always_leanback_on_tv_summary">Avviare sempre l\'applicazione con l\'interfaccia utente TV, disattivare se si desidera avviare l\'UI classica sulla TV.</string>
@@ -423,7 +423,7 @@
     <string name="interface_size_small">Piccolo (hdpi)</string>
     <string name="interface_size_standard">Normale (xhdpi)</string>
     <string name="interface_size_large">Grande (xxhdpi)</string>
-    <string name="error_permission_display_over_apps">La Modalità a Finestra necessita di permessi speciali per sovrapporsi ad altre app. Concedi questo permesso ad Nova Video Player per passare alla Modalità a Finestra</string>
+    <string name="error_permission_display_over_apps">La Modalità a Finestra necessita di permessi speciali per sovrapporsi ad altre app. Concedi questo permesso ad Supernova per passare alla Modalità a Finestra</string>
     <string name="nfo_export_in_progress">Esportazione dei NFO in corso</string>
     <string name="rescrap_in_progress">Analisi dell\'intera libreria</string>
     <string name="rescrap_movies_in_progress">Sto controllando la libreria dei film</string>
@@ -442,7 +442,7 @@
     <string name="sleep_timer_title">Timer per lo spegnimento</string>
     <string name="sleep_timer_description">Interrompi il video dopo: </string>
     <string name="picture_in_picture">Picture in picture</string>
-    <string name="cast_audio_background">Il suono non funzionerà mettendo Nova Video Player in background</string>
+    <string name="cast_audio_background">Il suono non funzionerà mettendo Supernova in background</string>
     <string name="rate_us">Se ti piace questa app, supportaci mettendo cinque stelle</string>
     <string name="rate_us_title">☆ Supportaci</string>
     <string name="create_new_list">Crea una nuova lista</string>
@@ -451,6 +451,6 @@
     <string name="warning_swdec">Attenzione: decodifica hardware disabilitata! </string>
     <string name="list_title">Titolo della lista</string>
     <string name="refreshrate_failed">Impossibile impostare la frequenza di aggiornamento desiderata</string>
-    <string name="enable_sponsor_title">Abilita il sponsor link di Nova</string>
+    <string name="enable_sponsor_title">Abilita il sponsor link di Supernova</string>
     <string name="enable_sponsor_summary">Abilita il sponsor link per le donazioni: ogni contributo aiuta.</string>
 </resources>

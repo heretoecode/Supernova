@@ -231,8 +231,8 @@
     because the right part of the quote is
     not visible otherwise -->
     <string name="quotation_format">&#x201C;%s&#x201D;&#x2003;</string>
-    <string name="error_permission_storage">Prehrávač Nova Video Player potrebuje povolenie k úložisku na čítanie miestnych videí, prosím, udeľte toto povolenie.</string>
-    <string name="error_permission_all_file_access">Prehrávač Nova Video Player potrebuje všetky povolenia na správu externého úložiska, aby mohol správne spravovať lokálne videá/NFO súbory, prosím, udeľte toto povolenie.</string>
+    <string name="error_permission_storage">Prehrávač Supernova potrebuje povolenie k úložisku na čítanie miestnych videí, prosím, udeľte toto povolenie.</string>
+    <string name="error_permission_all_file_access">Prehrávač Supernova potrebuje všetky povolenia na správu externého úložiska, aby mohol správne spravovať lokálne videá/NFO súbory, prosím, udeľte toto povolenie.</string>
     <string name="allow">Povoliť</string>
     <string name="exit">Ukončiť</string>
     <!-- torrent -->
@@ -249,7 +249,7 @@
     <string name="preferences_force_software_decoding_summary">Túto možnosť môžete vyskúšať, ak sa niektoré videá neprehrávajú správne</string>
     <string name="preferences_force_audio_passthrough">Prechod zvuku</string>
     <string name="preferences_force_audio_passthrough_disabled">Vypnuté (odporúčané)</string>
-    <string name="preferences_force_audio_passthrough_enable">Zapuzdrenie Nova (experimentálne)</string>
+    <string name="preferences_force_audio_passthrough_enable">Zapuzdrenie Supernova (experimentálne)</string>
     <string name="preferences_force_audio_passthrough_enable2">Zapuzdrenie systému</string>
     <string name="preferences_force_audio_passthrough_ac3">Univerzálne (kódovanie AC3)</string>
     <string name="preferences_force_audio_passthrough_summary">Prenos komprimovaného zvuku cez rozhranie HDMI alebo S/PDIF. ⚠ Ide o experimentálnu funkciu, ktorá môže spôsobiť nesúlad obrazu a zvuku</string>
@@ -303,7 +303,7 @@
     <string name="prefer_original_audio_track_summary">Ak je k dispozícii, použiť zvukovú stopu v pôvodnom jazyku filmu alebo seriálu</string>
     <string name="ui_language_title">Výber jazyka používateľského rozhrania</string>
     <string name="UiLang_title">Jazyk používateľského rozhrania</string>
-    <string name="UiLang_summary">Nastavenie jazyka používateľského rozhrania Nova, vybrať systém, ktorý bude používať predvolené nastavenia systému</string>
+    <string name="UiLang_summary">Nastavenie jazyka používateľského rozhrania Supernova, vybrať systém, ktorý bude používať predvolené nastavenia systému</string>
     <string name="ui_mode_title">Režim používateľského rozhrania</string>
     <string name="ui_mode_summary">Výber medzi používateľským rozhraním pre televíziu a pre tablet/telefón</string>
     <string name="preferences_video_about">O aplikácii</string>
@@ -519,7 +519,7 @@
     <string name="leanback_action_more_details">Viac informácií</string>
     <string name="leanback_scrap">Získať popis</string>
     <string name="leanback_unscrap">@string/scrap_remove</string>
-    <string name="leanback_archos_video_webview">Nova Video WebView</string>
+    <string name="leanback_archos_video_webview">Supernova WebView</string>
     <string name="file_access_error">Nepodarilo sa otvoriť súbor</string>
     <string name="always_leanback_on_tv">Vždy začať v používateľskom rozhraní televízora</string>
     <string name="always_leanback_on_tv_summary">Aplikáciu vždy spustiť v používateľskom rozhraní televízora, ak ju chcete spustiť v klasickom používateľskom rozhraní televízora, vypnite ju.</string>
@@ -529,7 +529,7 @@
     <string name="interface_size_small">Malé (hdpi)</string>
     <string name="interface_size_standard">Štandardné (xhdpi)</string>
     <string name="interface_size_large">Veľké (xxhdpi)</string>
-    <string name="error_permission_display_over_apps">Režim okna vyžaduje špeciálne oprávnenia, aby sa mohol zobrazovať nad ostatnými aplikáciami. Prosím, udelte aplikácii Nova Video Player toto oprávnenie, aby sa mohla prepnúť do režimu okna.</string>
+    <string name="error_permission_display_over_apps">Režim okna vyžaduje špeciálne oprávnenia, aby sa mohol zobrazovať nad ostatnými aplikáciami. Prosím, udelte aplikácii Supernova toto oprávnenie, aby sa mohla prepnúť do režimu okna.</string>
     <string name="nfo_export_in_progress">Prebieha export databázy NFO</string>
     <string name="rescrap_in_progress">Prebieha opätovné vyhľadávanie informácií v celej knižnici</string>
     <string name="rescrap_movies_in_progress">Prebieha opätovné získavanie informácií o všetkých filmoch</string>
@@ -557,7 +557,7 @@
     <string name="sleep_timer_title">Časovač vypnutia</string>
     <string name="sleep_timer_description">Zastaviť video po: </string>
     <string name="picture_in_picture">Obraz v obraze</string>
-    <string name="cast_audio_background">Zvuk nebude fungovať, pokiaľ je prehrávač Nova Video Player spustený na pozadí</string>
+    <string name="cast_audio_background">Zvuk nebude fungovať, pokiaľ je prehrávač Supernova spustený na pozadí</string>
     <string name="rate_us">Ak sa vám táto aplikácia páči, podporte nás, prosím, tým, že nám udelíte 5 hviezdičiek</string>
     <string name="rate_us_title">☆ Podporte nás</string>
     <string name="create_new_list">Vytvoriť nový zoznam</string>
@@ -566,7 +566,7 @@
     <string name="warning_swdec">Varovanie: hardvérové dekódovanie je vypnuté!</string>
     <string name="list_title">Názov zoznamu</string>
     <string name="refreshrate_failed">Nepodarilo sa nastaviť požadovanú obnovovaciu frekvenciu</string>
-    <string name="enable_sponsor_title">Zapnúť sponzorský odkaz Nova</string>
+    <string name="enable_sponsor_title">Zapnúť sponzorský odkaz Supernova</string>
     <string name="enable_sponsor_summary">Zapnúť sponzorský odkaz na darovanie: každý príspevok pomáha.</string>
     <string name="hdr_capability">Funkcie obrazovky HDR:</string>
     <string name="hdmi_audio_capabilities">Funkcie zvuku HDMI:</string>
@@ -574,7 +574,7 @@
     <string name="max_audio_channels">Maximálny počet zvukových kanálov:</string>
     <string name="supported_refresh_rates">Podporované obnovovacie frekvencie:</string>
     <string name="external_player_service_title">Prehrávanie cez externý prehrávač</string>
-    <string name="external_player_service_description">Nova Video Player poskytuje obsah pre externý prehrávač</string>
+    <string name="external_player_service_description">Supernova poskytuje obsah pre externý prehrávač</string>
     <string name="stop">Stop</string>
     <string name="s_visual_impaired">osoby so zrakovým postihnutím</string>
     <string name="s_audio_description">zvukový popis</string>
