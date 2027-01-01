@@ -106,6 +106,8 @@ jobs:
     timeout-minutes: ${{ matrix.job.limit }}
     strategy:
       fail-fast: false
+      # GitHub lends twenty machines at a time: some are left for the builds of whoever is coding meanwhile
+      max-parallel: 12
       matrix:
         job: ${{ fromJson(needs.plan.outputs.android) }}
     name: checks ${{ matrix.job.name }}
