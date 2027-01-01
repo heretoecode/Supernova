@@ -236,6 +236,8 @@ def run(bench):
             if not bench.film("Ferry"):
                 bench.skip(where, "no film plays")
                 continue
+            # From its start: it lasts a minute and a half, and goes on where the trial before left it
+            cinema.choose("place", 2000)
             before()
             if remote.front()[1] == "PlayerActivity" and cinema.told().get("state") == "playing":
                 saver.never(where)

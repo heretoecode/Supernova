@@ -173,7 +173,9 @@ class Sorting:
         wrong = out_of_order(names, self.known, by) if by else None
         if wrong:
             self.bench.find(where, f"“{wrong[0]}” stands before “{wrong[1]}”", area="home-details-search",
-                            key=f"order|{choice}|{wrong[0][:12]}")
+                            key=f"order|{choice}|{wrong[0][:12]}",
+                            evidence={"as they stand": [[name, by(self.known[name])] for name in names
+                                                        if name in self.known][:30]})
 
     def hard_ones(self):
         """The dozen hard titles by themselves, as Movies has them by title."""

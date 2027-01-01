@@ -57,7 +57,17 @@ class Servers:
     def says(self, where, wanted, limit=PATIENCE):
         """The page stops waiting and says something with one of these words; never a ring for ever."""
         self.bench.did(where)
-        took = connections.waits(2, limit)
+        # A test has no ring: its row says "Testing…" until there is an answer
+        told, began = [], time.time()
+        while time.time() - began < limit:
+            now = connections.words()
+            if not told or told[-1][1] != now[-160:]:
+                told.append([round(time.time() - began, 1), now[-160:]])
+            if "Testing…" not in now and time.time() - began > 2:
+                break
+            time.sleep(0.5)
+        self.bench.measured[where + ", what the page said"] = told[:12]
+        took = connections.waits(0, limit)
         said = connections.words()
         if took is None:
             self.bench.find(where, f"a loading ring still turns after {limit} s", area="files", key="ring|" + where)
@@ -140,9 +150,14 @@ class Servers:
             else:
                 line.state = line.UP
                 line.go()
-            if connections.row(self.bench, f"The {kind.upper()} machine") and connections.button("Test"):
+            if connections.row(self.bench, f"The {kind.upper()} machine"):
+                taken, passed = line.taken, line.passed
+                if not connections.button("Test"):
+                    continue
                 self.says(f"Files › Connections, the {kind.upper()} server {how}",
                           ("can't reach", "couldn't", "no answer", "answered", "switched on"))
+                self.bench.measured[f"{kind.upper()} {how}, [calls, bytes] on its line during the test"] = [
+                    line.taken - taken, line.passed - passed]
         line.back()
         if ask("library").get("videos") != before:
             self.bench.find(f"The {kind.upper()} server switched off", f"the library had {before} videos and has "
@@ -157,8 +172,10 @@ class Servers:
         self.machine.lines["sftp"].drop()
         where = "Files › Connections, the SFTP server shows another key"
         before = remote.alive()
-        if connections.row(self.bench, "The SFTP machine") and connections.button("Open"):
-            after = []
+        if connections.row(self.bench, "The SFTP machine"):
+            here = pages.look()
+            after = [["before", here.focus.says_all()[:80] if here.focus else "nothing"]]
+            connections.button("Open")
             for _ in range(8):
                 here = pages.look()
                 after.append([here.focus.name() if here.focus else "nothing", here.texts()[10:24], remote.front()[1],
@@ -179,7 +196,8 @@ class Servers:
         name = "Big Film (2013).mkv"
         where = f"A copy by {kind.upper()}, {how}"
         self.bench.did(where)
-        ask("copy", address=self.machine.address(kind) + name.replace(" ", "%20"))
+        asked = ask("copy", address=self.machine.address(kind) + name.replace(" ", "%20"))
+        self.bench.measured[where + ", the answer to Copy"] = asked
         servers.until(lambda: servers.copies().get(name, {}).get("done", 0) > 8 << 20, 60, 0.5)
         trouble()
         one = servers.until(lambda: (lambda c: c if c.get("state") in ("FINISHED", "STOPPED", "NEEDS_OK") else None)(
@@ -191,7 +209,7 @@ class Servers:
                                 serious=True)
         elif not one.get("why") and not one.get("hold"):
             self.bench.find(where, f"it ended as {one.get('state')} and doesn't say why", area="transfers",
-                            evidence=one)
+                            evidence={"the copy": one, "all copies": servers.copies(), "the answer to Copy": asked})
         ask("change", id=one.get("id", 0), what="cancel")
         shell(f"rm -f '{one.get('file', '/none')}'")
         return one
