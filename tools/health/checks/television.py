@@ -78,7 +78,7 @@ class Television:
             # Known since 0.158 (judgement call 99, R334): nobody is told of it anew with every run
             self.bench.skip("the television's own search",
                             "known and left as it is since 0.158: it is told an address the app doesn't answer at")
-            return
+            provided = []
         for address in provided:
             for name in address.split(";"):
                 for asked in ("orchard", "the", "zzzz", "o''r"):

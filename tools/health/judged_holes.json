@@ -1,0 +1,16 @@
+{
+  "GHSA-355h-qmc2-wpwf": "docs/0.146/JETTY_SECURITY_BACKPORT_REVIEW.md: put right in our own build of Jetty 9.4.58",
+  "GHSA-qh8g-58pp-2wxh": "docs/0.146/JETTY_SECURITY_BACKPORT_REVIEW.md: put right in our own build of Jetty 9.4.58",
+  "GHSA-2fvj-hgj9-j2gr": "docs/codex/findings/dependency-audit.md: put right in our own build of Jetty 9.4.58",
+  "GHSA-7p3p-8qv8-m2vh": "docs/codex/findings/dependency-audit.md: put right in our own build of Jetty 9.4.58",
+  "CVE-2026-137067": "the engine reads only the app's own font settings with libxml2 (through fontconfig); nothing from outside comes near it",
+  "CVE-2026-137068": "the engine reads only the app's own font settings with libxml2 (through fontconfig); nothing from outside comes near it",
+  "CVE-2026-137069": "the engine reads only the app's own font settings with libxml2 (through fontconfig); nothing from outside comes near it",
+  "CVE-2026-137072": "the engine reads only the app's own font settings with libxml2 (through fontconfig); nothing from outside comes near it",
+  "CVE-2026-137073": "the engine reads only the app's own font settings with libxml2 (through fontconfig); nothing from outside comes near it",
+  "CVE-2026-137075": "the engine reads only the app's own font settings with libxml2 (through fontconfig); nothing from outside comes near it",
+  "CVE-2026-137082": "the engine reads only the app's own font settings with libxml2 (through fontconfig); nothing from outside comes near it",
+  "CVE-2026-156182": "the engine reads only the app's own font settings with libxml2 (through fontconfig); nothing from outside comes near it",
+  "OSV-2021-777": "the engine reads only the app's own font settings with libxml2 (through fontconfig); nothing from outside comes near it",
+  "OSV-2024-698": "the engine reads only the app's own font settings with libxml2 (through fontconfig); nothing from outside comes near it"
+}
