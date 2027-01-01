@@ -133,7 +133,8 @@ class Elsewhere:
         time.sleep(25)
         here = self.film(name)
         self.bench.measured[where + ", and here"] = {what: here.get(what) for what in ("watched", "resume", "of")}
-        if leave and not here.get("watched"):
+        # "Seen to its end" is the place -2; the other word is Trakt's own mark alone
+        if leave and not here.get("watched") and here.get("resume") != -2:
             self.bench.skip(where, "the app itself doesn't count it as watched")
             return
         sent = pretend.wish()["trakt"]["sent"]
@@ -186,7 +187,7 @@ def run(bench):
     check.while_playing()
     check.watched_here()
     # The last twentieth of a film of a minute and a half (run 21's builder: only a whole viewing is ever mended)
-    check.watched_here("Orchard", leave=86_500)
+    check.watched_here("Velvet Orchard", leave=86_500)
     check.disagree()
 
 
