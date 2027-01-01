@@ -23,6 +23,35 @@ def wakefulness():
     return shell("dumpsys power | grep -m1 mWakefulness=").partition("=")[2].strip()
 
 
+def dreams(seconds):
+    """Whether the screensaver is there within so many seconds."""
+    ended = time.time() + seconds
+    while time.time() < ended:
+        if wakefulness() == "Dreaming":
+            return True
+        time.sleep(1)
+    return wakefulness() == "Dreaming"
+
+
+def dream():
+    """Supernova's screensaver, started now: how it was done, or nothing. A television's Android lacks the door that a
+    phone has for it, so Android's own dream service is asked next, and last of all the remote is left alone."""
+    for name, value in (("enabled", 1), ("components", DREAM), ("activate_on_sleep", 1)):
+        shell(f"settings put secure screensaver_{name} {value}")
+    for how, command in (("the system's door", "am start -n com.android.systemui/.Somnambulator"),
+                         ("the dream service", "service call dreams 1")):
+        shell(command)
+        if dreams(6):
+            return how
+    before = shell("settings get system screen_off_timeout").strip()
+    shell("settings put secure sleep_timeout -1; settings put system screen_off_timeout 10000; svc power stayon false")
+    try:
+        return "left alone" if dreams(75) else ""
+    finally:
+        shell(f"settings put system screen_off_timeout {before if before.isdigit() else 1800000}")
+        shell("svc power stayon true")
+
+
 class Panels:
     def __init__(self, bench):
         self.bench = bench

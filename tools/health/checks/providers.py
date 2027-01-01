@@ -20,7 +20,7 @@ ILLS = [("slow", "slow"), ("far too late", "late"), ("failing", "error"), ("too 
 FOLDER = "/sdcard/Movies/Providers"
 ROOTS = "file:///storage/emulated/0/Movies/Supernova,file:///storage/emulated/0/Movies/Providers"
 FILMS = ["Velvet Orchard", "Paper Lighthouse", "Amber Ferry", "Copper Almanac", "Winter Orchard", "Tidal Lighthouse",
-         "Hollow Ferry", "Paper Almanac", "Crooked Orchard", "Kettle"]
+         "Hollow Ferry", "Paper Almanac", "Crooked Orchard", "Winter Lighthouse"]
 #: How much longer than usual a page may take, in s.
 LONGER = 4
 

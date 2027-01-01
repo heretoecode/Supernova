@@ -15,7 +15,7 @@ from checks import actions
 from remote import ask, press
 
 #: Words of a row that acts at once. Files are never deleted here: that has a warning, not an Undo.
-AT_ONCE = re.compile(r"^(Mark (as|earlier)|Reset watch|Remove(?! the network)|Exclude|Include|Clear(?! viewing| filters)|"
+AT_ONCE = re.compile(r"^(Mark (as|earlier)|Reset watch|Remove(?! the network)|Exclude|Include(?!s)|Clear(?! viewing| filters)|"
                      r"Hide|Delete (row|page|tag)|Copy to this|Turn (on|off)|Add to library|Not this)", re.I)
 #: RULES section 7b: a notice is shown six seconds; the emulator may take three more to draw it away.
 SHOWN = (3, 11)

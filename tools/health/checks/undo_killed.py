@@ -2,8 +2,7 @@
 
 Something is removed, excluded, cleared or marked; the notice with Undo stands there; and the app is killed on the spot.
 When it starts again the action must be wholly done or wholly not done: the library, the settings and the page agree,
-the databases are sound, and no film file has gone. Also with Undo pressed and the app killed in the same breath, and
-with a second action done while the first notice still stands.
+the databases are sound, and no film file has gone. Also with Undo pressed and the app killed in the same breath.
 """
 import time
 
@@ -16,12 +15,22 @@ from remote import press, shell
 FILMS = "/sdcard/Movies/Supernova"
 SHEETS = ("HOME", "LIBRARY", "DETAILS", "SEARCH", "FILES")
 MOST = 14
+#: Made anew by the app as it starts, and nobody's choice.
+ITS_OWN = {"supernova_home_screen_secret"}
 
 
 def files():
     """How many films lie in the folder: this check may never change that."""
     told = shell(f"find {FILMS} -name '*.mkv' | wc -l").strip()
     return int(told) if told.isdigit() else -1
+
+
+def apart(old, new):
+    """Where two values of a setting begin to differ. Pure."""
+    old, new = str(old), str(new)
+    at = next((number for number, (one, two) in enumerate(zip(old, new)) if one != two), min(len(old), len(new)))
+    at = max(0, at - 20)
+    return f"“{old[at:at + 90]}” became “{new[at:at + 90]}”"
 
 
 def halves(before, done, after):
@@ -41,11 +50,12 @@ def halves(before, done, after):
             sides.add("done")
         else:
             wrong.append(f"{after[what]} titles ({what}), neither {before[what]} nor {done[what]}")
-    for name in sorted(set(before["settings"]) | set(done["settings"]) | set(after["settings"])):
+    for name in sorted(set(before["settings"]) | set(done["settings"]) | set(after["settings"])
+                       - ITS_OWN):
         old, new, now = (side["settings"].get(name) for side in (before, done, after))
         if old == new:
             if now != old:
-                wrong.append(f"the setting {name} has changed by itself")
+                wrong.append(f"the setting {name} has changed by itself: {apart(old, now)}")
         elif now in (old, new):
             sides.add("not done" if now == old else "done")
         else:
@@ -67,10 +77,12 @@ class Killed:
         self.bench.restart()
         time.sleep(4)
 
-    def judge(self, where, before, done):
-        after = undo.state(self.bench)
+    def judge(self, where, before, done, after):
         for what in halves(before, done, after):
             self.bench.find(where, "after the kill " + what, area="library", key=f"half|{what[:40]}", serious=True)
+
+    def sound(self, where):
+        """The databases and the film files, after any kill."""
         told = remote.job("check", limit=120)
         for name, said in told.items():
             if isinstance(said, str) and "version" in said and not (said.startswith("ok") and said.endswith("ok")):
@@ -82,23 +94,48 @@ class Killed:
             self.films = now
         self.bench.alive(where)
 
-    def one(self, ways, name, target, how, row, undone):
-        where = f"{ways.place.name} › {name[:40]}, killed " + ("as Undo is pressed" if undone else "with its notice up")
+    def act(self, ways, where, target, how, row):
+        """The state before the action, which is now done with its notice up; or nothing, and why is said."""
         ways.place.go(self.bench)
         before = undo.state(self.bench)
-        if not ways.do(target, how, row) or undo.notice(pages.look()) is None:
-            self.bench.skip(where, "it could not be done, or has no notice")
-            ways.presser.again()
-            return False
-        done = undo.state(self.bench)
-        self.bench.did(where)
-        if undone:
-            if undo.notice(pages.look()) is None or pages.reach("Undo", limit=6) is None:
-                self.bench.skip(where, "the notice had gone")
-            press("ok", pause=0)
+        if not ways.do(target, how, row):
+            self.bench.skip(where, "the robot didn't find it again")
+        elif undo.notice(pages.look()) is None:
+            self.bench.measured.setdefault("no notice", []).append(where)
+        else:
+            return before
+        ways.presser.again()
+        return None
+
+    def undone(self, ways, name, target, how, row):
+        """Killed as Undo is pressed: the state before and after, to be judged once it is known what the action does."""
+        where = f"{ways.place.name} › {name[:40]}, killed as Undo is pressed"
+        before = self.act(ways, where, target, how, row)
+        if before is None:
+            return None
+        if pages.reach("Undo", limit=6) is None:
+            self.bench.skip(where, "the notice had gone")
+            return None
+        press("ok", pause=0)
         self.kill()
-        self.judge(where, before, done)
-        return True
+        self.bench.did(where)
+        self.sound(where)
+        return where, before, undo.state(self.bench)
+
+    def one(self, ways, name, target, how, row):
+        # Undo goes first: without it the title is gone, and there is nothing to do the action to a second time
+        earlier = self.undone(ways, name, target, how, row)
+        where = f"{ways.place.name} › {name[:40]}, killed with its notice up"
+        before = self.act(ways, where, target, how, row)
+        if before is None:
+            return
+        done = undo.state(self.bench)
+        self.kill()
+        self.bench.did(where)
+        self.sound(where)
+        self.judge(where, before, done, undo.state(self.bench))
+        if earlier:
+            self.judge(earlier[0], earlier[1], done, earlier[2])
 
 
 def run(bench):
@@ -113,7 +150,6 @@ def run(bench):
             if (place.sheet, name) in tried or len(tried) >= MOST:
                 continue
             tried.add((place.sheet, name))
-            if check.one(ways, name, target, how, row, undone=False):
-                check.one(ways, name, target, how, row, undone=True)
+            check.one(ways, name, target, how, row)
     if not tried:
         bench.skip("an Undo and a kill", "no row that acts at once was met")

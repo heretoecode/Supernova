@@ -146,7 +146,6 @@ class Television:
 
     def saver(self):
         """The screensaver over each page, and away again: the page and the remote are as they were."""
-        shell(f"settings put secure screensaver_enabled 1; settings put secure screensaver_components {panels.DREAM}")
         for place in ("home", "movies", "settings", "search"):
             where = f"The screensaver over {place}"
             self.bench.home()
@@ -154,9 +153,7 @@ class Television:
             press("down", "down", pause=0.7)
             before = pages.look()
             self.bench.did(where)
-            shell("am start -n com.android.systemui/.Somnambulator")
-            time.sleep(8)
-            if panels.wakefulness() != "Dreaming":
+            if not panels.dream():
                 self.bench.skip(where, f"Android would not start it: {panels.wakefulness()}")
                 continue
             press("right", pause=3)

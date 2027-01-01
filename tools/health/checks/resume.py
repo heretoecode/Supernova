@@ -54,7 +54,7 @@ def judged(stood, found, most, earlier=0):
     if found is None:
         return "the film is no longer in the library"
     if found <= 0:
-        return f"no place is kept; the film stood at {stood:.0f} s"
+        return f"no place is kept; the film stood at {max(0, stood):.0f} s"
     lost = stood - found - earlier
     if lost > most:
         return f"{lost:.0f} s are lost: it stood at {stood:.0f} s and {found:.0f} s is kept"
