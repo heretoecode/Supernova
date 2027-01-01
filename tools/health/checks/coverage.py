@@ -66,7 +66,7 @@ def written(told, run):
 
 def before(folder):
     """Each area's share as the last health run told it."""
-    last = kept.last_summary(folder / "last")
+    last = kept.last_summary(kept.aside(folder) / "last")
     if last is None:
         return {}
     checks = json.loads(last.read_text()).get("checks", [])
@@ -79,7 +79,7 @@ def run(report):
     if not newest:
         report.skip("the coverage report", "no conformance run's evidence is kept any more")
         return
-    folder = kept.fetch(newest[0], report.folder / "evidence")
+    folder = kept.fetch(newest[0], kept.aside(report.folder) / "evidence")
     found = next(iter(folder.rglob("coverage.xml")), None)
     if found is None:
         report.skip("the coverage report", "the newest conformance run kept none")

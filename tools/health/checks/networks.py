@@ -149,5 +149,6 @@ def run(bench):
 def rehearsal(folder):
     import sys
     from unittest import mock
-    return [mock.patch.object(sys.modules[__name__], "unsigned", mock.MagicMock()), *providers.rehearsal(folder), mock.patch.object(servers, "Machine", mock.MagicMock()),
+    return [mock.patch.object(sys.modules[__name__], "unsigned", mock.MagicMock()), *providers.rehearsal(folder),
+            mock.patch.object(servers, "Machine", mock.MagicMock()),
             mock.patch.object(servers, "make", mock.MagicMock())]

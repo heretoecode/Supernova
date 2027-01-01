@@ -18,7 +18,8 @@ FILMS = [("The Copper Orchard", 1986), ("1917", 2019), ("2012", 2009), ("Blade K
          ("Ocean's Eleven Boats", 2001),
          ("A Hard Day's Ferry", 1964), ("Kettle & Quill", 1994), ("Dr. Harbour", 1963), ("The Hour of 4 K", 2015),
          ("X", 2022), ("HD Nights", 2010), ("Don't Look Up There", 2021), ("Proper Manners", 2004),
-         ("Extended Family", 1999), ("Spoon Story 3", 2010), ("The Kettle, the Quill and the Ferry", 1989)]
+         ("Extended Family", 1999), ("Spoon Story 3", 2010), ("The Kettle, the Quill and the Ferry", 1989),
+         ("Harbour #9", 2001), ("100% Kettle", 2010)]
 SHOWS = ["Kettle and Quill", "The Night Ferry Club", "24 Hours of Tea", "Allotment Detectives", "9-1-1 Harbour",
          "The 100 Spoons", "Doctor When", "Mr. Orchard", "Été", "S.P.O.O.N.S.", "Ferry 4", "M.A.S.T."]
 RELEASE = ["1080p BluRay x264-NOBODY", "2160p UHD BluRay REMUX HDR10 HEVC DTS-HD MA 7.1-NOBODY",
@@ -119,12 +120,12 @@ def judged(name, told):
 
 
 def told_of(faults, many):
-    """[(key, where, what, evidence)]: one for a way of writing that goes wrong half the time or more, and one for each
-    title that goes wrong in the other ways. Pure. faults: [(way, title, path, what)]; many: {way: names}."""
+    """[(key, where, what, evidence)]: one for a way of writing that goes wrong a quarter of the time or more, and one for
+    each title that goes wrong in the other ways. Pure. faults: [(way, title, path, what)]; many: {way: names}."""
     told, left = [], {}
     for way in dict.fromkeys(one[0] for one in faults):
         mine = [one for one in faults if one[0] == way]
-        if len(mine) * 2 >= many[way]:
+        if len(mine) * 4 >= many[way]:
             told.append((f"name|{way}", f"Files named as “{way}”",
                          f"{len(mine)} of {many[way]} are read wrongly, such as "
                          f"{mine[0][2]}: {mine[0][3]}", [f"{one[2]}: {one[3]}" for one in mine]))

@@ -39,12 +39,14 @@ public class FileNames
 
     private static JSONObject one(String path) throws Exception
     {
-        Uri file = Uri.parse("file://" + Uri.encode(path, "/"));
+        // Just as AutoScrapeService does it: the path as the library keeps it, taken for an address without encoding
+        Uri file = Uri.parse(path);
         long began = System.nanoTime();
         JSONObject told = new JSONObject();
         try
         {
-            SearchInfo info = SearchPreprocessor.instance().parseFileBased(file, file);
+            String title = path.substring(path.lastIndexOf('/') + 1).replaceFirst("\\.[^.]*$", "");
+            SearchInfo info = SearchPreprocessor.instance().parseFileBasedWithTitleFallback(file, title);
             if (info instanceof TvShowSearchInfo show)
                 told.put("kind", "episode").put("title", show.getShowName()).put("season", show.getSeason())
                     .put("episode", show.getEpisode()).put("year", show.getFirstAiredYear());

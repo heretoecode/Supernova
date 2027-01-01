@@ -247,7 +247,7 @@ def stop():
 
 
 def run(bench):
-    files = kept.signed(bench.folder / "signed")
+    files = kept.signed(kept.aside(bench.folder) / "signed")
     if files:
         check = Installing(bench, files)
         for version, file in files[1:]:

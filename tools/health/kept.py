@@ -21,6 +21,11 @@ def api(path):
     return json.loads(done.stdout)
 
 
+def aside(folder):
+    """Where what is fetched goes: beside a check's own folder, not in it, or it would all be sent up again."""
+    return Path(folder).resolve().parent.parent / "fetched" / Path(folder).name
+
+
 def artifacts(name):
     """Those still there, the newest first."""
     listed = api(f"actions/artifacts?name={name}&per_page=100")["artifacts"]

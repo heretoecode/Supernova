@@ -94,7 +94,7 @@ def compared(bench, name):
 def last_time(bench):
     """The bones of the last run's pages, or nothing the first time."""
     try:
-        last = kept.last_summary(bench.folder / "last")
+        last = kept.last_summary(kept.aside(bench.folder) / "last")
     except (SystemExit, OSError):
         return {}
     if last is None:

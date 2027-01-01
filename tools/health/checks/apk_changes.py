@@ -38,7 +38,7 @@ def compared(new, old):
 
 
 def run(report):
-    signed = kept.signed(report.folder / "signed", most=6)
+    signed = kept.signed(kept.aside(report.folder) / "signed", most=6)
     if len(signed) < 2:
         report.skip("The version before", "only one signed version is kept")
         report.did(signed[0][0] if signed else "Nothing signed is kept")
