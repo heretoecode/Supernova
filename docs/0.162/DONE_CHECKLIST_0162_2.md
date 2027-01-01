@@ -95,6 +95,11 @@ The owner asked for the pages again, line by line (31 Dec). Every changed line o
   `WhereWasITest.leftInTheBarItIsOnThatPagesWord` looked where the remote was before the library had been read, while the
   start-up picture still hid the page. The app puts it right as soon as the library is there (watched, with the read made
   three seconds late: the old test fails with the same words, the new one passes). The test now waits for the picture to go.
+- Conformance 53053120410 (source `e5847fd98`): red, one test of 3,228; lint clean, every page picture as approved.
+  `DiagnosticRedactorTest.aLongLineOfPathsIsReadOnce` ran out of its 5 seconds. It took 3.5 of them on GitHub in 0.162.1
+  too, so it was timing the machine. The report's clean-up itself takes twice as long for twice the text, as it should.
+  The test now compares one long line with the same words in sixty short ones, in time worked: about 1 on today's code;
+  on the code before 0.162.1's fix it was 6 to 37, and the new test fails there. Nothing in the app changed for it.
 
 ## Steps
 

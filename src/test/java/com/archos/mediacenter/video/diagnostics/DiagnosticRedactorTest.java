@@ -4,6 +4,8 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import com.archos.mediacenter.video.leanback.WorkDone;
+
 import org.junit.Test;
 
 /** Full-detail inputs must remain cheap to sanitise, including hostile long keys and values. */
@@ -152,13 +154,38 @@ public class DiagnosticRedactorTest
         }
     }
 
-    /** Longer than any crash's text, all of it paths: read again from every path, it took 20 seconds (0.162.1). */
-    @Test(timeout = 5000) public void aLongLineOfPathsIsReadOnce()
+    /**
+     * Longer than any crash's text, all of it paths: read again from every path, it took 20 seconds (0.162.1). Measured
+     * against the same words in sixty shorter lines, so a slow machine is no fault and a time that grows with the
+     * square of the length still is.
+     */
+    @Test public void aLongLineOfPathsIsReadOnce()
     {
-        assertFalse(DiagnosticRedactor.clean("/a.mkv ".repeat(120_000)).contains("mkv"));
-        assertFalse(DiagnosticRedactor.clean("/storage/a ".repeat(120_000)).contains("storage"));
-        assertFalse(DiagnosticRedactor.clean("/storage/a.b ".repeat(120_000)).contains("storage"));
-        assertFalse(DiagnosticRedactor.clean("'/a ".repeat(120_000)).contains("/a"));
-        assertFalse(DiagnosticRedactor.clean("(/storage/a ".repeat(120_000)).contains("storage"));
+        readOnce("/a.mkv ", "mkv");
+        readOnce("/storage/a ", "storage");
+        readOnce("/storage/a.b ", "storage");
+        readOnce("'/a ", "/a");
+        readOnce("(/storage/a ", "storage");
+    }
+
+    private static void readOnce(String path, String gone)
+    {
+        String piece = path.repeat(2_000);
+        String whole = path.repeat(120_000);
+        double least = Double.MAX_VALUE;
+        // In time worked, and the best of three: a shared build machine can be held up in the middle of either.
+        for (int attempt = 0; attempt < 3 && least >= 3; attempt++)
+        {
+            long start = WorkDone.nanos();
+            for (int i = 0; i < 60; i++)
+            {
+                assertFalse(DiagnosticRedactor.clean(piece).contains(gone));
+            }
+            long pieces = WorkDone.nanos() - start;
+            start = WorkDone.nanos();
+            assertFalse(DiagnosticRedactor.clean(whole).contains(gone));
+            least = Math.min(least, (double) (WorkDone.nanos() - start) / pieces);
+        }
+        assertTrue("One long line of " + path + "took " + least + " times as long as sixty short ones", least < 3);
     }
 }
