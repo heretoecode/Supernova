@@ -4,13 +4,13 @@ import android.content.Context;
 import android.graphics.Paint;
 import android.text.TextUtils;
 import android.util.TypedValue;
-import android.widget.TextView;
+import androidx.appcompat.widget.AppCompatTextView;
 
 /**
  * A name on one line that gets smaller until it fits (owner, 1 Jan 2027: "Science Fiction" lost its end on Search's
  * genre card). A name that fits keeps its full size; only one too long at the smallest size still ends in "…".
  */
-final class FittingName extends TextView
+final class FittingName extends AppCompatTextView
 {
     private static final float STEP_SP = 0.5f;
     private final float full;
