@@ -32,6 +32,7 @@ def run(check, shard, out, seed):
         module.run(report)
         if kind is bench.Bench:
             report.alive("At the end")
+            report.swallowed()
     except SystemExit as stopped:
         failed = str(stopped)
     except Exception:

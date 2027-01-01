@@ -802,6 +802,18 @@ class PiecesTest(unittest.TestCase):
         self.assertEqual(len(services.too_often([{**one, "address": f"/{at}", "at": at / 10} for at in range(300)])), 1)
         self.assertEqual(len(services.too_often([{**one, "at": at * 90.0} for at in range(20)])), 1)
 
+    def test_errors_that_android_swallows_are_told(self):
+        start = "01-01 01:59:56.851  5289  5302 W Binder  : "
+        log = "\n".join([start + "Caught a RuntimeException from the binder stub implementation.",
+                         start + "java.lang.SecurityException: Permission Denial: reading",
+                         "01-01 01:59:56.851  5289  5300 W Binder  : \tat com.archos.Other.one(Other.java:1)",
+                         start + "\tat android.content.ContentProvider.query(ContentProvider.java:253)",
+                         start + "\tat com.archos.mediascraper.Service.count(Service.java:988)"])
+        told = benches.swallowed(log, 5289)
+        self.assertEqual([("com.archos.mediascraper.Service.count(Service.java:988)", "java.lang.SecurityException")],
+                         [one[:2] for one in told])
+        self.assertEqual([], benches.swallowed(log, 77), "another app's")
+
     def test_a_run_said_aloud_is_heard_whole(self):
         import aloud
         data = random.Random(4).randbytes(20_000)

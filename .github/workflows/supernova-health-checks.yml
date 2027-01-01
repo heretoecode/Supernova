@@ -153,6 +153,11 @@ jobs:
           timeout 60 adb logcat -d -v threadtime > health/logcat.txt || true
           timeout 60 adb logcat -b crash -d -v threadtime | tail -80 | cut -c1-260 || true
           tail -15 emulator.log | cut -c1-240 || true
+      - name: The findings aloud
+        if: always()
+        run: |
+          /usr/bin/python3 -c "import PIL" 2> /dev/null || sudo apt-get install -y -q python3-pil > /dev/null || true
+          /usr/bin/python3 "$(find . -path '*tools/health/aloud.py' | head -1)" --job health || true
       - name: Keep the findings
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -202,6 +207,11 @@ jobs:
           timeout 60 adb logcat -d -v threadtime > health/logcat.txt || true
           timeout 60 adb logcat -b crash -d -v threadtime | tail -80 | cut -c1-260 || true
           sudo docker logs shield 2>&1 | tail -15 | cut -c1-240 || true
+      - name: The findings aloud
+        if: always()
+        run: |
+          /usr/bin/python3 -c "import PIL" 2> /dev/null || sudo apt-get install -y -q python3-pil > /dev/null || true
+          /usr/bin/python3 "$(find . -path '*tools/health/aloud.py' | head -1)" --job health || true
       - name: Keep the findings
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -266,6 +276,11 @@ jobs:
           chmod +x nova/Video/gradlew
       - name: The checks
         run: python3 nova/Video/tools/health/check.py --out health --seed "$SEED" ${{ matrix.job.checks }}
+      - name: The findings aloud
+        if: always()
+        run: |
+          /usr/bin/python3 -c "import PIL" 2> /dev/null || sudo apt-get install -y -q python3-pil > /dev/null || true
+          /usr/bin/python3 "$(find . -path '*tools/health/aloud.py' | head -1)" --job health || true
       - name: Keep the findings
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -296,6 +311,11 @@ jobs:
           persist-credentials: false
       - name: The checks
         run: python3 tools/health/check.py --out health --seed "$SEED" ${{ matrix.job.checks }}
+      - name: The findings aloud
+        if: always()
+        run: |
+          /usr/bin/python3 -c "import PIL" 2> /dev/null || sudo apt-get install -y -q python3-pil > /dev/null || true
+          /usr/bin/python3 "$(find . -path '*tools/health/aloud.py' | head -1)" --job health || true
       - name: Keep the findings
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
