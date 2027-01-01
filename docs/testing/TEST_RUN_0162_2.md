@@ -42,11 +42,17 @@ on a newer Windows share are never noticed while the app stays connected (#406).
   Pulled while a film plays from it, Android ends the app on a real television too.
 - 4K films: it can't play them.
 
+## The retest is on hold
+
+No checks start when 0.163.1 is signed. They wait until the owner says "retest", after the walkthrough (owner, 1 January
+2027). The inspector's later repairs to the checks wait on `claude/test-expansion` and go in then; merging them must not
+change `.github/diagnostics/health-checks-request.json` unless a run is wanted, as each change to it starts one.
+
 ## Not known yet
 
 - **Trends:** the charts are drawn, but 0.162.2 is the first build measured. Creep can be told from the fourth on.
-- **A silent Windows share called “Connected”:** most likely the kept listing of #406, whose fix is in 0.163.1. The first
-  full set after its signing looks again.
+- **A silent Windows share called “Connected”:** most likely the kept listing of #406, whose fix is in 0.163.1. The
+  retest looks again.
 
 ## Not possible, and what stands in
 
