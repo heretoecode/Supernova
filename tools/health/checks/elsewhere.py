@@ -121,8 +121,11 @@ class Elsewhere:
             self.bench.skip(where, "no film plays")
             return
         self.bench.did(where)
-        cinema.choose("place", int(cinema.told().get("of", 90_000) * 0.97))
-        time.sleep(6)
+        # Seen from its first second to its last: a film sent to its end is no viewing, by the app's own rule
+        cinema.choose("place", 500)
+        until = time.time() + 130
+        while time.time() < until and cinema.told().get("state") == "playing":
+            time.sleep(2)
         self.bench.out_of_player()
         time.sleep(25)
         sent = pretend.wish()["trakt"]["sent"]

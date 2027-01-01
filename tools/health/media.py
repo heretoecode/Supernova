@@ -195,18 +195,20 @@ def ass(cues, wide=1920, tall=1080):
             "Effect, Text\n" + lines + "\n")
 
 
-def pgs(cues, wide=1920, tall=1080):
-    """Blu-ray's picture subtitles, which ffmpeg reads but can't write: a white box for each cue, as (from, to, box)."""
+def pgs(cues, wide=1920, tall=1080, edge=0):
+    """Blu-ray's picture subtitles, which ffmpeg reads but can't write: a white box for each cue, as (from, to, box),
+    with a black edge of so many pixels inside it, as letters have."""
     # ffmpeg counts from the file's first word: without an empty one at nought every cue would come that much too soon
     out = bytearray(segment(0, 0x16, struct.pack(">HHBHBBBB", wide, tall, 0x10, 0, 0x80, 0, 0, 0)) + segment(0, 0x80, b""))
     for number, (start, end, (left, top, across, down)) in enumerate(cues):
         window = struct.pack(">BBHHHH", 1, 0, left, top, across, down)
         shown = struct.pack(">HHBHBBBB", wide, tall, 0x10, number * 2, 0x80, 0, 0, 1) + struct.pack(
             ">HBBHH", 0, 0, 0, left, top)
-        # Colour 1 is white and solid; colour 0 can be seen through
-        colours = bytes([0, 0, 0, 16, 128, 128, 0, 1, 235, 128, 128, 255])
-        line = bytes([0, 0xC0 | (across >> 8), across & 0xFF, 1, 0, 0])
-        picture = struct.pack(">HH", across, down) + line * down
+        # Colour 1 is white and solid, 2 is black and solid; colour 0 can be seen through
+        colours = bytes([0, 0, 0, 16, 128, 128, 0, 1, 235, 128, 128, 255, 2, 16, 128, 128, 255])
+        line = run_of(edge, 2) + run_of(across - 2 * edge, 1) + run_of(edge, 2) + b"\0\0"
+        outer = (run_of(across, 2) + b"\0\0") * edge
+        picture = struct.pack(">HH", across, down) + outer + line * (down - 2 * edge) + outer
         thing = struct.pack(">HBB", 0, 0, 0xC0) + struct.pack(">I", len(picture))[1:] + picture
         for kind, body in ((0x16, shown), (0x17, window), (0x14, colours), (0x15, thing), (0x80, b"")):
             out += segment(start, kind, body)
@@ -214,6 +216,13 @@ def pgs(cues, wide=1920, tall=1080):
         for kind, body in ((0x16, gone), (0x17, window), (0x80, b"")):
             out += segment(end, kind, body)
     return bytes(out)
+
+
+def run_of(many, colour):
+    """So many pixels of one colour, as Blu-ray's pictures pack them."""
+    if not many:
+        return b""
+    return bytes([0, 0x80 | many, colour] if many < 64 else [0, 0xC0 | (many >> 8), many & 0xFF, colour])
 
 
 def segment(at, kind, body):

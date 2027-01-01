@@ -112,7 +112,11 @@ class Installing:
               f"<boolean name=\"supernova_library_policy_initialized\" value=\"true\" />"
               f"<boolean name=\"preview_subtitles_by_default\" value=\"true\" /></map>|' {file}")
         shell(f"chown {owner}:{owner} {file}")
+        # Android's own list of videos first, and then the app is told that there is something to read, as root may
+        shell("content call --uri content://media --method scan_volume --arg external_primary", timeout=180)
         start()
+        shell(f"am broadcast -n {remote.APP}/com.archos.mediaprovider.video.VideoStoreImportReceiver "
+              f"-a archos.intent.action.MEDIA_SCANNER_SCAN_FILE -d 'file://{ROOTS}'")
         for _ in range(24):
             if (rows().get("files") or 0) >= benches.VIDEOS:
                 break
@@ -132,7 +136,10 @@ class Installing:
         before = {"rows": rows(), "settings": settings()}
         if not before["rows"].get("files"):
             self.bench.skip(where, f"the older one never read its library in: {before['rows']}; in front: {remote.front()}; "
-                            f"roots kept: {'library_roots' in shell('cat ' + PREFERENCES)}")
+                            f"roots kept: {'library_roots' in shell('cat ' + PREFERENCES)}; videos Android knows: "
+                            + shell("content query --uri content://media/external/video/media --projection _id "
+                                    "| grep -c Row").strip()
+                            + f"; files there: {shell(f'find {ROOTS} -name *.mkv | wc -l').strip()}")
             return
         self.bench.measured[where] = before["rows"]
         said = adb("install", "-r", "-g", str(self.newest[1]), timeout=300)

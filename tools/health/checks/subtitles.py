@@ -74,8 +74,14 @@ def shown(bench, where, least, most, part):
         bench.measured.setdefault("not shown when the film is sent into the middle of the words", []).append(where)
     if wrong:
         now = cinema.told()
+        # Chosen once more: a track that shows then was lost in the change from the one before
+        number = (now.get("chosen") or {}).get("mSubtitleTrack", -1)
+        cinema.choose("subtitle", -1)
+        cinema.choose("subtitle", number)
+        again = "nothing either" if judged(lines_at(12, 10), least, most, part) else "it shows"
         bench.find(where, wrong, area="player", key="subtitles|" + where,
                    evidence={"chosen": now.get("chosen"), "the film's": now.get("subtitles"), "at": now.get("at"),
+                             "chosen once more": again,
                              "log": cinema.player_log(90)})
     left = lines_at(46)
     if left:
@@ -154,8 +160,13 @@ def inside(bench, folder):
     words.write_text(media.srt([(*SHOWN, PLAIN)]))
     styled.write_text(media.ass([(*SHOWN, r"{\an8}" + PLAIN)]))
     blue.write_bytes(media.pgs([(*SHOWN, (560, 900, 800, 60))]))
+    # The engine takes a DVD subtitle's commonest colour for its edge: letters with a thick edge, and with a thin one
+    thick, thin = folder / "thick.sup", folder / "thin.sup"
+    thick.write_bytes(media.pgs([(*SHOWN, (560, 880, 800, 80))], edge=25))
+    thin.write_bytes(media.pgs([(*SHOWN, (560, 880, 800, 80))], edge=4))
     kinds = [("SRT inside", words, "srt", 1, 1, "foot"), ("ASS at the top", styled, "ass", 1, 1, "top"),
-             ("Blu-ray pictures", blue, "copy", 1, 1, "foot"), ("DVD pictures", blue, "dvdsub", 1, 1, "foot"),
+             ("Blu-ray pictures", blue, "copy", 1, 1, "foot"), ("DVD pictures", thick, "dvdsub", 1, 1, "foot"),
+             ("DVD pictures with a thin edge", thin, "dvdsub", 1, 1, "foot"),
              ("forced SRT", words, "srt", 1, 1, "foot")]
     listed = [(str(file), coder, "eng", ("-disposition:s:#", "forced" if "forced" in name else "0"))
               for name, file, coder, *_ in kinds]
