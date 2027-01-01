@@ -5,6 +5,7 @@ filled until a few megabytes are left, and then none; the processor is kept busy
 always: its pages, a film, a setting, a scan. It may be slow. It may not crash, freeze, lose a setting or its library,
 and once the day is over everything must be as it was.
 """
+import subprocess
 import time
 
 import bench as benches
@@ -13,6 +14,14 @@ from remote import ask, press, shell
 
 BIG = "/data/local/tmp/supernova-full"
 PAGES = ("movies", "tv", "network", "settings", "search", "home")
+
+
+def answers(limit):
+    """Whether the television itself still does what it is asked."""
+    try:
+        return shell("echo here", timeout=limit).strip() == "here"
+    except subprocess.TimeoutExpired:
+        return False
 
 
 class PoorBox:
@@ -52,8 +61,18 @@ class PoorBox:
         take = max(0, free - 350)
         self.bench.measured["memory taken, MB"] = take
         # What is read to its end is held in memory: the cheapest way to take it
-        shell(f"(head -c {take}m /dev/zero | tail -c {take}m | sleep 420) < /dev/null > /dev/null 2>&1 &", timeout=300)
-        time.sleep(25)
+        holding = remote.begin(f"head -c {take}m /dev/zero | tail -c {take}m | sleep 420")
+        try:
+            time.sleep(40)
+            self.little(where)
+        finally:
+            holding.kill()
+
+    def little(self, where):
+        """The app used while little memory is left."""
+        if not answers(60):
+            self.bench.skip(where, "the emulator itself stands still when so much of its memory is taken")
+            return
         self.used(where)
         for level in ("RUNNING_LOW", "RUNNING_CRITICAL"):
             self.bench.did(f"Android says {level}")

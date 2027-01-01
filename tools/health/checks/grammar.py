@@ -73,6 +73,12 @@ class Grammar:
             file = self.bench.folder / "info.nfo"
             file.write_text(info)
             remote.adb("push", file, path + ".nfo")
+            if name.startswith("Single"):
+                # An episode's info file counts only beside its show's
+                show = name.partition("/")[0]
+                file.write_text(scanning.nfo("show", title=show, year=2019, plot="Made up.",
+                                             id=92990100 + sum(map(ord, show))))
+                remote.adb("push", file, f"{FOLDER}/{show}/tvshow.nfo")
 
     def read(self, called):
         ask("setup", roots=ROOTS)
@@ -86,7 +92,10 @@ class Grammar:
                 places.leave(self.bench)
                 continue
             for depth in range(4):
-                said = [view.text for view in self.bench.look().shown() if view.text.strip()]
+                shown = [view for view in self.bench.look().shown() if view.text.strip()]
+                # "0.162.2" in bold and " · 1 Jan 2027" after it are one line of words
+                said = [view.text.lstrip(" ·") if any(0 <= view.left - one.right < 12 and abs(view.top - one.top) < 12
+                                                      for one in shown) else view.text for view in shown]
                 for text in said:
                     self.bench.did(f"{where}: {text[:60]}")
                     for what in odd(text):

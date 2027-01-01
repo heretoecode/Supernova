@@ -7,6 +7,7 @@ library is always the same: a box that moved or changed size, an icon that is an
 drift, and it names the element.
 """
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -36,7 +37,10 @@ PICTURES = {
 UNLIKE = 0.62
 MOVED = 3
 #: These differ from run to run by themselves: the clock, a film's place, sizes and dates.
-RESTLESS = ("clock", "time", "hero", "progress", "storage", "version")
+RESTLESS = ("clock", "time", "hero", "progress", "storage", "version", "person:")
+CARD = re.compile(r"v\d+")
+#: Raised when a page is measured in another way: what an older robot measured can't be compared with.
+MEASURED = 2
 
 
 def bones(page):
@@ -44,7 +48,8 @@ def bones(page):
     found = {}
     for view in page.shown():
         name = view.tag
-        if not name or any(word in name.lower() for word in RESTLESS) or not view.whole():
+        # Which cards stand in a row, and who is among the people, is chosen anew each time
+        if not name or CARD.fullmatch(name) or any(word in name.lower() for word in RESTLESS) or not view.whole():
             continue
         number = 2
         while name in found:
@@ -100,11 +105,13 @@ def last_time(bench):
     if last is None:
         return {}
     checks = json.loads(last.read_text()).get("checks", [])
-    return next((one for one in checks if one.get("check") == 3), {}).get("measured", {}).get("bones", {})
+    measured = next((one for one in checks if one.get("check") == 3), {}).get("measured", {})
+    return measured.get("bones", {}) if measured.get("measured the way") == MEASURED else {}
 
 
 def run(bench):
     before = last_time(bench)
+    bench.measured["measured the way"] = MEASURED
     if not before:
         bench.skip("the comparison with the last run", "no earlier run is kept; this one is the first to compare with")
     for place, page in places.visit(bench):

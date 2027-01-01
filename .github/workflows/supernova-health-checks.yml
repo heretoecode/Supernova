@@ -171,7 +171,10 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: supernova-checks-${{ matrix.job.name }}
-          path: health/**
+          # What the made-up servers hold has names that an artifact may not have
+          path: |
+            health/**
+            !health/**/server/**
           if-no-files-found: warn
           retention-days: 30
   arm:
@@ -227,7 +230,10 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: supernova-checks-${{ matrix.job.name }}
-          path: health/**
+          # What the made-up servers hold has names that an artifact may not have
+          path: |
+            health/**
+            !health/**/server/**
           if-no-files-found: warn
           retention-days: 30
   build:
@@ -296,7 +302,10 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: supernova-checks-${{ matrix.job.name }}
-          path: health/**
+          # What the made-up servers hold has names that an artifact may not have
+          path: |
+            health/**
+            !health/**/server/**
           if-no-files-found: warn
           retention-days: 30
   files:
@@ -331,7 +340,10 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: supernova-checks-${{ matrix.job.name }}
-          path: health/**
+          # What the made-up servers hold has names that an artifact may not have
+          path: |
+            health/**
+            !health/**/server/**
           if-no-files-found: warn
           retention-days: 30
   summary:

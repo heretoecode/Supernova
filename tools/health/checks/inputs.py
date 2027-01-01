@@ -54,6 +54,7 @@ class Inputs:
         file = self.bench.folder / "device.json"
         file.write_text("\n".join(json.dumps(line) for line in lines) + "\n")
         adb("push", file, "/data/local/tmp/device.json")
+        shell("(sleep 2; dumpsys input > /data/local/tmp/inputs.txt) > /dev/null 2>&1 &")
         said = shell("uinput /data/local/tmp/device.json 2>&1", timeout=90)
         remote.trail.append("[" + what["name"] + "]")
         if "not found" in said or "rror" in said:
@@ -64,6 +65,12 @@ class Inputs:
 
     def pad(self, *names):
         return self.use(device("controller", PAD), pressing([PAD[name] for name in names]))
+
+    def known(self):
+        """What Android made of the pretend device while it was plugged in: as evidence."""
+        lines = shell("cat /data/local/tmp/inputs.txt").split("\n")
+        about = [number for number, line in enumerate(lines) if "Pretend" in line]
+        return ["\n".join(lines[number:number + 14]) for number in about[:4]]
 
     def board(self, *names):
         return self.use(device("keyboard", BOARD, product=2), pressing([BOARD[name] for name in names], 150))
@@ -77,7 +84,8 @@ class Inputs:
             return
         after = pages.look().focus
         if after is None or before is not None and after.box == before.box:
-            self.bench.find("A game controller", "its cross doesn't move the focus", area="finding the way")
+            self.bench.find("A game controller", "its cross doesn't move the focus", area="finding the way",
+                            evidence={"what Android made of it": self.known()})
         press("down", pause=1)
         self.bench.home()
         remote.ask("open", words="Orchard")

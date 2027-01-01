@@ -414,6 +414,7 @@ class Television:
 
     def patches(self):
         return [mock.patch("subprocess.run", self.run), mock.patch("time.sleep", self.sleep),
+                mock.patch("subprocess.Popen", mock.MagicMock()),
                 mock.patch("time.time", self.time), mock.patch("time.monotonic", self.time),
                 # GitHub keeps nothing here: every check has to do without an earlier run
                 mock.patch("kept.artifacts", return_value=[])]

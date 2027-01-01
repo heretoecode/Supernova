@@ -38,6 +38,12 @@ def press(*names, pause=0.35):
         time.sleep(pause)
 
 
+def begin(command):
+    """A command on the television that isn't waited for; the caller ends it."""
+    return subprocess.Popen(["adb", "shell", command], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                            stderr=subprocess.DEVNULL)
+
+
 def hold(name, pause=0.8):
     """A long press."""
     trail.append("hold " + name)
@@ -97,9 +103,16 @@ def app_file(name):
 
 def from_app(question, name, **extras):
     """For answers too long for a broadcast: the probe writes them to a file."""
-    if not ask(question, **extras):
-        return {}
-    return json.loads(app_file(name).decode() or "{}")
+    for _ in range(3):
+        told = ask(question, **extras)
+        if not told:
+            return {}
+        written = app_file(name).decode(errors="replace").strip()
+        if "error" not in told and written.startswith(("{", "[")):
+            return json.loads(written)
+        time.sleep(2)
+    print(f"  {question}: no answer could be read: {str(told)[:200]} {written[:200]}", flush=True)
+    return {}
 
 
 def state():

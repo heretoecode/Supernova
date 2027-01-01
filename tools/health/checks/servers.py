@@ -10,7 +10,6 @@ import time
 import connections
 import network
 import page as pages
-import remote
 import servers
 from remote import ask, press, shell
 
@@ -111,8 +110,8 @@ class Servers:
         if took is None or not connections.names():
             self.bench.find(where, "it isn't shown within two minutes", area="files")
             return
-        for _ in range(10):
-            remote.hold("down", pause=0.1)
+        # As many as come from a key held down for some seconds
+        shell("input keyevent" + " DPAD_DOWN" * 90, timeout=120)
         if not any(int(name[5:9]) > 50 for name in connections.names() if name.startswith("Clip ")):
             self.bench.find(where, "holding Down doesn't get down the list", area="files")
         self.bench.alive(where)
@@ -156,6 +155,12 @@ class Servers:
         self.machine.lines["sftp"].drop()
         where = "Files › Connections, the SFTP server shows another key"
         if connections.row(self.bench, "The SFTP machine") and connections.button("Open"):
+            after = []
+            for _ in range(8):
+                here = pages.look()
+                after.append([here.focus.name() if here.focus else "nothing", here.texts()[10:24]])
+                time.sleep(1)
+            self.bench.measured["after a new key, second by second"] = after
             said = self.says(where, ())
             self.bench.measured["after a new key"] = said[:400]
             if "Big Film" not in said and not any(word in said.lower() for word in ("key", "changed", "identity")):

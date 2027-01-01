@@ -68,7 +68,7 @@ class Watched:
         for part, wanted, menu in STOPS:
             where = f"Stopped at {part:.1%} of the film"
             self.bench.did(where)
-            if not self.bench.film("Orchard"):
+            if not self.bench.film(FILM):
                 self.bench.find(where, "the film doesn't play", area="player")
                 return
             whole = cinema.told().get("of", 90_000)
