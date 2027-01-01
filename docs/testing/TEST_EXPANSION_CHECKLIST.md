@@ -4,7 +4,7 @@ The brief is `TEST_EXPANSION_BRIEF.md`; every check's place, time and needs are 
 no check changes the app.** "Written, not run yet" means the check stands in `tools/health/checks/` and its own tests
 pass, but no emulator has seen it: expect its first run to find faults in the check as well as in the app.
 
-**Progress:** 56 of 80 written, 0 of 80 run.
+**Progress:** 75 of 80 written, 0 of 80 run.
 
 | Check | Tier | State | What it does, and what it found |
 | --- | --- | --- | --- |
@@ -31,7 +31,7 @@ pass, but no emulator has seen it: expect its first run to find faults in the ch
 | 21 Up Next | 2 | written, not run yet | Inside a season, over its end, the last episode, specials, a film; left alone, Play Now, Back; and with Play next off. |
 | 22 A slow or dropping connection | 3 | written, not run yet | Half and a tenth of the film's speed, cut, hung, away for 30 s and for good, over a Windows share and SFTP; ring, place and Try again. |
 | 23 Player panels | 3 | written, not run yet | Every row and list of Playback Settings opened and closed over a playing film; no screensaver in play, one after a long pause, and back. |
-| 24 A long film and a whole season | 3 | not written yet | |
+| 24 A long film and a whole season | 3 | written, not run yet | Three hours of film in real time, and a season played back to back three times |
 | 25 Scanning | 2 | written, not run yet | Nineteen files named every way (deep, copies, two parts, specials, double and dated episodes, a TMDB number, odd names), six that must be left out, scanned three times, then added, renamed, moved and taken away. |
 | 26 Providers offline, slow or failing | 3 | not written yet | |
 | 27 Every sort with a big library | 3 | written, not run yet | Fourteen hard names, 5,000 films and 200 shows; every choice of Sort on Movies, TV Shows and a page of one's own, both ways round, first rows read from the screen and compared; seconds measured. |
@@ -50,36 +50,36 @@ pass, but no emulator has seen it: expect its first run to find faults in the ch
 | 40 Libraries, holes and licences | 3 | written, not run yet | All 130 libraries and the engine's 16 C libraries (by commit) asked of the public list of known holes, NOVA's copies under the name they come from; every licence one the app may ship with, its text in the app, the list's versions the engine's own. |
 | 41 The APK itself | 3 | written, not run yet | The newest signed APK: debug switches, debug classes, old NOVA and Archos names in texts and in what other apps see, files only for building, and its size over every version still kept. |
 | 42 Android ending the app on every screen | 1 | written, not run yet | Every place left and come back to twice: with Don't keep activities, and with the app's process ended. Same page, same thing under the remote, the film where it stood. Two machines. |
-| 43 Low memory, full storage, slow processor | 3 | not written yet | |
+| 43 Low memory, full storage, slow processor | 3 | written, not run yet | Slow processor, little memory, 40 MB and then nothing left on the disk; root |
 | 44 Clocks | 2 | written, not run yet | Midnight, the new year, a leap day, both clock changes, years back and ahead, five time zones, and Stop playing at. |
-| 45 Languages | 3 | not written yet | |
-| 46 Screen sizes | 3 | not written yet | |
-| 47 Other Android versions | 3 | not written yet | |
-| 48 After a restart | 3 | not written yet | |
-| 49 Everything at once | 3 | not written yet | |
-| 50 Long random sessions | 3 | not written yet | |
-| 51 A month in a day | 3 | not written yet | |
+| 45 Languages | 3 | written, not run yet | All 29 languages in two parts; the arrows too where the writing runs from the right |
+| 46 Screen sizes | 3 | written, not run yet | 720p, 4K and two sizes of larger letters, each place compared with 1080p |
+| 47 Other Android versions | 3 | written, not run yet | API 30, 34 and 37; ordinary images, for only API 36 has a television's |
+| 48 After a restart | 3 | written, not run yet | A real restart, what is left with Android, idle processor time, the network dropping |
+| 49 Everything at once | 3 | written, not run yet | Eleven things to do, four or five at once, nine rounds in each of two parts |
+| 50 Long random sessions | 3 | written, not run yet | About 15,000 presses an hour in each of four parts; the seed replays them |
+| 51 A month in a day | 3 | written, not run yet | Thirty days by moving the clock; root |
 | 52 Health of the code while it runs | 1 | written, not run yet | Closed screens still in memory by name, files and network on the drawing thread with the line that did it, anything there over 200 ms with its stack, frames, five cold starts, opening and memory of every place, and what opening and leaving each kind of screen six times leaves behind. |
-| 53 Accessibility | 3 | not written yet | |
+| 53 Accessibility | 3 | written, not run yet | What a screen reader has to say, and contrast measured in the picture |
 | 54 The design rules, measured | 1 | written, not run yet | Every place, at rest and one step down: tab boxes, gaps, corners, headings, cards, hero, panels, focus colours and no blue words from the app's own word; the 1 px edge, the 4 px ring and the black page from a screenshot. Every figure kept. The focused card is measured as 432×243, the later decision in RULES §14d (the brief says 440×248). |
 | 55 Installing | 2 | written, not run yet | On the ARM machine: each signed version still kept under the newest, an older one refused, and the first pages every way, with the debug build. |
 | 56 Pretend services | 3 | not written yet | |
-| 57 Android TV features | 3 | not written yet | |
+| 57 Android TV features | 3 | written, not run yet | Watch Next, the television's own search, other remotes, the screensaver over pages |
 | 58 Mutation testing | 3 | written, not run yet | Tried here: 14 of 16 faults noticed in 40 s. Sixteen kinds of fault, one at a time, only on lines the tests run, other classes every night; a class is a finding when most of eight or more pass unnoticed. |
 | 59 Wobbly tests | 3 | written, not run yet | Every test at least three times, for up to five hours, every second round with the processor kept busy. |
 | 60 Coverage | 1 | written, not run yet | Reads the coverage report that every conformance run already keeps, and lists what no test touches by area: whole classes first. Only an area that fell since the last health run is a finding. |
 | 61 Artwork while scrolling | 2 | written, not run yet | Home, Movies, TV Shows, your own page and a row: at the owner's pace, held down, and over the same ground again. The app times every card from coming into sight to its picture, and counts how many are grey at once. |
 | 62 On an ARM machine | 1 | written, not run yet | Android 11 in a container on GitHub's free ARM machine (Google has no emulator for it), with the Shield's own engine: the engine's libraries, then the playback, focus and coming-back checks again, over three machines. |
-| 63 Standby mid-film | 3 | not written yet | |
-| 64 Other inputs | 3 | not written yet | |
-| 65 Interruptions | 3 | not written yet | |
+| 63 Standby mid-film | 3 | written, not run yet | Moments to ten minutes, panel open, paused, while opening, and on six pages |
+| 64 Other inputs | 3 | written, not run yet | Controller, keyboard and wheel as pretend devices (uinput); mouse clicks; microphone |
+| 65 Interruptions | 3 | written, not run yet | The sound taken for a moment, quieter and for good; Settings in front; notifications |
 | 66 Awkward networks | 3 | not written yet | |
 | 67 Changes from elsewhere | 3 | not written yet | |
-| 68 The diagnostics report | 3 | not written yet | |
-| 69 Supernova's own screensaver | 3 | not written yet | |
-| 70 Grammar | 3 | not written yet | |
-| 71 Undo after a kill | 3 | not written yet | |
-| 72 Users switched rapidly | 3 | not written yet | |
+| 68 The diagnostics report | 3 | written, not run yet | Saved from its row, read for private things; the app's own ones with the clock moved |
+| 69 Supernova's own screensaver | 3 | written, not run yet | An hour and three quarters, then thirty quick starts |
+| 70 Grammar | 3 | written, not run yet | A library with none, one and two of each |
+| 71 Undo after a kill | 3 | written, not run yet | Killed with the notice up, and as Undo is pressed; at most 14 actions |
+| 72 Users switched rapidly | 3 | written, not run yet | Switched on pages, while scrolling, searching and mid-film |
 | 73 Fuzzing the readers | 3 | written, not run yet | Tried here. 41 readers (services' answers, subtitles, names, addresses, backups), 45 s each, from good examples damaged at random; fails only on a fault the reader doesn't declare, a stack that overflows, or two seconds over one input. |
 | 74 The file-name reader | 3 | written, not run yet | Tried here: 511 made-up names in 30 ways of writing. Seven findings already, see below. |
 | 75 Leftovers | 3 | written, not run yet | Tried here: 1 class, 26 methods and 63 texts, colours and sizes nothing uses. The libraries' source is read too. |

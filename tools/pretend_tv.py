@@ -367,7 +367,7 @@ class Television:
             # Android ends the process and keeps where it was, to come back to
             self.running, self.film = False, None
             return ""
-        if "force-stop" in command or "kill" in command or "pm clear" in command:
+        if "force-stop" in command or re.search(r"(?<!p)kill", command) or "pm clear" in command:
             self.running, self.film, self.stack, self.menu = False, None, ["home"], None
             return ""
         if command.startswith("pidof"):

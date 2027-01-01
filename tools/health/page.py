@@ -34,6 +34,7 @@ class View:
     def text(self):
         return self.told.get("text") or ""
 
+    box = property(lambda self: tuple(self.told["box"]))
     left = property(lambda self: self.box[0])
     top = property(lambda self: self.box[1])
     right = property(lambda self: self.box[2])

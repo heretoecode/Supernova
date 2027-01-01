@@ -152,7 +152,9 @@ class Bench(Report):
                       key="crash|" + (fault["frame"] or fault["what"]), evidence={"log": fault["log"]})
         if not faults:
             why = shell(f"dumpsys activity exit-info {remote.APP} | grep -m3 -E 'reason=|description='")
-            self.find(where, "the app went away: " + " ".join(why.split())[:300], area="crash", serious=True)
+            starved = "the emulator ran out of memory and Android ended it" if "LOW_MEMORY" in why else ""
+            self.find(where, "the app went away: " + " ".join(why.split())[:300], area="crash", serious=True,
+                      emulator=starved)
         self.restart()
         return False
 

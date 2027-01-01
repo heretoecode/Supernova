@@ -240,6 +240,8 @@ public final class HealthProbe extends BroadcastReceiver
             case "choose":
                 return HealthPlayer.choose(intent.getStringExtra("what"),
                                            Integer.parseInt(intent.getStringExtra("value")));
+            case "sound":
+                return HealthSound.wanted(context, intent.getStringExtra("how"));
             case "type":
                 return HealthView.type(intent.getStringExtra("words"));
             case "cards":

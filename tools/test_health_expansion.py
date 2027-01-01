@@ -616,6 +616,111 @@ class PiecesTest(unittest.TestCase):
         self.assertFalse(trends.creeping([("1", 600), ("2", 300), ("3", 650), ("4", 300), ("5", 610)], "ms"))
         self.assertFalse(trends.creeping([("1", 10), ("2", 20), ("3", 30), ("4", 40)], "ms"))
 
+    def test_24_46_48_51_what_grows_moves_or_slows(self):
+        from checks import marathon, month, restarted, screens
+        flat = [(at, 100 + at % 3) for at in range(40)]
+        self.assertLess(marathon.grew(flat), 3)
+        self.assertGreater(marathon.grew([(at, 100 + 4 * at) for at in range(40)]), 60)
+        self.assertEqual(marathon.grew(flat[:3]), 0)
+        self.assertEqual(screens.moved({"a": (0, 0, 10, 10), "b": (5, 5, 9, 9)},
+                                       {"a": (0, 40, 10, 50), "b": (5, 5, 9, 9)}),
+                         [("a", 40)])
+        told = ("JOB SCHEDULER\n  JOB #u0a1/7: 1 app.supernova.player/com.archos.video.NetworkRefreshJob\n"
+                "    PERIODIC: interval=+1d6h30m0s0ms flex\n"
+                "  JOB #u0a1/8: 2 app.supernova.player/androidx.work.JobOne\n"
+                "  JOB #u0a2/9: 3 com.other/.Thing\n")
+        self.assertEqual(restarted.planned(told), [("NetworkRefreshJob", 1830), ("JobOne", None)])
+        steady = [{"opens_ms": 900, "folders": {"files": 1024 * 20}} for _ in range(30)]
+        self.assertEqual(month.slower(steady, "opens_ms"), 1)
+        self.assertEqual(month.growth(steady, "files"), (0, False))
+        worse = [{"opens_ms": 900 + 40 * at, "folders": {"files": 1024 * 20 * at}} for at in range(30)]
+        self.assertGreater(month.slower(worse, "opens_ms"), 1.35)
+        self.assertEqual(month.growth(worse, "files"), (580, True))
+
+    def test_53_contrast_and_what_is_read_aloud(self):
+        from PIL import Image, ImageDraw
+        from checks import access
+        self.assertEqual(access.contrast((0, 0, 0), (255, 255, 255)), 21)
+        self.assertEqual(access.contrast((119, 119, 119), (255, 255, 255)), 4.48)
+        piece = Image.new("RGB", (100, 40), (0, 0, 0))
+        ImageDraw.Draw(piece).rectangle((10, 10, 40, 30), fill=(90, 90, 90))
+        self.assertLess(access.measured(piece), 4.5)
+        ImageDraw.Draw(piece).rectangle((10, 10, 40, 30), fill=(255, 255, 255))
+        self.assertGreater(access.measured(piece), 20)
+        self.assertEqual(access.unclear("Play"), "")
+        for wrong in ("", "settings_gear_rest", "Play button", "···"):
+            self.assertTrue(access.unclear(wrong), wrong)
+
+    def test_57_the_address_the_television_is_told(self):
+        from checks import television
+        self.assertIn("VideoSearchProvider", television.Television.declared())
+
+    def test_64_pretend_devices(self):
+        from checks import inputs
+        told = inputs.device("controller", inputs.PAD)
+        self.assertEqual(told["command"], "register")
+        self.assertIn(inputs.PAD["a"], told["configuration"][1]["data"])
+        downs = [step for step in inputs.pressing([304, 305]) if step["command"] == "inject"]
+        self.assertEqual([step["events"][:3] for step in downs], [[1, 304, 1], [1, 304, 0], [1, 305, 1], [1, 305, 0]])
+
+    def test_68_what_a_report_may_not_hold(self):
+        from checks import diagnostics
+
+        def packed(**files):
+            data = io.BytesIO()
+            with zipfile.ZipFile(data, "w") as made:
+                for name, text in files.items():
+                    made.writestr(name, text)
+            return data.getvalue()
+        self.assertEqual(diagnostics.private(packed(log="Android 14, 3 films, 10:42, version 1.2.3.4")), set())
+        told = diagnostics.private(packed(log="by someone.made.up@mail.example.com", net="smb://a:b@192.168.1.4/films"))
+        self.assertEqual({what for what, _ in told},
+                         {"an e-mail address", "an address inside a home", "a login in an address"})
+        self.assertEqual(diagnostics.private(b"no zip"), {("no sound zip", "")})
+        self.assertEqual(diagnostics.empty(packed(log="", other="a")), ["log"])
+
+    def test_69_what_would_burn_in(self):
+        from checks import screensaver
+        moving = [[(spot * 7 + at * 50) % 256 for spot in range(100)] for at in range(8)]
+        self.assertEqual(screensaver.still(moving), 0)
+        for picture in moving:
+            picture[3:9] = [200] * 6
+        self.assertEqual(screensaver.still(moving), 6)
+        self.assertEqual(screensaver.still([[0] * 100] * 8), 0, "a black spot burns nothing")
+
+    def test_70_one_and_many(self):
+        from checks import grammar
+        for right in ("1 episode", "2 episodes · 1 season", "1 h 2 min", "The 1st of 21 films", "Up to date"):
+            self.assertEqual(grammar.odd(right), [], right)
+        for wrong in ("1 episodes", "3 film", "0 minutes ago", "2 films ()", "2016 · · Drama", "the the end",
+                      "a episode"):
+            self.assertTrue(grammar.odd(wrong), wrong)
+        self.assertEqual(len(grammar.ways(["Added 21 December 2026", "21 Dec 2026", "2026-12-21"])), 3)
+        self.assertEqual(len(grammar.ways(["21 May 2026", "3 May 2026"])), 0, "May is both long and short")
+        with tempfile.TemporaryDirectory() as folder:
+            Path(folder, "strings.xml").write_text(
+                '<resources><plurals name="a"><item quantity="other">%d files</item></plurals><plurals name="b">'
+                '<item quantity="one">%d file</item><item quantity="other">%d files</item></plurals></resources>')
+            self.assertEqual([name for name, _ in grammar.forms(Path(folder))], ["a"])
+
+    def test_71_halves(self):
+        from checks import undo_killed
+        before = {"library": 75, "matched": 70, "settings": {"a": 1, "b": 2}}
+        done = {"library": 74, "matched": 69, "settings": {"a": 1, "b": 3}}
+        self.assertEqual(undo_killed.halves(before, done, before), [])
+        self.assertEqual(undo_killed.halves(before, done, done), [])
+        half = {"library": 74, "matched": 69, "settings": {"a": 1, "b": 2}}
+        self.assertEqual(undo_killed.halves(before, done, half), ["one part of it is done and another isn't"])
+        self.assertTrue(undo_killed.halves(before, done, {**done, "library": 60}))
+        self.assertTrue(undo_killed.halves(before, done, {**done, "settings": {"a": 5, "b": 3}}))
+
+    def test_47_what_android_complains_of(self):
+        from checks import versions
+        log = ("01-01 10:00:00.1 1 1 W Activity: app.supernova.player not allowed to start 12\n"
+               "01-01 10:00:01.1 1 1 W Activity: app.supernova.player not allowed to start 13\n"
+               "01-01 10:00:02.1 1 1 W Activity: com.other not allowed\n")
+        self.assertEqual(len(versions.complaints(log)), 1)
+
     def test_1_a_switch_that_does_nothing_is_found(self):
         television = Television()
         television.dead.add("switch")
