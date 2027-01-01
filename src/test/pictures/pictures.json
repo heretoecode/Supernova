@@ -39,16 +39,16 @@
    {
     "state": "Customise Home",
     "picture": "0158-home-05-customise-home",
-    "sha256": "6d2a40a3dd744ad2281f999738fbc94d21c5b1437f0b8428614134812cfc154d",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: a focused row's second line in full ink (#322)"
+    "sha256": "c113514b86449848df16ec3c85ad3d3e3c3ed7c835cc07a4671c08bdeaa8912b",
+    "approved": "1 Jan 2027",
+    "why": "#378: second lines in the brighter colour"
    },
    {
     "state": "Customise Home: moving a row",
     "picture": "0158-home-05b-customise-home-moving",
-    "sha256": "8e73a44c71021816e40a1b9f80ceedc903135d1efe794895927c513169ff2a2b",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: a focused row's second line in full ink (#322)"
+    "sha256": "4dfbc580117e68612c3ddf042ef7b20dfd97b4136d7964c85d982a96fad88a77",
+    "approved": "1 Jan 2027",
+    "why": "#378: second lines in the brighter colour"
    },
    {
     "state": "Add a row",
@@ -392,23 +392,23 @@
    {
     "state": "Before typing, with a history",
     "picture": "0158c-search-01-landing-history",
-    "sha256": "213dc940b044e2404e5f92a422c728549888c995b7457c38765839b670b61997",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Search shows whole rows, with one card gap and nearer headings (#309)"
+    "sha256": "36600d14a1addf955c3c88a75fc5b74470e744d3b713ca03ab501a5225342827",
+    "approved": "1 Jan 2027",
+    "why": "#364: Search's headings in Title Case, as the drawings and RULES"
    },
    {
     "state": "Before typing, without a history",
     "picture": "0158c-search-03-landing-no-history",
-    "sha256": "c2c08eb6ad5725e787004841b7d1bab8c9aaa3183f2437ea0b1b875e6fe94213",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Search shows whole rows, with one card gap and nearer headings (#309)"
+    "sha256": "877d4cd5ae3825a8373623ea870d8d1d06f724cb2088e503844a719e6eba7da4",
+    "approved": "1 Jan 2027",
+    "why": "#364: Search's headings in Title Case, as the drawings and RULES"
    },
    {
     "state": "Recent searches focused",
     "picture": "0158c-search-02-right-to-recent",
-    "sha256": "1ac8a30d5227c14c7830064db37299327e5bc1f1b02c1edc2db7f1bfec45f0ce",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Search shows whole rows, with one card gap and nearer headings (#309)"
+    "sha256": "23aecb051726891198459844dc5a3982d9feae96acde8b8cc9b6e1de714615a2",
+    "approved": "1 Jan 2027",
+    "why": "#364: Search's headings in Title Case, as the drawings and RULES"
    },
    {
     "state": "Clear history focused",
@@ -427,30 +427,30 @@
    {
     "state": "A genre focused",
     "picture": "0158c-search-04-genre-focused",
-    "sha256": "3e045e99397d385852a39884211f13d157400a8f0eaa7604b8566fe9e3da7f7d",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Search shows whole rows, with one card gap and nearer headings (#309)"
+    "sha256": "0d30cfb4e2928876e0484ef163ce099ccf278d987566a2a926bf0a0345187982",
+    "approved": "1 Jan 2027",
+    "why": "#364: Search's headings in Title Case, as the drawings and RULES"
    },
    {
     "state": "Results",
     "picture": "0158c-search-05-results-badges",
-    "sha256": "b63389b837f7eb4a871ba1d7f859d3064805b6591e772e21557573530d102fd2",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Search shows whole rows, with one card gap and nearer headings (#309)"
+    "sha256": "3b3a6d21b4af7e53f96501011227f91cde6311296be04e0ce057443d41f9ebb5",
+    "approved": "1 Jan 2027",
+    "why": "#364: Search's headings in Title Case, as the drawings and RULES"
    },
    {
     "state": "Looking on streaming services",
     "picture": "0158c-search-06-streaming-loading",
-    "sha256": "8c4f83d636745e8390956497828ebdb0cfeec3d994d594360b6a9832217deb8e",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Search shows whole rows, with one card gap and nearer headings (#309)"
+    "sha256": "a5e56a7b9194af9e3dffa5521a26cb083669eba88c0287edae7bb902d42d88f6",
+    "approved": "1 Jan 2027",
+    "why": "#364: Search's headings in Title Case, as the drawings and RULES"
    },
    {
     "state": "A result's long-press menu",
     "picture": "0158c-search-07-long-press-menu",
-    "sha256": "f49d06dce59456fd9a8f2690ea931eec2fc5b4c56dc167b01a61778df0e05210",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Search shows whole rows, with one card gap and nearer headings (#309)"
+    "sha256": "12d9a97107294aec87ebeebfe7919b2b796418e07e831d1c9de96dadb19ad90f",
+    "approved": "1 Jan 2027",
+    "why": "#364: Search's headings in Title Case, as the drawings and RULES"
    },
    {
     "state": "Nothing found",
@@ -462,16 +462,16 @@
    {
     "state": "Listening",
     "picture": "0158c-search-09-voice-listening",
-    "sha256": "df452edf49bb1ab4fc16a72c21d49d4c4f95322adcae11a3f52a96b8ba4fef78",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Search shows whole rows, with one card gap and nearer headings (#309)"
+    "sha256": "7a298a10ed037ed94e57ac8488453b81234a679d60ee4e44732f013dbbcc690e",
+    "approved": "1 Jan 2027",
+    "why": "#364: Search's headings in Title Case, as the drawings and RULES"
    },
    {
     "state": "One match, with more to stream",
     "picture": "search-one-match",
-    "sha256": "5c24ae6fe4bc842c16dfcf82e27236fb1c113390516ecdfa3103af49b54e85da",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: whole rows only"
+    "sha256": "d8b3823b23c72b5faec9eaf291f4138f95ab7b16badff2401d2f622e26fb19b3",
+    "approved": "1 Jan 2027",
+    "why": "#364: Search's headings in Title Case, as the drawings and RULES"
    }
   ],
   "FILES": [
@@ -918,9 +918,9 @@
    {
     "state": "Services: Where to watch on",
     "picture": "r135-where-to-watch",
-    "sha256": "d8bef2ebdcb3e54c3c7ec28f2ca2d788790fca802a49d958ba08610a8151aeb5",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Settings with grey-box tabs (#321) and headings nearer their rows; settings this TV can't use hidden"
+    "sha256": "2af1597cbaa2ede129f5c7ce1c89d43683d9e03f39a32a2cd0384e6ce488b1bd",
+    "approved": "1 Jan 2027",
+    "why": "#378: second lines in the brighter colour"
    },
    {
     "state": "System",
@@ -986,9 +986,9 @@
    {
     "state": "The tabs",
     "picture": "r127-settings-tabs",
-    "sha256": "89b6ee3537debdf558a759c4b120fa3df72995b77385c0777f81e517b214ac70",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Settings with grey-box tabs (#321) and headings nearer their rows; settings this TV can't use hidden"
+    "sha256": "da16dcf668f65781e3f434769a04ebccdd9699c1b5dcae5be70c418a0337f202",
+    "approved": "1 Jan 2027",
+    "why": "#378: second lines in the brighter colour"
    },
    {
     "state": "Trakt, signed in",
@@ -1151,9 +1151,9 @@
       "why": "its size and the version"
      }
     ],
-    "sha256": "8e1ce33da1fad99f8b72e4ddc9070232748cce7fd100f55fb9ca3a1fb6b1a5dc",
-    "approved": "23 Dec 2026",
-    "why": "#103 onboarding, beside its mock-up"
+    "sha256": "2094d5a2022f748c7dc1ba19c4997ec0974df1a238b7f10176825b28df73b7ae",
+    "approved": "1 Jan 2027",
+    "why": "#364: Home has one more row, Coming to Your Library"
    },
    {
     "state": "Restored",
@@ -1188,37 +1188,37 @@
    {
     "state": "Customise Home: Add a Trakt list",
     "picture": "trakt-01-customise-home",
-    "sha256": "ac8024604bfcb4380654aa177468003538970fae082d92e22621965835da2c00",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Trakt row with one card gap and the services' own names"
+    "sha256": "dc73ac71f215d27ea67d66a854369741383ece51195174a6ae9a8d044337ecb8",
+    "approved": "1 Jan 2027",
+    "why": "#378: second lines in the brighter colour"
    },
    {
     "state": "Add a Trakt list",
     "picture": "trakt-02-add-a-trakt-list",
-    "sha256": "cb4d761889febd9ae5106382575485adeab62c9fe6665e976974ae823ab16d9a",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Trakt row with one card gap and the services' own names"
+    "sha256": "23e473336791aa2ba48eb534a410c4cf8fd7b88ba2ed0d3409f069ec939a3d15",
+    "approved": "1 Jan 2027",
+    "why": "#378: second lines in the brighter colour"
    },
    {
     "state": "Typing",
     "picture": "trakt-03-typing",
-    "sha256": "b308cbd46f0845862786b01a5e6fd5ea48900d2c4fb031528701f7db48d1e284",
-    "approved": "25 Dec 2026",
-    "why": "0.161.2, #274, #276 and #279: plain list icons, On your services as a row, headings beside their own rows"
+    "sha256": "fa74b788e8f271af9bf92fc2e1bcdd397adad89fa3104b076385fe3e896ece0d",
+    "approved": "1 Jan 2027",
+    "why": "#378: second lines in the brighter colour"
    },
    {
     "state": "Sign in here",
     "picture": "trakt-03b-sign-in-here",
-    "sha256": "2bd2153ff03cf758ee904fc94eb626332f3e4d40c0a9c21409bd8f2efee43841",
-    "approved": "25 Dec 2026",
-    "why": "0.161.2, #274, #276 and #279: plain list icons, On your services as a row, headings beside their own rows"
+    "sha256": "c523a41be5002a341995f84cd17960da9627471920b8f95dd6a33fed6679a102",
+    "approved": "1 Jan 2027",
+    "why": "#378: second lines in the brighter colour"
    },
    {
     "state": "A list chosen",
     "picture": "trakt-04-list-chosen",
-    "sha256": "d867eca1aaf93ea7f72b08a1de478bb3bc19dad229640199d78cff65253e2c63",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Trakt row with one card gap and the services' own names"
+    "sha256": "9d82d254f9c79b87405342f242ba94f89ce98f5eb2dde37023295aab205cc852",
+    "approved": "1 Jan 2027",
+    "why": "#378: second lines in the brighter colour"
    },
    {
     "state": "The row on Home",
@@ -1230,9 +1230,9 @@
    {
     "state": "Edit the row",
     "picture": "trakt-06-edit-row",
-    "sha256": "7568f6986254033b1fb3a7396141e60ba8534863e6f19a0eaf6bc8ca91972768",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Trakt row with one card gap and the services' own names"
+    "sha256": "0c873581ae513f8f3e6d927520a95b89ae3b81d227540e647c4493cbe168707e",
+    "approved": "1 Jan 2027",
+    "why": "#378: second lines in the brighter colour"
    }
   ],
   "TRANSFERS": [
@@ -1396,9 +1396,9 @@
    {
     "state": "Search says whose it is",
     "picture": "people-12-search",
-    "sha256": "b19fa4958659a75126f5ee383e8a1cdc3a96e6370c41fedb6f966ca097d6b952",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: users and tags with grey-box tabs (#321) and focused rows in full ink (#322)"
+    "sha256": "e92dad1eb5e4d9988a10a48f5f0f2b4901c6ad66d081688cebbd8d40a6894bfe",
+    "approved": "1 Jan 2027",
+    "why": "#364: Search's headings in Title Case, as the drawings and RULES"
    },
    {
     "state": "Guest's notice",
@@ -1466,9 +1466,9 @@
    {
     "state": "Suggested tags, shown first",
     "picture": "people-26-preview",
-    "sha256": "3ceb3a11d0e18a72cc38ff9ce3aea7beb96481f04f9bd59b8fbe3be9d1771e20",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: users and tags with grey-box tabs (#321) and focused rows in full ink (#322)"
+    "sha256": "7bc56ec60e2ae025fee0f744b4ac49bf75d889ab736a2f8a082612153d97fcca",
+    "approved": "1 Jan 2027",
+    "why": "#378: second lines in the brighter colour"
    },
    {
     "state": "Suggested tags",
@@ -1480,46 +1480,46 @@
    {
     "state": "Tags with suggestions",
     "picture": "tags-list-suggested",
-    "sha256": "460e076ef54f99523f2f4de1f8f0e93005344c5077c12928fff5b5ce84d403ee",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: suggested tags in the Tags list"
+    "sha256": "ea80316e99acf361ac249495b0c90d951e834a13e9e2fdcccb00e5450cc0439e",
+    "approved": "1 Jan 2027",
+    "why": "#378: second lines in the brighter colour"
    }
   ],
   "HOME_SCREEN_ROWS": [
    {
     "state": "Shield Home Screen",
     "picture": "home-screen-01-settings",
-    "sha256": "881c61a60f51cf3f7676f6304006504ab754507274df08be89a7d86079d22758",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: home screen rows with grey-box tabs (#321) and focused rows in full ink (#322)"
+    "sha256": "11330a083a8ae0c5c75c3ff4336395ac6cdb72c7c2e6f5389ce3ba37ae95c82c",
+    "approved": "1 Jan 2027",
+    "why": "#378: second lines in the brighter colour"
    },
    {
     "state": "The rows",
     "picture": "home-screen-02-rows",
-    "sha256": "c9b4fc287ef57bcf191681c206f8b71cd085c9e54d13f1603bb9833f30454158",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: home screen rows with grey-box tabs (#321) and focused rows in full ink (#322)"
+    "sha256": "52942aba62b986d57650d6fb33c3457d48d25ddc17a88e3064a3cb472670f0bc",
+    "approved": "1 Jan 2027",
+    "why": "#378: second lines in the brighter colour"
    },
    {
     "state": "A row allowed",
     "picture": "home-screen-03-row-on",
-    "sha256": "b1f858b9aeb1b8a86abb9278a339531d60e3952295723e93b5548c8efaad4a8f",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: home screen rows with grey-box tabs (#321) and focused rows in full ink (#322)"
+    "sha256": "f0c0a55339801d6e6d010ff117b30028191d351ceb60cf38cdf5569689f43900",
+    "approved": "1 Jan 2027",
+    "why": "#378: second lines in the brighter colour"
    },
    {
     "state": "Android said no",
     "picture": "home-screen-04-android-said-no",
-    "sha256": "16fc36647bf677e6625376641bd6ee38d46c5bf12ad257bb7a21fdd911bc2aaa",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: home screen rows with grey-box tabs (#321) and focused rows in full ink (#322)"
+    "sha256": "8d6206865dd8950bbfb4c8e0f1382f60d897567b3cd510dd51ef9ba63199edcf",
+    "approved": "1 Jan 2027",
+    "why": "#378: second lines in the brighter colour"
    },
    {
     "state": "Switched off",
     "picture": "home-screen-05-off",
-    "sha256": "ee214914b94d08e3e736bf214899e27e3f64b9abf2929e1adf093a8cc4175012",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: home screen rows with grey-box tabs (#321) and focused rows in full ink (#322)"
+    "sha256": "d0bb040545de44eb2dc2784a9819b0da2f58881f9bf7876d5b120eca0147125c",
+    "approved": "1 Jan 2027",
+    "why": "#378: second lines in the brighter colour"
    },
    {
     "state": "The cards",
@@ -1527,6 +1527,204 @@
     "sha256": "36e5457de387e65d34e1404eca463ea5caa5666e92a242eac1e930aab9e0d0a9",
     "approved": "23 Dec 2026",
     "why": "#78 home-screen rows, beside its mock-up"
+   }
+  ],
+  "DISCOVER_REQUEST": [
+   {
+    "state": "Search, titles not in the library",
+    "picture": "requests-search",
+    "sha256": "691148654bdbac848caa511195b3467d7b10d00dba2467dff08fbc6de92ea22a",
+    "approved": "1 Jan 2027",
+    "why": "#364: built from the sheet"
+   },
+   {
+    "state": "Search before typing",
+    "picture": "requests-landing",
+    "sha256": "39d6a285834608f796629b2b589206e95f9d2651aef95ca0b84c0261538fa7c1",
+    "approved": "1 Jan 2027",
+    "why": "#364: built from the sheet",
+    "left_out": [
+     {
+      "box": [
+       850,
+       800,
+       1010,
+       50
+      ],
+      "why": "a day that moves with the calendar"
+     }
+    ]
+   },
+   {
+    "state": "A film outside the library",
+    "picture": "requests-film-outside",
+    "sha256": "81e0e129db8f839f531416e842d5530be998c8bcfa2bb39eba251907ed2ec024",
+    "approved": "1 Jan 2027",
+    "why": "#364: built from the sheet"
+   },
+   {
+    "state": "Choosing seasons",
+    "picture": "requests-seasons",
+    "sha256": "3821b53a19b4991a8ff1daf2f552c484dee7fa5be416b64eb1c4b4da08ffa94b",
+    "approved": "1 Jan 2027",
+    "why": "#364: built from the sheet"
+   },
+   {
+    "state": "A show's gaps",
+    "picture": "requests-gaps",
+    "sha256": "9ff5b832f3f0ebf5ab36ef34d7fe1a6713ff7e423d4b08dd445ddffff357f610",
+    "approved": "1 Jan 2027",
+    "why": "#364: built from the sheet"
+   },
+   {
+    "state": "In This Collection",
+    "picture": "requests-collection",
+    "sha256": "40a160658bf6997572d18e654b8fef7643a7150dc6afd3881d79323976532e5e",
+    "approved": "1 Jan 2027",
+    "why": "#364: built from the sheet"
+   },
+   {
+    "state": "A person's page",
+    "picture": "requests-person",
+    "sha256": "1b2dfb75454ff865a75f3a3b48fbf631d313530aeac243cc69111cb40d2c1a6a",
+    "approved": "1 Jan 2027",
+    "why": "#364: built from the sheet"
+   },
+   {
+    "state": "Home, Coming to Your Library",
+    "picture": "requests-home",
+    "sha256": "7b594e1913aa4c80128d92abb79b1307f170edbc343e43462c93e9dd2cc2da13",
+    "approved": "1 Jan 2027",
+    "why": "#364: built from the sheet",
+    "left_out": [
+     {
+      "box": [
+       480,
+       1000,
+       920,
+       60
+      ],
+      "why": "a day that moves with the calendar"
+     }
+    ]
+   },
+   {
+    "state": "Files, Your Requests",
+    "picture": "requests-files",
+    "sha256": "7684a3ca143f5ef18701d32630ba3785977e47ca88a4abb860320a7fc1a8faf2",
+    "approved": "1 Jan 2027",
+    "why": "#364: built from the sheet",
+    "left_out": [
+     {
+      "box": [
+       230,
+       420,
+       390,
+       50
+      ],
+      "why": "a day that moves with the calendar"
+     },
+     {
+      "box": [
+       230,
+       560,
+       390,
+       50
+      ],
+      "why": "a day that moves with the calendar"
+     },
+     {
+      "box": [
+       230,
+       690,
+       390,
+       50
+      ],
+      "why": "a day that moves with the calendar"
+     },
+     {
+      "box": [
+       230,
+       950,
+       390,
+       50
+      ],
+      "why": "a day that moves with the calendar"
+     },
+     {
+      "box": [
+       1160,
+       660,
+       250,
+       60
+      ],
+      "why": "a day that moves with the calendar"
+     }
+    ]
+   }
+  ],
+  "ARR_SPACE_NIGHT": [
+   {
+    "state": "Removing a title",
+    "picture": "space-i05-remove-question",
+    "sha256": "4b59110749aa7c5000fe6e35932428ce7da45691decd8a0593802947fc0f0a59",
+    "approved": "1 Jan 2027",
+    "why": "#365, #368: built from the sheet"
+   },
+   {
+    "state": "Removed, with Undo",
+    "picture": "space-i05-undo",
+    "sha256": "c9b8dd036fcc12951579e98cfd09929f35c4ae74a44ba7536577ebaa49b99a2b",
+    "approved": "1 Jan 2027",
+    "why": "#365, #368: built from the sheet"
+   },
+   {
+    "state": "Space Saver",
+    "picture": "space-i01-page",
+    "sha256": "479c82347fc235f7d7c36bbc518c2f351789ed0fd3ea5439836419af4dbcf977",
+    "approved": "1 Jan 2027",
+    "why": "#365, #368: built from the sheet",
+    "left_out": [
+     {
+      "box": [
+       230,
+       660,
+       480,
+       50
+      ],
+      "why": "a day that moves with the calendar"
+     },
+     {
+      "box": [
+       230,
+       790,
+       480,
+       50
+      ],
+      "why": "a day that moves with the calendar"
+     }
+    ]
+   },
+   {
+    "state": "When a film ends",
+    "picture": "space-i02-film-ends",
+    "sha256": "bbc2a1b5d55753b06ce9ea4726d5a5d6d67fdac627bb8b294170d47a50bcc22d",
+    "approved": "1 Jan 2027",
+    "why": "#365, #368: built from the sheet"
+   },
+   {
+    "state": "Settings, Sonarr and Radarr",
+    "picture": "requests-settings-sonarr-radarr",
+    "sha256": "20a4771c25084c826b24a708752af8a4dfff732abb6e0fe29621078b078a11c3",
+    "approved": "1 Jan 2027",
+    "why": "#363: built from the sheet"
+   },
+   {
+    "state": "When a film ends, rated",
+    "picture": "space-i02-film-ends-rated",
+    "sha256": "c6a629333b5405065985dc51e7670d45a4a05a406b228eb93f0d1e85d111197e",
+    "approved": "1 Jan 2027",
+    "why": "#368: built from the sheet"
    }
   ]
  },
