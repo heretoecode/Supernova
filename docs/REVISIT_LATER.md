@@ -200,7 +200,7 @@ account, so **the owner decides which to send**; Claude posts nothing upstream i
 | FD-025 | Personalisation (layouts, themes) | Concept only; note Accent & Colour was removed in the Settings review |
 | FD-026 | Other integrations (more metadata/media services) | Concept only; avoid duplicating current providers |
 | FD-027 | Downloads (copy WebDAV files to the Shield) | Parked |
-| FD-028 | Detailed content warnings at playback start | Parked; no reliable source found (TMDB descriptors empty) |
+| FD-028 | Detailed content warnings at playback start | Parked; no reliable source found (TMDB descriptors empty). Search of 1 Jan 2027: DoesTheDogDie (API v3, key from a free account, the owner's own key in Services like OMDb; crowd-sourced, check the match by TMDB/IMDb id) is the practical option; Common Sense Media (0–5 per category, partners only); IMDb Parents Guide (licensed, add-on to a paid IMDb package); BBFC, IFCO and Australia's board publish advice per title but offer no open feed (BBFC by agreement and fee); TMDB descriptors only US TV letters (D, L, S, V) |
 | FD-032 | Fully automatic Google Drive release publishing | Parked; today the signed APK is a GitHub artifact because Drive secrets aren't set |
 | — | Less manual GitHub work at the end of Codex sessions | Parked by the owner (workflow/permission automation) |
 
