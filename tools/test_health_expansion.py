@@ -668,6 +668,10 @@ class PiecesTest(unittest.TestCase):
         told = inputs.device("controller", inputs.PAD)
         self.assertEqual(told["command"], "register")
         self.assertIn(inputs.PAD["a"], told["configuration"][1]["data"])
+        pad = inputs.controller()
+        self.assertEqual(pad["configuration"][2]["data"], [one["code"] for one in pad["abs_info"]])
+        self.assertEqual([step["events"][:3] for step in inputs.on_pad("down") if "events" in step],
+                         [[3, 17, 1], [3, 17, 0]])
         downs = [step for step in inputs.pressing([304, 305]) if step["command"] == "inject"]
         self.assertEqual([step["events"][:3] for step in downs], [[1, 304, 1], [1, 304, 0], [1, 305, 1], [1, 305, 0]])
 
