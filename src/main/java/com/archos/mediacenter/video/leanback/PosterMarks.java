@@ -159,6 +159,7 @@ public final class PosterMarks
             paint.setColorFilter(filter);
         }
 
+        @SuppressWarnings("deprecation") // every Drawable must still have it
         @Override
         public int getOpacity()
         {

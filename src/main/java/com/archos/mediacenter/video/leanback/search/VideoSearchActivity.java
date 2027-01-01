@@ -91,6 +91,7 @@ public class VideoSearchActivity extends FragmentActivity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
     }
 
+    @SuppressWarnings("deprecation") // every page that is opened still passes here
     @Override
     public void startActivityForResult(Intent intent, int request, @Nullable Bundle options) {
         if (!onePress.again(intent))

@@ -52,6 +52,7 @@ import java.util.Set;
 @Config(application = Application.class, sdk = 28, qualifiers = "w960dp-h540dp-land-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @SQLiteMode(SQLiteMode.Mode.NATIVE)
+@SuppressWarnings("deprecation") // the annotation above
 public class LibraryPages0163Test
 {
     private static final String KIDS = "smb://attic/Kids/";

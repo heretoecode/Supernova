@@ -57,6 +57,7 @@ import org.slf4j.LoggerFactory;
 @Config(application = Application.class, sdk = 28, qualifiers = "w960dp-h540dp-land-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @SQLiteMode(SQLiteMode.Mode.NATIVE)
+@SuppressWarnings("deprecation") // the annotation above
 public class FinerSettings0163Test
 {
     private ActivityController<TopNavigationTest.Host> host;

@@ -179,6 +179,7 @@ public final class EveningMode implements Application.ActivityLifecycleCallbacks
         {
         }
 
+        @SuppressWarnings("deprecation") // every Drawable must still have it
         @Override
         public int getOpacity()
         {

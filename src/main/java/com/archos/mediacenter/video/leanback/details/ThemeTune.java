@@ -135,6 +135,7 @@ public final class ThemeTune
         return null;
     }
 
+    @SuppressWarnings("deprecation") // the newer way of asking for the sound needs Android 8
     private void play(Context app, File tune)
     {
         AudioManager sound = (AudioManager) app.getSystemService(Context.AUDIO_SERVICE);
