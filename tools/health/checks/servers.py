@@ -158,12 +158,37 @@ class Servers:
                           ("can't reach", "couldn't", "no answer", "answered", "switched on"))
                 self.bench.measured[f"{kind.upper()} {how}, [calls, bytes] on its line during the test"] = [
                     line.taken - taken, line.passed - passed]
+            self.opened_again(kind, how)
         line.back()
         if ask("library").get("videos") != before:
             self.bench.find(f"The {kind.upper()} server switched off", f"the library had {before} videos and has "
                             f"{ask('library').get('videos')}", area="library", serious=True)
         if connections.row(self.bench, f"The {kind.upper()} machine") and connections.button("Test"):
             self.says(f"Files › Connections, the {kind.upper()} server is back", ("connected",))
+
+    def opened_again(self, kind, how):
+        """A connection looked into before, and out of reach now: Open says so there, and never turns to another tab."""
+        where = f"Files › Connections, opened again when the {kind.upper()} server {how}"
+        if not connections.row(self.bench, f"The {kind.upper()} machine") or not connections.button("Open"):
+            self.bench.skip(where, "its Open was not reached")
+            return
+        trail = []
+        until = time.time() + PATIENCE
+        while time.time() < until:
+            here = pages.look()
+            now = [here.focus.name() if here.focus else "nothing", here.texts()[14:22]]
+            if not trail or trail[-1][1:] != now:
+                trail.append([round(time.time() - until + PATIENCE, 1), *now])
+            if here.find(lambda view: "can't be opened" in view.says_all()) or "Internal storage" in here.texts():
+                break
+            time.sleep(1)
+        self.bench.did(where)
+        self.bench.measured[where] = trail[:12]
+        if "Internal storage" in pages.look().texts():
+            self.bench.find(where, "Files turns to This Device and says nothing", area="files", key="thrown out",
+                            evidence={"second by second": trail[:12]})
+        self.bench.alive(where)
+        press("back", pause=0.8)
 
     def new_key(self):
         """The SFTP server has been set up anew, and shows another key."""
@@ -250,7 +275,8 @@ def run(bench):
             check.folders(kind)
             check.wrong_password(kind)
             check.silent(kind)
-        check.new_key()
         check.copies()
+        # Last, as nothing of this server opens or is copied once its key is another
+        check.new_key()
     finally:
         check.close()

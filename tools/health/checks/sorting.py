@@ -67,6 +67,7 @@ class Sorting:
     def __init__(self, bench):
         self.bench = bench
         self.known = {}
+        self.trail = []
 
     def learn(self):
         """What the app holds, told while a library page is in front: on Home it may be from before the filling."""
@@ -107,13 +108,24 @@ class Sorting:
         began = time.time()
         press("ok", pause=0)
         settled(20)
-        return round(time.time() - began, 1)
+        took = round(time.time() - began, 1)
+        self.stood("after " + choice)
+        return took
+
+    def stood(self, when):
+        """Which page is open and what its Sort says, for the trail of this page."""
+        here = pages.look()
+        says = next((text for text in here.texts() if text.startswith("Sort")), "no Sort")
+        self.trail.append([when, remote.state().get("page"), says, here.focus.name() if here.focus else "nothing"])
 
     def page(self, called, go):
         if not go():
             self.bench.skip(called, "it could not be opened")
             return
         time.sleep(4)
+        self.trail = []
+        self.bench.measured[called + ", page by page"] = self.trail
+        self.stood("opened")
         self.learn()
         self.bench.measured[called + ", titles known"] = len(self.known)
         every = self.choices()
@@ -132,7 +144,9 @@ class Sorting:
                 self.bench.find(where, f"the page took {took} s to stand in its new order", area="home-details-search",
                                 key="slow sort")
             press("back", pause=0.5)
+            self.stood("after Back")
             self.judge(where, choice)
+            self.stood("after its rows were read")
             if pages.reach(r".*(→|first).*", limit=8, searching="right") is not None:
                 press("ok", pause=3)
                 self.bench.did(where + ", the other way round")
@@ -171,6 +185,14 @@ class Sorting:
             return
         by = BY.get(choice)
         wrong = out_of_order(names, self.known, by) if by else None
+        if wrong:
+            # Read a second time: with thousands of titles the old order may still have stood
+            time.sleep(10)
+            press("down", pause=0.6)
+            names = self.names()
+            wrong = out_of_order(names, self.known, by)
+            if not wrong:
+                self.bench.measured[where + ", in its order only when read again"] = True
         if wrong:
             self.bench.find(where, f"“{wrong[0]}” stands before “{wrong[1]}”", area="home-details-search",
                             key=f"order|{choice}|{wrong[0][:12]}",
