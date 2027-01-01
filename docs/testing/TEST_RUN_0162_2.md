@@ -77,7 +77,8 @@ on `main`.
 
 ## Mistakes of the inspector's own
 
-- **#418** was first filed as "never told to Trakt". The pretend Trakt took an answer that the real one refuses. What
-  stands is narrower: a film left in its end credits.
+- **#418** took four goes to get right. First "never told to Trakt", with a pretend Trakt that took an answer the real
+  one refuses; then "no fault"; then "only in the end credits". Tried properly: a film watched to its end went untold in
+  one of three tries, and one left in its end credits is told only when the app is next opened.
 - Early runs asked the real Trakt for a sign-in code that nobody used.
 - Some eleven hours went by with results waiting unread.
