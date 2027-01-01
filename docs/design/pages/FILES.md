@@ -210,6 +210,9 @@ and backup-nas.local found on the network; empty folders; long file and title na
 
 - **Fix match works in its place (#305, 0.162.1):** the pressed card's button says "Refreshing 3 of 12…" or "Matching…"
   over a thin line that fills; the remote rests there until it is done. No progress box opens anywhere.
+- **Space Saver** (0.163.1, #365; `ARR_SPACE_NIGHT.md` i01), a row under the heading **Space** at the end of Library Care,
+  none when it is switched off: the server's room with the amber mark, then **Watched, Still Taking Space**, biggest
+  first. OK lands on **Remove** (the delete question, LIBRARY.md); Right: **Keep**, off the list for good, with Undo.
 - **Fix match page** (approved 12 Dec 2026, `fix-match-0158-25/tv/01`–`03`; replaces `tv/18`), "Library Care ›
   Fix match · <title>", right: "From <page> · Back returns there". One layout, three kinds:
   - **Left:** a section **This movie / This show / This episode** (icon heading): artwork, the title, "Matched now as

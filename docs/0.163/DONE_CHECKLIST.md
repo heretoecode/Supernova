@@ -40,6 +40,11 @@ that found it run again on a test copy, is under "Health checks" below.
 | #364 Home › Coming to Your Library | `DiscoverRequest0163Test.homeSaysWhatIsComing`, `DiscoverRequest0163Test.anArrangedHomeGetsTheRowWhereItBelongs` | `requests-home` | done |
 | #364 Files › Your Library › Your Requests | `DiscoverRequest0163Test.filesKeepsTheListOfRequests`, `DiscoverRequest0163Test.withoutSeerrFilesHasNoSuchRow` | `requests-files`, `requests-files-door`, `requests-files-cancel` | done |
 | #364 with a real Seerr, Sonarr and Radarr | every test uses a pretend one | — | not proven: no server to reach from here; for the walkthrough |
+| #365 Deleting tells Radarr or Sonarr, once Undo has run out | `RemovingTold0163Test.undoLeavesTheFilmWhereItWasAndNobodyHearsOfIt`, `RemovingTold0163Test.onceTheNoticeHasGoneTheFilmDoesAndThenRadarrHears`, `RemovingTold0163Test.sonarrHearsOfTheEpisodesOfASeasonAndOfTheShowWhenItIsWhole`, `RemovingTold0163Test.withTheSwitchOffOrNothingToTellRadarrHearsNothing`, `StopLookingTest` | `space-i05-remove-question`, `space-i05-undo` | done |
+| #365 Files › Library Care › Space Saver | `SpaceSaver0163Test.thePageShowsTheRoomAndWhatCouldGo`, `SpaceSaver0163Test.onlyWhatWasFinishedIsListedTheBiggestFirst`, `SpaceSaver0163Test.switchedOffThereIsNoSuchRow` | `space-i01-library-care`, `space-i01-page` | done |
+| #365 Done with it? as a film ends, and a week later | `FilmEndsTest.removeItLeavesThePlayer`, `FilmEndsTest.itWaitsForTheControlsAndGoesWithTheCredits`, `SpaceSaver0163Test.aWeekLaterHomeAsksOnceMore` | `space-i02-film-ends`, `space-i02-a-week-later` | done |
+| #365 Remove watched titles by themselves | `SpaceSaver0163Test.nothingEverGoesByItselfUnlessThatWasChosen`, `SpaceSaver0163Test.aFilmGoesAfterItsDaysAndRadarrHearsFirst`, `SpaceSaver0163Test.whateverIsNotCertainStays`, `SpaceSaver0163Test.aFilmStaysUntilEveryUserHasFinishedIt`, `SpaceSaver0163Test.aShowStaysWhileAnEpisodeIsLeftAndSonarrKeepsFetchingNewOnes` | — | fixed (no picture) |
+| #368 How was it? sent to Trakt | `FilmEndsTest.rateItThenKeepItAndTheFilmPlaysOn`, `FilmEndsTest.ratingAloneEndsWithTheRating` | `space-i02-film-ends`, `space-i02-film-ends-rated` | done |
 
 ## Health checks
 

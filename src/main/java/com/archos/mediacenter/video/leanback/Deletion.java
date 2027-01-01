@@ -22,6 +22,7 @@ import com.archos.mediacenter.video.leanback.files.EmptyFolders;
 import com.archos.mediacenter.video.leanback.files.PlaceName;
 import com.archos.mediacenter.video.leanback.files.StaleConnections;
 import com.archos.mediacenter.video.leanback.homescreen.HomeScreen;
+import com.archos.mediacenter.video.requests.StopLooking;
 import com.uwetrottmann.trakt5.entities.EpisodeIds;
 import com.uwetrottmann.trakt5.entities.MovieIds;
 import com.uwetrottmann.trakt5.entities.SyncEpisode;
@@ -90,6 +91,7 @@ public final class Deletion
     }
 
     private static final int EVERY_SEASON = -1;
+    private static final Set<Integer> WHOLE_SHOW = Set.of(EVERY_SEASON);
     /** Looking takes longer than this only while a server is slow to answer: then the page says what it waits for. */
     private static final long SILENT_MS = 500;
     private static final Pattern SEASON_EPISODE = Pattern.compile("(?i)s\\d{1,4}\\s*e\\d{1,4}");
@@ -109,7 +111,8 @@ public final class Deletion
     private final String name;
     /** The film, episode or video; null for a show or a season of it. */
     private final Video video;
-    private final int season;
+    /** {@link #WHOLE_SHOW}, or only these. */
+    private final Set<Integer> seasons;
     private final boolean offersEarlier;
     /** Its show's number in the library; 0 for what belongs to none. */
     private long show;
@@ -119,15 +122,19 @@ public final class Deletion
     private final List<Title> asked = new ArrayList<>();
     /** What the library knew of the files that are to go, by their addresses. */
     private final Map<Uri, VideoDbInfo> known = new HashMap<>();
+    /** False once it was answered elsewhere. */
+    private boolean asks = true;
+    /** Who else knows the title (#365). Found with the question. */
+    private TitleServices services;
 
-    private Deletion(Activity page, String name, Video video, long show, int season, boolean offersEarlier)
+    private Deletion(Activity page, String name, Video video, long show, Set<Integer> seasons, boolean offersEarlier)
     {
         app = page.getApplicationContext();
         this.page = new WeakReference<>(page);
         this.name = name;
         this.video = video;
         this.show = show;
-        this.season = season;
+        this.seasons = seasons;
         this.offersEarlier = offersEarlier;
     }
 
@@ -142,24 +149,38 @@ public final class Deletion
     {
         if (title instanceof Tvshow)
         {
-            new Deletion(page, name, null, ((Tvshow) title).getTvshowId(), EVERY_SEASON, false).look();
+            new Deletion(page, name, null, ((Tvshow) title).getTvshowId(), WHOLE_SHOW, false).look();
         }
         else if (title instanceof Video)
         {
-            new Deletion(page, name, (Video) title, 0, EVERY_SEASON, false).look();
+            new Deletion(page, name, (Video) title, 0, WHOLE_SHOW, false).look();
         }
     }
 
     /** On Details, where an episode's warning also offers the season's earlier ones (`details-v3/tv/28`). */
     public static void onDetails(Activity page, Video title)
     {
-        new Deletion(page, ownName(title), title, 0, EVERY_SEASON, true).look();
+        new Deletion(page, ownName(title), title, 0, WHOLE_SHOW, true).look();
+    }
+
+    /** It was asked already, as the film ended: all its copies, with the Undo notice and no further question (#365). */
+    public static void atOnce(Activity page, Video film, String name)
+    {
+        Deletion deletion = new Deletion(page, name, film, 0, WHOLE_SHOW, false);
+        deletion.asks = false;
+        deletion.look();
     }
 
     /** @param name "Season 2", "Specials" */
     public static void ofSeason(Activity page, long show, int season, String name)
     {
-        new Deletion(page, name, null, show, season, false).look();
+        ofSeasons(page, show, Set.of(season), name);
+    }
+
+    /** Several seasons of a show at once: those that were watched (#365). */
+    public static void ofSeasons(Activity page, long show, Set<Integer> seasons, String name)
+    {
+        new Deletion(page, name, null, show, Set.copyOf(seasons), false).look();
     }
 
     /** Whether files asked for on this page are being deleted: what the library misses meanwhile, it learns then. */
@@ -227,7 +248,15 @@ public final class Deletion
         }
         try
         {
-            DeleteWarning.show(here, question, answer -> go(question, answer));
+            if (asks)
+            {
+                DeleteWarning.show(here, question, answer -> go(question, answer));
+            }
+            else
+            {
+                go(question, new DeleteWarning.Answer(question.files(), false, false, question.folders(),
+                                                      question.services().stop(), false));
+            }
         }
         catch (RuntimeException failure)
         {
@@ -268,7 +297,8 @@ public final class Deletion
         }
         asked.addAll(titles);
         asked.removeIf(title -> video != null ? !title.holds(video.getId())
-                                              : season >= 0 && ((Episode) title.first()).getSeasonNumber() != season);
+                                              : seasons != WHOLE_SHOW
+                                                  && !seasons.contains(((Episode) title.first()).getSeasonNumber()));
         findFiles();
         return !asked.isEmpty();
     }
@@ -335,7 +365,8 @@ public final class Deletion
         boolean several = video == null;
         if (several)
         {
-            files.addAll(StrayEpisodes.beside(app, chosen(files), show, season));
+            List<Uri> ours = chosen(files);
+            seasons.forEach(season -> files.addAll(StrayEpisodes.beside(app, ours, show, season)));
             // The library's own in their order, then those it doesn't know, season by season
             files.sort(Comparator.comparingInt(file -> file.season));
         }
@@ -350,7 +381,9 @@ public final class Deletion
         EmptyFolders library = new EmptyFolders(app);
         boolean folders = all.stream().anyMatch(file -> library.mayGoWith(file.uri));
         boolean onTrakt = Trakt.isTraktV2Enabled(app, PreferenceManager.getDefaultSharedPreferences(app));
-        return new DeleteWarning.Question(name, several, files, earlier, onTrakt, folders);
+        services = TitleServices.of(asked.get(0).first(), show, video == null && seasons == WHOLE_SHOW);
+        return new DeleteWarning.Question(name, several, files, earlier, onTrakt, folders,
+                                          services.offered(app, onTrakt));
     }
 
     /** Its files that can be deleted: a media server's can't. */
@@ -417,7 +450,25 @@ public final class Deletion
         }
         boolean others = !question.earlier().isEmpty() && answer.files().size() > question.files().size();
         String what = others ? ((Episode) asked.get(0).first()).getShowName() : name;
-        tell(deletingWords(what, files.size()), false);
+        Activity here = here();
+        if (asks && !question.services().undo() || here == null)
+        {
+            tell(deletingWords(what, files.size()), false);
+            start(answer, files, leaving);
+            return;
+        }
+        // #365: nothing is deleted, and nobody is told, before the notice has gone. Should Supernova be closed before
+        // that, everything is where it was
+        UndoNotice.started(here, "delete", deletedWords(what, files.size()), services.notice(answer), () -> {
+            if (!leaving.isEmpty())
+            {
+                Departures.stays(leaving);
+            }
+        }, () -> start(answer, files, leaving));
+    }
+
+    private void start(DeleteWarning.Answer answer, List<Uri> files, Set<String> leaving)
+    {
         UNDER_WAY.add(this);
         new Thread(() -> carryOut(answer, files, leaving), "delete-files").start();
     }
@@ -467,11 +518,35 @@ public final class Deletion
         {
             ViewingHistory.clear(app, new ArrayList<>(known.values()), show > 0 && gone.size() == titles.size());
         }
+        List<StopLooking.Episode> episodes = show > 0 ? episodes(files) : List.of();
         SCREEN.post(() -> done(outcome, leaving, gone));
+        if (!files.isEmpty())
+        {
+            String untold = services.tell(app, answer, episodes, gone.size() == titles.size());
+            if (untold != null)
+            {
+                SCREEN.post(() -> tell(untold, true));
+            }
+        }
         if (answer.removeFromTrakt() && !trakt.test(app, known.values()))
         {
             SCREEN.post(() -> tell("Trakt didn't answer, so some history may be left there. Try again later.", true));
         }
+    }
+
+    /** Those of the show that these files were. */
+    private List<StopLooking.Episode> episodes(Collection<Uri> files)
+    {
+        List<StopLooking.Episode> episodes = new ArrayList<>();
+        for (Title title : titles)
+        {
+            if (title.files.stream().anyMatch(copy -> files.contains(copy.uri())))
+            {
+                Episode episode = (Episode) title.first();
+                episodes.add(new StopLooking.Episode(episode.getSeasonNumber(), episode.getEpisodeNumber()));
+            }
+        }
+        return episodes;
     }
 
     /** Which titles these files are to the viewing history: the library can't say any more once they have gone. */
@@ -588,6 +663,12 @@ public final class Deletion
     static String deletingWords(String name, int files)
     {
         return "Deleting " + name + " · " + files + (files == 1 ? " file" : " files");
+    }
+
+    /** "Match of the Day deleted", "Match of the Day · 2 files deleted". */
+    static String deletedWords(String name, int files)
+    {
+        return name + (files == 1 ? " deleted" : " · " + files + " files deleted");
     }
 
     /** R19: "Couldn't delete: …" with the failure's own words when it has any. */

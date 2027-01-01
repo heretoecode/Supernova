@@ -36,6 +36,7 @@ import androidx.annotation.NonNull;
 import android.view.KeyEvent;
 import android.view.ViewConfiguration;
 
+import com.archos.mediacenter.video.leanback.files.ClearOut;
 import com.archos.mediacenter.video.CustomApplication;
 import com.archos.mediacenter.video.DensityTweak;
 import com.archos.mediacenter.video.EntryActivity;
@@ -91,6 +92,14 @@ public class MainActivityLeanback extends LeanbackActivity {
             return;
         mPermissionChecker.onRequestPermissionsResult(requestCode, permissions, grantResults, this);
     }
+    /** What was watched: asked about again after a week, and cleared out where that was chosen (#365). */
+    @Override
+    public void onResume() {
+        super.onResume();
+        SpaceAgain.arrived(this);
+        ClearOut.whenDue(this);
+    }
+
     @Override
     public void onResumeFragments(){
         if (log.isDebugEnabled()) log.debug("onResumeFragments");

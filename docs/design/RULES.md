@@ -216,6 +216,8 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
   Delete button is focused, beside it, with a full stop; options sit under a **Clean Up** heading (history in
   Supernova, Trakt history, delete the folder if it's left empty: on); with more than one file, a ticked list (ticks
   on the right, a **Select all** switch) and a running total; the Delete button names the count.
+  **With Radarr or Sonarr connected (0.163.1, #365)** a delete has the Undo notice: the line beside Delete is then "You
+  have 6 seconds to undo it.", and nothing is deleted or told until the notice has gone.
   **Summary line on its own (owner, 20 Nov):** the summary of what an action does ("Deletes **8 files · 19.2 GB**.")
   always has a line to itself; any further explanation goes on the line underneath, in the soft colour. Every warning
   and menu that sums something up follows this.

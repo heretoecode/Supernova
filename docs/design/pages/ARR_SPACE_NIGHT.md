@@ -22,6 +22,10 @@ without those parts.
 | i09 | Naming the page: the one shared keyboard | Back keeps the text and returns to i08 |
 | i10 | **Settings › Subtitles › Style** chips at the top of Look: Standard · Large · Gentle for HDR (dimmer white) · Cinema (yellow, lower) · My own; changing any row below moves the chip to My own; **Save these as a preset**; the Preview follows live | Goes on the same tab as Finer settings' F14–F19 (`FINER_SETTINGS.md`) |
 
+**Built in 0.163.1:** i06 (#363), i05, i01 and i02's Space saver half (#365), i02's rating half (#368). "Ask in a week"
+brings the same card on Home once the week is over, without the rating. What goes by itself is listed under Space Saver
+("Removed by Themselves"), and while that is switched on each title there says when it goes ("goes 14 Jan").
+
 ## Judgement calls (Claude, 1 Jan)
 - Radarr and Sonarr are told about a removal only when the Undo notice has run out, so Undo never has to un-tell them.
 - "Remove watched titles by themselves" never removes anything not watched by every user, and never media outside

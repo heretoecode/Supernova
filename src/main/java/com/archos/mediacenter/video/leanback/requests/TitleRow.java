@@ -22,9 +22,13 @@ import com.archos.mediacenter.video.requests.SeerrTitle;
 import com.archos.mediacenter.video.requests.TitleState;
 import com.squareup.picasso.Picasso;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * #364: a title in a list (`tv/08`'s All Titles, `tv/12`'s Your Requests): picture, name, a line, the state pill in its
- * fixed column and, where there is something to do beside opening its page, a button Right of it.
+ * fixed column and, where there is something to do beside opening its page, a button Right of it. Where the buttons are
+ * all there is to a row ({@link #forItsButtons}), the remote lands on the first of them, as on Files' other rows.
  */
 public final class TitleRow extends LinearLayout
 {
@@ -39,10 +43,11 @@ public final class TitleRow extends LinearLayout
     private final TextView line;
     private final ProgressLine bar;
     private final StatePill pill;
-    private final FrameLayout end;
+    private final LinearLayout end;
     private final android.graphics.Paint divider = new android.graphics.Paint();
-    private TextView button;
+    private final List<TextView> buttons = new ArrayList<>();
     private boolean above;
+    private boolean forItsButtons;
 
     public TitleRow(Context context)
     {
@@ -83,9 +88,16 @@ public final class TitleRow extends LinearLayout
         pill = new StatePill(context);
         pill.wide(px(PILL_PX));
         addView(pill, new LayoutParams(-2, px(StatePill.HEIGHT_PX)));
-        end = new FrameLayout(context);
+        end = new LinearLayout(context);
+        end.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
         addView(end, new LayoutParams(px(AFTER_PILL_PX - SIDE_PX), -1));
-        setOnFocusChangeListener((v, focused) -> paint());
+        setOnFocusChangeListener((v, focused) -> {
+            if (focused && forItsButtons && !buttons.isEmpty())
+            {
+                buttons.get(0).requestFocus();
+            }
+            paint();
+        });
     }
 
     /** A line above, between it and the row before. */
@@ -109,31 +121,50 @@ public final class TitleRow extends LinearLayout
     public void show(SeerrTitle title, TitleState state, String about, Runnable open)
     {
         setTag("title.row:" + title.key());
-        name.setText(title.name);
-        line.setText(about);
-        pill.show(StatePill.icon(state.kind), state.words().replace(" · ", " "));
         bar.setVisibility(state.kind == TitleState.Kind.DOWNLOADING ? VISIBLE : GONE);
         bar.percent = state.percent;
-        setContentDescription(title.name + ", " + about + ", " + pill.getText());
         String art = title.artwork(300);
+        show(title.name, about, StatePill.icon(state.kind), state.words().replace(" · ", " "),
+             art.isEmpty() ? null : Uri.parse(art), title.id);
+        setOnClickListener(v -> open.run());
+    }
+
+    /** A title of the library's own, its line on two if it must. */
+    public void showOwn(String title, String about, String icon, String state, Uri art, long media)
+    {
+        line.setSingleLine(false);
+        line.setMaxLines(2);
+        show(title, about, icon, state, art, media);
+    }
+
+    private void show(String title, String about, String icon, String state, Uri art, long media)
+    {
+        name.setText(title);
+        line.setText(about);
+        pill.show(icon, state);
+        setContentDescription(title + ", " + about + ", " + state);
         ArtworkRequest.cancel(picture);
         picture.setImageDrawable(null);
-        if (!art.isEmpty())
+        if (art != null)
         {
-            Uri uri = Uri.parse(art);
-            ArtworkRequest.load(picture, uri, title.id, "requests.row", "backdrop",
-                                Picasso.get().load(uri).resize(px(128), px(72)).centerCrop().noFade());
+            ArtworkRequest.load(picture, art, media, "requests.row", "backdrop",
+                                Picasso.get().load(art).resize(px(128), px(72)).centerCrop().noFade());
         }
-        setOnClickListener(v -> open.run());
         paint();
+    }
+
+    /** OK on it is OK on its first button, where the remote lands. */
+    public void forItsButtons()
+    {
+        forItsButtons = true;
     }
 
     /** Right from the row, while the remote is on it. */
     public void button(String words, String icon, Runnable pressed)
     {
-        button = text(28);
+        TextView button = text(28);
         button.setText(words);
-        button.setTag("title.row.button");
+        button.setTag(buttons.isEmpty() ? "title.row.button" : "title.row.button." + words);
         button.setGravity(Gravity.CENTER);
         button.setFocusable(true);
         button.setFocusableInTouchMode(true);
@@ -142,7 +173,10 @@ public final class TitleRow extends LinearLayout
         button.setContentDescription(words + ", " + name.getText());
         button.setOnClickListener(v -> pressed.run());
         button.setOnFocusChangeListener((v, focused) -> paint());
-        end.addView(button, new FrameLayout.LayoutParams(-2, px(66), Gravity.END | Gravity.CENTER_VERTICAL));
+        LayoutParams size = new LayoutParams(-2, px(66));
+        size.leftMargin = buttons.isEmpty() ? 0 : px(8);
+        end.addView(button, size);
+        buttons.add(button);
         paint();
     }
 
@@ -156,7 +190,7 @@ public final class TitleRow extends LinearLayout
         pill.ink(inside ? ink : Color.WHITE);
         bar.ink = ink;
         bar.invalidate();
-        if (button != null)
+        for (TextView button : buttons)
         {
             boolean pressed = button.isFocused();
             int words = pressed ? Color.WHITE : ink;
@@ -186,11 +220,12 @@ public final class TitleRow extends LinearLayout
         }
         if (event.getAction() == KeyEvent.ACTION_DOWN)
         {
-            if (right && button != null)
+            int to = buttons.indexOf(findFocus()) + (right ? 1 : -1);
+            if (to >= 0 && to < buttons.size())
             {
-                button.requestFocus();
+                buttons.get(to).requestFocus();
             }
-            else if (!right)
+            else if (!right && !forItsButtons)
             {
                 requestFocus();
             }

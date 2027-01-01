@@ -106,6 +106,7 @@ up with it. Pause and Settings are 66 px small boxes, their icon and word centre
 | (nothing pressed: the server goes away) | The ring for up to a minute while the film is tried again at the same place (R421), then the message with Try again and Back |
 | Settings | Playback Settings panel, focus on the open tab's first row |
 | Subtitle track / Audio track / Download subtitles | Its list on top of the panel |
+| A film's credits start (0.163.1, #365 and #368; `ARR_SPACE_NIGHT.md` i02) | The card "You've finished <title>", once for each playing: **How was it?** 1–10 (starts on 8; OK sends it to Trakt; only when signed in) and **Done with it?** Remove it · Keep it · Ask in a week (only while Space Saver asks at the end). Up and Down go between the two; Back closes it; going back into the film takes it away. It waits while the controls or a panel are open |
 | Skip intro / credits | Jumps past it; the remote returns to the seek bar when the controls are up |
 | A chapter card | Jumps to the chapter |
 | An episode card | Plays that episode (Preparing playback) |

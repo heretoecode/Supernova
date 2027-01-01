@@ -80,14 +80,34 @@ final class DeleteWarning
      * @param earlier which earlier episodes may go too; empty when that isn't asked
      * @param trakt whether Trakt is connected
      * @param folders whether a folder could go with these files
+     * @param services what else is to be told (#365)
      */
     record Question(String title, boolean show, List<File> files, List<EarlierEpisodes.Step> earlier, boolean trakt,
-                    boolean folders)
+                    boolean folders, Services services)
     {
+        Question(String title, boolean show, List<File> files, List<EarlierEpisodes.Step> earlier, boolean trakt,
+                 boolean folders)
+        {
+            this(title, show, files, earlier, trakt, folders, Services.NONE);
+        }
+    }
+
+    /**
+     * #365, `ideas-v1/tv/05`: the title's other places.
+     *
+     * @param server "Radarr" or "Sonarr", when it can be told to stop looking for the title; else null
+     * @param stop whether it is told unless the switch is moved
+     * @param watchlist whether the title may be on a Trakt watchlist
+     * @param undo the files go only once an Undo notice has run out
+     */
+    record Services(String server, boolean stop, boolean watchlist, boolean undo)
+    {
+        static final Services NONE = new Services(null, false, false, false);
     }
 
     /** What was chosen. */
-    record Answer(List<File> files, boolean clearHistory, boolean removeFromTrakt, boolean deleteEmptyFolders)
+    record Answer(List<File> files, boolean clearHistory, boolean removeFromTrakt, boolean deleteEmptyFolders,
+                  boolean stopLooking, boolean offWatchlist)
     {
     }
 
@@ -108,6 +128,8 @@ final class DeleteWarning
     private boolean clearHistory;
     private boolean removeFromTrakt;
     private boolean deleteEmptyFolders;
+    private boolean stopLooking;
+    private boolean offWatchlist;
     private final List<View> ticks = new ArrayList<>();
 
     private DeleteWarning(Context context, Question asked, Consumer<Answer> answer)
@@ -118,6 +140,7 @@ final class DeleteWarning
         files = asked.files();
         step = EarlierEpisodes.first(asked.earlier());
         deleteEmptyFolders = asked.folders();
+        stopLooking = asked.services().stop();
     }
 
     /** Asks; {@code answer} is only called when Delete is pressed. */
@@ -290,6 +313,14 @@ final class DeleteWarning
     private void cleanUp(LinearLayout panel)
     {
         panel.addView(SupernovaStyle.groupHeading(context, "Clean Up", 12));
+        Services services = asked.services();
+        if (services.server() != null)
+        {
+            panel.addView(switchRow("delete.cleanup.server", "search",
+                                    "Tell " + services.server() + " to stop looking for " + them(), stopLooking,
+                                    on -> stopLooking = on));
+            panel.addView(line());
+        }
         panel.addView(switchRow("delete.cleanup.history", "history", "Also clear viewing history in Supernova",
                                 clearHistory, on -> clearHistory = on));
         if (asked.trakt())
@@ -299,6 +330,12 @@ final class DeleteWarning
             traktWords = row.findViewWithTag("label");
             panel.addView(line());
             panel.addView(row);
+        }
+        if (services.watchlist())
+        {
+            panel.addView(line());
+            panel.addView(switchRow("delete.cleanup.watchlist", "bookmark", "Also take it off your Trakt watchlist",
+                                    offWatchlist, on -> offWatchlist = on));
         }
         if (asked.folders())
         {
@@ -311,6 +348,12 @@ final class DeleteWarning
     private String traktLabel()
     {
         return "Also remove " + (others().isEmpty() ? "it" : "them") + " from your Trakt history";
+    }
+
+    /** One title, or the episodes of one. */
+    private String them()
+    {
+        return asked.show() || !asked.earlier().isEmpty() ? "them" : "it";
     }
 
     /**
@@ -765,7 +808,8 @@ final class DeleteWarning
         LinearLayout.LayoutParams gap = new LinearLayout.LayoutParams(-2, -2);
         gap.leftMargin = dp(10);
         row.addView(deleteButton, gap);
-        TextView undone = text("This can't be undone.", 13);
+        TextView undone = text(asked.services().undo() ? "You have 6 seconds to undo it." : "This can't be undone.",
+                               13);
         undone.setTag("delete.undone");
         undone.setTextColor(Color.WHITE);
         undone.setVisibility(View.INVISIBLE);
@@ -789,7 +833,8 @@ final class DeleteWarning
         if (!chosen.isEmpty())
         {
             dialog.dismiss();
-            answer.accept(new Answer(chosen, clearHistory, removeFromTrakt, deleteEmptyFolders));
+            answer.accept(new Answer(chosen, clearHistory, removeFromTrakt, deleteEmptyFolders, stopLooking,
+                                     offWatchlist));
         }
     }
 

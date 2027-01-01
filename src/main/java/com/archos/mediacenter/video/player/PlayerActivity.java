@@ -759,6 +759,8 @@ public class PlayerActivity extends AppCompatActivity
             @Override public void handleOnBackPressed()
             {
                 log.info("Back navigation: OnBackPressedDispatcher callback, dialogId={}", mShowingDialogId);
+                if (filmEnds != null && filmEnds.back())
+                    return;
                 if (previewUpNext != null && previewUpNext.cancelFocused())
                     return;
                 if (mPlayerController != null && mPlayerController.handleBackPressed())
@@ -1086,6 +1088,7 @@ public class PlayerActivity extends AppCompatActivity
     private PreviewUpNext previewUpNext;
     private PlayerFirstPlayTip firstPlayTip;
     private PlayerStillWatching stillWatching;
+    private FilmEnds filmEnds;
 
     @Override protected void onStart()
     {
@@ -1097,6 +1100,10 @@ public class PlayerActivity extends AppCompatActivity
             firstPlayTip = new PlayerFirstPlayTip(this);
         if (isTVMode && stillWatching == null)
             stillWatching = new PlayerStillWatching(this, PlayerStillWatching.fromPlayer(this));
+        if (isTVMode && filmEnds == null)
+            filmEnds = new FilmEnds(
+                this, new EndOfFilm(this, () -> stillWatching != null && stillWatching.showing()
+                                              || mPlayerController != null && mPlayerController.panelOpen()));
         if (log.isDebugEnabled())
             log.debug("onStart()");
         mStopped = false;
@@ -1516,6 +1523,11 @@ public class PlayerActivity extends AppCompatActivity
         {
             previewUpNext.stop();
             previewUpNext = null;
+        }
+        if (filmEnds != null)
+        {
+            filmEnds.stop();
+            filmEnds = null;
         }
         if (firstPlayTip != null)
         {
@@ -1991,6 +2003,8 @@ public class PlayerActivity extends AppCompatActivity
             return true;
         }
         if (stillWatching != null && stillWatching.handleKey(event))
+            return true;
+        if (filmEnds != null && filmEnds.handleKey(event))
             return true;
         if (firstPlayTip != null)
             firstPlayTip.handleKey(event);

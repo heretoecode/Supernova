@@ -3705,6 +3705,12 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
         return true;
     }
 
+    /** The controls, one of their panels or the Chapters and Episodes cards have the remote. */
+    boolean panelOpen() {
+        return mControlBarShowing || PreviewPlaybackMenus.isShowing() || isTVMenuDisplayed
+            || tvCardDialog != null && tvCardDialog.getVisibility() == View.VISIBLE;
+    }
+
     public boolean handleBackPressed() {
         if (experimentalUi()) {
             if (PreviewPlaybackMenus.back())

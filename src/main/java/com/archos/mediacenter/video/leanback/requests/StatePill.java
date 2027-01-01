@@ -51,6 +51,7 @@ public final class StatePill extends TextView
         return show(icon(state.kind), state.words());
     }
 
+    /** {@code mark}: "" for words alone. */
     public StatePill show(String mark, String words)
     {
         icon = mark;
@@ -88,11 +89,14 @@ public final class StatePill extends TextView
         }
         int words = filled ? SupernovaStyle.FOCUS_TEXT : ink;
         setTextColor(words);
-        PreviewIcon.apply(this, icon, ICON_PX / 2);
-        setCompoundDrawablePadding(px(GAP_PX));
+        if (!icon.isEmpty())
+        {
+            PreviewIcon.apply(this, icon, ICON_PX / 2);
+            setCompoundDrawablePadding(px(GAP_PX));
+        }
         if (wide > 0)
         {
-            int content = px(ICON_PX + GAP_PX) + (int) Math.ceil(getPaint().measureText(getText().toString()));
+            int content = (icon.isEmpty() ? 0 : px(ICON_PX + GAP_PX)) + (int) Math.ceil(getPaint().measureText(getText().toString()));
             int side = Math.max(0, (wide - content) / 2);
             setPadding(side, 0, side, 0);
         }

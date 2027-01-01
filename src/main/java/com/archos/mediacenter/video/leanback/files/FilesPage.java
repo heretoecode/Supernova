@@ -68,6 +68,7 @@ public final class FilesPage extends LinearLayout
         rows = new FileRows(context);
         requests = new YourRequests(context, rows, this::requestsChanged);
         careTags = new CareTags(context, rows, careHost);
+        careSpace = new CareSpace(context, rows, careHost);
         setOrientation(VERTICAL);
         setBackground(new com.archos.mediacenter.video.leanback.PreviewUtilityBackground(context));
         setClipChildren(false);
@@ -1208,6 +1209,7 @@ public final class FilesPage extends LinearLayout
             com.archos.mediacenter.video.leanback.PreviewLibraryLoader.memoryCache()).size();
         rows.row(column, "hero-exclude", "Excluded from hero", "Titles kept off Home's hero",
             LibraryCareCounts.pill(hidden, "title", "titles"), hidden > 0 ? () -> openCare("hero") : null, false);
+        careSpace.section(column);
         careTags.section(column);
         scanOneSource(column);
         recentScans(column);
@@ -1244,6 +1246,7 @@ public final class FilesPage extends LinearLayout
     }
 
     private final CareTags careTags;
+    private final CareSpace careSpace;
     private final CareTags.Host careHost = new CareTags.Host()
     {
         @Override
@@ -1366,6 +1369,11 @@ public final class FilesPage extends LinearLayout
                            "hero", "Excluded from hero"};
         if (careTags.page(column, carePage))
         {
+            return;
+        }
+        if (carePage.equals(CareSpace.PAGE))
+        {
+            careSpace.page(column);
             return;
         }
         String title = carePage;

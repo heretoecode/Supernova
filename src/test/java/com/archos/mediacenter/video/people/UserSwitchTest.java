@@ -235,6 +235,44 @@ public final class UserSwitchTest
         assertEquals(0.5f, prefs.getFloat("trakt_test_part", 0), 0);
     }
 
+    private List<String> finishedBy(long... users)
+    {
+        Bundle ask = new Bundle();
+        ask.putLongArray(ViewerProgress.FINISHED_BY, users);
+        Bundle answer = app.getContentResolver().call(FILES, ViewerProgress.CALL, null, ask);
+        List<String> found = new java.util.ArrayList<>();
+        long[] days = answer.getLongArray(ViewerProgress.LAST_DAYS);
+        for (int i = 0; i < days.length; i++)
+        {
+            found.add(answer.getStringArray(ViewerProgress.PATHS)[i] + " " + days[i]);
+        }
+        return found;
+    }
+
+    /** #365: the day is the last one's; a file somebody is in the middle of, again, isn't finished. */
+    @Test
+    public void whatEverybodyFinishedIsKnownWhoeverIsWatching()
+    {
+        set(SALT, PLACE, -2);
+        set(SALT, PLAYED, 1_790_000_000L);
+        set(TIDE, SEEN, 1);
+        set(TIDE, PLAYED, 1_790_000_000L);
+        assertEquals(List.of(), finishedBy(me, alex));
+        assertEquals(2, finishedBy(me).size());
+        watching(alex);
+        assertEquals("never asked of nobody", List.of(), finishedBy());
+        set(SALT, SEEN, 1);
+        set(SALT, PLAYED, 1_790_500_000L);
+        set(TIDE, SEEN, 1);
+        set(TIDE, PLACE, 90_000);
+        assertEquals(List.of(SALT + " 1790500000"), finishedBy(me, alex));
+        watching(me);
+        assertEquals(List.of(SALT + " 1790500000"), finishedBy(me, alex));
+        watching(alex);
+        set(SALT, PLAYED, 0);
+        assertEquals("nobody knows when", List.of(SALT + " 0"), finishedBy(me, alex));
+    }
+
     @Test
     public void eachUserHasTheirOwnTraktAccount()
     {

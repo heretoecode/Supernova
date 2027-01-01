@@ -53,3 +53,23 @@ Things decided without asking, each with its reason, so they can be changed late
 - **"airs weekly"** isn't shown: Seerr doesn't say it.
 - **Search's own headings** are in Title Case now (In Your Library, Genres in Your Library, People in Your Library), as
   the drawings have them and RULES asks of headings.
+
+## #365 Removing tells Radarr and Sonarr, and Space Saver; #368 Rate it
+
+- **Undo on every delete** once Radarr or Sonarr is connected: the files go when the notice has gone. Without either server
+  deleting is as you approved it: at once, no Undo.
+- **Radarr and Sonarr only stop looking** (unmonitored). Nothing is ever deleted there, and their lists stay whole. A season
+  that goes unmonitors its episodes; the show itself only when all of it went.
+- **"When I remove a title":** Stop looking = the switch is there and on; Ask = there and off; Nothing = not there.
+- **The Trakt watchlist switch** is for films and whole shows, when you're signed in to Trakt.
+- **Space Saver works without the servers** too: the list, without the room bar.
+- **The card as a film ends** has both questions in one. It doesn't come for episodes, private playback, or files that
+  aren't films in the library. The remote lands on Keep it, never on Remove it. Remove it asks nothing further (it was the
+  question) but has the Undo notice, always.
+- **A rating is sent as it is given;** rating again later replaces it on Trakt.
+- **"Ask in a week"** asks once more, on Home. Back there leaves it to Library Care instead of nagging.
+- **Remove watched titles by themselves** (Never until you change it): looks once a day, never while something plays. A
+  title goes only when every user has finished it, the last of them that many days ago, and nobody has begun it again; a
+  show only when every episode here is finished. Only files that Radarr or Sonarr list by the same title, name and size
+  go, and only after the server has been told to stop looking. Kept titles, and those to ask about in a week, stay.
+  Whatever isn't certain stays. Each one is listed in Space Saver afterwards. There is no Undo for these.

@@ -25,7 +25,7 @@ public final class PageInFront
     }
 
     /** Null while a film plays, and while another app has the screen. */
-    static Activity now()
+    public static Activity now()
     {
         FragmentActivity page = last.get();
         boolean inFront = page != null && !page.isFinishing()

@@ -112,6 +112,11 @@ Left / Right (RULES §8); two choices are chips.
   own; under it "2160p · HDR10 · Dolby Atmos · 58.2 GB · <server or drive>", by the name you gave it;
   under it "Its own subtitle and .nfo files go with it; anything else in the folder stays.";
   then **Clean Up**; buttons **Keep file** (focused when it opens) · **Delete file**.
+- **With Radarr or Sonarr connected (0.163.1, #365; `ideas-v1/tv/05`):** Clean Up begins with **Tell Radarr to stop looking
+  for it** (Sonarr for a show, "them" for several files; on, off or not there as Settings › Services says) and, when you
+  are signed in to Trakt, has **Also take it off your Trakt watchlist** (off; films and whole shows). Beside Delete:
+  "You have 6 seconds to undo it." The title leaves the page at once with the Undo notice; the files go, and the server
+  is told, only when the notice has gone. Without either server nothing is different: at once, and no Undo.
 - **Several versions of a film:** "You have **2 versions**. Tick the ones to delete." **Select all** as a switch (on =
   all ticked; unticking one turns it off), then one row per version: the facts line (first three of Edition ·
   Resolution · HDR · Sound · Video codec that the file has), under it file name · where it lives · size; the app's tick on

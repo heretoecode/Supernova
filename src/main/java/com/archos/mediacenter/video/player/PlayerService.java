@@ -1987,6 +1987,13 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
      * (the 11 Dec Dexter stop after a jump to the Credits chapter didn't, because a real viewing was also asked for).
      * Once counted, every later save of this playback writes the end, never a resume point.
      */
+    /** The film's or the episode's end credits are on. */
+    boolean inCredits(long positionMs)
+    {
+        java.util.List<PlaybackChapters.Chapter> chapters = mPlayer == null ? null : mPlayer.fileChapters();
+        return CreditsWatched.why(positionMs, getIntroSegments(), chapters, getEffectiveDurationMs()) != null;
+    }
+
     private boolean stoppedInCredits(int positionMs)
     {
         if (mPlaybackSession.countedWatched)
