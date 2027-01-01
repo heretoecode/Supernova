@@ -4,7 +4,7 @@ The brief is `TEST_EXPANSION_BRIEF.md`; every check's place, time and needs are 
 no check changes the app.** "Written, not run yet" means the check stands in `tools/health/checks/` and its own tests
 pass, but no emulator has seen it: expect its first run to find faults in the check as well as in the app.
 
-**Progress:** 80 of 80 written, 30 of 80 run on the signed 0.162.2 (3, 4, 5, 6, 11, 18, 26, 37, 38, 39, 40, 41, 42, 45, 47, 48, 53, 54, 57, 58, 59, 60, 63, 73, 74, 75, 76, 77, 78, 79).
+**Progress:** 80 of 80 written, 33 of 80 run on the signed 0.162.2 (3, 4, 5, 6, 11, 18, 19, 22, 26, 37, 38, 39, 40, 41, 42, 45, 47, 48, 52, 53, 54, 57, 58, 59, 60, 63, 73, 74, 75, 76, 77, 78, 79).
 
 | Check | Tier | State | What it does, and what it found |
 | --- | --- | --- | --- |
@@ -26,10 +26,10 @@ pass, but no emulator has seen it: expect its first run to find faults in the ch
 | 16 Audio formats | 2 | written, not run yet | Eight tracks in one film chosen there and back while it plays, eleven ways alone, five delays, no sound at all; Android's own meter says whether anything is heard. |
 | 17 Subtitles | 2 | written, not run yet | Inside: SRT, ASS, Blu-ray and DVD pictures, forced. Beside the film: thirteen kinds of words and encodings and six broken files. Lines, place and end are read off the screen. |
 | 18 Bad files | 3 | run on 0.162.2 | Sixteen spoiled films (cut, holed, empty, noise, wrong ending, a hundred gigabytes claimed), from the television and over a share, and lying in the library during a scan. **Ran:** sixteen spoiled films: each refused in words or played as far as it goes; no crash. |
-| 19 Seeking | 2 | written, not run yet | One press and runs of 3, 6 and 10 on four buttons, against both ends, chapters by their cards, 24 jumps, five at once, forty wild presses, and over slow SFTP and SMB lines. |
+| 19 Seeking | 2 | run on 0.162.2 | One press and runs of 3, 6 and 10 on four buttons, against both ends, chapters by their cards, 24 jumps, five at once, forty wild presses, and over slow SFTP and SMB lines. **Ran:** every jump but one lands where it should; the second press of Right or Left goes 5 % of the film → #400. Jumps over a slow line are measured again. |
 | 20 Resume | 2 | written, not run yet | Seven endings: Back, Home, stopped, killed, an upgrade, another user in between, the power gone; and nothing kept after the end. |
 | 21 Up Next | 2 | written, not run yet | Inside a season, over its end, the last episode, specials, a film; left alone, Play Now, Back; and with Play next off. |
-| 22 A slow or dropping connection | 3 | written, not run yet | Half and a tenth of the film's speed, cut, hung, away for 30 s and for good, over a Windows share and SFTP; ring, place and Try again. |
+| 22 A slow or dropping connection | 3 | run on 0.162.2 | Half and a tenth of the film's speed, cut, hung, away for 30 s and for good, over a Windows share and SFTP; ring, place and Try again. **Ran:** six ways to spoil a line: SFTP always recovers, SMB sometimes gives up or is slow to begin → #394. |
 | 23 Player panels | 3 | written, not run yet | Every row and list of Playback Settings opened and closed over a playing film; no screensaver in play, one after a long pause, and back. |
 | 24 A long film and a whole season | 3 | written, not run yet | Three hours of film in real time, and a season played back to back three times |
 | 25 Scanning | 2 | written, not run yet | Nineteen files named every way (deep, copies, two parts, specials, double and dated episodes, a TMDB number, odd names), six that must be left out, scanned three times, then added, renamed, moved and taken away. |
@@ -59,7 +59,7 @@ pass, but no emulator has seen it: expect its first run to find faults in the ch
 | 49 Everything at once | 3 | written, not run yet | Eleven things to do, four or five at once, nine rounds in each of two parts |
 | 50 Long random sessions | 3 | written, not run yet | About 15,000 presses an hour in each of four parts; the seed replays them |
 | 51 A month in a day | 3 | written, not run yet | Thirty days by moving the clock; root |
-| 52 Health of the code while it runs | 1 | written, not run yet | Closed screens still in memory by name, files and network on the drawing thread with the line that did it, anything there over 200 ms with its stack, frames, five cold starts, opening and memory of every place, and what opening and leaving each kind of screen six times leaves behind. |
+| 52 Health of the code while it runs | 1 | run on 0.162.2 | Closed screens still in memory by name, files and network on the drawing thread with the line that did it, anything there over 200 ms with its stack, frames, five cold starts, opening and memory of every place, and what opening and leaving each kind of screen six times leaves behind. **Ran:** 45 places walked: nothing left behind in memory, two frozen moments at most; only #384. |
 | 53 Accessibility | 3 | run on 0.162.2 | What a screen reader has to say, and contrast measured in the picture **Ran:** 1,144 things read and measured; its first figures for contrast were partly its own mistake (words in the middle of their box), put right; repeated before anything is filed. |
 | 54 The design rules, measured | 1 | run on 0.162.2 | Every place, at rest and one step down: tab boxes, gaps, corners, headings, cards, hero, panels, focus colours and no blue words from the app's own word; the 1 px edge, the 4 px ring and the black page from a screenshot. Every figure kept. The focused card is measured as 432×243, the later decision in RULES §14d (the brief says 440×248). **Ran:** 587 measurements; the tab row (#382) and two small looks (#387). |
 | 55 Installing | 2 | written, not run yet | On the ARM machine: each signed version still kept under the newest, an older one refused, and the first pages every way, with the debug build. |

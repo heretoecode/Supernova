@@ -38,7 +38,20 @@ class Connection:
         self.line = self.machine.lines[kind]
         address = self.machine.address(kind, "Long.mkv")
         shell(f"am start -a android.intent.action.VIEW -d '{address}' -t video/x-matroska -n {cinema.PLAYER}")
-        return cinema.started(40)
+        began = time.time()
+        started = cinema.started(40)
+        if not started:
+            # How long then? Forty seconds is long for anyone, and for ever is another fault
+            late = cinema.started(140)
+            self.bench.find(f"A film over {kind.upper()} on a good line",
+                            f"it starts after {time.time() - began:.0f} s" if late else "after 180 s it hasn't started",
+                            area="player", key="late|" + kind, serious=not late,
+                            evidence={"the page says": remote.words()[0][:8], "the player": cinema.FIRST_STEPS[-3:],
+                                      "log": cinema.player_log(80)})
+            started = late
+        self.bench.measured.setdefault("s until a film starts, " + kind.upper(), []).append(
+            round(time.time() - began, 1))
+        return started
 
     def stood(self, seconds):
         """Watches for so long: (how long it stood still, whether the ring was seen while it did)."""

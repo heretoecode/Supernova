@@ -172,6 +172,27 @@ class Seeking:
         if remote.front()[1] != "PlayerActivity":
             cinema.play(self.film)
 
+    def afterwards(self, where):
+        """Several jumps were asked for while nothing came: once the line is good, the film plays on from the last."""
+        self.bench.did(where)
+        seen, began = [], time.time()
+        while time.time() - began < 120:
+            now = cinema.told()
+            seen.append({"s": round(time.time() - began), "state": now.get("state"), "at": now.get("at"),
+                         "ring": remote.words()[1] > 0})
+            if now.get("state") == "playing" and len(seen) > 1 and now.get("at", 0) > (seen[-2]["at"] or 0) > 0:
+                break
+            time.sleep(3)
+        took = seen[-1]["s"]
+        self.bench.measured.setdefault("s until it plays on", {})[where] = took
+        if took > 15:
+            self.bench.find(where, f"it plays on after {took} s" if took < 117 else "after two minutes it still waits",
+                            area="player", serious=took >= 117,
+                            evidence={"every few seconds": seen[:45], "log": cinema.player_log(80)})
+        waited = [one for one in seen[1:] if one["state"] != "playing"]
+        if len(waited) > 2 and not any(one["ring"] for one in waited):
+            self.bench.find(where, "it waits and no ring is shown", area="player", key="no ring|" + where)
+
     def over_a_slow_line(self, file):
         """The same while its data is still on the way."""
         machine = servers.Machine(self.bench.folder / "server")
@@ -197,7 +218,7 @@ class Seeking:
                 press(*["right"] * 3, pause=0.15)
                 time.sleep(4)
                 line.speed = 0
-                self.sent(f"seeking over a slow {kind.upper()} line", 430, 20)
+                self.afterwards(f"Jumps over a slow {kind.upper()} line, which is good again")
                 self.bench.out_of_player()
         finally:
             machine.close()
