@@ -6,6 +6,7 @@ import io
 import json
 import os
 import random
+import re
 import sys
 import tempfile
 import unittest
@@ -21,6 +22,7 @@ import bench as benches  # noqa: E402
 import gather  # noqa: E402
 import kept  # noqa: E402
 import leaks  # noqa: E402
+import library  # noqa: E402
 import page  # noqa: E402
 import plan  # noqa: E402
 import places  # noqa: E402
@@ -819,6 +821,18 @@ class PiecesTest(unittest.TestCase):
         self.assertEqual([("com.archos.mediascraper.Service.count(Service.java:988)", "java.lang.SecurityException")],
                          [one[:2] for one in told])
         self.assertEqual([], benches.swallowed(log.replace("com.archos", "com.other")), "another app's")
+
+    def test_the_films_that_checks_ask_for_are_in_the_made_up_library(self):
+        known = library.films()
+        pair = re.compile(r"(?:" + "|".join(library.FIRST) + r") (?:" + "|".join(library.SECOND) + r")\b")
+        for file in sorted((ROOT / "tools" / "health" / "checks").glob("*.py")):
+            if file.name in ("names.py", "fuzzing.py"):
+                continue
+            words = file.read_text()
+            asked = pair.findall(words)
+            asked += re.findall(r'(?:bench\.film\(|\btour\("[^"]*", |\bsample\(\[)"([^"]+)"', words)
+            for name in asked:
+                self.assertTrue(any(name in film for film in known) or "Kettle and Quill" in name, (file.name, name))
 
     def test_the_page_in_front_is_read_on_android_11_too(self):
         import remote

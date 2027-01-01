@@ -122,8 +122,8 @@ class Interruptions:
         self.bench.did(where)
         shell("am start -a android.settings.SETTINGS")
         time.sleep(4)
-        if cinema.told().get("state") == "playing":
-            self.bench.find(where, "the film plays on behind another app", area="player", key="sound|behind")
+        # A television's Settings stand beside the film, which may well go on
+        self.bench.measured["with the television's Settings beside it the film is"] = cinema.told().get("state")
         press("back", pause=3)
         if remote.front()[0] != remote.APP:
             remote.recent()

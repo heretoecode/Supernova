@@ -51,7 +51,11 @@ def specials(folder):
 
 def near_the_end(bench, where, file, known):
     """The file plays, a dozen seconds before its end; False when it can't be brought there."""
-    if "opened" not in remote.ask("open", words=file):
+    until = time.time() + 25
+    while "opened" not in remote.ask("open", words=file) and time.time() < until:
+        # The library is read afresh after a film has been watched; until then the app finds nothing in it (#340)
+        time.sleep(1)
+    if time.time() >= until:
         bench.find(where, f"{file} isn't in the library", area="finding the way")
         return False
     time.sleep(5)
@@ -95,11 +99,9 @@ def one(bench, case, known, how="left alone"):
     if said and number and not any(number in line for line in said):
         bench.find(where, f"the panel doesn't say {number}: " + " | ".join(said)[:200], area="player")
     if said and how == "Play Now":
-        for _ in range(4):
-            if focus() == "Play Now":
-                break
-            press("down")
-        if focus() != "Play Now":
+        # Five seconds are all there is: Up goes straight to it (PreviewUpNext.handleKey)
+        press("up", pause=0.2)
+        if "Play Now" not in focus():
             bench.find(where, f"Play Now can't be reached; the remote is on {focus()}", area="player")
         press("ok", pause=2)
     if said and how == "Back":

@@ -61,6 +61,7 @@ class Seeking:
             self.bench.find(where, f"it didn't play on in 25 s: {told.get('state')} {told.get('error') or ''}",
                             area="player", key="stuck|" + where, serious=True)
             self.bench.alive(where)
+            cinema.close(self.bench)
             cinema.play(self.film)
             return False
         if not wanted - NEAR <= now <= wanted + NEAR + took:
@@ -85,6 +86,36 @@ class Seeking:
                 press(*[key] * times, pause=0.15)
                 passed = time.time() - asked
                 self.sent(f"{key} pressed {times}×", before + way * steps(times) + passed * (times == 1))
+
+    def unhurried(self):
+        """The same key again and again at a person's pace, with the controls up since the first press."""
+        for key, way in (("right", 1), ("left", -1)):
+            began = self.place(1200)
+            time.sleep(cinema.CONTROLS)
+            went = []
+            for number in range(4):
+                where = f"{key}, press number {number + 1}, a second and a half after the one before"
+                before, asked = at() or began, time.time()
+                under = focus()
+                press(key, pause=1.5)
+                now, _ = playing_on()
+                self.bench.did(where)
+                if now is None:
+                    self.bench.find(where, "the film doesn't play on", area="player", key="unhurried stuck")
+                    self.goes()
+                    break
+                moved = now - before - (time.time() - asked)
+                went.append({"on": under, "moved, s": round(moved)})
+                if not 4 <= moved * way <= 34:
+                    self.bench.find(where, f"the film moves {moved:.0f} s; the rule is 10 s, and 30 s at most by the "
+                                    f"fourth press. The remote was on {under}", area="player", serious=True,
+                                    key="unhurried|" + key, evidence={"each press": went})
+            self.bench.measured[f"{key}, press after press"] = went
+
+    def goes(self):
+        """The film is brought to play if anything left it paused."""
+        if cinema.told().get("state") == "still":
+            press("play", pause=1.5)
 
     def edges(self):
         self.place(5)
@@ -125,7 +156,6 @@ class Seeking:
     def chapters(self):
         """By the strip: Down, along to the third card, OK."""
         self.place(20)
-        press("ok", pause=1)
         press("down", pause=1)
         if not focus().startswith("player.strip"):
             press("down", pause=1)
@@ -173,6 +203,13 @@ class Seeking:
             machine.close()
 
 
+def self_plays(seeking):
+    """Each part starts with the film playing, in front."""
+    if remote.front()[1] != "PlayerActivity":
+        cinema.play(seeking.film)
+    seeking.goes()
+
+
 def run(bench):
     folder = bench.folder / "films"
     folder.mkdir(exist_ok=True)
@@ -184,7 +221,8 @@ def run(bench):
         if not cinema.play(file.name):
             bench.find("Seeking", "the film never starts", area="player")
             return
-        for part in (seeking.presses, seeking.edges, seeking.chapters, seeking.jumps, seeking.wild):
+        for part in (seeking.unhurried, seeking.presses, seeking.edges, seeking.chapters, seeking.jumps, seeking.wild):
+            self_plays(seeking)
             part()
             if not bench.alive("Seeking") or remote.front()[1] != "PlayerActivity":
                 cinema.play(file.name)

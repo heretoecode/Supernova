@@ -59,6 +59,10 @@ class View:
         """All it says, in order."""
         return [one.text for one in self.inside() if one.text and one.seen]
 
+    def holds_more(self):
+        """A frame or list round other things that the remote can stand on."""
+        return any(one.focusable for one in self.inside() if one is not self)
+
     def says_all(self):
         return " · ".join(self.words()) or self.told.get("says") or ""
 
@@ -115,6 +119,9 @@ def corner(drawable):
     return None
 
 
+TOP_BAR = "semantic:topnav."
+
+
 class Page:
     def __init__(self, told):
         self.told = told
@@ -128,6 +135,9 @@ class Page:
                 if above >= 0:
                     view.parent = views[above]
                     views[above].children.append(view)
+            if any(view.tag.startswith(TOP_BAR) for view in views):
+                # A whole page with its own top bar: the page behind it, left open, is not something that it lies over
+                self.windows = []
             self.windows.append((window.get("focused", False), views))
 
     @property
@@ -208,15 +218,22 @@ def way(start, goal):
     return keys or ["down"]
 
 
+BACK = {"down": "up", "right": "left"}
+
+
 def reach(wanted, limit=40, searching="down", pause=0.35):
     """Moves the remote onto what is wanted, as a person would: looking where it is, and pressing towards it.
 
-    What isn't on the screen yet is looked for with the `searching` key. Returns the view it stands on, or None.
+    What isn't on the screen yet is looked for with the `searching` key, and at its end the other way: a list opens at
+    what is chosen in it. Returns the view it stands on, or None.
     """
     stuck = 0
+    turned = False
     for _ in range(limit):
         page = look()
-        goal = page.find(wanted)
+        met = page.all(wanted)
+        # A list that holds the row says all that the row says: the row itself is meant
+        goal = next((view for view in met if not view.holds_more()), met[0] if met else None)
         goal = holder(goal) if goal else None
         at = page.focus
         if at is None:
@@ -235,5 +252,7 @@ def reach(wanted, limit=40, searching="down", pause=0.35):
             else:
                 stuck += 1
         if stuck > 3:
-            return None
+            if goal is not None or turned or searching not in BACK:
+                return None
+            stuck, turned, searching = 0, True, BACK[searching]
     return None

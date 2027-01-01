@@ -124,8 +124,11 @@ class Saver:
         self.bench.did(where)
         ended = time.time() + SOON * 3
         while time.time() < ended:
+            if cinema.told().get("at", 0) > 60_000:
+                # The film is no longer than this wait: back to its beginning
+                cinema.choose("place", 1000)
             now = wakefulness()
-            if now and now != "Awake":
+            if now and now != "Awake" and cinema.told().get("state") == "playing":
                 self.bench.find(where, f"the television is {now} while the film plays", area="player", serious=True,
                                 key="saver in play")
                 press("wake", pause=2)
@@ -175,7 +178,7 @@ def run(bench):
             saver.never("A film playing behind the panel")
             press("back", "back", pause=1)
         if remote.front()[1] != "PlayerActivity":
-            bench.film("Harbour")
+            bench.film("Lighthouse")
         saver.comes()
     finally:
         saver.as_it_was()

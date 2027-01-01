@@ -55,17 +55,23 @@ def judged(lines, least, most, part):
     return ""
 
 
-def lines_at(second):
-    """The lines on the screen when the film stands at this second, with the controls gone."""
-    cinema.choose("place", second * 1000)
+def lines_at(second, earlier=0):
+    """The lines on the screen at about this second, with the controls gone; the film may start a while before it."""
+    cinema.choose("place", (second - earlier) * 1000)
+    until = time.time() + cinema.CONTROLS - 2 + earlier * 3
     time.sleep(cinema.CONTROLS - 2)
+    while time.time() < until and cinema.told().get("at", 0) < second * 1000:
+        time.sleep(0.5)
     picture = cinema.seen()
     return cinema.lines_of_words(picture) if picture else []
 
 
 def shown(bench, where, least, most, part):
     bench.did(where)
-    wrong = judged(lines_at(12), least, most, part)
+    # From before the words begin: a player that is sent into the middle of them may leave those out
+    wrong = judged(lines_at(12, 10), least, most, part)
+    if not wrong and not lines_at(20):
+        bench.measured.setdefault("not shown when the film is sent into the middle of the words", []).append(where)
     if wrong:
         bench.find(where, wrong, area="player", key="subtitles|" + where)
     left = lines_at(46)

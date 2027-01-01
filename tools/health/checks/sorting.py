@@ -174,11 +174,21 @@ def more_titles(folder):
     media.push(*sorted(here.iterdir()), to=ROOT)
 
 
+def wait_for_them(limit=300):
+    """Until the hard titles are in the library by their own names."""
+    until = time.time() + limit
+    while time.time() < until:
+        films = remote.from_app("titles", "health-titles.json", whose="all").get("films", [])
+        if len({one["name"] for one in films} & {name for name, _ in HARD}) >= len(HARD) - 2:
+            return
+        time.sleep(10)
+
+
 def run(bench):
     more_titles(bench.folder)
     try:
         remote.ask("setup", roots="file:///storage/emulated/0/Movies/Supernova")
-        time.sleep(45)
+        wait_for_them()
         remote.job("fill", limit=900, many=MANY)
         bench.restart()
         time.sleep(15)

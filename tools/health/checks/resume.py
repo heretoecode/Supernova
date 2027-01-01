@@ -18,8 +18,8 @@ from remote import adb, ask, press, shell
 KILLED, SAID = 12.0, 3.0
 #: "Start a little earlier" as it stands from new.
 EARLIER = 5
-FILMS = ["The Copper Orchard", "The Silent Ferry", "The Winter Harbour", "The Velvet Bakery", "The Amber Lighthouse",
-         "The Hollow Almanac", "The Tidal Telescope"]
+FILMS = ["The Copper Orchard", "The Silent Ferry", "The Winter Ferry", "The Velvet Orchard", "The Amber Lighthouse",
+         "The Hollow Ferry", "The Tidal Ferry"]
 
 
 def titles():

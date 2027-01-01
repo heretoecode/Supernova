@@ -28,6 +28,7 @@ SCREENS = {"MainActivityLeanback", "CustomLibraryActivity", "PreviewSeasonActivi
            "VideoDetailsActivity", "FixMatchActivity", "VideoSearchActivity", "SettingsActivity", "PlayerActivity",
            "EntryActivity"}
 MENU = "semantic:dialog.choice."
+WATCHING = "Who's watching"
 
 
 def files_tabs():
@@ -144,6 +145,14 @@ def write(words):
     return lost
 
 
+def watching(bench):
+    """Who's watching, from the top bar. A check may choose anyone there; bench.home() goes back to the first user."""
+    if not after(bar("home"), "left", "ok")(bench):
+        return False
+    bench.someone_else = True
+    return True
+
+
 def poster(view):
     """A card or poster; not the list that holds them, which Android lets have the focus as well."""
     return view.focusable and 150 < view.height < 700 and 90 < view.width < 700
@@ -178,7 +187,7 @@ def all_places():
         Place("Player", "PLAYER", player("ok")),
         # Up from the line goes to the cog; left and right on the line wind the film
         Place("Player › Playback Settings", "PLAYER", after(player("ok"), "up", "ok")),
-        Place("Who's watching", "USERS_TAGS", after(bar("home"), "left", "ok")),
+        Place(WATCHING, "USERS_TAGS", watching),
     ]
     listed += [Place(f"Files › {name}", "FILES", tab("network", f"semantic:tabs.{number}"))
                for number, name in enumerate(files_tabs())]
@@ -245,7 +254,13 @@ def menu_items(page):
     """The rows of a menu or list in front, in order."""
     marked = [view for view in page.front if view.focusable and any(
         tag.startswith((MENU, MENU.removeprefix("semantic:"))) or tag.startswith("menu.") for tag in view.tags)]
-    return marked or [view for view in page.front if view.focusable and view.says_all()]
+    # A list that holds the rows can have the focus as well, and is no row
+    return marked or [view for view in page.front if view.focusable and view.says_all() and not view.holds_more()]
+
+
+def name_of(words):
+    """A row's name without its value, which a press may have changed: "Halloween · ‹  Off  ›" is "Halloween"."""
+    return words.partition(" · ")[0]
 
 
 def undo():

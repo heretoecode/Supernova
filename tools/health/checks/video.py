@@ -29,7 +29,9 @@ def judged(sample, told, first, second, box):
     """What is wrong with a playing film: [(key, words)]. Pure."""
     wrong = []
     wide, tall = told.get("wide", 0), told.get("tall", 0)
-    if sorted((wide, tall)) != sorted(sample.size) and not sample.aspect:
+    # Coded films are kept in blocks of sixteen: 1088 for 1080 is the same film
+    if any(not 0 <= told - real < 16 for told, real in zip(sorted((wide, tall)), sorted(sample.size))) \
+            and not sample.aspect:
         wrong.append(("size", f"the player says {wide} by {tall}; the film is {sample.size[0]} by {sample.size[1]}"))
     if first is None or second is None:
         return [*wrong, ("no picture", "no picture of the screen came")]
@@ -63,6 +65,9 @@ def watch(bench, sample):
     began, at = time.time(), cinema.told().get("at", 0)
     first, second, box = cinema.look(shape(sample))
     told = cinema.told()
+    shown, left_out = [*(told.get("frames") or []), 0, 0, 0, 0][2:4]
+    if left_out > shown:
+        heavy = heavy or f"it drew {shown} pictures and left out {left_out}: too slow for this film"
     for key, words in judged(sample, told, first, second, box):
         bench.find(where, words, area="player", key=f"{key}|{sample.name}", emulator=heavy)
     passed, gone = time.time() - began, (told.get("at", 0) - at) / 1000

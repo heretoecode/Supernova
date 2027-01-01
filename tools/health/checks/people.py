@@ -19,7 +19,7 @@ from remote import ask, press, settled
 FIRST = 1
 GROWN_UP, CHILD = "Ada", "Tomas"
 #: The film that only the grown-up may see while the child is watching.
-ADULT = "The Velvet Bakery"
+ADULT = "The Velvet Orchard"
 PLACES = ("home", "movies")
 
 
@@ -120,7 +120,7 @@ class People:
         self.bench.did("Search while the child is watching")
         self.bench.walk.place("search")
         settled()
-        ask("type", words=base64.b64encode(b"Velvet Bakery").decode())
+        ask("type", words=base64.b64encode(b"Velvet Orchard").decode())
         time.sleep(4)
         said = " | ".join(pages.look().texts())
         if ADULT not in said:
@@ -148,7 +148,7 @@ class People:
 
     def progress(self):
         """One's own progress is one's own; the group's is that of all in it."""
-        mine, ours = "The Copper Orchard", "The Copper Harbour"
+        mine, ours = "The Copper Orchard", "The Copper Ferry"
         self.played(mine, GROWN_UP, 40)
         self.played(ours, "Together", 50)
         wanted = {GROWN_UP: {mine: True, ours: True}, CHILD: {mine: False, ours: True},

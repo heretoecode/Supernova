@@ -100,8 +100,13 @@ class Presser:
             self.again()
             return
         said = page.texts()
-        places.judged(self.bench, where, page)
+        # Who is watching is chosen from the top bar, so the remote goes back to it
+        if self.place.name != places.WATCHING:
+            places.judged(self.bench, where, page)
         self.done.append((words, now[0][1], "opened" if now != before else "in place", said))
+        if now == before:
+            # A tab, a switch or a value: pressed in its place, and the remote may have gone on into what it shows
+            was = None
         if now[1] > before[1] and now[0] == before[0]:
             self.menu(where, page, how)
             # The page was opened afresh in between, so the remote needn't be where it was
@@ -134,7 +139,7 @@ class Presser:
     def menu(self, where, page, how):
         """Every row of a menu that hasn't been gone through on this page yet."""
         items = [view.says_all() for view in places.menu_items(page)]
-        fingerprint = tuple(items[:12])
+        fingerprint = tuple(places.name_of(words) for words in items[:12])
         if not items or fingerprint in self.menus or len(self.menus) > 8:
             return
         self.menus.add(fingerprint)
@@ -146,7 +151,9 @@ class Presser:
             if number and not self.reopened(items, how):
                 self.bench.skip(label, "its menu did not open a second time")
                 return
-            if pages.reach(lambda view, words=words: view.focusable and view.says_all() == words, limit=24) is None:
+            name = places.name_of(words)
+            if pages.reach(lambda view, name=name: view.focusable and places.name_of(view.says_all()) == name,
+                           limit=60) is None:
                 self.bench.find(label, "it is in the menu but the remote can't reach it", area="finding the way")
                 continue
             press("ok", pause=1.8)
@@ -164,8 +171,8 @@ class Presser:
 
     def reopened(self, items, how):
         """The same menu once more, after one of its rows was pressed."""
-        now = [view.says_all() for view in places.menu_items(pages.look())]
-        if now[:3] == items[:3]:
+        wanted = [places.name_of(words) for words in items[:3]]
+        if self.in_front() == wanted:
             return True
         if not self.again():
             return False
@@ -173,8 +180,11 @@ class Presser:
             press("ok", pause=1.5)
         else:
             remote.hold("ok", pause=1.5)
-        now = [view.says_all() for view in places.menu_items(pages.look())]
-        return now[:3] == items[:3]
+        return self.in_front() == wanted
+
+    @staticmethod
+    def in_front():
+        return [places.name_of(view.says_all()) for view in places.menu_items(pages.look())][:3]
 
 
 def beside(done, actions):
@@ -210,16 +220,21 @@ def run(bench):
         presser = Presser(bench, place)
         presser.go(bench.look())
         done.setdefault(place.sheet, []).extend(presser.done)
+        places.leave(bench)
         time.sleep(1)
+    unmet = []
     for sheet, actions in sheets.every().items():
         if sheet not in done:
             continue
         for action, came in beside(done[sheet], actions):
             bench.measured[f"{sheet}: {action}"] = came
             if came == "not met":
-                bench.skip(f"{sheet}: {action}", "a key, a card or an action this machine didn't meet")
+                unmet.append(f"{sheet}: {action}")
             else:
                 bench.did(f"{sheet}: {action}")
             if came.startswith("went elsewhere"):
                 bench.find(f"{sheet.title()}: {action}", "it leads somewhere else than its sheet says; it " + came,
                            area="design", key="sheet|" + sheet + action)
+    if unmet:
+        # Each of the jobs meets only its own part of the pages, so this is a list to read, not a fault
+        bench.measured["on a sheet, not met by this job"] = unmet

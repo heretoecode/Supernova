@@ -92,7 +92,7 @@ class Access:
         rows = collections.defaultdict(list)
         for view in page.shown():
             # A frame round other things to press isn't read as one of them
-            if view.focusable and view.whole() and not any(one.focusable for one in view.inside() if one is not view):
+            if view.focusable and view.whole() and not view.holds_more():
                 rows[view.top].append(view)
         for row in rows.values():
             heard = collections.Counter(spoken(view) for view in row if spoken(view))

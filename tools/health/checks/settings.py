@@ -10,6 +10,7 @@ import time
 
 import bench as benches
 import page as pages
+import places
 import remote
 import settings_list
 from remote import focus, press
@@ -24,6 +25,9 @@ ACTIONS = re.compile(r"trakt_|clear|backup_now|restore|export|diagnostic|screens
 CHOSEN = 5
 #: Kept by the app for itself, and no setting's value.
 NOISE = re.compile(r"_last$|_tried$|_at$|time|count|status|progress|position|cache|stamp|version|session", re.I)
+#: Rightly not there on this machine: NOVA's hidden unlock (SETTINGS.md, J53), no surround receiver, not signed in (#296).
+HIDDEN = {"dec_choice", "stream_max_iframe_size", "parser_sync_mode", "audio_interface_choice",
+          "player_spatialization_enabled", "trakt_sync_collection"}
 #: The player's own settings that can get in each other's way.
 PAIRED = ["dec_choice", "stream_buffer_size", "parser_sync_mode", "audio_decoder_choice", "audio_interface_choice",
           "supernova_pcm_speed_engine", "force_audio_passthrough_multiple"]
@@ -87,6 +91,9 @@ class Rows:
             at = tag or focus()
             still = still + 1 if at == last else 0
             if still > 1:
+                # A section that has just been switched on or off is laid out afresh, which takes the slow machine longer
+                time.sleep(1)
+            if still > 3:
                 break
             if tag and tag not in self.met:
                 self.met.append(tag)
@@ -97,6 +104,20 @@ class Rows:
                     return
             last = at
             press("down")
+
+    def left_out(self, keys):
+        """Rows that the way down passed over, each gone to by its name."""
+        for key in keys:
+            tag = ROW + key
+            if tag in self.met or pages.reach(tag, limit=90) is None:
+                continue
+            row = self.here()
+            if row is not None and key_of(row) == tag:
+                self.met.append(tag)
+                title = row.words()[0] if row.words() else tag
+                self.titles.append(title)
+                self.row(tag, f"Settings › {self.name} › {title}", row)
+                self.back_on(tag)
 
     def back_on(self, tag):
         """Whatever the row opened is closed, and the remote is on the row again."""
@@ -163,7 +184,7 @@ class Rows:
             values.append(now)
             self.kept(where, now, before)
         self.bench.measured[where] = values
-        if len(values) < 2:
+        if len(values) < 2 and "Needs" not in self.about(tag):
             self.bench.find(where, f"Left and Right change nothing; it stays “{shown}”", area="settings",
                             key="stuck|" + where)
         if len(set(values)) != len(values) or any(not value for value in values):
@@ -181,6 +202,11 @@ class Rows:
             press(key, pause=0.4)
             if self.value(tag) == before:
                 return
+
+    def about(self, tag):
+        """The small line under a row's name, which also says what it waits for."""
+        row = self.here()
+        return " ".join(row.words()) if row and key_of(row) == tag else ""
 
     def value(self, tag):
         row = self.here()
@@ -227,7 +253,8 @@ class Rows:
             if not row.disabled:
                 self.bench.find(where, "OK opened nothing", area="settings", key="nothing|" + where)
             return []
-        choices = [first_words(view) for view in page.front if view.focusable and first_words(view)]
+        choices = [first_words(view) for view in places.menu_items(page)
+                   if first_words(view) and not first_words(view).startswith("Search ")]
         return list(dict.fromkeys(choices))
 
     def opens(self, tag, where):
@@ -259,7 +286,7 @@ def missing(tab, titles, met, seen):
     for section, key in tab["rows"]:
         title = titles.get(key, ("",))[0]
         named = re.sub(r"\\\{\w+\\\}", r"\\w+", re.escape(key))
-        if key.startswith("(") or any(re.search(rf"\.{named}$", tag) for tag in met) or title and title in seen:
+        if key.startswith("(") or key in HIDDEN or any(re.search(rf"\.{named}$", tag) for tag in met) or title and title in seen:
             continue
         gone.append(f"{section} › {title or key}")
     return gone
@@ -277,7 +304,7 @@ def movies_start(bench):
     """The first cards of Movies, sorted by name."""
     bench.walk.place("movies")
     page = bench.look()
-    return [view.says_all() for view in page.shown() if view.focusable and view.height > 150][:6]
+    return [view.says_all() for view in page.shown() if places.poster(view)][:6]
 
 
 def on_screen(pattern):
@@ -286,8 +313,8 @@ def on_screen(pattern):
 
 def controls_paused(bench):
     bench.film()
-    press("play", pause=6)
-    shown = bool(pages.look().find(lambda view: view.focusable and view.height < 200))
+    press("play", pause=9)
+    shown = on_screen(r"^Ends \d")
     bench.out_of_player()
     return shown
 
@@ -310,6 +337,14 @@ def asked_again(bench):
 def effects(bench):
     """What some settings do, looked at where it shows. Each is (setting, its two values, how to look)."""
     def recent(bench):
+        """A title found and opened, and then the empty Search page again: is what was looked for kept?"""
+        bench.walk.place("search")
+        places.write("orchard")
+        time.sleep(2)
+        press("right", pause=0.6)
+        if pages.reach(places.poster, limit=12) is not None:
+            press("ok", pause=3)
+        bench.home()
         bench.walk.place("search")
         time.sleep(1.5)
         return on_screen("Recent")
@@ -318,6 +353,8 @@ def effects(bench):
              ("Remember where you stopped", "supernova_save_resume", (True, False), asked_again),
              ("Ignore “The” and “A” when sorting", "sort_ignore_articles", (True, False), movies_start),
              ("Keep search history", "supernova_keep_search_history", (True, False), recent)]
+    # Movies by title, or "The" in front would show nowhere
+    remote.ask("pref", name="preview_library_1_sort", kind="number", value="1")
     for title, name, values, see in looks:
         before = benches.prefs().get(name)
         came = []
@@ -337,6 +374,37 @@ def effects(bench):
     bench.restart()
 
 
+def plays(bench):
+    bench.restart()
+    started = bench.film()
+    at = remote.playing()[1]
+    time.sleep(6)
+    moved = remote.playing()[1] - at
+    bench.out_of_player()
+    return started and moved >= 1
+
+
+def narrowed(bench, chosen, before):
+    """Which of the settings it takes: each in turn put back to how it was, and left so if the film stands still yet."""
+    if plays(bench):
+        return []
+    guilty = dict(chosen)
+    for name in chosen:
+        set_back(name, before)
+        if plays(bench):
+            told(name, chosen[name])
+        else:
+            del guilty[name]
+    return list(guilty)
+
+
+def set_back(name, before):
+    if before.get(name) is None:
+        remote.ask("pref", name=name, kind="gone", value="")
+    else:
+        told(name, before[name])
+
+
 def together(bench, choices):
     """The player's settings in pairs, a film played with each set."""
     values = {name: [value for value, _ in settings_list.choices_of(name, choices)] for name in PAIRED}
@@ -354,17 +422,16 @@ def together(bench, choices):
         time.sleep(4)
         moved = remote.playing()[1] - at
         bench.did("together: " + ", ".join(f"{name}={value}" for name, value in chosen.items()))
-        if not started or moved < 1:
-            bench.find("The player", f"a plain film {'stands still' if started else 'does not start'} with {chosen}",
-                       area="player", key="pairs")
         bench.alive("The player with " + str(chosen))
         bench.out_of_player()
+        if not started or moved < 1:
+            guilty = narrowed(bench, chosen, before)
+            if guilty:
+                bench.find("The player", f"a plain film {'stands still' if started else 'does not start'} with "
+                           + " and ".join(f"{name} at {chosen[name]}" for name in guilty), area="player",
+                           key="pairs|" + ",".join(guilty), evidence={"all of them": chosen})
     for name in values:
-        old = before.get(name)
-        if old is None:
-            remote.ask("pref", name=name, kind="gone", value="")
-        else:
-            told(name, old)
+        set_back(name, before)
     bench.restart()
 
 
@@ -376,6 +443,7 @@ def run(bench):
             continue
         rows = Rows(bench, tab["name"])
         rows.go()
+        rows.left_out([key for _, key in tab["rows"] if key not in HIDDEN])
         bench.alive(f"Settings › {tab['name']}")
         for row in missing(tab, titles, rows.met, rows.titles):
             bench.find(f"Settings › {tab['name']}", f"“{row}” is in the app's list but was not met on the tab",

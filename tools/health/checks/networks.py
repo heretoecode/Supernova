@@ -76,7 +76,7 @@ class Networks:
         time.sleep(6)
         began = time.time()
         self.bench.restart()
-        self.tours.tour("at newer addresses only", "Bakery")
+        self.tours.tour("at newer addresses only", "Silent Almanac")
         asked = len(pretend.asked(since=began))
         self.bench.measured["questions over the newer addresses"] = asked
         if not asked:

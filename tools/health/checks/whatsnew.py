@@ -44,14 +44,14 @@ def order(versions):
 def read(bench, where):
     """All the words of the right-hand side, scrolled from its top to its foot."""
     said = []
-    for _ in range(400):
+    for _ in range(900):
         page = pages.look()
         texts.judge(bench, where, page)
         said += [view.text for view in page.everything if view.text.strip()]
         if not any(view.told.get("tag") == "about.rightScroll" and view.told.get("more_below")
                    for view in page.shown()):
             break
-        press("down", "down", "down", pause=0.15)
+        press("down", pause=0.3)
     return said
 
 

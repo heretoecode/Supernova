@@ -57,7 +57,7 @@ class Month:
         return round(settled()[1] * 1000)
 
     def watched(self, number):
-        for name in self.bench.chance.sample(["Orchard", "Lighthouse", "Ferry", "Almanac", "Telescope"], 2):
+        for name in self.bench.chance.sample(["Orchard", "Lighthouse", "Ferry", "Almanac"], 2):
             self.bench.home()
             if not self.bench.film(name):
                 continue

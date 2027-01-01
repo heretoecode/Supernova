@@ -115,9 +115,9 @@ class Elsewhere:
     def watched_here(self):
         """What is watched here is told to Trakt, once."""
         where = "Watched here"
-        number = number_of(self.film("Telescope"))
+        number = number_of(self.film("Copper Almanac"))
         pretend.wish("trakt", sent=[])
-        if not self.bench.film("Telescope"):
+        if not self.bench.film("Copper Almanac"):
             self.bench.skip(where, "no film plays")
             return
         self.bench.did(where)
@@ -139,12 +139,12 @@ class Elsewhere:
         """Watched here long ago, left in the middle there just now: nothing may be lost or swing to and fro."""
         where = "Trakt and the app disagree"
         self.bench.did(where)
-        self.told("paused", "Telescope", progress=20.0)
+        self.told("paused", "Copper Almanac", progress=20.0)
         seen = []
         for _ in range(3):
             self.bench.restart()
             time.sleep(30)
-            one = self.film("Telescope")
+            one = self.film("Copper Almanac")
             seen.append((bool(one.get("watched")), round((one.get("resume") or 0) / 1000)))
         self.bench.measured[where + ": watched, place in s, at three starts"] = seen
         if len(set(seen[1:])) > 1:

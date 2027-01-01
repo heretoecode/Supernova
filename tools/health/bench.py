@@ -114,6 +114,7 @@ class Bench(Report):
         self.walk = walking.Walk(self.folder, False)
         self.walk.problem = self.lost_way
         self.crashes = 0
+        self.someone_else = False
 
     def lost_way(self, where, what):
         """The walk's own complaints become findings of this check."""
@@ -208,9 +209,18 @@ class Bench(Report):
         remote.open_again()
         return False
 
+    def first_user(self):
+        """The one the library was made for watches again: a guest, chosen by chance, has neither Files nor Settings."""
+        if self.someone_else:
+            ask("person", what="watch_as", who="1")
+            self.someone_else = False
+            time.sleep(6)
+            remote.in_front()
+
     def home(self):
         remote.open_again()
         remote.in_front()
+        self.first_user()
         self.walk.place("home")
         settled()
 
@@ -219,6 +229,7 @@ class Bench(Report):
         # Settings, Files and Search are left for another page first: place() would find their own tab row, not the bar
         remote.open_again()
         remote.in_front()
+        self.first_user()
         if not self.walk.place(place):
             return False
         settled()
