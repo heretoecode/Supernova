@@ -48,6 +48,12 @@ final class DiagnosticPlays
 
     static String all(List<JSONObject> window)
     {
+        return all(window, -1, Map.of());
+    }
+
+    /** R485: a play on another version than this report's says which. */
+    static String all(List<JSONObject> window, int version, Map<Integer, String> versions)
+    {
         Map<String, Play> plays = new LinkedHashMap<>();
         for (JSONObject record : window)
         {
@@ -72,8 +78,14 @@ final class DiagnosticPlays
         if (skipped > 0)
             text.append("  and ").append(skipped).append(" before these\n");
         for (Play play : newest.subList(skipped, newest.size()))
-            text.append("  ").append(line(play)).append('\n');
+            text.append("  ").append(line(play)).append(on(play, version, versions)).append('\n');
         return text.append('\n').toString();
+    }
+
+    private static String on(Play play, int version, Map<Integer, String> versions)
+    {
+        int played = play.begin.optInt("app_version", version);
+        return version < 0 || played == version ? "" : " · on " + versions.getOrDefault(played, "an older version");
     }
 
     private static void add(Play play, JSONObject record)
@@ -105,6 +117,8 @@ final class DiagnosticPlays
                     play.sound = record.optString("format");
                 break;
             case "playback_buffering_end":
+                if (record.optBoolean("after_pause"))
+                    break;
                 play.stalls++;
                 play.stalledMs += record.optLong("duration_ms");
                 break;

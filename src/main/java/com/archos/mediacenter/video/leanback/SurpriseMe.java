@@ -25,6 +25,9 @@ import java.util.function.Function;
 /** Surprise me (#371; `ai-picks-v1/tv/01`, `02`): what was asked for, which titles fit it, and which one it will be. */
 final class SurpriseMe
 {
+    /** Tests put one here that always deals the same. */
+    static Random chance = new Random();
+
     static final String[] LENGTHS = {"Any", "Under 90 min", "Under 2 hours"};
     private static final long[] UNDER = {0, TimeUnit.MINUTES.toMillis(90), TimeUnit.HOURS.toMillis(2)};
     /** "Rated at least": Any, then these out of ten. */

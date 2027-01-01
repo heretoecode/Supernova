@@ -93,6 +93,30 @@ final class DiagnosticSinceLast
         return digest;
     }
 
+    /** R485: minutes of use in this report's time before this version was there. */
+    static JSONObject withEarlier(JSONObject digest, List<JSONObject> period, int version)
+    {
+        long minutes = 0;
+        for (JSONObject record : period)
+            if (record.optString("event").equals("performance_trend") && record.optInt("foreground", 0) > 0
+                && record.optInt("app_version", -1) != version)
+                minutes++;
+        try
+        {
+            return digest.put("minutes_earlier", minutes);
+        }
+        catch (JSONException impossible)
+        {
+            throw new IllegalStateException(impossible);
+        }
+    }
+
+    private static String earlier(JSONObject digest)
+    {
+        long minutes = digest.optLong("minutes_earlier");
+        return minutes == 0 ? "" : " on this version, and " + spelled(minutes) + " before it";
+    }
+
     /** What the reader sees first. {@code before} is null for the first report that keeps a summary. */
     static String compare(JSONObject before, JSONObject now)
     {
@@ -121,7 +145,8 @@ final class DiagnosticSinceLast
                 fresh.add(kind);
         StringBuilder text = new StringBuilder("Since last time (").append(before.optString("version", "unknown"))
             .append(", ").append(DiagnosticReportWindow.when(before.optLong("utc_ms"))).append("; ")
-            .append(hours(before)).append(" of use then, ").append(hours(now)).append(" now)\n");
+            .append(hours(before)).append(" of use then, ").append(hours(now)).append(" now")
+            .append(earlier(now)).append(")\n");
         list(text, "Better", better);
         list(text, "Worse", worse);
         list(text, "New", fresh);
@@ -146,7 +171,11 @@ final class DiagnosticSinceLast
 
     private static String hours(JSONObject digest)
     {
-        long minutes = digest.optLong("minutes");
+        return spelled(digest.optLong("minutes"));
+    }
+
+    private static String spelled(long minutes)
+    {
         return minutes < 60 ? minutes + " min" : minutes / 60 + " h";
     }
 

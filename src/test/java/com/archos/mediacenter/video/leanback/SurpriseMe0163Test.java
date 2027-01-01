@@ -72,6 +72,7 @@ public final class SurpriseMe0163Test
         PreferenceManager.getDefaultSharedPreferences(app).edit().clear().commit();
         PeopleScreen.ready();
         People.reread();
+        SurpriseMe.chance = new Random(1);
         film("Blue Harbour", 108, 7.6f, 21, "Drama|Mystery", 0);
         film("Late Trains", 101, 7.3f, 40, "Drama", 0);
         film("Paper Moon Rising", 102, 8.1f, 800, "Comedy", 0);
@@ -330,6 +331,7 @@ public final class SurpriseMe0163Test
         page.press("surprise.pick.0");
         String first = words("surprise.title");
         page.waitFor(() -> ((android.widget.ImageView) page.row("surprise.poster")).getDrawable() != null);
+        page.still();
         page.picture("ai-picks-02-the-pick");
         page.press("surprise.another");
         assertFalse(first.equals(words("surprise.title")));
@@ -350,6 +352,7 @@ public final class SurpriseMe0163Test
         button.getLocationInWindow(at);
         assertTrue(at[0] + button.getWidth() < 1920 - 100);
         assertTrue(((ViewGroup) button.getParent()).getHeight() < 120);
+        page.still();
         page.picture("ai-picks-toolbar");
     }
 }

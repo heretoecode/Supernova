@@ -8,6 +8,9 @@ import static org.robolectric.Shadows.shadowOf;
 import android.app.Application;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Looper;
+import android.view.KeyEvent;
+import android.widget.Button;
 import com.archos.mediacenter.video.leanback.details.PreviewShowActivity;
 import com.archos.mediacenter.video.leanback.details.VideoDetailsActivity;
 import java.time.Duration;
@@ -89,5 +92,35 @@ public class R479OnePressTest
         ShadowSystemClock.advanceBy(Duration.ofSeconds(9));
         page.startActivity(details(page));
         assertNotNull(next(page));
+    }
+
+    /** Five quick presses on a button that opens a panel, all of them before the panel has the remote. */
+    @Test
+    public void fiveQuickPressesOpenOnePanel()
+    {
+        Page page = Robolectric.buildActivity(Page.class).setup().visible().get();
+        Button button = new Button(page);
+        button.setFocusableInTouchMode(true);
+        int[] opened = {0};
+        button.setOnClickListener(pressed ->
+        {
+            opened[0]++;
+            PreviewDialog.create(page).show();
+        });
+        page.setContentView(button);
+        shadowOf(Looper.getMainLooper()).idle();
+        button.requestFocus();
+        for (int i = 0; i < 5; i++)
+        {
+            page.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_CENTER));
+            page.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_CENTER));
+            shadowOf(Looper.getMainLooper()).idle();
+        }
+        assertEquals(1, opened[0]);
+        PreviewDialog.top(page).dismiss();
+        page.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_CENTER));
+        page.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_CENTER));
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals("closed again, it opens again", 2, opened[0]);
     }
 }

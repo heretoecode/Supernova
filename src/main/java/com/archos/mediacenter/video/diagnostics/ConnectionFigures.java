@@ -155,7 +155,8 @@ public final class ConnectionFigures
                     movedAt = elapsedMs;
                 break;
             case "playback_buffering_start":
-                if (elapsedMs - movedAt >= SETTLED_MS)
+                // R485: nor is a pause of the owner's own, after which the connection is opened again.
+                if (elapsedMs - movedAt >= SETTLED_MS && !Boolean.TRUE.equals(field(fields, "after_pause")))
                     add(playing, new Did(0, 0, 0, 1, 0, 0), utcMs);
                 break;
             case "scan_complete":

@@ -1,8 +1,10 @@
 package com.archos.mediacenter.video.leanback;
 
+import android.app.Activity;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.os.SystemClock;
+import android.view.KeyEvent;
 
 /**
  * #408 (R479): OK pressed twice before the next page stands in front opened that page twice, one on top of the other.
@@ -32,6 +34,17 @@ public final class OnePress
         opening = page;
         since = now;
         return false;
+    }
+
+    /**
+     * True for OK that comes to a page while one of its panels is open: it was pressed before the panel had the remote,
+     * and would open the panel once more.
+     */
+    public static boolean underAPanel(Activity page, KeyEvent event)
+    {
+        boolean ok = event.getKeyCode() == KeyEvent.KEYCODE_DPAD_CENTER || event.getKeyCode() == KeyEvent.KEYCODE_ENTER
+            || event.getKeyCode() == KeyEvent.KEYCODE_BUTTON_A;
+        return ok && event.getAction() == KeyEvent.ACTION_DOWN && PreviewDialog.top(page) != null;
     }
 
     /** This page is in front again. */

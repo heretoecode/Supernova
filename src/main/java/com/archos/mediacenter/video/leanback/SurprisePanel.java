@@ -16,7 +16,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import java.util.Random;
 import java.util.function.Consumer;
 
 /** What Surprise me may pick from (#371; `ai-picks-v1/tv/01`): the side panel of the toolbar's last button. */
@@ -97,7 +96,7 @@ final class SurprisePanel
 
     private void pick()
     {
-        Entry entry = wishes.pick(System.currentTimeMillis(), new Random());
+        Entry entry = wishes.pick(System.currentTimeMillis(), SurpriseMe.chance);
         if (entry == null)
         {
             PreviewNotice.show(context, "Nothing fits: try asking for less", false);

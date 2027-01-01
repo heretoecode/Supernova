@@ -226,6 +226,8 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
         private boolean completed;
         /** R68: counted as watched (credits or the end); later saves write the end, never a position. */
         private boolean countedWatched;
+        /** Trakt is told once for a viewing (R489). */
+        private boolean traktKnowsWatched;
         /** Step 5 (NOVA's watch-history store): this viewing's own session, so an older one never wins. */
         private String watchSession = UUID.randomUUID().toString();
         private boolean startPositionApplied;
@@ -246,6 +248,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
             lastKnownPositionMs = LAST_POSITION_UNKNOWN;
             completed = false;
             countedWatched = false;
+            traktKnowsWatched = false;
             watchSession = UUID.randomUUID().toString();
             startPositionApplied = false;
             coverage = new PlaybackViewingCoverage();
@@ -378,6 +381,8 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
     private boolean playerFills;
     /** ...or it has nothing left to play and its picture stands still (R353). */
     private boolean filmFills;
+    /** R485: this stop to fill up follows a pause of the owner's own. */
+    private boolean fillsAfterPause;
 
     public void seekThumbnailBuffering(boolean buffering)
     {
@@ -392,12 +397,13 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
         if (buffering && !thumbnailBuffering)
         {
             bufferingStarted = since;
-            Diagnostics.event("playback_buffering_start");
+            fillsAfterPause = mPlayer != null && mPlayer.reopensAfterPause();
+            Diagnostics.event("playback_buffering_start", "after_pause", fillsAfterPause);
         }
         else if (!buffering && thumbnailBuffering)
             Diagnostics.event("playback_buffering_end", "duration_ms",
                               android.os.SystemClock.elapsedRealtime() - bufferingStarted, "throughput_quality",
-                              "see_correlated_transport_read_events");
+                              "see_correlated_transport_read_events", "after_pause", fillsAfterPause);
         thumbnailBuffering = buffering;
         updateThumbnailState();
     }
@@ -2083,6 +2089,15 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
         return mPlaybackSession.coverage.eligible(getEffectiveDurationMs());
     }
 
+    private void tellTraktWatched()
+    {
+        mVideoInfo.traktResume = 0; // nothing to carry on with
+        if (mPlaybackSession.traktKnowsWatched || mVideoInfo.id < 0)
+            return;
+        mPlaybackSession.traktKnowsWatched = true;
+        WatchedToItsEnd.tellTrakt(this, mPreferences, mVideoInfo, mPlaybackSession.watchSession);
+    }
+
     private void stopTrakt()
     {
         if (log.isDebugEnabled())
@@ -2121,27 +2136,21 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                     }
                     // Step 5 (NOVA cb2b5c1): what counts as watched here does on Trakt too, and (#367, F2) what
                     // doesn't yet, doesn't there.
-                    boolean watched = countsAsWatched();
-                    progress = watched ? Math.max(progress, Trakt.SCROBBLE_THRESHOLD)
-                                       : Math.min(progress, Trakt.SCROBBLE_THRESHOLD - 1);
-                    if (log.isDebugEnabled())
-                        log.debug("stopTrakt: watchingStop progress={}", progress);
-                    mTraktClient.watchingStop(mVideoInfo, progress);
+                    if (countsAsWatched())
+                    {
+                        tellTraktWatched();
+                    }
+                    else
+                    {
+                        progress = Math.min(progress, Trakt.SCROBBLE_THRESHOLD - 1);
+                        mTraktClient.watchingStop(mVideoInfo, progress);
+                    }
                 }
-                if (log.isDebugEnabled())
-                    log.debug("stopTrakt: progress negative not doing anything, progress={}", progress);
                 mTraktWatching = false;
             }
             else if (!mTraktError && realViewingEligible() && countsAsWatched())
             {
-                if (log.isDebugEnabled())
-                    log.debug("stopTrakt: Trakt.ACTION_SEEN");
-                mTraktClient.markAs(mVideoInfo, Trakt.ACTION_SEEN);
-            }
-            else
-            {
-                if (log.isDebugEnabled())
-                    log.debug("stopTrakt: mTraktWatching=false and should not mark as seend, doing nothing!!!");
+                tellTraktWatched();
             }
         }
         else
@@ -2155,21 +2164,8 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                 {
                     if (log.isDebugEnabled())
                         log.debug("stopTrakt: marking video {} as seen in VideoStore", mVideoInfo.id);
-                    final ContentValues cv = new ContentValues(1);
-                    cv.put(VideoStore.Video.VideoColumns.ARCHOS_TRAKT_SEEN, Trakt.TRAKT_DB_MARKED);
-                    String where = VideoStore.Video.VideoColumns._ID + " = ?";
-                    String[] whereArgs = new String[] {Long.toString(mVideoInfo.id)};
-                    getContentResolver().update(VideoStore.Video.Media.EXTERNAL_CONTENT_URI, cv, where, whereArgs);
+                    WatchedToItsEnd.mark(this, mVideoInfo.id);
                 }
-                else
-                {
-                    if (log.isDebugEnabled())
-                        log.debug("stopTrakt: not marking video mVideoInfo.id={} any resume", mVideoInfo.id);
-                }
-            }
-            else
-            {
-                log.warn("stopTrakt: mVideoInfo is null");
             }
         }
     }
@@ -2343,8 +2339,13 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
      */
     public void setIndexHelper(IndexHelper indexHelper)
     {
+        IndexHelper before = mIndexHelper;
         mIndexHelper = indexHelper;
-        if (!mDatabaseInfoHasBeenRetrieved && mUri != null)
+        // R488: what was asked through a page that is closing never comes: its loader goes with the page.
+        boolean askedOfAnother = mVideoInfo == null && before != null && before != indexHelper;
+        if (askedOfAnother)
+            before.abort();
+        if ((!mDatabaseInfoHasBeenRetrieved || askedOfAnother) && mUri != null)
         {
             requestVideoDb();
         }

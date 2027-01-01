@@ -11,8 +11,11 @@ build. The list is long because the build is: take it a page an evening.
 3. **Playing at its best? › Turn it on,** with "Match the video's frame rate" off and a 24 fps film: the TV goes black for a
    moment, then the panel says All good and the sound is still there. (#371)
 4. **Foreign-language parts** on a film with a few lines in another language. Settings still says Experimental. (#367, #191)
-5. **A film over SMB while the connection drops** for half a minute: it should carry on by itself. (#394)
-6. **A phone as the remote:** rewind, fast forward, and picking a place. (#386)
+5. **Settings, up and down the rows**, right after the app has started: it should keep up with the remote. (#334)
+6. **Back out of a film**: Home or Details should answer at once, without the one-second freeze. (#413)
+7. **A film over SMB while the connection drops** for half a minute: it should carry on by itself. (#394)
+8. **Trakt**, with scrobbling on: watch something to its end, then look at your history on Trakt. (#418)
+9. **A phone as the remote:** rewind, fast forward, and picking a place. (#386)
 
 ## Settings
 - **Services:** the keys are never shown in full.

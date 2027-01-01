@@ -185,3 +185,17 @@ Things decided without asking, each with its reason, so they can be changed late
 - **An SFTP server with another key than before:** its folder now says "Box doesn't show the key it had before", why that
   can be, and has the button "It's still my server". The old setting for it stood on no page any more. Nothing is trusted
   without that press.
+- **#413** the player lets go of its engine on a thread of its own. The screen waits for it at most 80 ms; a film opened
+  straight after waits until the last one has let go, eight seconds at the longest.
+- **#414** films and connections in the report cover all the time since the last report, each marked with its version if it
+  was an earlier one. Faults stay those of the version you have now: an old version's are mostly mended.
+- **#414** a film that fills its buffer again because you paused it for long isn't a stall, and isn't counted as one.
+- **#334** Settings makes its other tabs' rows ahead only while the remote is still, and what Home and the library pages look
+  up online waits while you are in Settings or any other page. Details still looks up its own title at once.
+- **#408, again:** a page doesn't hear OK while a panel of its own is open. It was pressed before the panel had the remote.
+- **#395, again:** TMDB answers a search for a film nobody made with an empty list. A "no such page" therefore comes from
+  something in its place, and says nothing about the film. An answer that can't be read isn't kept for the next time.
+- **#416** a jump counts as under way until its picture is there, or for a minute after the engine has given it up. A line
+  that has to be opened again in that time goes where you jumped to, and the film plays on if it was playing.
+- **#418** a film watched to its end goes to Trakt's history, and the pauses Trakt had kept of it go. With no connection it
+  waits and is sent later. It is told once per viewing, and only with "Scrobble what you watch" on, as before.

@@ -295,4 +295,15 @@ public class PreviewEnrichmentQueueTest {
             host.pause().stop().destroy();
         }
     }
+
+    /** #334: Home's and the library pages' titles were looked up at full speed behind Settings. */
+    @Test
+    public void whatAnotherPageWantsWaitsForTheRemote() {
+        android.app.Activity settings = new android.app.Activity();
+        assertTrue(PreviewEnrichmentQueue.forAnotherPage(PreviewEnrichmentQueue.HOME, settings));
+        assertTrue(PreviewEnrichmentQueue.forAnotherPage(PreviewEnrichmentQueue.CURRENT_PAGE, settings));
+        assertFalse(PreviewEnrichmentQueue.forAnotherPage(PreviewEnrichmentQueue.FOREGROUND, settings));
+        assertFalse(PreviewEnrichmentQueue.forAnotherPage(PreviewEnrichmentQueue.HOME, new MainActivityLeanback()));
+        assertFalse(PreviewEnrichmentQueue.forAnotherPage(PreviewEnrichmentQueue.HOME, null));
+    }
 }

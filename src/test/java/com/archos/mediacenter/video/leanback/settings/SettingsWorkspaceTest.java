@@ -145,6 +145,59 @@ public class SettingsWorkspaceTest {
         assertFalse(rows.get(1).isLayoutRequested());
     }
 
+    /** #334 on 0.162.2: rows were made ahead while the remote moved, so that a press waited for them. */
+    @Test
+    public void rowsAreMadeAheadOnlyWhileTheRemoteIsStill() {
+        RemoteIdle.touch();
+        int shown = workspace.madeForTest();
+        for (int press = 0; press < 10; press++) {
+            Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(200));
+            RemoteIdle.touch();
+        }
+        assertEquals("nothing is made between presses", shown, workspace.madeForTest());
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(60));
+        int all = workspace.madeForTest();
+        assertTrue(shown + " and then " + all, all > 2 * shown);
+        for (int tab : SettingsLayout.TABS)
+            workspace.open(tab, null);
+        assertEquals("every tab's rows are there", all, workspace.madeForTest());
+    }
+
+    /** #419: rows above the text size had been changed, and the page was drawn anew under the remote. */
+    @Test
+    public void textSizeKeepsTheRemoteWhenThePageIsDrawnAnew() {
+        workspace.open(2, null);
+        layout();
+        View size = tagged("settings.subtitle.size");
+        assertTrue(size.requestFocus());
+        layout();
+        int last = workspace.verticalOrder().size();
+        for (int press = 0; press < 3; press++) {
+            hideOneMoreRow();
+            key(KeyEvent.KEYCODE_DPAD_RIGHT);
+            View now = root.findFocus();
+            assertNotNull("the remote is somewhere", now);
+            assertEquals("settings.subtitle.size", now.getTag());
+            assertTrue(now.isAttachedToWindow());
+            assertTrue("the page was drawn anew", workspace.verticalOrder().size() < last);
+            last = workspace.verticalOrder().size();
+        }
+        String words = ((TextView)root.findFocus().findViewWithTag("settings.value")).getText().toString();
+        key(KeyEvent.KEYCODE_DPAD_RIGHT);
+        assertFalse(words, words.contentEquals(
+            ((TextView)root.findFocus().findViewWithTag("settings.value")).getText()));
+    }
+
+    private void hideOneMoreRow() {
+        for (View row : workspace.verticalOrder()) {
+            String tag = String.valueOf(row.getTag());
+            if (tag.startsWith("settings.preference.")) {
+                fragment.findPreference(tag.substring("settings.preference.".length())).setVisible(false);
+                return;
+            }
+        }
+    }
+
     /** #334: the library is never asked by the screen's own thread. */
     @Test
     public void settingsAsksNothingOfTheLibraryItself() {

@@ -61,6 +61,12 @@ public abstract class LeanbackActivity extends FragmentActivity {
             super.startActivityForResult(intent, request, options);
     }
 
+    /** #408 (R479): OK pressed a few times quickly opened the same panel as many times, one on top of another. */
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        return OnePress.underAPanel(this, event) || super.dispatchKeyEvent(event);
+    }
+
     @Override
     public void onResume(){
         super.onResume();

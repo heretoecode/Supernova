@@ -230,6 +230,9 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
     private int mRelativePosition;
     private int mStopPosition;
     private int mSaveStopPosition;
+    private final PendingJump pendingJump = new PendingJump();
+    /** Paused by the remote's own jump, which plays on by itself once the jump is made (R487). */
+    private boolean pausedForJump;
     private final NetworkRecoveryPolicy networkRecovery = new NetworkRecoveryPolicy();
     private Recovery networkReconnect, reconnectAwaitingFrame;
     private boolean networkDisconnected;
@@ -244,6 +247,7 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
         final String id = java.util.UUID.randomUUID().toString();
         final String cause, positionQuality;
         final long started, idle;
+        long took = -1;
         int target;
         int playState = PlayerController.STATE_OTHER;
         boolean positioned, surfaceReady;
@@ -270,7 +274,7 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
     {
         Diagnostics.event("stream_reconnect", "operation_id", request.id, "source_kind", Diagnostics.sourceType(mUri),
                           "idle_ms", request.idle, "cause", request.cause, "recovery_ms",
-                          SystemClock.elapsedRealtime() - request.started, "result", result, "checkpoint_ms",
+                          request.took < 0 ? SystemClock.elapsedRealtime() - request.started : request.took, "result", result, "checkpoint_ms",
                           request.target, "position_quality", request.positionQuality);
     }
 
@@ -296,6 +300,8 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
         if (request == null || !request.positioned || !request.surfaceReady || mIsBusy)
             return;
         mHandler.removeCallbacks(request.timeout);
+        // R485: the engine may name its first picture much later, so this is where the time ends.
+        request.took = SystemClock.elapsedRealtime() - request.started;
         reconnectEvent(request, mTargetState == STATE_PAUSED ? "ready_paused" : "ready");
         networkReconnect = null;
         reconnectAwaitingFrame = request;
@@ -317,6 +323,13 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
                                      asked ? getCurrentPosition() : mStopPosition);
     }
 
+    /** R485: the connection is opened again because the owner had paused, not because it fell behind. */
+    boolean reopensAfterPause()
+    {
+        Recovery request = networkReconnect;
+        return request != null && request.cause.startsWith("pause");
+    }
+
     private int reconnectPlayState()
     {
         Recovery request = networkReconnect != null ? networkReconnect : reconnectAwaitingFrame;
@@ -326,6 +339,19 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
     private boolean reconnectNetwork(String cause)
     {
         return reconnectNetwork(cause, PlayerController.STATE_OTHER);
+    }
+
+    /** Test doubles skip field initialisers. */
+    private PendingJump pendingJump()
+    {
+        return pendingJump == null ? new PendingJump() : pendingJump;
+    }
+
+    /** Where the film belongs: where it was sent, until that picture is there; else where it is. */
+    private int placeToKeep()
+    {
+        int jump = pendingJump().target(SystemClock.elapsedRealtime());
+        return jump >= 0 ? jump : getCurrentPosition();
     }
 
     private int retainedNetworkPosition()
@@ -350,7 +376,13 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
         }
         int position;
         String quality;
-        if (mIsBusy || mResumeCtx.getSeek() >= 0)
+        int jump = pendingJump().target(now);
+        if (jump >= 0)
+        {
+            position = jump;
+            quality = "pending_seek_target";
+        }
+        else if (mIsBusy || mResumeCtx.getSeek() >= 0)
         {
             position = Math.max(0, mStopPosition);
             quality = "pending_seek_target";
@@ -491,7 +523,7 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
         int saved = networkReconnect == null ? retainedNetworkPosition() : networkReconnect.target;
         try
         {
-            mStopPosition = isInPlaybackState() ? getCurrentPosition() : saved;
+            mStopPosition = isInPlaybackState() ? placeToKeep() : saved;
             if (isInPlaybackState())
                 mDuration = getDuration();
         }
@@ -539,10 +571,14 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
                 if (mRestoringSession)
                 {
                     mRestoringSession = false;
+                    boolean forJump = pausedForJump;
                     if (mTargetState == STATE_PLAYING)
                         start(reconnectPlayState());
                     else
-                        pause(PlayerController.STATE_OTHER);
+                        pause(forJump ? PlayerController.STATE_SEEK : PlayerController.STATE_OTHER);
+                    // R487: the player that was to say so is gone; the controls play on once the jump is made.
+                    if (forJump && mPlayerListener != null)
+                        mPlayerListener.onAllSeekComplete();
                     if (mPlayerListener != null)
                         mPlayerListener.onOSDUpdate();
                 }
@@ -1046,7 +1082,9 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
     private void closeCurrentPlayer()
     {
         IMediaPlayer old = detachCurrentPlayer();
-        if (old != null)
+        if (old != null && mPlaybackEnding)
+            LastRelease.begin(old); // R484: the page behind the player waits for nothing
+        else if (old != null)
             old.release();
     }
 
@@ -1111,6 +1149,7 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
         mCurrentState = STATE_IDLE;
         mMetadataReady = false;
         mIsBusy = false;
+        pendingJump().made(); // whoever opens the film again has read it by now
         mUpdateMetadata = false;
         mHardwareVideoDecoderSeen = false;
         if (mSurfaceController != null)
@@ -1138,7 +1177,7 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
         }
         else if (isInPlaybackState())
         {
-            mStopPosition = getCurrentPosition();
+            mStopPosition = placeToKeep();
             mDuration = getDuration();
             if (mCanSeekBack || mCanSeekForward)
                 mResumeCtx.setSeek(mStopPosition);
@@ -1161,6 +1200,7 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
         networkRecovery.reset();
         networkDisconnected = false;
         lastShownPosition = -1;
+        pausedForJump = false;
         if (isInPlaybackState())
         {
             mStopPosition = getCurrentPosition();
@@ -1544,6 +1584,7 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
         new Thread(() -> {
             try
             {
+                LastRelease.await();
                 NetworkInitialization.awaitReadyForSmb(uri, mContext);
                 // Back/Stop or opening another video invalidates this request, not shared startup.
                 if (generation != mOpenGeneration)
@@ -1773,7 +1814,7 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
     {
         if (holder != mSurfaceHolder)
             return;
-        suspendForSurface(); // joins native consumers before returning to Android
+        suspendForSurface(); // joins native consumers before returning to Android, unless the player is being left
         mSurfaceHolder = null;
         mSurfaceWidth = 0;
         mSurfaceHeight = 0;
@@ -1785,7 +1826,7 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
         {
             try
             {
-                mStopPosition = getCurrentPosition();
+                mStopPosition = placeToKeep();
                 mDuration = mMediaPlayer.getDuration();
             }
             catch (IllegalStateException e)
@@ -1854,6 +1895,7 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
         if (mPlaybackEnding)
             return;
         mTargetState = STATE_PLAYING;
+        pausedForJump = false;
         if (state == PlayerController.STATE_NORMAL)
         {
             mFocusSuspended = false;
@@ -1897,6 +1939,7 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
         clearHdmiSwitch();
         mResumeAfterFocusLoss = false;
         mTargetState = STATE_PAUSED;
+        pausedForJump = state == PlayerController.STATE_SEEK;
         pausePlayback(state);
     }
 
@@ -1912,7 +1955,7 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
             {
                 try
                 {
-                    mStopPosition = getCurrentPosition();
+                    mStopPosition = placeToKeep();
                     mDuration = getDuration();
                 }
                 catch (RuntimeException unavailable)
@@ -1949,7 +1992,9 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
             playbackReadFailed(mMediaPlayer, new java.io.IOException("Network decoder pause failed", pauseFailure));
             return;
         }
-        pauseNetworkReads();
+        // R487: a jump needs its data, so the line isn't held while the remote's own jump is under way.
+        if (state != PlayerController.STATE_SEEK)
+            pauseNetworkReads();
         /* on pause, Don't suspend when video is non local or can't seek */
         if (canSeekBackward() && canSeekForward())
         {
@@ -2018,6 +2063,9 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
             log.debug("seekTo: {} ms", msec);
         if (isInPlaybackState())
         {
+            pendingJump().asked(msec);
+            if (networkSource())
+                com.archos.medialib.PlaybackReadEvents.paused(mMediaPlayer, false);
             if (playbackDiagnostics != null)
                 playbackDiagnostics.seeking(msec, getType());
             if (mPlayerListener != null)
@@ -2715,6 +2763,11 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
         if (playbackDiagnostics != null)
             playbackDiagnostics.allSeeksComplete(mp, getType());
         mIsBusy = false;
+        if (seekLoading().current().state() == SeekLoadingSignal.State.UNAVAILABLE)
+            pendingJump().made(); // no picture will be told of
+        // A film that stands paused holds its line again once the jump's own data has come.
+        if (networkSource() && mTargetState == STATE_PAUSED && !pausedForJump)
+            com.archos.medialib.PlaybackReadEvents.paused(mMediaPlayer, true);
         if (networkReconnect != null)
         {
             networkReconnect.positioned = true;
@@ -2758,10 +2811,13 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
         {
         case AvosMediaPlayer.MEDIA_INFO_SEEK_PICTURE_READY:
             seekLoading().result(mp, extra, SeekLoadingSignal.State.READY);
+            if (seekLoading().current().state() == SeekLoadingSignal.State.READY)
+                pendingJump().made();
             playbackOutput();
             return true;
         case AvosMediaPlayer.MEDIA_INFO_SEEK_PICTURE_FAILED:
             seekLoading().result(mp, extra, SeekLoadingSignal.State.FAILED);
+            pendingJump().failed(SystemClock.elapsedRealtime());
             return true;
         case IMediaPlayer.MEDIA_INFO_AUDIO_OUTPUT_COMPRESSED:
             if (audioOutput().reported(extra, passthroughWanted()) && mResumeCtx.mAvDelay < 0 && isInPlaybackState())

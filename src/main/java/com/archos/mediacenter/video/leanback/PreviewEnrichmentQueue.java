@@ -227,6 +227,14 @@ public final class PreviewEnrichmentQueue {
         return playing ? Math.max(remoteWait, PLAYING_WAIT_MS) : remoteWait;
     }
 
+    /**
+     * #334: what Home or a library page wants for its titles goes on behind Settings, where it isn't needed and made
+     * the remote lag. What Details asks for its own title always goes on.
+     */
+    static boolean forAnotherPage(int priority, android.app.Activity front) {
+        return priority > FOREGROUND && front != null && !(front instanceof MainActivityLeanback);
+    }
+
     private static void start(Context app) {
         if (retry != null) {
             retry.cancel(false);
@@ -339,7 +347,8 @@ public final class PreviewEnrichmentQueue {
                 id = cursor.getLong(2);
                 stage = cursor.getInt(3);
                 seasonCursor = cursor.getInt(4);
-                boolean background = RemoteIdle.background(cursor.getInt(5));
+                boolean background = RemoteIdle.background(cursor.getInt(5))
+                    || forAnotherPage(cursor.getInt(5), PageInFront.now());
                 // R97: background refreshes wait while the remote is in use (scrolling) and while a video plays.
                 long wait = background ? backgroundWait(RemoteIdle.waitFor(),
                                                         com.archos.mediacenter.video.utils.PlaybackWriteHold.playing())

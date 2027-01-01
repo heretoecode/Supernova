@@ -6,14 +6,22 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyFloat;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockConstruction;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import android.app.Application;
+import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
@@ -22,6 +30,9 @@ import android.os.Looper;
 import androidx.preference.PreferenceManager;
 import com.archos.mediacenter.filecoreextension.upnp2.StreamUriFinder;
 import com.archos.mediacenter.utils.introdb.IntroSegments;
+import com.archos.mediacenter.utils.trakt.TraktService;
+import com.archos.mediacenter.utils.videodb.IndexHelper;
+import com.archos.mediacenter.utils.videodb.PlaybackWatched;
 import com.archos.mediacenter.utils.videodb.VideoDbInfo;
 import com.archos.mediacenter.video.browser.subtitlesmanager.SubtitleManager;
 import java.util.ArrayList;
@@ -32,6 +43,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.ArgumentCaptor;
+import org.mockito.MockedStatic;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.Shadows;
@@ -108,6 +120,55 @@ public class PlaybackOwnership157Test
             Player player = ReflectionHelpers.getField(service, "mPlayer");
             verifyNoInteractions(player);
         }
+    }
+
+    /** R488 (#417): the film's details were asked of a page that closed, and never came, so it never started. */
+    @Test public void theNextPageAsksAgainForWhatTheClosingOneWasAsked() throws Exception
+    {
+        PlayerService service = service();
+        IndexHelper closing = mock(IndexHelper.class);
+        ReflectionHelpers.setField(service, "mIndexHelper", closing);
+        ReflectionHelpers.setField(service, "mDatabaseInfoHasBeenRetrieved", true);
+        IndexHelper next = mock(IndexHelper.class);
+        service.setIndexHelper(next);
+        verify(closing).abort();
+        verify(next).requestVideoDb(any(), anyInt(), any(), any(), anyBoolean(), anyBoolean());
+        service.setIndexHelper(next);
+        verify(next, never()).abort();
+    }
+
+    /** R489 (#418): Trakt refuses a pause at 100 %, so a film watched to its end was never heard of there. */
+    @Test public void aFilmWatchedToItsEndWaitsForTraktOnce() throws Exception
+    {
+        PlayerService service = service();
+        VideoDbInfo film = new VideoDbInfo(Uri.parse("smb://host/one.mkv"));
+        film.id = 7;
+        film.duration = 100_000;
+        film.traktResume = -60;
+        TraktService.Client client = mock(TraktService.Client.class);
+        ReflectionHelpers.setField(service, "mVideoInfo", film);
+        ReflectionHelpers.setField(service, "mTraktClient", client);
+        ReflectionHelpers.setField(service, "mTraktWatching", true);
+        Object viewing = ReflectionHelpers.getField(service, "mPlaybackSession");
+        ReflectionHelpers.setField(viewing, "completed", true);
+        doReturn(mock(ContentResolver.class)).when(service).getContentResolver();
+        doReturn(RuntimeEnvironment.getApplication()).when(service).getApplicationContext();
+        Player before = Player.sPlayer;
+        Player.sPlayer = mock(Player.class);
+        try (MockedStatic<PlaybackWatched> queue = mockStatic(PlaybackWatched.class))
+        {
+            ReflectionHelpers.callInstanceMethod(service, "stopTrakt");
+            ReflectionHelpers.setField(service, "mTraktWatching", true);
+            ReflectionHelpers.callInstanceMethod(service, "stopTrakt");
+            queue.verify(() -> PlaybackWatched.queue(any(), any(), any(), any()), times(1));
+        }
+        finally
+        {
+            Player.sPlayer = before;
+        }
+        verify(client, never()).watchingStop(any(), anyFloat());
+        assertEquals("nothing to carry on with", 0, film.traktResume);
+        assertEquals(1, film.traktSeen);
     }
 
     @Test public void aSubtitleCallbackCannotReleaseTheNextSourcesReadinessLatchEvenForTheSameUri() throws Exception

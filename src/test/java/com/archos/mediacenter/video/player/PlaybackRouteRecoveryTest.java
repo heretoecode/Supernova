@@ -138,6 +138,28 @@ public class PlaybackRouteRecoveryTest {
         verify(media).release();
     }
 
+    /** R484 (#413): an engine that takes its time to go froze the page behind the player for a second. */
+    @Test
+    public void leavingThePlayerWaitsForNoEngine() throws Exception {
+        CountDownLatch slow = new CountDownLatch(1);
+        Thread[] released = new Thread[1];
+        doAnswer(call -> {
+            released[0] = Thread.currentThread();
+            assertTrue(slow.await(60, TimeUnit.SECONDS));
+            return null;
+        }).when(media).release();
+        player.beginPlaybackExit();
+        try {
+            player.surfaceDestroyed((SurfaceHolder) get("mSurfaceHolder"));
+            assertFalse("the page goes on while the engine still goes", LastRelease.gone(0));
+        } finally {
+            slow.countDown();
+        }
+        assertTrue("and the next film waits for it", LastRelease.gone(60_000));
+        assertNotSame(Looper.getMainLooper().getThread(), released[0]);
+        verify(media).release();
+    }
+
     @Test
     public void exitCancelsPendingWorkAndRejectsRecoveryWithoutReleasingSurface() throws Exception {
         set("mOpenGeneration", 7);

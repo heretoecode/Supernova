@@ -27,8 +27,14 @@ final class DiagnosticFindings
 
     static String all(List<JSONObject> window)
     {
+        return all(window, window);
+    }
+
+    /** R485: {@code period} is the same stretch of time with what older versions wrote in it: for what was watched. */
+    static String all(List<JSONObject> window, List<JSONObject> period)
+    {
         return slowWork(window) + memory(window) + memoryTrend(window) + hero(window) + spotChecks(window)
-            + jobs(window) + playback(window) + looks(window) + marks(window);
+            + jobs(window) + playback(period) + looks(window) + marks(window);
     }
 
     private static List<JSONObject> named(List<JSONObject> window, String event)
@@ -422,8 +428,10 @@ final class DiagnosticFindings
                 starts.computeIfAbsent(source, s -> new ArrayList<>()).add(record.optLong("attempt_elapsed_ms"));
         }
         List<Long> stalls = new ArrayList<>();
+        // R485: filling up again after a pause is no stall.
         for (JSONObject end : named(window, "playback_buffering_end"))
-            stalls.add(end.optLong("duration_ms"));
+            if (!end.optBoolean("after_pause"))
+                stalls.add(end.optLong("duration_ms"));
         int late = named(window, "playback_late_frame_notice").size();
         int noSubtitles = named(window, "subtitles_not_found").size();
         int subtitles = named(window, "subtitles_found").size();

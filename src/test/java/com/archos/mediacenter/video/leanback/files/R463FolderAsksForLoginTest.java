@@ -107,6 +107,33 @@ public final class R463FolderAsksForLoginTest
         assertTrue(until, says(page, until));
     }
 
+    /** R486 (#415): a folder opened before, whose server is away by now, threw Files back to This Device. */
+    @Test
+    public void aServerThatIsAwayByNowSaysSoWhereTheRemoteIs() throws Exception
+    {
+        NetworkCredentialsDatabase.getInstance().saveCredential(
+            new NetworkCredentialsDatabase.Credential("ada", "made up", folder.toString(), "", true));
+        java.util.Map<String, List<com.archos.filecorelibrary.MetaFile2>> seen =
+            ReflectionHelpers.getStaticField(FolderBrowser.class, "LISTINGS");
+        java.io.File film = new java.io.File(activity.getCacheDir(), "The Salt Road.mkv");
+        assertTrue(film.exists() || film.createNewFile());
+        seen.put(folder.toString(), new java.util.ArrayList<>(List.of(
+            new com.archos.filecorelibrary.localstorage.JavaFile2(film))));
+        page.findViewWithTag("semantic:tabs." + CONNECTIONS).requestFocus();
+        settle();
+        page.browse(folder, "Box", (file, inLibrary) -> { });
+        assertTrue("the remote is in the folder",
+                   page.findViewWithTag(FolderBrowser.itemTag("The Salt Road.mkv")).requestFocus());
+        long end = System.currentTimeMillis() + PATIENCE_MS;
+        while (!says(page, "This folder can't be opened right now") && System.currentTimeMillis() < end)
+        {
+            Thread.sleep(20);
+            settle();
+        }
+        assertTrue(says(page, "This folder can't be opened right now"));
+        assertFalse("nor on the tabs", String.valueOf(page.findFocus().getTag()).startsWith("semantic:tabs"));
+    }
+
     private static boolean says(View view, String words)
     {
         if (view instanceof TextView && words.contentEquals(((TextView) view).getText()))

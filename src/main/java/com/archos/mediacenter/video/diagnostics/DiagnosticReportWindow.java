@@ -37,6 +37,29 @@ final class DiagnosticReportWindow
         return window;
     }
 
+    /**
+     * R485 (#414): every record in this report's window, whichever version wrote it. What was watched is the owner's,
+     * not a version's: a film seen the evening before an update was left out.
+     */
+    static List<JSONObject> period(List<JSONObject> all, long startUtc)
+    {
+        List<JSONObject> period = new ArrayList<>();
+        for (JSONObject record : all)
+            if (record.optLong("utc_ms") >= startUtc)
+                period.add(record);
+        return period;
+    }
+
+    /** The versions' names by their numbers, as each start of the app wrote them down. */
+    static Map<Integer, String> versions(List<JSONObject> all)
+    {
+        Map<Integer, String> names = new TreeMap<>();
+        for (JSONObject record : all)
+            if (record.optString("event").equals("startup") && !record.optString("version").isEmpty())
+                names.put(record.optInt("app_version", -1), record.optString("version"));
+        return names;
+    }
+
     static String when(long utcMs)
     {
         return new SimpleDateFormat("d MMM HH:mm", Locale.UK).format(new Date(utcMs));

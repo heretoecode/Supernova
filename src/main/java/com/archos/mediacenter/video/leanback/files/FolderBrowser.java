@@ -439,6 +439,9 @@ public final class FolderBrowser extends LinearLayout
                 boolean holding = parked || holder.isFocused();
                 if (result == null)
                 {
+                    // R486: a folder seen before is on the page, with the remote in it; taken away from under it, the
+                    // remote fell on the tabs, and another tab opened.
+                    holding |= park();
                     if (anotherKey)
                     {
                         showedAnotherKey(folder);

@@ -232,6 +232,27 @@ public final class PeopleScreen
         Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms));
     }
 
+    /** Until every poster is there and has come up fully: what the page draws no longer changes. */
+    public void still() throws Exception
+    {
+        Bitmap before = drawn();
+        for (int same = 0, tries = 0; same < 3 && tries < 60; tries++)
+        {
+            Thread.sleep(40);
+            pass(200);
+            Bitmap now = drawn();
+            same = now.sameAs(before) ? same + 1 : 0;
+            before = now;
+        }
+    }
+
+    private Bitmap drawn()
+    {
+        Bitmap bitmap = Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888);
+        activity().getWindow().getDecorView().draw(new Canvas(bitmap));
+        return bitmap;
+    }
+
     public void waitFor(BooleanSupplier done) throws Exception
     {
         long until = System.currentTimeMillis() + 60_000;

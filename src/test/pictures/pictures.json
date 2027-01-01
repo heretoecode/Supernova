@@ -1724,7 +1724,18 @@
     "picture": "requests-settings-sonarr-radarr",
     "sha256": "95530d004c8111a970f46debc7e3ee86f7705d22017c2ead8a9b559547cb078f",
     "approved": "1 Jan 2027",
-    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows",
+    "left_out": [
+     {
+      "box": [
+       300,
+       495,
+       420,
+       32
+      ],
+      "why": "the made-up server's port differs every time"
+     }
+    ]
    },
    {
     "state": "When a film ends, rated",

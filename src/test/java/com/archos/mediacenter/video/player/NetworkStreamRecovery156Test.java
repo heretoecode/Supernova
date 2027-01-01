@@ -1,6 +1,7 @@
 package com.archos.mediacenter.video.player;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
@@ -116,7 +117,13 @@ public class NetworkStreamRecovery156Test
         player.pause(PlayerController.STATE_NORMAL);
         player.start(PlayerController.STATE_NORMAL);
         verify(replacement, never()).start();
+        // R485: a stop to fill up that the report must not hold against the connection, and the time it took.
+        assertTrue(player.reopensAfterPause());
+        assertEquals(-1L, get(recovery, "took"));
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2));
         player.onAllSeekComplete(replacement);
+        assertEquals("until it was ready, not until its next picture was named", 2_000L, get(recovery, "took"));
+        assertFalse(player.reopensAfterPause());
         verify(replacement).start();
         verify(old, never()).start();
         assertEquals(42000, get(player, "mStopPosition"));
@@ -199,6 +206,53 @@ public class NetworkStreamRecovery156Test
         assertEquals(806892, get(player, "mStopPosition"));
         player.beginPlaybackExit();
         Shadows.shadowOf(Looper.getMainLooper()).idle();
+    }
+
+    /**
+     * R487 (#416): the remote's jump pauses the film, and a paused network film was held to a few kilobytes, so the
+     * jump waited for data it was never given.
+     */
+    @Test public void aJumpIsGivenItsDataThoughTheFilmIsPausedForIt() throws Exception
+    {
+        set(player, "pendingJump", new PendingJump());
+        player.pause(PlayerController.STATE_SEEK);
+        assertEquals(false, get(guard, "paused"));
+        player.pause(PlayerController.STATE_NORMAL);
+        assertEquals("a pause of the owner's own holds the line", true, get(guard, "paused"));
+        player.seekTo(70_000);
+        assertEquals("until they jump", false, get(guard, "paused"));
+        player.onAllSeekComplete(old);
+        assertEquals("and it is held again once that has come", true, get(guard, "paused"));
+    }
+
+    /** R487: the engine says that the jump is done before its picture is there, and its clock names the old place. */
+    @Test public void aLineOpenedAgainDuringAJumpGoesWhereTheFilmWasSent() throws Exception
+    {
+        set(player, "pendingJump", new PendingJump());
+        player.pause(PlayerController.STATE_SEEK);
+        player.seekTo(70_000);
+        set(player, "mIsBusy", false);
+        assertTrue(player.onError(old, 1001, 1000, "read failed"));
+        assertEquals(70_000, get(player, "mStopPosition"));
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        verify(player).openVideo();
+        assertEquals("it is still to play on", true, get(player, "pausedForJump"));
+        player.beginPlaybackExit();
+    }
+
+    /** R487: once the picture is there, or a minute after the engine gave the jump up, the film's own place counts. */
+    @Test public void aJumpIsForgottenOnceItIsMade()
+    {
+        PendingJump jump = new PendingJump();
+        assertEquals(-1, jump.target(0));
+        jump.asked(70_000);
+        assertEquals(70_000, jump.target(500_000));
+        jump.failed(500_000);
+        assertEquals(70_000, jump.target(560_000));
+        assertEquals(-1, jump.target(560_001));
+        jump.asked(80_000);
+        jump.made();
+        assertEquals(-1, jump.target(0));
     }
 
     @Test public void proxyFailureNotificationMustBelongToTheCurrentBackend() throws Exception

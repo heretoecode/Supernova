@@ -6,6 +6,7 @@ import android.content.*;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.text.TextUtils;
 import android.view.*;
 import android.widget.*;
@@ -35,6 +36,10 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
     /** #334: every row made so far, by its entry: a tab opened again, or made ready, puts its own rows back. */
     private final Map<String, Row> made = new HashMap<>();
     private static final long BETWEEN_ROWS_MS = 50;
+    /** The remote has been still this long before another row is made ahead. */
+    static final long STILL_MS = 400;
+    /** What is still to be made ahead; null until it has been listed. */
+    private ArrayDeque<SettingsRegistry.Entry> ahead;
     private final Map<Integer, String> sections = new HashMap<>();
     private final Map<String, String> anchors = new HashMap<>();
     private final List<TextView> railButtons = new ArrayList<>();
@@ -271,25 +276,41 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
 
     /**
      * #334: the other tabs' rows are made one at a time while Settings is open. A whole tab's at once, as the remote
-     * moved along the tabs, held the screen still for up to a second.
+     * moved along the tabs, held the screen still for up to a second. Never while the remote is in use, and the list
+     * of them is made once: looking all of them up again for every row took longer than the rows.
      */
     private void makeNextRow() {
         if (disposed)
             return;
-        for (int tab : SettingsLayout.TABS) {
-            for (String name : registry.sections(tab)) {
-                for (SettingsRegistry.Entry entry : registry.in(tab, name)) {
-                    if (made.containsKey(entry.id) || JUSTWATCH.equals(entry.key))
-                        continue;
-                    Preference preference = entry.resolve(fragment.getPreferenceScreen());
-                    if (!SettingsRegistry.visible(preference, entry.integration()))
-                        continue;
-                    row(entry, preference).refresh();
-                    postDelayed(this::makeNextRow, BETWEEN_ROWS_MS);
-                    return;
-                }
-            }
+        if (SystemClock.elapsedRealtime() - RemoteIdle.lastKeyAt() < STILL_MS) {
+            postDelayed(this::makeNextRow, STILL_MS);
+            return;
         }
+        if (ahead == null)
+            ahead = everyRow();
+        while (!ahead.isEmpty()) {
+            SettingsRegistry.Entry entry = ahead.remove();
+            if (made.containsKey(entry.id) || JUSTWATCH.equals(entry.key))
+                continue;
+            Preference preference = entry.resolve(fragment.getPreferenceScreen());
+            if (!SettingsRegistry.visible(preference, entry.integration()))
+                continue;
+            row(entry, preference).refresh();
+            postDelayed(this::makeNextRow, BETWEEN_ROWS_MS);
+            return;
+        }
+    }
+
+    private ArrayDeque<SettingsRegistry.Entry> everyRow() {
+        ArrayDeque<SettingsRegistry.Entry> every = new ArrayDeque<>();
+        for (int tab : SettingsLayout.TABS)
+            for (String name : registry.sections(tab))
+                every.addAll(registry.in(tab, name));
+        return every;
+    }
+
+    int madeForTest() {
+        return made.size();
     }
 
     private void remember() {

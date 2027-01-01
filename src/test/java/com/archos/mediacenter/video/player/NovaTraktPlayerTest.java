@@ -48,10 +48,11 @@ public class NovaTraktPlayerTest
     {
         String service = source("player/PlayerService.java");
         int stop = service.indexOf("private void stopTrakt()");
-        int credits = service.indexOf("boolean watched = countsAsWatched();", stop);
+        int credits = service.indexOf("if (countsAsWatched())", stop);
+        int told = service.indexOf("tellTraktWatched();", stop);
         int send = service.indexOf("mTraktClient.watchingStop(mVideoInfo, progress);", stop);
-        assertTrue("credits checked before the stop is sent", stop > 0 && credits > stop && send > credits);
-        assertTrue(service.contains("progress = watched ? Math.max(progress, Trakt.SCROBBLE_THRESHOLD)"));
+        assertTrue("credits checked before anything is sent", stop > 0 && credits > stop && told > credits);
+        assertTrue(send > told);
         // #367: what counts as watched is the owner's choice; "the credits" is the one it starts with.
         int counts = service.indexOf("boolean countsAsWatched()");
         assertTrue(counts > 0 && service.indexOf("stoppedInCredits(", counts) > counts);
@@ -65,8 +66,8 @@ public class NovaTraktPlayerTest
         int stop = service.indexOf("private void stopTrakt()");
         String body = service.substring(stop, service.indexOf("\n    }", stop));
         int gate = body.indexOf("mTraktWatching || Trakt.isLiveScrobblingEnabled(mPreferences)");
-        int sent = body.indexOf("mTraktClient.markAs(mVideoInfo, Trakt.ACTION_SEEN)");
-        int marked = body.indexOf("ARCHOS_TRAKT_SEEN, Trakt.TRAKT_DB_MARKED");
+        int sent = body.indexOf("tellTraktWatched();");
+        int marked = body.indexOf("WatchedToItsEnd.mark(");
         assertTrue("the switch is asked before anything is sent", gate > 0 && sent > gate && marked > sent);
     }
 

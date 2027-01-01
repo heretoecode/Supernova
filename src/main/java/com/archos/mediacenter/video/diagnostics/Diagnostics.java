@@ -2801,7 +2801,10 @@ public final class Diagnostics
         long lastReport = sessionState == null ? 0 : sessionState.getLong(LAST_REPORT, 0);
         long start = DiagnosticReportWindow.start(lastReport, first == Long.MAX_VALUE ? 0 : first);
         List<JSONObject> window = DiagnosticReportWindow.window(retainedRecords, start, BuildConfig.VERSION_CODE);
-        JSONObject digest = DiagnosticSinceLast.digest(window, BuildConfig.VERSION_NAME, System.currentTimeMillis());
+        List<JSONObject> period = DiagnosticReportWindow.period(retainedRecords, start);
+        JSONObject digest = DiagnosticSinceLast.withEarlier(
+            DiagnosticSinceLast.digest(window, BuildConfig.VERSION_NAME, System.currentTimeMillis()), period,
+            BuildConfig.VERSION_CODE);
         if (sessionState != null)
             sessionState.edit().putString(NEXT_DIGEST, digest.toString()).apply();
         String top = DiagnosticReportWindow.header(BuildConfig.VERSION_NAME, start, last,
@@ -2809,8 +2812,10 @@ public final class Diagnostics
             + DiagnosticTopThree.build(window)
             + DiagnosticSinceLast.compare(lastDigest(), digest)
             + DiagnosticTimeline.all(window) + DiagnosticReportWindow.crashes(window) + DiagnosticCloses.all(window)
-            + DiagnosticSlips.all(window) + DiagnosticReportWindow.frustration(window) + DiagnosticFindings.all(window) + DiagnosticPlays.all(window) + DiagnosticPlaces.connections(window)
-            + DiagnosticPlaces.drives(window, driveStates()) + OnlineServices.report(window)
+            + DiagnosticSlips.all(window) + DiagnosticReportWindow.frustration(window)
+            + DiagnosticFindings.all(window, period)
+            + DiagnosticPlays.all(period, BuildConfig.VERSION_CODE, DiagnosticReportWindow.versions(retainedRecords))
+            + DiagnosticPlaces.connections(period) + DiagnosticPlaces.drives(period, driveStates()) + OnlineServices.report(window)
             + DiagnosticHeat.report(window) + DiagnosticFeatures.all(window)
             + ConnectionFigures.report(connectionWeek());
         return top + DiagnosticHealthSummary.build(window)

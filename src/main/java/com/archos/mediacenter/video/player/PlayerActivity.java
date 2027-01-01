@@ -1597,6 +1597,9 @@ public class PlayerActivity extends AppCompatActivity
         {
             if (PlayerService.sPlayerService != null)
                 PlayerService.sPlayerService.removePlayerFrontend(mPlayerListener, mLaunchFloatingPlayer);
+            // R488: another film's page may have taken the service over already, and then nobody else lets this go.
+            if (isFinishing() && !mLaunchFloatingPlayer)
+                mPlayer.releasePlayer();
 
             if (FloatingPlayerService.sFloatingPlayerService != null && !mLaunchFloatingPlayer)
                 FloatingPlayerService.sFloatingPlayerService.stopSelf();

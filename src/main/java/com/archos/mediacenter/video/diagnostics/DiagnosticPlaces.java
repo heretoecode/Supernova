@@ -113,7 +113,7 @@ final class DiagnosticPlaces
                 if (record.optString("source").equals("local") == drives)
                     places.computeIfAbsent(record.optString("place"), k -> new Place()).plays++;
             }
-            else if (event.equals("playback_buffering_end"))
+            else if (event.equals("playback_buffering_end") && !record.optBoolean("after_pause"))
             {
                 Place place = places.get(playing.getOrDefault(record.optString("session"), ""));
                 if (place != null)

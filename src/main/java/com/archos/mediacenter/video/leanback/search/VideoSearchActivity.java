@@ -168,6 +168,11 @@ public class VideoSearchActivity extends FragmentActivity {
     }
 
     @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        return OnePress.underAPanel(this, event) || super.dispatchKeyEvent(event);
+    }
+
+    @Override
     protected void onPause() {
         if (previewSearch != null)
             previewSearch.paused();

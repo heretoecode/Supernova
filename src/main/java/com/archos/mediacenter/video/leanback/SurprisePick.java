@@ -27,7 +27,6 @@ import com.archos.mediacenter.video.leanback.presenter.ArtworkRecovery;
 import com.archos.mediacenter.video.leanback.presenter.CardPosters;
 import com.squareup.picasso.Picasso;
 
-import java.util.Random;
 import java.util.function.Consumer;
 
 /** The title Surprise me came up with (#371; `ai-picks-v1/tv/02`): Play it, ask for Another, or read its Details. */
@@ -202,7 +201,7 @@ final class SurprisePick
 
     private void another()
     {
-        Entry next = wishes.pick(System.currentTimeMillis(), new Random());
+        Entry next = wishes.pick(System.currentTimeMillis(), SurpriseMe.chance);
         if (next == null)
         {
             return;
