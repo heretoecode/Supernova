@@ -131,6 +131,9 @@ def run(bench):
     bench.fresh()
     for (how, ending, most), name in zip(ENDINGS, FILMS):
         where = f"Resume after {how}"
+        if ending is switched_off and "redroid" in shell("getprop"):
+            bench.skip(where, "the ARM machine is a container, and can't be started again from inside")
+            continue
         bench.did(where)
         stood = play_to(bench, name, 40)
         if stood is None:

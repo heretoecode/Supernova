@@ -70,12 +70,13 @@ class Transfers:
     def looked_again(self, where, name, one, limit):
         """A file that stands whole on the server is said to have gone: what the app wrote of it, and a second try."""
         said = shell("logcat -d -v time | grep -iE 'smbj|sshj|sftp|transfer|RawLister' | tail -40", timeout=60)
+        seen = servers.both_sides(self.machine, name)
         ask("change", id=one.get("id", ""), what="go")
         time.sleep(3)
         again = self.wait(name, limit)
         self.bench.find(where, f"“{name[:50]}” stands on the server, and the app says that it has gone; looked for "
                         f"again, it is {again.get('state')}", area="transfers", key="gone at first sight",
-                        evidence=dict(one, log=said))
+                        evidence=dict(one, seen=seen, log=said))
         return again
 
     def source_kept(self, how, but=()):

@@ -18,6 +18,8 @@ import android.system.Os;
 import androidx.annotation.RequiresApi;
 import androidx.preference.PreferenceManager;
 
+import com.archos.filecorelibrary.MetaFile2;
+import com.archos.filecorelibrary.RawListerFactory;
 import com.archos.filecorelibrary.samba.NetworkCredentialsDatabase;
 import com.archos.mediacenter.video.browser.adapters.object.Video;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader;
@@ -362,6 +364,27 @@ final class HealthSetUp
                         .put("on_disk", there == null ? -1 : there.length()));
         }
         return new JSONObject().put("copies", all).put("scanning", PreviewLibraryScan.active());
+    }
+
+    /** A folder as the app itself gets it from the server, or how that failed. */
+    static JSONObject listing(String address) throws JSONException
+    {
+        JSONObject told = new JSONObject();
+        try
+        {
+            List<MetaFile2> files = RawListerFactory.getRawListerForUrl(Uri.parse(address)).getFileList();
+            told.put("answered", files != null);
+            JSONArray names = new JSONArray();
+            for (MetaFile2 file : files == null ? new ArrayList<MetaFile2>() : files)
+            {
+                names.put(new JSONObject().put("name", file.getName()).put("size", file.length()));
+            }
+            return told.put("files", names);
+        }
+        catch (Exception failed)
+        {
+            return told.put("failed", String.valueOf(failed));
+        }
     }
 
     /** What the buttons of a copy's row do: Pause, Resume, Copy anyway, Cancel, Undo is left to the page itself. */

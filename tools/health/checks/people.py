@@ -15,6 +15,7 @@ import page as pages
 import remote
 import walk as walking
 from remote import ask, press, settled
+from checks import watched
 
 FIRST = 1
 GROWN_UP, CHILD = "Ada", "Tomas"
@@ -164,7 +165,7 @@ class People:
         for name, films in wanted.items():
             self.watch_as(name)
             kept = {one["name"]: one.get("resume", 0) for one in titles("all").get("films", [])}
-            seen = {one["name"]: one.get("watched") for one in titles("all").get("films", [])}
+            seen = {one["name"]: watched.state(one) == "watched" for one in titles("all").get("films", [])}
             self.bench.did(f"whether {name} has seen {finished}")
             if bool(seen.get(finished)) != (name != "Me"):
                 self.bench.find(f"{name} is watching", f"{finished} counts as {'' if seen.get(finished) else 'not '}"

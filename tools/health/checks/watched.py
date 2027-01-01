@@ -35,8 +35,13 @@ def state(one):
     return "started" if one.get("resume", 0) > 0 else "not started"
 
 
-def becomes(wanted, asked, limit=25):
-    """What is asked about, as soon as it is the wanted; the library is read afresh after every change."""
+def becomes(bench, wanted, asked, limit=25):
+    """
+    What is asked about, as soon as it is the wanted. The library is read afresh when one of its own pages is in front,
+    so the remote goes there first; what is still wrong then is what the owner would see too.
+    """
+    bench.home()
+    bench.walk.place("movies")
     until = time.time() + limit
     while True:
         now = asked()
@@ -64,7 +69,7 @@ class Watched:
         return True
 
     def must_be(self, where, wanted, menu):
-        now = becomes(wanted, lambda: state(entry(FILM)))
+        now = becomes(self.bench, wanted, lambda: state(entry(FILM)))
         if now != wanted:
             self.bench.find(where, f"the library says {now}; it should be {wanted}", area="library", serious=True,
                             key=f"state|{wanted}|{now}")
@@ -116,7 +121,7 @@ class Watched:
         if not self.takes(MARK):
             self.bench.skip(where, "the episode's menu doesn't offer it; the season's page is in check 2")
             return
-        after = becomes((before or 0) + 1, lambda: entry(SHOW, "shows").get("watched_episodes"))
+        after = becomes(self.bench, (before or 0) + 1, lambda: entry(SHOW, "shows").get("watched_episodes"))
         if before is None or after != before + 1:
             self.bench.find(where, f"{before} of its episodes were watched; now {after}", area="library")
 
@@ -135,10 +140,10 @@ class Watched:
             if not self.takes(MARK):
                 self.bench.find(where, f"its menu offers {offered}, not {MARK}", area="users")
                 continue
-            mine = becomes("watched", lambda: state(entry(FILM)))
+            mine = becomes(self.bench, "watched", lambda: state(entry(FILM)))
             ask("person", what="watch_as", who=other)
             time.sleep(8)
-            theirs = becomes("not started", lambda: state(entry(FILM)))
+            theirs = becomes(self.bench, "not started", lambda: state(entry(FILM)))
             if mine != "watched" or theirs != "not started":
                 self.bench.find(where, f"for the one who marked it, it is {mine}; for the other, {theirs}",
                                 area="users",

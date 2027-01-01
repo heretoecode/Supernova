@@ -114,7 +114,7 @@ def run(command, **more):
 def shares(folder):
     """The folder as a Windows share (port 445) and over SFTP (port 22), with one made-up login."""
     folder = Path(folder).resolve()
-    run("sudo apt-get install -y -q samba openssh-server > /dev/null")
+    run("sudo apt-get install -y -q samba smbclient openssh-server > /dev/null")
     run(f"id {USER} > /dev/null 2>&1 || sudo useradd -m {USER}")
     run(f"echo '{USER}:{PASSWORD}' | sudo chpasswd")
     run(f"printf '%s\\n%s\\n' '{PASSWORD}' '{PASSWORD}' | sudo smbpasswd -s -a {USER} > /dev/null")
