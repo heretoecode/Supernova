@@ -122,7 +122,7 @@
     },
     {
       "name": "native/avos",
-      "commit": "bf93229f6ad89bcb5fe0856425468d89fdc69812",
+      "commit": "02330a51a690f190ede8bc29070785a48388b96a",
       "repository": "https://github.com/heretoecode/Supernova"
     }
   ],
