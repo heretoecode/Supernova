@@ -137,6 +137,7 @@ class Bench(Report):
         for permission in ("READ_MEDIA_VIDEO", "READ_MEDIA_IMAGES", "POST_NOTIFICATIONS", "READ_EXTERNAL_STORAGE"):
             shell(f"pm grant {remote.APP} android.permission.{permission} 2>/dev/null")
         shell(f"appops set {remote.APP} MANAGE_EXTERNAL_STORAGE allow")
+        remote.like_a_tv()
         remote.open_app()
         time.sleep(8)
         if library:

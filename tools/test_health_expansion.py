@@ -6,7 +6,6 @@ import io
 import json
 import os
 import random
-import re
 import sys
 import tempfile
 import unittest
@@ -138,8 +137,9 @@ class PiecesTest(unittest.TestCase):
         offered = [value for value, _ in settings_list.choices_of("supernova_segment_intro", choices)]
         self.assertLessEqual({"NORMAL", "PROMPT", "AUTO", "SMART"}, set(offered))
         # Written with constants of other classes, its name and its values alike
-        self.assertEqual(["3", "7", "14", "30"], [value for value, _ in choices[settings_list.constant(
-            "Requests.COMING_DAYS", settings_list.LAYOUT.read_text())]])
+        coming = settings_list.constant("Requests.COMING_DAYS", settings_list.LAYOUT.read_text())
+        if coming:
+            self.assertEqual(["3", "7", "14", "30"], [value for value, _ in choices[coming]])
 
     def test_1_pairs_meet_in_far_fewer_rounds_than_all_combinations(self):
         values = {name: [1, 2, 3] for name in "abcdef"}

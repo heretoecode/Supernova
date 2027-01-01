@@ -80,10 +80,16 @@ class Databases:
 
     def refilled(self, where):
         """The whole library is there again after a scan."""
-        self.bench.library()
-        found = ask("library")
-        if found.get("videos", 0) < 75:
-            self.bench.find(where, f"the library doesn't come back: {found}", area="library", serious=True)
+        for turn in ("by itself", "after another start"):
+            try:
+                self.bench.library()
+            except SystemExit as waited:
+                self.bench.find(f"{where}, {turn}", f"the library doesn't come back: {waited}", area="library",
+                                serious=True, key="refilled|" + turn)
+                self.bench.restart()
+                continue
+            return
+        self.bench.fresh()
 
     def damage(self):
         size = f"$(stat -c %s {TODAY})"

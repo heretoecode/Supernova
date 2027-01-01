@@ -15,6 +15,7 @@ from pathlib import Path
 
 import bench as benches
 import kept
+import monkey
 import page as pages
 import remote
 from remote import adb, press, shell
@@ -73,10 +74,8 @@ def settings():
 
 
 def crashed():
-    log = adb("logcat", "-d", "-v", "threadtime", timeout=120)
-    return next((line[-200:] for line in log.splitlines()
-                 if "FATAL EXCEPTION" in line or "ANR in " + remote.APP in line),
-                "")
+    return next((f"{fault['kind']}: {fault['what']} {fault['frame']}"[:300]
+                 for fault in monkey.faults(adb("logcat", "-d", "-v", "threadtime", timeout=120))), "")
 
 
 def judged(before, after):
@@ -168,6 +167,7 @@ class First:
             for permission in ("READ_MEDIA_VIDEO", "READ_EXTERNAL_STORAGE"):
                 shell(f"pm grant {remote.APP} android.permission.{permission} 2>/dev/null")
         shell(f"appops set {remote.APP} MANAGE_EXTERNAL_STORAGE {'allow' if access else 'deny'}")
+        remote.like_a_tv()
         remote.open_app()
         time.sleep(8)
         self.bench.walk.started = remote.alive()
@@ -235,6 +235,7 @@ class First:
         self.fresh(True)
         self.bench.library()
         shell("pm clear " + remote.APP)
+        remote.like_a_tv()
         remote.open_app()
         time.sleep(8)
         self.bench.walk.started = remote.alive()

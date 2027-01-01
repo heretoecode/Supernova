@@ -2,6 +2,8 @@ package com.archos.mediacenter.video.robot;
 
 import android.app.Application;
 
+import ch.qos.logback.classic.Level;
+import ch.qos.logback.classic.Logger;
 import com.archos.environment.ArchosUtils;
 
 import java.io.ByteArrayInputStream;
@@ -24,6 +26,7 @@ import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.slf4j.LoggerFactory;
 
 /**
  * Check 73 (the test expansion): the app's readers given damaged and random input, for so many seconds each.
@@ -49,6 +52,8 @@ public class ReadersFuzz
     @Test public void fuzz() throws Exception
     {
         ArchosUtils.setGlobalContext(RuntimeEnvironment.getApplication());
+        // Each reader writes a line for the log on every input; of millions that makes a file no Gradle can hold
+        ((Logger) LoggerFactory.getLogger(Logger.ROOT_LOGGER_NAME)).setLevel(Level.OFF);
         long forEach = Long.parseLong(System.getenv("SUPERNOVA_HEALTH_MS")) * 1_000_000;
         JSONArray readers = new JSONArray(Files.readString(Path.of(System.getenv("SUPERNOVA_HEALTH_IN"))));
         JSONArray told = new JSONArray();

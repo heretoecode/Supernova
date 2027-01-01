@@ -53,6 +53,7 @@ def run(check, shard, out, seed):
 
 def ready(check, out):
     """The app open, with the library it needs."""
+    remote.like_a_tv()
     if not remote.alive():
         remote.open_app()
         time.sleep(8)

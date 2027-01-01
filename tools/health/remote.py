@@ -52,7 +52,7 @@ def ask(question, **extras):
         told = {name: "…" if name == "password" else value for name, value in extras.items()}
         trail.append(f"[{question} {told}]")
     try:
-        reply = shell("am broadcast --receiver-foreground --allow-background-activity-starts "
+        reply = shell("am broadcast -f 32 --receiver-foreground --allow-background-activity-starts "
                       f"-n {PROBE} --es ask {question}{words}", timeout=30)
     except subprocess.TimeoutExpired:
         print(f"  {question}: no answer in 30 s; the app is {'running' if alive() else 'gone'}", flush=True)
@@ -203,6 +203,15 @@ def playing():
     """
     now = ask("film")
     return now.get("state", "no answer"), round(now.get("at", -1000) / 1000, 1)
+
+
+def like_a_tv():
+    """On a phone's Android the app first asks for a size, which no television ever sees: answered beforehand."""
+    if "true" in shell("pm has-feature android.software.leanback"):
+        return
+    ask("pref", name="user_defined_density", kind="number", value="320")
+    ask("pref", name="user_defined_density_confirmed", kind="switch", value="true")
+    time.sleep(1)
 
 
 def open_app():

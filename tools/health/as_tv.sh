@@ -10,8 +10,8 @@ if [ "$(adb shell id -u | tr -d '\r')" != 0 ]; then
   echo "This Android lets nobody be root, and stays a phone"
   exit 0
 fi
-file=$(adb shell 'ls /vendor/etc/permissions/*.xml /system/etc/permissions/*.xml 2> /dev/null' | tr -d '\r' \
-  | grep -m1 -E 'hardware|software')
+files=$(adb shell 'ls /vendor/etc/permissions/*.xml /system/etc/permissions/*.xml 2> /dev/null' | tr -d '\r')
+file=$(grep -m1 -E 'hardware|software' <<< "$files")
 adb shell cat "$file" > permissions.xml
 tv='<feature name="android.software.leanback"/><feature name="android.hardware.type.television"/>'
 python3 - "$tv" <<'PY'

@@ -37,9 +37,6 @@ def run(bench):
     level = shell("getprop ro.build.version.sdk") or "?"
     bench.measured["Android"] = f"{version} (API {level})"
     called = f"Android {version}"
-    # Where as_tv.sh could not make a television of it: on a phone NOVA first asks for a size
-    ask("pref", name="user_defined_density", kind="number", value="320")
-    ask("pref", name="user_defined_density_confirmed", kind="switch", value="true")
     adb("logcat", "-c")
     found = ask("library").get("videos", 0)
     bench.did(f"{called}: the library is read in")

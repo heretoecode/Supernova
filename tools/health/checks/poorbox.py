@@ -52,7 +52,7 @@ class PoorBox:
         take = max(0, free - 350)
         self.bench.measured["memory taken, MB"] = take
         # What is read to its end is held in memory: the cheapest way to take it
-        shell(f"(head -c {take}m /dev/zero | tail -c {take}m | sleep 420) > /dev/null 2>&1 &")
+        shell(f"(head -c {take}m /dev/zero | tail -c {take}m | sleep 420) < /dev/null > /dev/null 2>&1 &", timeout=300)
         time.sleep(25)
         self.used(where)
         for level in ("RUNNING_LOW", "RUNNING_CRITICAL"):
