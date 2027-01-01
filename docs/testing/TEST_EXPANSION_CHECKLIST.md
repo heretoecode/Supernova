@@ -4,7 +4,7 @@ The brief is `TEST_EXPANSION_BRIEF.md`; every check's place, time and needs are 
 no check changes the app.** "Written, not run yet" means the check stands in `tools/health/checks/` and its own tests
 pass, but no emulator has seen it: expect its first run to find faults in the check as well as in the app.
 
-**Progress:** 80 of 80 written, 28 of 80 run on the signed 0.162.2 (3, 4, 5, 6, 11, 18, 26, 38, 39, 40, 41, 45, 47, 48, 53, 54, 57, 58, 59, 60, 63, 73, 74, 75, 76, 77, 78, 79).
+**Progress:** 80 of 80 written, 29 of 80 run on the signed 0.162.2 (3, 4, 5, 6, 11, 18, 26, 37, 38, 39, 40, 41, 45, 47, 48, 53, 54, 57, 58, 59, 60, 63, 73, 74, 75, 76, 77, 78, 79).
 
 | Check | Tier | State | What it does, and what it found |
 | --- | --- | --- | --- |
@@ -44,7 +44,7 @@ pass, but no emulator has seen it: expect its first run to find faults in the ch
 | 34 Remember password | 2 | written, not run yet | Done with the remote, then the app's own database read: kept sealed, forgotten when switched off, asked for again, kept through Undo, gone with the notice. |
 | 35 Secrets | 1 | written, not run yet | Made-up logins used in every way the app takes one, then looked for in every spelling (plain, in an address, base64, UTF-16) in Android's log, the diagnostics report, a backup, the app's own files, files others can read and notifications. |
 | 36 Backup and restore | 2 | written, not run yet | Lived in, saved, wiped and put back, compared piece by piece; the 0.159.3 backup; five damaged ones that must be refused. |
-| 37 Database | 2 | written, not run yet | Every layout from 36 to today's, made by the app's own steps with a half-watched film in it; five kinds of damage; killed twelve times while scanning. |
+| 37 Database | 2 | run on 0.162.2 | Every layout from 36 to today's, made by the app's own steps with a half-watched film in it; five kinds of damage; killed twelve times while scanning. **Ran:** versions 36 to 67 come over, and twelve kills while saving do no harm; noise in the middle empties the library until the next start → #398. |
 | 38 Storage permission | 3 | run on 0.162.2 | Every page without the permission, a refused folder, a refused scan; given while it runs; taken from a full library. **Ran:** the old NOVA box, and Files doesn't say why it is empty-handed → #393; the library survives. |
 | 39 Every internet address | 3 | run on 0.162.2 | The app's own lines from Android's table, named from a record of the emulator's network **Ran:** every address in the code is a known service or a page shown, and nothing unexpected was asked over the network. No faults. |
 | 40 Libraries, holes and licences | 3 | run on 0.162.2 | All 130 libraries and the engine's 16 C libraries (by commit) asked of the public list of known holes, NOVA's copies under the name they come from; every licence one the app may ship with, its text in the app, the list's versions the engine's own. **Ran:** 146 asked about; 2 OpenSSL holes with fixes to take (#380), 14 others judged harmless here (tools/health/judged_holes.json). |
