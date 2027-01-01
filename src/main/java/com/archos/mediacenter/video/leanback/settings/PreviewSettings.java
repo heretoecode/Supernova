@@ -441,6 +441,7 @@ public final class PreviewSettings {
         categories.get("Advanced").addPreference(export);
         BackupRows.install(fragment, categories.get("Advanced"));
         ScreensaverRows.install(fragment.requireContext(), categories.get("Advanced"));
+        ServerRows.install(fragment.requireContext(), categories.get("Advanced"));
         androidx.preference.SwitchPreferenceCompat translate =
             new androidx.preference.SwitchPreferenceCompat(fragment.requireContext());
         translate.setKey(com.archos.mediacenter.video.player.ForeignPartsOverlay.KEY);

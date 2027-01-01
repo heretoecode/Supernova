@@ -1,0 +1,88 @@
+{
+ "rows": [
+  {
+   "id": "N16301",
+   "key": "supernova_seerr",
+   "destination": "Streaming & Providers",
+   "subsection": "Requests",
+   "disposition": "Owner, approved 1 Jan 2027 (#363, `discover-request-v1/tv/10`, `ideas-v1/tv/06`): Seerr › its panel in Services"
+  },
+  {
+   "id": "N16302",
+   "key": "supernova_seerr_search",
+   "destination": "Streaming & Providers",
+   "subsection": "Requests",
+   "disposition": "Owner, approved 1 Jan 2027 (#363, `discover-request-v1/tv/10`, `ideas-v1/tv/06`): Titles not in your library in Search in Services"
+  },
+  {
+   "id": "N16303",
+   "key": "supernova_seerr_discover",
+   "destination": "Streaming & Providers",
+   "subsection": "Requests",
+   "disposition": "Owner, approved 1 Jan 2027 (#363, `discover-request-v1/tv/10`, `ideas-v1/tv/06`): Discover on Search in Services"
+  },
+  {
+   "id": "N16304",
+   "key": "supernova_seerr_missing_episodes",
+   "destination": "Streaming & Providers",
+   "subsection": "Requests",
+   "disposition": "Owner, approved 1 Jan 2027 (#363, `discover-request-v1/tv/10`, `ideas-v1/tv/06`): Missing episodes and seasons in Services"
+  },
+  {
+   "id": "N16305",
+   "key": "supernova_seerr_missing_films",
+   "destination": "Streaming & Providers",
+   "subsection": "Requests",
+   "disposition": "Owner, approved 1 Jan 2027 (#363, `discover-request-v1/tv/10`, `ideas-v1/tv/06`): Missing films in a collection in Services"
+  },
+  {
+   "id": "N16306",
+   "key": "supernova_coming_row",
+   "destination": "Streaming & Providers",
+   "subsection": "Coming To Your Library",
+   "disposition": "Owner, approved 1 Jan 2027 (#363, `discover-request-v1/tv/10`, `ideas-v1/tv/06`): Row on Home in Services"
+  },
+  {
+   "id": "N16307",
+   "key": "supernova_coming_days",
+   "destination": "Streaming & Providers",
+   "subsection": "Coming To Your Library",
+   "disposition": "Owner, approved 1 Jan 2027 (#363, `discover-request-v1/tv/10`, `ideas-v1/tv/06`): How far ahead (3 · 7 · 14 · 30 days, default 7) in Services"
+  },
+  {
+   "id": "N16308",
+   "key": "supernova_sonarr",
+   "destination": "Streaming & Providers",
+   "subsection": "Sonarr And Radarr",
+   "disposition": "Owner, approved 1 Jan 2027 (#363, `discover-request-v1/tv/10`, `ideas-v1/tv/06`): Sonarr › its panel in Services"
+  },
+  {
+   "id": "N16309",
+   "key": "supernova_radarr",
+   "destination": "Streaming & Providers",
+   "subsection": "Sonarr And Radarr",
+   "disposition": "Owner, approved 1 Jan 2027 (#363, `discover-request-v1/tv/10`, `ideas-v1/tv/06`): Radarr › its panel in Services"
+  },
+  {
+   "id": "N16310",
+   "key": "supernova_removed_tell",
+   "destination": "Streaming & Providers",
+   "subsection": "Sonarr And Radarr",
+   "disposition": "Owner, approved 1 Jan 2027 (#363, `discover-request-v1/tv/10`, `ideas-v1/tv/06`): When I remove a title (Stop looking for it · Nothing · Ask) in Services"
+  },
+  {
+   "id": "N16311",
+   "key": "supernova_space_saver",
+   "destination": "Streaming & Providers",
+   "subsection": "Sonarr And Radarr",
+   "disposition": "Owner, approved 1 Jan 2027 (#363, `discover-request-v1/tv/10`, `ideas-v1/tv/06`): Space Saver (At the end · In Library Care only · Off) in Services"
+  },
+  {
+   "id": "N16312",
+   "key": "supernova_remove_watched",
+   "destination": "Streaming & Providers",
+   "subsection": "Sonarr And Radarr",
+   "disposition": "Owner, approved 1 Jan 2027 (#363, `discover-request-v1/tv/10`, `ideas-v1/tv/06`): Remove watched titles by themselves (Never, the default · 7 · 30 · 90 days) in Services"
+  }
+ ]
+}

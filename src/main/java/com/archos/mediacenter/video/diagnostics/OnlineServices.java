@@ -23,6 +23,9 @@ final class OnlineServices
     static final String[][] SERVICES = {{"tmdb", "TMDB"}, {"trakt", "Trakt"}, {"omdb", "OMDb"},
                                         {"introdb", "IntroDB"}, {"justwatch", "JustWatch (asked through TMDB)"}};
 
+    /** #363: the owner's own servers; only those that were asked have a line. */
+    static final String[][] OWN = {{"seerr", "Seerr"}, {"sonarr", "Sonarr"}, {"radarr", "Radarr"}};
+
     /** One service's whole report. */
     static final class Total
     {
@@ -82,6 +85,15 @@ final class OnlineServices
             Total total = found.getOrDefault(service[0], new Total());
             total.name = service[1];
             totals.add(total);
+        }
+        for (String[] server : OWN)
+        {
+            Total total = found.get(server[0]);
+            if (total != null)
+            {
+                total.name = server[1];
+                totals.add(total);
+            }
         }
         return totals;
     }

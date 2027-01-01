@@ -18,6 +18,7 @@ import com.archos.mediacenter.video.player.PlaybackLimits;
 import com.archos.mediacenter.video.player.SeekThumbnailPreferences;
 import com.archos.mediacenter.video.player.StartEarlier;
 import com.archos.mediacenter.video.player.SubtitleManager;
+import com.archos.mediacenter.video.requests.Requests;
 import com.archos.mediacenter.video.scanning.LookForNewVideos;
 import com.archos.mediacenter.video.utils.PlayUtils;
 import com.archos.mediacenter.video.utils.backup.PortableSettingsRegistry;
@@ -51,7 +52,10 @@ public class SettingsInBackupsTest
     /** The switch shown is the other way round of {@code subtitles_hide_default}, which is the one kept. */
     private static final Set<String> SHOWN_THE_OTHER_WAY = Set.of("preview_subtitles_by_default");
     /** Sign-ins and keys: never in the settings part of a backup. */
-    private static final Set<String> SIGN_INS = Set.of("trakt_signin", InlineOpenSubtitles.KEY, "omdb_api_key");
+    private static final Set<String> SIGN_INS = Set.of("trakt_signin", InlineOpenSubtitles.KEY, "omdb_api_key",
+                                                       Requests.SEERR, Requests.SONARR, Requests.RADARR);
+    /** #363: removes files by itself, so a restore never switches it on. */
+    private static final Set<String> BY_HAND = Set.of(Requests.REMOVE_WATCHED);
     /** Folders and files of this one device. */
     private static final Set<String> THIS_DEVICE = Set.of("subtitle_default_font", "subtitle_fonts_folder_uri",
                                                           "supernova_backups_folder");
@@ -77,7 +81,7 @@ public class SettingsInBackupsTest
                 {
                     boolean known = ACTIONS.contains(row) || SHOWN_THE_OTHER_WAY.contains(row)
                         || SIGN_INS.contains(row) || THIS_DEVICE.contains(row)
-                        || THIS_HOME_SCREEN.contains(row);
+                        || THIS_HOME_SCREEN.contains(row) || BY_HAND.contains(row);
                     String key = row.replace("{country}", "GB");
                     if (!known && PortableSettingsRegistry.rule(key) == null)
                     {

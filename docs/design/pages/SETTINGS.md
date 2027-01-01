@@ -148,6 +148,13 @@ Signed in (`05c`), languages (`04`) and Font (`06`) as drawn.
 - **Trakt:** Trakt (› sign in / signed in as …) · Scrobble while watching · Sync resume points · Sync your library to
   Trakt (switches) · Send everything to Trakt again (Send) · Fetch everything from Trakt again (Fetch) · Remove
   Supernova's data from Trakt (Remove, with warning).
+- **Requests** (#363, `discover-request-v1/tv/10`): Seerr (› its panel: Address · API key · Test · Request as · Ask before
+  requesting · Disconnect, which asks first) · Titles not in your library in Search · Discover on Search · Missing
+  episodes and seasons · Missing films in a collection (switches, on; "Connect Seerr first" until it is).
+- **Coming to your library:** Row on Home (switch, on) · How far ahead (3 · 7 · 14 · 30 days, default 7).
+- **Sonarr and Radarr** (`ideas-v1/tv/06`): Sonarr ›, Radarr › (the same panel without users) · When I remove a title (Stop
+  looking for it · Nothing · Ask) · Space Saver (At the end · In Library Care only · Off) · Remove watched titles by
+  themselves (Never, the default · 7 · 30 · 90 days; in no backup).
 - **Ratings:** OMDb ratings key (› typed with the keyboard, never shown in full; "Key saved"). Then the plain line
   "Streaming availability from JustWatch", nothing to press.
 

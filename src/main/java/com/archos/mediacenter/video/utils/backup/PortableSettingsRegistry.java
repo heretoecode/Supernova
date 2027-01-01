@@ -62,6 +62,12 @@ public final class PortableSettingsRegistry {
         rules(Category.DIAGNOSTICS, Type.CHOICE, "supernova_diagnostic_keep_weeks supernova_backup_auto");
         rules(Category.INTEGRATIONS, Type.BOOLEAN,
             "supernova_integration_trakt supernova_integration_opensubtitles supernova_segment_enabled introdb_enabled trakt_sync_collection trakt_live_scrobbling trakt_sync_resume");
+        // #363: not the servers themselves, and not "Remove watched titles by themselves", which deletes files.
+        rules(Category.INTEGRATIONS, Type.BOOLEAN,
+            "supernova_seerr_search supernova_seerr_discover supernova_seerr_missing_episodes "
+                + "supernova_seerr_missing_films supernova_coming_row");
+        rules(Category.INTEGRATIONS, Type.CHOICE,
+            "supernova_coming_days supernova_removed_tell supernova_space_saver");
         rules(Category.INTEGRATIONS, Type.CHOICE,
             "supernova_segment_intro supernova_segment_recap supernova_segment_preview supernova_segment_outro supernova_segment_credits");
         rules(Category.LIBRARY, Type.BOOLEAN,
@@ -127,6 +133,9 @@ public final class PortableSettingsRegistry {
 
     static {
         choices("supernova_pcm_speed_engine", "2|3");
+        choices("supernova_coming_days", "3|7|14|30");
+        choices("supernova_removed_tell", "stop|nothing|ask");
+        choices("supernova_space_saver", "end|care|off");
         choices("dec_choice", "0|4|1|-1");
         choices("audio_interface_choice", "0|1|2");
         choices("audio_decoder_choice", "0|1|2");

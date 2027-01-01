@@ -4,6 +4,7 @@ import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.HideSpoilers;
 import com.archos.mediacenter.video.leanback.homescreen.HomeScreen;
 import com.archos.mediacenter.video.leanback.screensaver.Screensaver;
+import com.archos.mediacenter.video.requests.Requests;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -118,6 +119,12 @@ final class SettingsLayout {
                                              "streaming_providers_{country}", "(JustWatch)"},
              "Trakt", new String[] {"trakt_signin", "trakt_live_scrobbling", "trakt_sync_resume", "trakt_getfull",
                                     "trakt_force_push", "trakt_force_pull", "trakt_wipe"},
+             // #363 (owner, approved 1 Jan 2027; `discover-request-v1/tv/10`, `ideas-v1/tv/06`).
+             "Requests", new String[] {Requests.SEERR, Requests.IN_SEARCH, Requests.DISCOVER,
+                                       Requests.MISSING_EPISODES, Requests.MISSING_FILMS},
+             "Coming To Your Library", new String[] {Requests.COMING, Requests.COMING_DAYS},
+             "Sonarr And Radarr", new String[] {Requests.SONARR, Requests.RADARR, Requests.TELL,
+                                                Requests.SPACE_SAVER, Requests.REMOVE_WATCHED},
              "Ratings", new String[] {"omdb_api_key"});
         page(5,
              "General", new String[] {"ui_lang"},
@@ -295,6 +302,22 @@ final class SettingsLayout {
         VERBS.put("trakt_wipe", "Remove");
         VERBS.put("export_manual_prefkey", "Write");
 
+        copy(Requests.SEERR, "Seerr", "");
+        copy(Requests.IN_SEARCH, "Titles not in your library in Search",
+             "With Request; off shows only your library");
+        copy(Requests.DISCOVER, "Discover on Search", "Trending, Popular and Coming Soon before you type");
+        copy(Requests.MISSING_EPISODES, "Missing episodes and seasons",
+             "Shown greyed on a show's Episodes, with Request");
+        copy(Requests.MISSING_FILMS, "Missing films in a collection", "On More Like This, with Request");
+        copy(Requests.COMING, "Row on Home", "Upcoming episodes and what you've requested");
+        copy(Requests.COMING_DAYS, "How far ahead", "");
+        copy(Requests.SONARR, "Sonarr", "");
+        copy(Requests.RADARR, "Radarr", "");
+        copy(Requests.TELL, "When I remove a title", "What Sonarr and Radarr are told");
+        copy(Requests.SPACE_SAVER, "Space Saver", "Offer to remove what you've watched");
+        copy(Requests.REMOVE_WATCHED, "Remove watched titles by themselves",
+             "Only titles every user has finished");
+
         // Choice names from the page sheet, value → name, in the sheet's order (values kept, names only).
         choices("supernova_segment_{type}", "NORMAL", "Off", "PROMPT", "Show button", "AUTO", "Skip", "SMART",
                 "Skip when binge-watching");
@@ -305,6 +328,13 @@ final class SettingsLayout {
         choices("stream_buffer_size", "24", "Standard", "48", "Large", "96", "Extra large");
         choices("audio_interface_choice", "0", "Automatic", "1", "AudioTrack", "2", "OpenSL");
         choices("supernova_pcm_speed_engine", "2", "FFmpeg", "3", "Sonic");
+        choices(Requests.COMING_DAYS, "3", "3 days", "7", "7 days", "14", "14 days", "30", "30 days");
+        choices(Requests.TELL, Requests.TELL_STOP, "Stop looking for it", Requests.TELL_NOTHING, "Nothing",
+                Requests.TELL_ASK, "Ask");
+        choices(Requests.SPACE_SAVER, Requests.SPACE_AT_THE_END, "At the end", Requests.SPACE_IN_CARE,
+                "In Library Care only", Requests.SPACE_OFF, "Off");
+        choices(Requests.REMOVE_WATCHED, Requests.NEVER, "Never", "7", "After 7 days", "30", "After 30 days", "90",
+                "After 90 days");
         choices("force_audio_passthrough_multiple", "0", "Off", "1", "Passthrough", "2", "Via Android", "3",
                 "Convert to AC3");
     }
@@ -390,6 +420,18 @@ final class SettingsLayout {
         ICONS.put("trakt_force_push", "arrow-up");
         ICONS.put("trakt_force_pull", "arrow-down");
         ICONS.put("trakt_wipe", "discard");
+        ICONS.put(Requests.SEERR, "server");
+        ICONS.put(Requests.IN_SEARCH, "search");
+        ICONS.put(Requests.DISCOVER, "sparkle");
+        ICONS.put(Requests.MISSING_EPISODES, "tv");
+        ICONS.put(Requests.MISSING_FILMS, "layers");
+        ICONS.put(Requests.COMING, "home");
+        ICONS.put(Requests.COMING_DAYS, "date");
+        ICONS.put(Requests.SONARR, "tv");
+        ICONS.put(Requests.RADARR, "film");
+        ICONS.put(Requests.TELL, "delete");
+        ICONS.put(Requests.SPACE_SAVER, "hard drive");
+        ICONS.put(Requests.REMOVE_WATCHED, "clock");
         ICONS.put("omdb_api_key", "trophy");
         ICONS.put("ui_lang", "language");
         ICONS.put(Screensaver.OPEN, "picture");
@@ -461,7 +503,7 @@ final class SettingsLayout {
         StringBuilder out = new StringBuilder(words[0]);
         for (int i = 1; i < words.length; i++) {
             String word = words[i];
-            boolean plain = word.length() > 1 && Character.isUpperCase(word.charAt(0))
+            boolean plain = word.length() > 1 && !word.equals("Radarr") && Character.isUpperCase(word.charAt(0))
                             && word.substring(1).equals(word.substring(1).toLowerCase(java.util.Locale.ROOT));
             out.append(' ').append(plain ? word.toLowerCase(java.util.Locale.ROOT) : word);
         }

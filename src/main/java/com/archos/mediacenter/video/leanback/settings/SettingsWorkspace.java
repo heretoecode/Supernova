@@ -17,6 +17,8 @@ import com.archos.mediacenter.video.leanback.*;
 import com.archos.mediacenter.video.leanback.homescreen.HomeScreen;
 import com.archos.mediacenter.video.leanback.homescreen.HomeScreenRowsPanel;
 import com.archos.mediacenter.video.player.SegmentSkippingPolicy;
+import com.archos.mediacenter.video.requests.MediaServer;
+import com.archos.mediacenter.video.requests.Requests;
 import java.util.*;
 
 /** New grid/category presentation. The preference hierarchy is a retained model, never the visible UI. */
@@ -493,6 +495,9 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             case "Viewing History": return "history";
             case "Where To Watch": return "streaming";
             case "Ratings": return "star";
+            case "Requests": return "plus";
+            case "Coming To Your Library": return "date";
+            case "Sonarr And Radarr": return "server";
             case "Resume & Progress": return "resume";
             case "Skipping": return "chevrons";
             case "Video & Display": return "tv";
@@ -954,7 +959,7 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             if (preference instanceof TwoStatePreference)
                 addToggle(line);
             addView(line, new LayoutParams(-2, -2));
-            description = text("", 10);
+            description = text("", 11);
             description.setTag("settings.row.about");
             description.setTextColor(SupernovaStyle.TEXT_SECONDARY);
             description.setPadding(0, dp(3), dp(4), 0);
@@ -969,6 +974,17 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
                         select("OpenSubtitles");
                         enter();
                     }
+                    return;
+                }
+                MediaServer server = Requests.server(preference.getKey());
+                if (server != null) {
+                    ServerPanel.show(getContext(), server, () -> {
+                        ServerRows.refresh(fragment.getPreferenceScreen());
+                        renderRows();
+                        View again = right.findViewWithTag(getTag());
+                        if (again != null)
+                            again.requestFocus();
+                    });
                     return;
                 }
                 if ("trakt_signin".equals(preference.getKey())) {
@@ -1022,7 +1038,7 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
         }
 
         private void addProgress(LinearLayout line) {
-            state = text("", 10);
+            state = text("", 11);
             state.setTag("settings.state");
             state.setSingleLine(true);
             state.setVisibility(GONE);
@@ -1089,7 +1105,7 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
         private void showProgress(int percent, boolean said) {
             boolean focused = hasFocus();
             state.setVisibility(said ? VISIBLE : GONE);
-            state.setTextColor(focused ? SupernovaStyle.TEXT_SECONDARY_ON_FOCUS : SupernovaStyle.TEXT_SECONDARY);
+            SupernovaStyle.secondLine(state, focused);
             bar.setVisibility(percent >= 0 ? VISIBLE : GONE);
             bar.setProgress(Math.max(0, percent));
             bar.setProgressTintList(android.content.res.ColorStateList.valueOf(
@@ -1105,7 +1121,13 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             say(title, copy != null ? copy[0] : preference.getTitle());
             CharSequence summary = copy != null ? copy[1] : preference.getSummary();
             String help = summary == null ? "" : summary.toString();
-            if (!preference.isEnabled())
+            MediaServer server = Requests.server(entry.key);
+            if (server != null)
+                help = Requests.line(getContext(), server);
+            String waits = Requests.waitsFor(getContext(), entry.key);
+            if (waits != null)
+                help += (help.isEmpty() ? "" : "\n") + waits;
+            else if (!preference.isEnabled())
                 help += (help.isEmpty() ? "" : "\n") + SettingsLayout.unavailable(entry.key);
             boolean twoState = preference instanceof TwoStatePreference;
             boolean choices = preference instanceof ListPreference && inline((ListPreference)preference);
@@ -1141,6 +1163,9 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
                 String names = SkipFoldersPanel.summary(prefs);
                 say(value, names + "   ›");
                 spoken = names;
+            } else if (server != null) {
+                spoken = Requests.state(getContext(), server);
+                say(value, spoken.isEmpty() ? "›" : spoken + "   ›");
             } else if (HomeScreen.ROWS.equals(entry.key)) {
                 // `home-screen-rows-v1/tv/01`: how many of Home's rows are there, before ›.
                 spoken = HomeScreenRowsPanel.count(getContext());
@@ -1198,8 +1223,9 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             title.setTextColor(focused ? SupernovaStyle.FOCUS_TEXT : 0xFFFFFFFF);
             SupernovaStyle.fullInk(title, focused);
             ((PreviewIcon) icon.getDrawable()).fullInk(focused);
-            description.setTextColor(focused ? SupernovaStyle.TEXT_SECONDARY_ON_FOCUS : SupernovaStyle.TEXT_SECONDARY);
+            SupernovaStyle.secondLine(description, focused);
             value.setTextColor(focused ? SupernovaStyle.FOCUS_TEXT : 0xFFDFE5F1);
+            SupernovaStyle.fullInk(value, focused);
             icon.setColorFilter(focused ? SupernovaStyle.FOCUS_TEXT : 0xFFE1E9EF,
                                 android.graphics.PorterDuff.Mode.SRC_IN);
             setAlpha(1f);

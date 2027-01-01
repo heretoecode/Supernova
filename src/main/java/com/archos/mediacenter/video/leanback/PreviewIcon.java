@@ -70,6 +70,23 @@ public final class PreviewIcon extends Drawable {
         } else if (kind.equals("restart")) {
             c.drawArc(4, 4, 20, 20, -135, 315, false, p);
             line(c, 4, 4, 4, 9, 9, 9);
+        } else if (kind.equals("server")) {
+            // #363: Seerr, Sonarr and Radarr, a server of two shelves.
+            c.drawRoundRect(3, 4, 21, 11, 1.5f, 1.5f, p);
+            c.drawRoundRect(3, 13, 21, 20, 1.5f, 1.5f, p);
+            line(c, 7, 7.5f, 7.1f, 7.5f);
+            line(c, 7, 16.5f, 7.1f, 16.5f);
+        } else if (kind.equals("link")) {
+            // #363: a server's address, two links of a chain.
+            c.save();
+            c.rotate(-45, 12, 12);
+            c.drawRoundRect(2, 8.5f, 13, 15.5f, 3.5f, 3.5f, p);
+            c.drawRoundRect(11, 8.5f, 22, 15.5f, 3.5f, 3.5f, p);
+            c.restore();
+        } else if (kind.equals("ringed-tick")) {
+            // #363: it was tested and it answered.
+            c.drawCircle(12, 12, 9, p);
+            line(c, 8, 12.5f, 11, 15.5f, 16.5f, 9);
         } else if (kind.equals("refresh")) {
             c.drawArc(4, 4, 20, 20, 0, 315, false, p);
             line(c, 20, 4, 20, 9, 15, 9);
@@ -315,6 +332,10 @@ public final class PreviewIcon extends Drawable {
         } else if (kind.equals("cancel")) {
             line(c, 6, 6, 18, 18);
             line(c, 18, 6, 6, 18);
+        } else if (kind.equals("person")) {
+            // A single user, as in the people picker: "Whose rows" and Seerr's "Request as" had no icon of their own.
+            c.drawCircle(12, 8, 4, p);
+            c.drawArc(4, 13, 20, 29, 180, 180, false, p);
         } else if (kind.equals("people")) {
             c.drawCircle(8, 7, 3, p);
             c.drawCircle(17, 8, 2.5f, p);
