@@ -11,8 +11,9 @@ import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediaprovider.video.VideoStore;
 
 /**
- * A film watched to its end (R489). Trakt was told of it as a pause at 100 %, which it refuses, so it never heard. Now
- * the film is watched here at once, and waits in the queue until Trakt has taken it; the pauses Trakt kept go with it.
+ * A film watched to its end (R489). Trakt was told of it as a pause: refused at 100 % and put right by the next sync,
+ * but taken as a mere pause when the film was left in its credits. Now the film is watched here at once, and waits in
+ * the queue until Trakt has taken it; the pauses Trakt kept go with it. Nothing else tells Trakt of the same viewing.
  */
 final class WatchedToItsEnd
 {
@@ -24,7 +25,11 @@ final class WatchedToItsEnd
     static void tellTrakt(Context context, SharedPreferences preferences, VideoDbInfo film, String session)
     {
         film.traktSeen = Trakt.TRAKT_DB_MARKED;
-        mark(context, film.id);
+        film.traktResume = 0;
+        // No pause is left waiting, which the next sync would heal into a second viewing.
+        ContentValues watched = watched();
+        watched.put(VideoStore.Video.VideoColumns.ARCHOS_TRAKT_RESUME, 0);
+        update(context, film.id, watched);
         boolean waiting = PlaybackWatched.queue(context.getContentResolver(), film, session,
                                                 Trakt.playbackAccount(preferences));
         Diagnostics.event("trakt_watched", "waiting", waiting, "video_id", film.id);
@@ -35,8 +40,18 @@ final class WatchedToItsEnd
     /** Watched here, whoever else is told. */
     static void mark(Context context, long film)
     {
-        ContentValues watched = new ContentValues(1);
+        update(context, film, watched());
+    }
+
+    private static ContentValues watched()
+    {
+        ContentValues watched = new ContentValues();
         watched.put(VideoStore.Video.VideoColumns.ARCHOS_TRAKT_SEEN, Trakt.TRAKT_DB_MARKED);
+        return watched;
+    }
+
+    private static void update(Context context, long film, ContentValues watched)
+    {
         context.getContentResolver().update(VideoStore.Video.Media.EXTERNAL_CONTENT_URI, watched,
                                             VideoStore.Video.VideoColumns._ID + " = ?",
                                             new String[] {Long.toString(film)});

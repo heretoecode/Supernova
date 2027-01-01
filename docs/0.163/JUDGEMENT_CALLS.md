@@ -197,5 +197,8 @@ Things decided without asking, each with its reason, so they can be changed late
   something in its place, and says nothing about the film. An answer that can't be read isn't kept for the next time.
 - **#416** a jump counts as under way until its picture is there, or for a minute after the engine has given it up. A line
   that has to be opened again in that time goes where you jumped to, and the film plays on if it was playing.
+- **#420** if you leave your own page with Back from the top bar, the remote stands on the name of the page that is open.
 - **#418** a film watched to its end goes to Trakt's history, and the pauses Trakt had kept of it go. With no connection it
-  waits and is sent later. It is told once per viewing, and only with "Scrobble what you watch" on, as before.
+  waits and is sent later. It is told once per viewing, and only with "Scrobble what you watch" on, as before. The
+  inspector took this fault back: at 100 % Trakt refuses the pause, and the next sync puts it right. The fix stays, because
+  a film left in its credits, short of the end, was still only ever a pause there.

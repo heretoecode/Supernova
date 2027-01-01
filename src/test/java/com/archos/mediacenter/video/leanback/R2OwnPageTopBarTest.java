@@ -1,6 +1,7 @@
 package com.archos.mediacenter.video.leanback;
 import android.view.*;
 import android.widget.FrameLayout;
+import android.widget.TextView;
 import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.archos.mediacenter.video.CustomApplication;
@@ -74,6 +75,38 @@ public class R2OwnPageTopBarTest {
             pages.getLocationInWindow(at);
             assertEquals("still from the top after the page is rebuilt", rootAt[1], at[1]);
             assertTrue(((RecyclerView)pages.getChildAt(0)).getPaddingTop() >= barHeight);
+        } finally {
+            host.pause().stop().destroy();
+        }
+    }
+
+    /** R491 (#420, RULES §16): Back closed your own page and the one before it stood there, out of the blue. */
+    @Test
+    public void backGoesToThePagesNameAndOnlyFromThereAway() throws Exception {
+        CustomLibraryPage page = new CustomLibraryPage();
+        page.name = "Documentaries";
+        assertTrue(page.save(RuntimeEnvironment.getApplication()));
+        var host = Robolectric.buildActivity(CustomLibraryActivity.class).setup().visible();
+        try {
+            View root = host.get().findViewById(android.R.id.content);
+            PreviewPagesTest.layout(root);
+            TopNavigation navigation = ReflectionHelpers.getField(host.get(), "navigation");
+            Object workspace = ReflectionHelpers.getField(host.get(), "workspace");
+            PreviewPages pages = ReflectionHelpers.getField(workspace, "sharedLibrary");
+            pages.focusFromNavigation();
+            assertTrue("the remote is on the page", pages.hasFocus());
+            host.get().getOnBackPressedDispatcher().onBackPressed();
+            assertFalse("the page stays", host.get().isFinishing());
+            assertFalse(pages.hasFocus());
+            assertEquals("Documentaries", String.valueOf(((TextView)navigation.findFocus()).getText()));
+            host.get().getOnBackPressedDispatcher().onBackPressed();
+            assertTrue("from its name Back leaves", host.get().isFinishing());
+            // The page that stands there then has the remote, not the name it was sent from.
+            TextView own = ReflectionHelpers.<TextView[]>getField(navigation, "tabs")[TopNavigation.OWN];
+            navigation.selectTab(2);
+            assertTrue(own.requestFocus());
+            navigation.standOnTheOpenPage();
+            assertEquals("TV Shows", String.valueOf(((TextView)navigation.findFocus()).getText()));
         } finally {
             host.pause().stop().destroy();
         }

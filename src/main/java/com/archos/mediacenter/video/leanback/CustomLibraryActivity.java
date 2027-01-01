@@ -43,7 +43,7 @@ public final class CustomLibraryActivity extends LeanbackActivity {
                                        () -> workspace.atTop());
         navigation.selectTab(inTheBar());
         setContentView(navigation);
-        PageBack.ask(this, () -> workspace.sharedLibrary != null && workspace.sharedLibrary.browserBack());
+        PageBack.ask(this, this::back);
         Snapshot cache = PreviewLibraryLoader.memoryCache();
         if (cache != null)
             workspace.snapshot = cache;
@@ -52,6 +52,11 @@ public final class CustomLibraryActivity extends LeanbackActivity {
             workspace.restoreFocus = state.getString("focus", "");
         workspace.render();
         news = new LibraryNews(this, this::read);
+    }
+
+    /** RULES §16: from anywhere on the page Back goes to its name in the top bar; from there it leaves. */
+    private boolean back() {
+        return workspace.sharedLibrary != null && workspace.sharedLibrary.browserBack() || navigation.focusNavigation();
     }
 
     @Override

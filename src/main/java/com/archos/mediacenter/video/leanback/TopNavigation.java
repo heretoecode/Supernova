@@ -903,6 +903,13 @@ public final class TopNavigation extends LinearLayout {
             bar.setVisibility(visibility);
     }
 
+    /** R491: back from your own page, its name still had the remote though another page stood there. */
+    void standOnTheOpenPage() {
+        View focused = bar.findFocus();
+        if (focused instanceof TextView && focused != selected && tabIndex((TextView)focused) >= OWN)
+            selected.requestFocus();
+    }
+
     public boolean focusNavigation() {
         if (bar.hasFocus())
             return false;

@@ -279,6 +279,7 @@ public class MainFragment extends Fragment implements LoaderManager.LoaderCallba
         PrivateModeUIHelper.updatePrivateModeIndicator(getView());
         mPreviewPages.setFiles(drives());
         mPreviewPages.setInFront(true);
+        mNavigation.standOnTheOpenPage();
         IntentFilter storage = new IntentFilter(ExtStorageReceiver.ACTION_MEDIA_MOUNTED);
         storage.addAction(ExtStorageReceiver.ACTION_MEDIA_UNMOUNTED);
         storage.addAction(ExtStorageReceiver.ACTION_MEDIA_CHANGED);

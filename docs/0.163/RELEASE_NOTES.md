@@ -85,6 +85,7 @@ page, in `WALKTHROUGH_0163_1.md`.
 - A network film carries on after a jump even when its line stalls, at the place you jumped to (#416)
 - A film opened right after another has ended starts by itself (#417)
 - Trakt hears that you have watched a film to its end, later if there is no connection just then (#418)
+- Back on your own page goes to the top bar first, as on Movies and TV Shows (#420)
 - Changing the subtitles' text size keeps the remote on its row (#419)
 - The diagnostics report has every film since the last report, also one played on the version before (#414)
 - Search's genre cards are all one size (#404), and the tab row on Files and Settings stands where the rule says (#382)

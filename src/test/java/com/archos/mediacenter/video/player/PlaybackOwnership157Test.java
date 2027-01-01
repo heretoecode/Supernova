@@ -8,7 +8,7 @@ import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyFloat;
-import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
@@ -22,6 +22,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import android.app.Application;
 import android.content.ContentResolver;
+import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
@@ -132,7 +133,7 @@ public class PlaybackOwnership157Test
         IndexHelper next = mock(IndexHelper.class);
         service.setIndexHelper(next);
         verify(closing).abort();
-        verify(next).requestVideoDb(any(), anyInt(), any(), any(), anyBoolean(), anyBoolean());
+        verify(next).requestVideoDb(any(), anyLong(), any(), any(), anyBoolean(), anyBoolean());
         service.setIndexHelper(next);
         verify(next, never()).abort();
     }
@@ -151,7 +152,8 @@ public class PlaybackOwnership157Test
         ReflectionHelpers.setField(service, "mTraktWatching", true);
         Object viewing = ReflectionHelpers.getField(service, "mPlaybackSession");
         ReflectionHelpers.setField(viewing, "completed", true);
-        doReturn(mock(ContentResolver.class)).when(service).getContentResolver();
+        ContentResolver library = mock(ContentResolver.class);
+        doReturn(library).when(service).getContentResolver();
         doReturn(RuntimeEnvironment.getApplication()).when(service).getApplicationContext();
         Player before = Player.sPlayer;
         Player.sPlayer = mock(Player.class);
@@ -167,6 +169,10 @@ public class PlaybackOwnership157Test
             Player.sPlayer = before;
         }
         verify(client, never()).watchingStop(any(), anyFloat());
+        ArgumentCaptor<ContentValues> written = ArgumentCaptor.forClass(ContentValues.class);
+        verify(library).update(any(), written.capture(), any(), any());
+        assertEquals("no pause is left that a sync would heal into a second viewing", Integer.valueOf(0),
+                     written.getValue().getAsInteger("Archos_traktResume"));
         assertEquals("nothing to carry on with", 0, film.traktResume);
         assertEquals(1, film.traktSeen);
     }
