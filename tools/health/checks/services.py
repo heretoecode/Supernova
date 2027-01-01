@@ -50,6 +50,25 @@ def detour():
         shell(f"ip6tables -C {rule} -j REJECT 2> /dev/null || ip6tables -I {rule} -j REJECT")
 
 
+def by_hosts_file():
+    """The second way: Android's own list of names, with ours on it, laid over the one it came with."""
+    lines = ["127.0.0.1 localhost", "::1 ip6-localhost"] + [f"{pretend.HOST} {name}" for name in pretend.SERVICES]
+    written = "\\n".join(lines)
+    shell(f"printf '{written}\\n' > /data/local/tmp/hosts && chmod 644 /data/local/tmp/hosts && "
+          "chcon u:object_r:system_file:s0 /data/local/tmp/hosts")
+    print("  by the hosts file:", shell("mount -o bind /data/local/tmp/hosts /system/etc/hosts 2>&1; "
+                                        "cat /system/etc/hosts | tail -1"), flush=True)
+
+
+def why():
+    """What a person would look at to see why a name still leads elsewhere."""
+    for command in ("id", "ping -c 1 -W 1 api.trakt.tv 2>&1 | head -3", f"ping -c 1 -W 1 {pretend.HOST} 2>&1 | head -3",
+                    "iptables -t nat -L OUTPUT -n -v 2>&1 | head", "ip6tables -L OUTPUT -n -v 2>&1 | head -5",
+                    "dumpsys dnsresolver 2>&1 | grep -iE 'server|private|netid|hosts' | head -12",
+                    "ip address | grep inet; ip route show table all | head -12"):
+        print(f"  $ {command}\n    " + shell(command).replace("\n", "\n    "), flush=True)
+
+
 def astray():
     """The services whose real address the emulator would still go to."""
     return [name for name in pretend.SERVICES
@@ -59,11 +78,15 @@ def astray():
 def led():
     """True once every service's name leads to the pretend ones; what Android remembered from before is dropped."""
     detour()
-    for _ in range(4):
+    for attempt in range(4):
         lost = astray()
         if not lost:
             return True
-        print("  still at their real address:", ", ".join(lost), flush=True)
+        print("  not at the pretend services:", ", ".join(lost), flush=True)
+        if attempt == 0:
+            why()
+        if attempt == 1:
+            by_hosts_file()
         for state in ("enable", "disable"):
             shell(f"cmd connectivity airplane-mode {state}")
             time.sleep(6)
