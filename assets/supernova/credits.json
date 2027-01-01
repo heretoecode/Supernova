@@ -1769,7 +1769,7 @@
     {
       "id": "module:FileCoreLibrary",
       "name": "FileCoreLibrary",
-      "version": "b9166eb0f00e1a64b4426c7d01ec07b19b02fdcf",
+      "version": "ad013dd0691382c36b44227ed63545ee734eb1e7",
       "licence": "Apache-2.0",
       "url": "https://github.com/heretoecode/Supernova/tree/library/filecore",
       "role": "File access and network transports.",
@@ -1781,7 +1781,7 @@
     {
       "id": "module:avos",
       "name": "AVOS / NOVA native engine",
-      "version": "11668450487de6efd4c64231319329d4a3949a55",
+      "version": "ef47ce2af76c9cf1397270b78574ea8c147e54ab",
       "licence": "Apache-2.0",
       "url": "https://github.com/heretoecode/Supernova/tree/library/avos",
       "role": "Native decoding, playback and subtitle integration.",
@@ -1816,7 +1816,7 @@
     {
       "id": "native:VideoLAN deinterlace / NEON routines",
       "name": "VideoLAN deinterlace / NEON routines",
-      "version": "11668450487de6efd4c64231319329d4a3949a55",
+      "version": "ef47ce2af76c9cf1397270b78574ea8c147e54ab",
       "licence": "LGPL-2.1-or-later AND MIT",
       "url": "https://github.com/heretoecode/Supernova/tree/library/avos",
       "role": "Native deinterlacing and NEON pixel routines",
