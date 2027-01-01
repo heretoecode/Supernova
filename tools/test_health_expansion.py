@@ -855,7 +855,7 @@ class RehearsalTest(unittest.TestCase):
     def test_every_check_runs_to_its_end(self):
         # HEALTH_SHARE=2/4 is the second quarter, for running them side by side
         mine, of = (int(part) for part in os.environ.get("HEALTH_SHARE", "1/1").split("/"))
-        servers.SMB, servers.SFTP = 1445 + 10 * mine, 1022 + 10 * mine
+        servers.SMB, servers.SFTP = 1445 + 10 * mine, 2022 + 10 * mine
         for check in BUILT[mine - 1::of]:
             for part in range(1, check.parts + 1):
                 with self.subTest(check=check.number, part=part):

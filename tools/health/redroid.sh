@@ -24,6 +24,8 @@ launch() {
 }
 launch
 launches=1
+# The pretend servers stand where the emulator has them: this machine is 10.0.2.2
+sudo ip address add 10.0.2.2/32 dev docker0
 # Not at 5555 outside: adb would find it there by itself as well, and have two of it
 adb start-server
 for _ in $(seq 100); do

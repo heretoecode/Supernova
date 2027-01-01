@@ -13,7 +13,7 @@ import network
 import remote
 from remote import ask, shell
 
-SMB, SFTP = 1445, 1022
+SMB, SFTP = 1445, 2022
 
 
 def bytes_of(seed, size):
