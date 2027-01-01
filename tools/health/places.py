@@ -76,6 +76,10 @@ def details(words, *keys):
     return go
 
 
+#: A show as the page lists it.
+SHOW_ROW = r"(The Night Ferry Club|Allotment Detectives|Kettle and Quill).*"
+
+
 def show(*keys):
     def go(bench):
         bench.home()
@@ -83,7 +87,8 @@ def show(*keys):
             return False
         settled()
         press("down", pause=0.6)
-        if pages.reach(poster) is None:
+        # A list instead of posters, when an earlier step left the page so
+        if pages.reach(poster) is None and pages.reach(SHOW_ROW, searching="up") is None:
             return False
         press("ok", pause=3)
         press(*keys, pause=0.7)

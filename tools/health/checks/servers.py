@@ -5,11 +5,13 @@ key, no answer, a restart in the middle of a copy, no room on the television, a 
 that is empty, one of five thousand files, and names of every odd kind. Each time the app must say what is the matter
 in words, never turn its ring for ever, lose nothing it had, and work again as soon as the server does.
 """
+import re
 import time
 
 import connections
 import network
 import page as pages
+import remote
 import servers
 from remote import ask, press, shell
 
@@ -154,18 +156,23 @@ class Servers:
                     "sudo systemctl restart ssh")
         self.machine.lines["sftp"].drop()
         where = "Files › Connections, the SFTP server shows another key"
+        before = remote.alive()
         if connections.row(self.bench, "The SFTP machine") and connections.button("Open"):
             after = []
             for _ in range(8):
                 here = pages.look()
-                after.append([here.focus.name() if here.focus else "nothing", here.texts()[10:24]])
+                after.append([here.focus.name() if here.focus else "nothing", here.texts()[10:24], remote.front()[1],
+                              remote.alive()])
                 time.sleep(1)
             self.bench.measured["after a new key, second by second"] = after
             said = self.says(where, ())
             self.bench.measured["after a new key"] = said[:400]
             if "Big Film" not in said and not any(word in said.lower() for word in ("key", "changed", "identity")):
+                log = [line[:220] for line in remote.adb("logcat", "-d", "-v", "time", timeout=90).splitlines()
+                       if re.search(r"sshj|jsch|sftp|HostKey|host key|FolderBrowser", line, re.I)][-25:]
                 self.bench.find(where, "it neither opens nor says that the key has changed: " + said[:300],
-                                area="files")
+                                area="files", evidence={"process": [before, remote.alive()], "log": log,
+                                                        "on the page": pages.look().texts()[:40]})
 
     def copied(self, kind, how, trouble):
         """A copy with trouble in the middle of it: it ends as the same file, or says why not."""

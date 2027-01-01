@@ -12,7 +12,7 @@ import cinema
 import media
 import remote
 import servers
-from remote import ask, press, shell
+from remote import adb, ask, press, shell
 
 FILMS = 24
 
@@ -72,26 +72,52 @@ class Usb:
 
     def scan(self, wait=True):
         ask("setup", roots=f"file:///storage/emulated/0/Movies/Supernova,file://{self.drive.folder}")
-        return until(lambda: len(read()) >= FILMS and read(), 180) if wait else None
+        if not wait:
+            return None
+        self.on_movies()
+        return until(lambda: len(read()) >= FILMS and read(), 180)
+
+    def on_movies(self):
+        """The app's own list is read afresh only while a library page stands in front."""
+        if remote.front()[1] != "PlayerActivity":
+            self.bench.home()
+            self.bench.walk.place("movies")
+            time.sleep(4)
+
+    def why(self):
+        """What lies on the drive, and what Android itself knows of it."""
+        listed = "content query --uri content://media/external/video/media --projection _data"
+        return {"on the drive": shell(f"ls -la /mnt/media_rw/{self.drive.name}/Films | head -5")[:600],
+                "as an app sees it": shell(f"ls -la {self.drive.folder}/Films | head -5")[:600],
+                "Android's own list": shell(f"{listed} | grep -c 'On a Drive'"),
+                "volumes": shell("sm list-volumes all")[:600],
+                "the library": ask("library")}
 
     def added(self):
         self.bench.did("A drive added to the library")
         found = self.scan() or read()
         if len(found) < FILMS:
             self.bench.find("A USB drive", f"{len(found)} of its {FILMS} films came into the library", area="library",
-                            serious=True)
+                            serious=True, evidence=self.why())
         self.bench.tab("network", "semantic:tabs.0")
         said = " | ".join(remote.words()[0])
-        if "drive" not in said.lower():
+        if not re.search(r"drive|sd card|usb", said, re.I):
             self.bench.find("Files › This Device", "the drive isn't listed: " + said[:200], area="network-files")
 
     def pulled(self, where, before):
         """Out while something goes on; the app stays up, and with the drive back everything is as it was."""
         self.bench.did(where)
+        self.on_movies()
         known = read()
         before()
         self.drive.pull()
         time.sleep(10)
+        if remote.alive() != self.bench.walk.started and re.search(
+                r"(?i)vold.*(SIGINT|SIGTERM|SIGKILL|Interrupt|Terminat|Kill)", adb("logcat", "-d", timeout=60)):
+            # Android ends every app that still has a file of a drive open when the drive goes
+            self.bench.did(where + ": Android itself ended the app, which had a file of it open")
+            self.bench.measured[where] = "Android ended the app"
+            self.bench.restart()
         self.bench.alive(where)
         said = " | ".join(remote.words()[0])
         in_player = remote.front()[1] == "PlayerActivity"

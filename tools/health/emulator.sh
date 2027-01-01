@@ -55,7 +55,7 @@ device settings put global window_animation_scale 1
 # Room for a whole run of random buttons, so an early crash is still there at the end
 adb logcat -G 16M || true
 for attempt in 1 2 3; do
-  timeout 120 adb wait-for-device
+  timeout 120 adb wait-for-device || true
   timeout 300 adb install -g "$apk" && break
   [ "$attempt" = 3 ] && { echo "The app could not be installed"; tail -40 emulator.log; exit 1; }
   sleep 15

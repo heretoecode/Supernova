@@ -4,6 +4,7 @@ Something is removed, excluded, cleared or marked; the notice with Undo stands t
 When it starts again the action must be wholly done or wholly not done: the library, the settings and the page agree,
 the databases are sound, and no film file has gone. Also with Undo pressed and the app killed in the same breath.
 """
+import re
 import time
 
 import page as pages
@@ -16,7 +17,9 @@ FILMS = "/sdcard/Movies/Supernova"
 SHEETS = ("HOME", "LIBRARY", "DETAILS", "SEARCH", "FILES")
 MOST = 14
 #: Made anew by the app as it starts, and nobody's choice.
-ITS_OWN = {"supernova_home_screen_secret"}
+ITS_OWN = {"supernova_home_screen_secret", "preview_home_rows41"}
+#: The moment something was put away: two goes at it differ, and only whether there is one counts.
+MOMENTS = re.compile(r"^preview_cw_dismiss:|_at$|_ms$")
 
 
 def files():
@@ -39,29 +42,32 @@ def halves(before, done, after):
     check 9; the words of the page are left out, for a page may be opened elsewhere.
     """
     wrong = []
-    sides = set()
+    sides = {}
     for what in ("library", "matched"):
         if before[what] == done[what]:
             if after[what] != before[what]:
                 wrong.append(f"{after[what]} titles ({what}) instead of {before[what]}")
         elif after[what] == before[what]:
-            sides.add("not done")
+            sides.setdefault("not done", []).append(what)
         elif after[what] == done[what]:
-            sides.add("done")
+            sides.setdefault("done", []).append(what)
         else:
             wrong.append(f"{after[what]} titles ({what}), neither {before[what]} nor {done[what]}")
     for name in sorted(set(before["settings"]) | set(done["settings"]) | set(after["settings"])
                        - ITS_OWN):
         old, new, now = (side["settings"].get(name) for side in (before, done, after))
+        if MOMENTS.search(name):
+            old, new, now = (None if one is None else "a moment" for one in (old, new, now))
         if old == new:
             if now != old:
                 wrong.append(f"the setting {name} has changed by itself: {apart(old, now)}")
         elif now in (old, new):
-            sides.add("not done" if now == old else "done")
+            sides.setdefault("not done" if now == old else "done", []).append(name)
         else:
             wrong.append(f"the setting {name} is neither as before nor as after")
     if len(sides) > 1:
-        wrong.append("one part of it is done and another isn't")
+        wrong.append("one part of it is done and another isn't; done: " + ", ".join(sides["done"][:4]) + "; not done: "
+                     + ", ".join(sides["not done"][:4]))
     return wrong
 
 

@@ -230,6 +230,8 @@ class Services:
         self.bench.tab("settings", "settings.tab.4")
         at = pages.reach("settings.preference.trakt_signin", limit=40)
         said = at.says_all() if at is not None else ""
+        press("down", pause=0.6)
+        said += " | " + " · ".join(words for words in remote.words()[0] if "Sign in to Trakt first" in words)
         self.bench.home()
         return said
 
@@ -238,11 +240,15 @@ class Services:
         self.bench.did(where)
         signed = self.row()
         pretend.wish("trakt", revoked=True)
+        asked = False
         for _ in range(2):
             self.used()
+            asked = asked or any("signed you out" in words for words in remote.words()[0])
+            press("back", pause=1)
         said = self.row()
         self.bench.measured["Trakt's row before and after"] = [signed, said]
-        if said == signed:
+        self.bench.measured["Trakt has signed you out, asked"] = asked
+        if said == signed and not asked:
             self.bench.find(where, f"Settings still says “{said}”", area="settings",
                             key="revoked", evidence={"asked": pretend.asked("trakt")[-8:]})
         began = time.time()

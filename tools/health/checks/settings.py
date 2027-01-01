@@ -17,6 +17,8 @@ from remote import focus, press
 
 ROW = "settings.preference."
 STYLE = "settings.subtitle."
+#: What a row says under its name while it waits for something else.
+WAITS = re.compile(r"Needs|Sign in|first\b|Nothing to|Not signed in", re.I)
 #: Pressed, these talk to an account, clear something or leave the app: they get checks of their own (29, 34, 36, 56).
 #: Here they only have to open what they open, and close again with Back.
 ACTIONS = re.compile(r"trakt_|clear|backup_now|restore|export|diagnostic|screensaver_open|links_test|omdb|folder|"
@@ -29,8 +31,7 @@ NOISE = re.compile(r"_last$|_tried$|_at$|time|count|status|progress|position|cac
 HIDDEN = {"dec_choice", "stream_max_iframe_size", "parser_sync_mode", "audio_interface_choice",
           "player_spatialization_enabled", "trakt_sync_collection"}
 #: The player's own settings that can get in each other's way.
-PAIRED = ["dec_choice", "stream_buffer_size", "parser_sync_mode", "audio_decoder_choice", "audio_interface_choice",
-          "supernova_pcm_speed_engine", "force_audio_passthrough_multiple"]
+PAIRED = ["stream_buffer_size", "audio_decoder_choice", "supernova_pcm_speed_engine", "force_audio_passthrough_multiple"]
 SWITCHES = ["force_software_decoding", "enable_downmix_androidtv", "player_spatialization_enabled",
             "supernova_match_frame_rate", "enable_dynamic_audio_delay"]
 
@@ -119,9 +120,20 @@ class Rows:
                 self.row(tag, f"Settings › {self.name} › {title}", row)
                 self.back_on(tag)
 
+    def asked_by_android(self, where):
+        """Android's own question, such as whether a row may stand on the television's home screen: answered with no."""
+        package, name = remote.front()
+        if package in ("", remote.APP):
+            return False
+        self.bench.did(f"{where}: Android asks ({name})")
+        press("back", pause=1.5)
+        return True
+
     def back_on(self, tag):
         """Whatever the row opened is closed, and the remote is on the row again."""
         for _ in range(4):
+            if self.asked_by_android(f"Settings › {self.name}"):
+                continue
             row = self.here()
             if row and key_of(row) == tag:
                 return True
@@ -136,10 +148,10 @@ class Rows:
 
     def row(self, tag, where, row):
         kind, shown = control(row)
-        if ACTIONS.search(tag):
-            self.opens(tag, where)
-        elif kind == "switch":
+        if kind == "switch":
             self.switch(tag, where, shown)
+        elif ACTIONS.search(tag):
+            self.opens(tag, where)
         elif kind == "steps":
             self.steps(tag, where, shown)
         else:
@@ -158,6 +170,7 @@ class Rows:
         for wanted in ("Off" if shown == "On" else "On", shown):
             before = benches.prefs()
             press("ok", pause=0.8)
+            self.asked_by_android(where)
             row = self.here()
             if row is None or key_of(row) != tag:
                 # It asks first, or shows what it needs; Back must leave it as it was
@@ -225,6 +238,7 @@ class Rows:
             before = benches.prefs()
             was = self.value(tag)
             press("ok", pause=1.0)
+            self.hurry(choices, words)
             if pages.reach(lambda view, words=words: first_words(view) == words, limit=60) is None:
                 self.bench.find(where, f"“{words}” is in the list but could not be reached", area="settings",
                                 key="reach|" + where)
@@ -239,6 +253,17 @@ class Rows:
             elif words != was:
                 self.kept(where, words, before)
 
+    def hurry(self, choices, words):
+        """Most of the way down or up a long list, such as the countries, with the key held."""
+        at = pages.look().focus
+        here = first_words(at) if at is not None else ""
+        if here in choices and words in choices:
+            steps = choices.index(words) - choices.index(here)
+            if abs(steps) > 12:
+                key = "DPAD_DOWN" if steps > 0 else "DPAD_UP"
+                remote.shell("input keyevent" + f" {key}" * (abs(steps) - 3), timeout=120)
+                time.sleep(1.5)
+
     def opened(self, tag, where):
         """OK on a row that opens something: its choices, or an empty list when it is no list."""
         before = remote.front()
@@ -250,12 +275,28 @@ class Rows:
             return []
         row = self.here()
         if row and key_of(row) == tag and not len(page.windows) > 1:
-            if not row.disabled:
-                self.bench.find(where, "OK opened nothing", area="settings", key="nothing|" + where)
+            if not row.disabled and not WAITS.search(self.about(tag)):
+                self.by_arrows(tag, where)
             return []
         choices = [first_words(view) for view in places.menu_items(page)
                    if first_words(view) and not first_words(view).startswith("Search ")]
         return list(dict.fromkeys(choices))
+
+    def by_arrows(self, tag, where):
+        """A row on which OK does nothing may be one that Left and Right go through."""
+        shown = self.value(tag)
+        press("right", pause=0.5)
+        moved = self.value(tag) != shown
+        press("left", pause=0.5)
+        if not moved:
+            press("left", pause=0.5)
+            moved = self.value(tag) != shown
+            press("right", pause=0.5)
+        if moved:
+            self.steps(tag, where, shown)
+        else:
+            self.bench.find(where, "OK opened nothing, and Left and Right change nothing", area="settings",
+                            key="nothing|" + where)
 
     def opens(self, tag, where):
         self.opened(tag, where)
@@ -300,13 +341,6 @@ def told(name, value):
     remote.ask("pref", name=name, kind=kind, value=str(value).lower() if kind == "switch" else value)
 
 
-def movies_start(bench):
-    """The first cards of Movies, sorted by name."""
-    bench.walk.place("movies")
-    page = bench.look()
-    return [view.says_all() for view in page.shown() if places.poster(view)][:6]
-
-
 def on_screen(pattern):
     return any(re.search(pattern, words) for words in remote.words()[0])
 
@@ -344,14 +378,31 @@ def effects(bench):
         press("right", pause=0.6)
         if pages.reach(places.poster, limit=12) is not None:
             press("ok", pause=3)
+        opened = remote.front()[1]
         bench.home()
         bench.walk.place("search")
         time.sleep(1.5)
+        bench.measured.setdefault("a search, where it led and what is kept of it", []).append(
+            [opened, benches.prefs().get("preview_search_recent"), on_screen("Recent")])
         return on_screen("Recent")
+
+    def by_title(bench):
+        """
+        The names that titles are sorted by, which the app makes afresh when the switch itself is pressed: there and
+        back again. Every made-up film begins with The, so their order on the page would tell nothing.
+        """
+        if bench.tab("settings", "settings.tab.3") and pages.reach(ROW + "sort_ignore_articles", limit=90):
+            press("ok", pause=8)
+            press("ok", pause=8)
+        bench.home()
+        bench.walk.place("movies")
+        time.sleep(4)
+        films = remote.from_app("titles", "health-titles.json", whose="all").get("films", [])
+        return sorted(film.get("sort") or "" for film in films)[:6]
 
     looks = [("Hide controls when paused", "hide_controls_on_pause", (True, False), controls_paused),
              ("Remember where you stopped", "supernova_save_resume", (True, False), asked_again),
-             ("Ignore “The” and “A” when sorting", "sort_ignore_articles", (True, False), movies_start),
+             ("Ignore “The” and “A” when sorting", "sort_ignore_articles", (True, False), by_title),
              ("Keep search history", "supernova_keep_search_history", (True, False), recent)]
     # Movies by title, or "The" in front would show nowhere
     remote.ask("pref", name="preview_library_1_sort", kind="number", value="1")

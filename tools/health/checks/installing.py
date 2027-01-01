@@ -21,6 +21,7 @@ import remote
 from remote import adb, press, shell
 
 DATA = f"/data/data/{remote.APP}"
+PREFERENCES = f"{DATA}/shared_prefs/{remote.APP}_preferences.xml"
 ROOTS = "/storage/emulated/0/Movies/Supernova"
 LIBRARY, PEOPLE = "databases/media-v64.db", "databases/supernova-people.db"
 #: What the first pages are called, from the first to the last.
@@ -99,14 +100,16 @@ class Installing:
         """The older version, with its library read in and some settings changed."""
         start()
         stop()
+        adb("root")
         owner = shell(f"stat -c %U {DATA}").strip()
-        file = f"{DATA}/shared_prefs/{remote.APP}_preferences.xml"
+        file = PREFERENCES
         # A file with nothing in it yet has no end to write before
         shell(f"[ -s {file} ] || echo '<map></map>' > {file}; sed -i 's|<map />|<map></map>|' {file}")
         shell(f"sed -i 's|</map>|<set name=\"supernova_library_roots\"><string>file://{ROOTS}</string></set>"
               f"<int name=\"user_defined_density\" value=\"320\" />"
               f"<boolean name=\"user_defined_density_confirmed\" value=\"true\" />"
               f"<boolean name=\"supernova_onboarding_complete\" value=\"true\" />"
+              f"<boolean name=\"supernova_library_policy_initialized\" value=\"true\" />"
               f"<boolean name=\"preview_subtitles_by_default\" value=\"true\" /></map>|' {file}")
         shell(f"chown {owner}:{owner} {file}")
         start()
@@ -128,7 +131,8 @@ class Installing:
         self.lived_in()
         before = {"rows": rows(), "settings": settings()}
         if not before["rows"].get("files"):
-            self.bench.skip(where, f"the older one never read its library in; in front: {remote.front()}")
+            self.bench.skip(where, f"the older one never read its library in: {before['rows']}; in front: {remote.front()}; "
+                            f"roots kept: {'library_roots' in shell('cat ' + PREFERENCES)}")
             return
         self.bench.measured[where] = before["rows"]
         said = adb("install", "-r", "-g", str(self.newest[1]), timeout=300)

@@ -197,18 +197,22 @@ class Seeking:
         """The same while its data is still on the way."""
         machine = servers.Machine(self.bench.folder / "server")
         try:
-            (machine.folder / file.name).write_bytes(file.read_bytes())
-            machine.permit()
             for kind in ("sftp", "smb"):
+                film = f"Seeking by {kind.upper()}"
+                for old in machine.folder.glob("Seeking by*"):
+                    old.unlink()
+                (machine.folder / (film + ".mkv")).write_bytes(file.read_bytes())
+                machine.permit()
                 machine.join(kind)
                 self.bench.home()
-                if not poor.found(file.stem, 180):
+                if not poor.found(film, 180):
                     self.bench.skip(f"seeking over {kind.upper()}", "its film never came into the library")
                     continue
                 time.sleep(4)
                 press("ok", pause=2)
                 if not cinema.started(40):
-                    self.bench.find(f"Seeking over {kind.upper()}", "the film never starts", area="player")
+                    self.bench.find(f"Seeking over {kind.upper()}", "the film never starts", area="player",
+                                    evidence={"on the page": remote.words()[0][:25]})
                     self.bench.out_of_player()
                     continue
                 line = machine.lines[kind]

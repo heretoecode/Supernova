@@ -16,6 +16,8 @@ from remote import APP, press, shell
 DREAM = APP + "/com.archos.mediacenter.video.leanback.screensaver.SupernovaDream"
 SOON = 30
 TABS = 5
+#: Past this the film goes back to its start, so that it doesn't end under the panel, in ms.
+EARLY = 30_000
 
 
 def wakefulness():
@@ -103,6 +105,10 @@ class Panels:
                 press("down", pause=0.4)
 
     def row(self, where, row):
+        if cinema.told().get("at", 0) > EARLY:
+            # The made-up films last a minute and a half, and a panel has more rows than that
+            cinema.choose("place", 1000)
+            time.sleep(1.5)
         before, place = len(pages.look().windows), cinema.told().get("at", 0)
         press("ok", pause=1.2)
         if remote.front()[1] != "PlayerActivity":

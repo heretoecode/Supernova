@@ -66,6 +66,10 @@ def out_of_order(names, known, by):
 class Sorting:
     def __init__(self, bench):
         self.bench = bench
+        self.known = {}
+
+    def learn(self):
+        """What the app holds, told while a library page is in front: on Home it may be from before the filling."""
         told = remote.from_app("titles", "health-titles.json")
         self.known = {one["name"]: one for kind in ("films", "shows") for one in told.get(kind, [])}
 
@@ -109,6 +113,9 @@ class Sorting:
         if not go():
             self.bench.skip(called, "it could not be opened")
             return
+        time.sleep(4)
+        self.learn()
+        self.bench.measured[called + ", titles known"] = len(self.known)
         every = self.choices()
         if not every:
             self.bench.find(called, "its Sort menu was not reached", area="finding the way")
@@ -139,7 +146,8 @@ class Sorting:
         names = self.names()
         if len(names) < 6:
             self.bench.find(where, f"only {len(names)} titles were read from the page", area="finding the way",
-                            key="few titles")
+                            key="few titles", evidence={"on the page": pages.look().texts()[:40],
+                                                        "known": sorted(self.known)[:10]})
             return
         by = BY.get(choice)
         wrong = out_of_order(names, self.known, by) if by else None

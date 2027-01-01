@@ -17,6 +17,8 @@ from remote import press
 #: Not pressed through: they leave the app, end it, or can't be taken back. They get their own checks.
 LEFT = re.compile(r"restart|scan library|stop scan|open android|delete|sign out|remove supernova|wipe|erase|reset|"
                   r"restore|clear", re.I)
+#: A menu longer than this is a list of values, such as the countries.
+LONG = 40
 #: On a page of cards the first few speak for all.
 OF_A_KIND = 2
 MOST = 40
@@ -143,8 +145,14 @@ class Presser:
         if not items or fingerprint in self.menus or len(self.menus) > 8:
             return
         self.menus.add(fingerprint)
+        if len(items) > LONG:
+            self.bench.skip(where + " › each of its rows", f"a list of {len(items)} values; check 1 chooses from it")
+            return
         for number, words in enumerate(items[:16]):
             label = f"{where} › {words[:40]}"
+            if where.endswith(("Customise Home", "Customise Home (long press)")):
+                self.bench.skip(label, "OK lifts a row there, to be moved, and the menu is no menu meanwhile")
+                continue
             if LEFT.search(words):
                 self.bench.skip(label, "it can't be taken back here; checks 9, 29, 32 and 36 press it")
                 continue

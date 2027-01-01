@@ -394,7 +394,7 @@ class PiecesTest(unittest.TestCase):
             self.assertEqual(b"PG", body[at:at + 2])
             kinds.append(body[at + 10])
             at += 13 + int.from_bytes(body[at + 11:at + 13], "big")
-        self.assertEqual([0x16, 0x17, 0x14, 0x15, 0x80, 0x16, 0x17, 0x80], kinds)
+        self.assertEqual([0x16, 0x80, 0x16, 0x17, 0x14, 0x15, 0x80, 0x16, 0x17, 0x80], kinds)
 
     def test_19_a_run_of_presses_goes_as_far_as_the_app_says(self):
         from checks import seeking
@@ -734,7 +734,8 @@ class PiecesTest(unittest.TestCase):
         self.assertEqual(undo_killed.halves(before, done, before), [])
         self.assertEqual(undo_killed.halves(before, done, done), [])
         half = {"library": 74, "matched": 69, "settings": {"a": 1, "b": 2}}
-        self.assertEqual(undo_killed.halves(before, done, half), ["one part of it is done and another isn't"])
+        self.assertEqual(undo_killed.halves(before, done, half),
+                         ["one part of it is done and another isn't; done: library, matched; not done: b"])
         self.assertTrue(undo_killed.halves(before, done, {**done, "library": 60}))
         self.assertTrue(undo_killed.halves(before, done, {**done, "settings": {"a": 5, "b": 3}}))
 
