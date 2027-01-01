@@ -53,6 +53,9 @@ def read(layout=None):
     for call in re.finditer(r"(?m)^\s*choices\((.*?)\);", code, re.S):
         words = [word or constant(name, layout) or name for word, name in re.findall(KEY, call.group(1))]
         choices[words[0]] = list(zip(words[1::2], words[2::2]))
+    for name, begins, ends in re.findall(r"CHOICES\.put\(([\w.]+),\s*halfHours\((\d+),\s*(\d+)\)\)", code):
+        times = [f"{half // 2 % 24:02d}:{half % 2 * 30:02d}" for half in range(int(begins) * 2, int(ends) * 2)]
+        choices[constant(name, layout) or name] = [(one, one) for one in times]
     return tabs, titles, choices
 
 

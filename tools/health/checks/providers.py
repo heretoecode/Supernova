@@ -19,8 +19,8 @@ ILLS = [("slow", "slow"), ("far too late", "late"), ("failing", "error"), ("too 
         ("without pictures", "missing")]
 FOLDER = "/sdcard/Movies/Providers"
 ROOTS = "file:///storage/emulated/0/Movies/Supernova,file:///storage/emulated/0/Movies/Providers"
-FILMS = ["Orchard", "Lighthouse", "Ferry", "Almanac", "Harbour", "Telescope", "Bakery", "Observatory", "Allotment",
-         "Kettle"]
+FILMS = ["Velvet Orchard", "Paper Lighthouse", "Amber Ferry", "Copper Almanac", "Winter Orchard", "Tidal Lighthouse",
+         "Hollow Ferry", "Paper Almanac", "Crooked Orchard", "Winter Lighthouse"]
 #: How much longer than usual a page may take, in s.
 LONGER = 4
 
@@ -97,7 +97,7 @@ class Providers:
         time.sleep(5)
         try:
             self.bench.restart()
-            self.tour("out of reach", "Allotment")
+            self.tour("out of reach", "Silent Almanac")
             self.new_film(20, "out of reach")
         finally:
             for what in ("wifi", "data"):

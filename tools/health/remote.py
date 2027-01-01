@@ -38,6 +38,12 @@ def press(*names, pause=0.35):
         time.sleep(pause)
 
 
+def begin(command):
+    """A command on the television that isn't waited for; the caller ends it."""
+    return subprocess.Popen(["adb", "shell", command], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                            stderr=subprocess.DEVNULL)
+
+
 def hold(name, pause=0.8):
     """A long press."""
     trail.append("hold " + name)
@@ -52,7 +58,7 @@ def ask(question, **extras):
         told = {name: "…" if name == "password" else value for name, value in extras.items()}
         trail.append(f"[{question} {told}]")
     try:
-        reply = shell("am broadcast --receiver-foreground --allow-background-activity-starts "
+        reply = shell("am broadcast -f 32 --receiver-foreground --allow-background-activity-starts "
                       f"-n {PROBE} --es ask {question}{words}", timeout=30)
     except subprocess.TimeoutExpired:
         print(f"  {question}: no answer in 30 s; the app is {'running' if alive() else 'gone'}", flush=True)
@@ -97,9 +103,16 @@ def app_file(name):
 
 def from_app(question, name, **extras):
     """For answers too long for a broadcast: the probe writes them to a file."""
-    if not ask(question, **extras):
-        return {}
-    return json.loads(app_file(name).decode() or "{}")
+    for _ in range(3):
+        told = ask(question, **extras)
+        if not told:
+            return {}
+        written = app_file(name).decode(errors="replace").strip()
+        if "error" not in told and written.startswith(("{", "[")):
+            return json.loads(written)
+        time.sleep(2)
+    print(f"  {question}: no answer could be read: {str(told)[:200]} {written[:200]}", flush=True)
+    return {}
 
 
 def state():
@@ -169,7 +182,8 @@ def screenshot(path):
 
 def front():
     """The app and page in front: ("app.supernova.player", "MainActivityLeanback")."""
-    line = shell("dumpsys activity activities | grep -m1 topResumedActivity")
+    # Android 11 and older call it mResumedActivity
+    line = shell("dumpsys activity activities | grep -m1 -E '(top|m)ResumedActivity'")
     found = re.search(r" ([\w.]+)/([\w.$]*?)([\w$]+)[ }]", line)
     return (found.group(1), found.group(3)) if found else ("", "")
 
@@ -202,6 +216,15 @@ def playing():
     """
     now = ask("film")
     return now.get("state", "no answer"), round(now.get("at", -1000) / 1000, 1)
+
+
+def like_a_tv():
+    """On a phone's Android the app first asks for a size, which no television ever sees: answered beforehand."""
+    if "true" in shell("pm has-feature android.software.leanback"):
+        return
+    ask("pref", name="user_defined_density", kind="number", value="320")
+    ask("pref", name="user_defined_density_confirmed", kind="switch", value="true")
+    time.sleep(1)
 
 
 def open_app():

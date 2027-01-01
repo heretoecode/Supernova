@@ -286,7 +286,7 @@ class Television:
             return {"id": 5, "done": True, "now": 1, "users": 2}
         if question == "titles":
             films = [{"name": words, "key": words, "resume": self.places.get(words, 0) * 1000, "of": 90000}
-                     for words in ("The Copper Orchard", "The Silent Ferry", "The Velvet Bakery", "A Film", "B Film")]
+                     for words in ("The Copper Orchard", "The Silent Ferry", "The Velvet Orchard", "A Film", "B Film")]
             return self.wrote("health-titles.json", {"films": films, "shows": [], "episodes": [], "unmatched": []},
                               titles=len(films))
         if question == "player":
@@ -361,6 +361,8 @@ class Television:
                 self.running, self.pid, self.stack, self.menu = True, self.pid + 1, ["home"], None
             self.stack = [one for one in self.stack if one != "outside"] or ["home"]
             return "TotalTime: 900"
+        if command.startswith("ping "):
+            return f"PING {command.split()[5]} (10.0.2.2) 56(84) bytes of data."
         if command.startswith("df "):
             return "/dev/data 9000000 1000000 8000000 12% /data"
         if command.startswith("am kill"):
@@ -412,6 +414,7 @@ class Television:
 
     def patches(self):
         return [mock.patch("subprocess.run", self.run), mock.patch("time.sleep", self.sleep),
+                mock.patch("subprocess.Popen", mock.MagicMock()),
                 mock.patch("time.time", self.time), mock.patch("time.monotonic", self.time),
                 # GitHub keeps nothing here: every check has to do without an earlier run
                 mock.patch("kept.artifacts", return_value=[])]

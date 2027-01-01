@@ -16,11 +16,37 @@ from remote import adb, press, shell
 
 KEY, MOVE, ABSOLUTE, SYNC = 1, 2, 3, 0
 #: Linux's own numbers for keys.
-PAD = {"a": 304, "b": 305, "x": 307, "y": 308, "start": 315, "select": 314, "up": 544, "down": 545, "left": 546,
-       "right": 547}
+PAD = {"a": 304, "b": 305, "x": 307, "y": 308, "start": 315, "select": 314}
+#: An Xbox 360 controller's cross is no set of keys but two axes, each at -1, 0 or 1.
+CROSS = {"up": (17, -1), "down": (17, 1), "left": (16, -1), "right": (16, 1)}
+STICKS = {number: 32767 for number in (0, 1, 3, 4)}
+XBOX = (1118, 654)
 BOARD = {"enter": 28, "escape": 1, "space": 57, "backspace": 14, "tab": 15, "up": 103, "down": 108, "left": 105,
          "right": 106, "o": 24, "r": 19, "c": 46, "h": 35, "a": 30, "d": 32, "f": 33}
 MOUSE = {"left": 272, "right": 273}
+
+
+def controller():
+    """A controller as Android has known it for years, with its sticks and its cross. Pure."""
+    told = device("controller", PAD)
+    axes = {**STICKS, 16: 1, 17: 1}
+    told.update(vid=XBOX[0], pid=XBOX[1])
+    told["configuration"] = [{"type": 100, "data": [KEY, ABSOLUTE]}, {"type": 101, "data": sorted(PAD.values())},
+                             {"type": 103, "data": sorted(axes)}]
+    told["abs_info"] = [{"code": number, "info": {"value": 0, "minimum": -most, "maximum": most, "fuzz": 0, "flat": 0,
+                                                  "resolution": 0}} for number, most in sorted(axes.items())]
+    return told
+
+
+def on_pad(name, apart=350):
+    """A button, or the cross pushed one way and let go. Pure."""
+    if name in PAD:
+        return pressing([PAD[name]], apart)
+    axis, way = CROSS[name]
+    return [{"id": 1, "command": "inject", "events": [ABSOLUTE, axis, way, SYNC, 0, 0]},
+            {"id": 1, "command": "delay", "duration": 60},
+            {"id": 1, "command": "inject", "events": [ABSOLUTE, axis, 0, SYNC, 0, 0]},
+            {"id": 1, "command": "delay", "duration": apart}]
 
 
 def device(called, keys, moves=(), product=1):
@@ -49,11 +75,13 @@ class Inputs:
 
     def use(self, what, steps):
         """Plugs the device in, does the steps, and takes it out again."""
-        lines = [what, {"id": 1, "command": "delay", "duration": 2500}, *steps,
+        lines = [what, {"id": 1, "command": "delay", "duration": 4000}, *steps,
                  {"id": 1, "command": "delay", "duration": 700}]
         file = self.bench.folder / "device.json"
         file.write_text("\n".join(json.dumps(line) for line in lines) + "\n")
         adb("push", file, "/data/local/tmp/device.json")
+        shell("(sleep 4; dumpsys input > /data/local/tmp/inputs.txt; cat /proc/bus/input/devices > "
+              "/data/local/tmp/kernel.txt) > /dev/null 2>&1 &")
         said = shell("uinput /data/local/tmp/device.json 2>&1", timeout=90)
         remote.trail.append("[" + what["name"] + "]")
         if "not found" in said or "rror" in said:
@@ -63,7 +91,13 @@ class Inputs:
         return True
 
     def pad(self, *names):
-        return self.use(device("controller", PAD), pressing([PAD[name] for name in names]))
+        return self.use(controller(), [step for name in names for step in on_pad(name)])
+
+    def known(self):
+        """What Android made of the pretend device while it was plugged in: as evidence."""
+        lines = shell("cat /data/local/tmp/inputs.txt").split("\n")
+        about = [number for number, line in enumerate(lines) if "Pretend" in line]
+        return ["\n".join(lines[number:number + 14]) for number in about[:4]]
 
     def board(self, *names):
         return self.use(device("keyboard", BOARD, product=2), pressing([BOARD[name] for name in names], 150))
@@ -75,9 +109,19 @@ class Inputs:
         if not self.pad("down", "down"):
             self.bench.skip("a game controller", "this Android has no tool for pretend devices")
             return
+        known = self.known()
+        self.bench.measured["what Android made of the controller"] = known
+        if not known:
+            self.bench.measured["what the kernel and Android's log say"] = [
+                shell("grep -A8 Pretend /data/local/tmp/kernel.txt")[:800],
+                adb("logcat", "-d", "-s", "EventHub", "InputReader", "Uinput", timeout=60)[-1500:]]
+            # Nothing was plugged in as far as Android knows, so nothing of it can come to the app
+            self.bench.skip("a game controller", "this Android doesn't take in the pretend one; a keyboard it does")
+            return
         after = pages.look().focus
         if after is None or before is not None and after.box == before.box:
-            self.bench.find("A game controller", "its cross doesn't move the focus", area="finding the way")
+            self.bench.find("A game controller", "its cross doesn't move the focus", area="finding the way",
+                            evidence={"what Android made of it": known})
         press("down", pause=1)
         self.bench.home()
         remote.ask("open", words="Orchard")

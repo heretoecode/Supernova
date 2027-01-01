@@ -37,11 +37,69 @@ def trusted():
     return True
 
 
+def detour():
+    """
+    Every question after a name goes to the pretend name server. The emulator's own flag for that changes nothing on
+    the newer images, whose wireless network has another name server; so Android's own firewall turns the questions.
+    """
+    shell("settings put global private_dns_mode off")
+    for kind in ("udp", "tcp"):
+        rule = f"OUTPUT -p {kind} --dport 53"
+        turn = f"{rule} -j DNAT --to-destination {pretend.HOST}:{pretend.NAMES}"
+        shell(f"iptables -t nat -C {turn} 2> /dev/null || iptables -t nat -I {turn}")
+        shell(f"ip6tables -C {rule} -j REJECT 2> /dev/null || ip6tables -I {rule} -j REJECT")
+
+
+def by_hosts_file():
+    """The second way: Android's own list of names, with ours on it, laid over the one it came with."""
+    lines = ["127.0.0.1 localhost", "::1 ip6-localhost"] + [f"{pretend.HOST} {name}" for name in pretend.SERVICES]
+    written = "\\n".join(lines)
+    shell(f"printf '{written}\\n' > /data/local/tmp/hosts && chmod 644 /data/local/tmp/hosts && "
+          "chcon u:object_r:system_file:s0 /data/local/tmp/hosts")
+    print("  by the hosts file:", shell("mount -o bind /data/local/tmp/hosts /system/etc/hosts 2>&1; "
+                                        "cat /system/etc/hosts | tail -1"), flush=True)
+
+
+def why():
+    """What a person would look at to see why a name still leads elsewhere."""
+    for command in ("id", "ping -c 1 -W 1 api.trakt.tv 2>&1 | head -3", f"ping -c 1 -W 1 {pretend.HOST} 2>&1 | head -3",
+                    "iptables -t nat -L OUTPUT -n -v 2>&1 | head", "ip6tables -L OUTPUT -n -v 2>&1 | head -5",
+                    "dumpsys dnsresolver 2>&1 | grep -iE 'server|private|netid|hosts' | head -12",
+                    "ip address | grep inet; ip route show table all | head -12"):
+        print(f"  $ {command}\n    " + shell(command).replace("\n", "\n    "), flush=True)
+
+
+def astray():
+    """The services whose real address the emulator would still go to."""
+    return [name for name in pretend.SERVICES
+            if f"({pretend.HOST})" not in shell(f"ping -c 1 -W 1 {name} 2>&1 | head -1")]
+
+
+def led():
+    """True once every service's name leads to the pretend ones; what Android remembered from before is dropped."""
+    detour()
+    for attempt in range(4):
+        lost = astray()
+        if not lost:
+            return True
+        print("  not at the pretend services:", ", ".join(lost), flush=True)
+        if attempt == 0:
+            why()
+        if attempt == 1:
+            by_hosts_file()
+        for state in ("enable", "disable"):
+            shell(f"cmd connectivity airplane-mode {state}")
+            time.sleep(6)
+    return False
+
+
 def ready(bench):
-    """The services as new, trusted, and the app started with them."""
+    """The services as new, trusted, and the app started with them. Never with the real ones in their place."""
     pretend.wish("clear")
     if not trusted():
         raise SystemExit("pretend.sh has not run: there are no pretend services to ask")
+    if not led():
+        raise SystemExit("the emulator does not go to the pretend services, and the real ones are left in peace")
     bench.restart()
     time.sleep(5)
 
@@ -172,6 +230,8 @@ class Services:
         self.bench.tab("settings", "settings.tab.4")
         at = pages.reach("settings.preference.trakt_signin", limit=40)
         said = at.says_all() if at is not None else ""
+        press("down", pause=0.6)
+        said += " | " + " · ".join(words for words in remote.words()[0] if "Sign in to Trakt first" in words)
         self.bench.home()
         return said
 
@@ -180,11 +240,15 @@ class Services:
         self.bench.did(where)
         signed = self.row()
         pretend.wish("trakt", revoked=True)
+        asked = False
         for _ in range(2):
             self.used()
+            asked = asked or any("signed you out" in words for words in remote.words()[0])
+            press("back", pause=1)
         said = self.row()
         self.bench.measured["Trakt's row before and after"] = [signed, said]
-        if said == signed:
+        self.bench.measured["Trakt has signed you out, asked"] = asked
+        if said == signed and not asked:
             self.bench.find(where, f"Settings still says “{said}”", area="settings",
                             key="revoked", evidence={"asked": pretend.asked("trakt")[-8:]})
         began = time.time()

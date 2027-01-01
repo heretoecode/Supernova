@@ -69,6 +69,10 @@ def run(bench):
         for called, size, density, letters, scale in SCREENS:
             put(size, density, letters)
             bench.restart()
+            wide = max((view.right for view in pages.look().front), default=0)
+            if wide < int(size.split("x")[0]) * 0.9:
+                bench.skip(called, f"Android gives an app no more than {wide} pixels across here, as a television does")
+                continue
             for place in places.all_places():
                 where = f"{place.name}, {called}"
                 if not place.go(bench):

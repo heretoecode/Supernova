@@ -125,7 +125,16 @@ def scanned(report):
     return spotbugs(found) + pmd(other)
 
 
+def unjudged(kind, those, judged):
+    """The places of one kind in files that had fewer of it when all were last looked through. Pure, for its test."""
+    before = judged.get(kind, {})
+    now = collections.Counter(place.split(":")[0] for place, _ in those)
+    return [(place, what) for place, what in those if now[place.split(":")[0]] > before.get(place.split(":")[0], 0)]
+
+
 def run(report):
+    #: {kind: {file: how many}}, all looked at after 0.162.2: what was worth it is issue R452, the rest is harmless
+    judged = json.loads((ROOT / "tools/health/judged_code.json").read_text())
     listed = subprocess.run(["git", "-C", str(ROOT), "ls-files", "-z"], capture_output=True, text=True,
                             check=True).stdout
     files = {name: (ROOT / name).read_text(errors="replace") for name in listed.split("\0")
@@ -141,7 +150,8 @@ def run(report):
         report.did(f"{kind}: {len(those)}")
         lines += [f"## {kind} ({category[kind]}), {len(those)}", "",
                   *(f"- {place}: {what}" for place, what in those[:60]), ""]
-        if worth(kind, category[kind]):
+        those = unjudged(kind, those, judged)
+        if those and worth(kind, category[kind]):
             report.find(f"The scanner's {kind}", f"{len(those)} times, such as {those[0][0]}: {those[0][1][:220]}",
                         area="engine",
                         key=f"scanner|{kind}", evidence=[f"{place}: {what}" for place, what in those[:40]])

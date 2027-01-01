@@ -2,6 +2,8 @@ package com.archos.mediacenter.video.robot;
 
 import android.app.Application;
 
+import ch.qos.logback.classic.Level;
+import ch.qos.logback.classic.Logger;
 import com.archos.environment.ArchosUtils;
 
 import java.io.ByteArrayInputStream;
@@ -24,6 +26,7 @@ import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.slf4j.LoggerFactory;
 
 /**
  * Check 73 (the test expansion): the app's readers given damaged and random input, for so many seconds each.
@@ -37,6 +40,7 @@ import org.robolectric.annotation.Config;
 public class ReadersFuzz
 {
     private static final long SLOW_NS = 2_000_000_000L;
+    private static final long ENDLESS_NS = 30_000_000_000L;
     private static final int LONGEST = 20_000;
     private static final String[] ODD = {"", "\0", "\uFFFF", "\uD83D", "\u202E", "\uFEFF", "%", "%s", "\\", "\"", "'",
         "{", "}", "[", "]", "<", ">", "&", "-1", "0", "99999999999999999999", "NaN", "null", "true",
@@ -48,6 +52,8 @@ public class ReadersFuzz
     @Test public void fuzz() throws Exception
     {
         ArchosUtils.setGlobalContext(RuntimeEnvironment.getApplication());
+        // Each reader writes a line for the log on every input; of millions that makes a file no Gradle can hold
+        ((Logger) LoggerFactory.getLogger(Logger.ROOT_LOGGER_NAME)).setLevel(Level.OFF);
         long forEach = Long.parseLong(System.getenv("SUPERNOVA_HEALTH_MS")) * 1_000_000;
         JSONArray readers = new JSONArray(Files.readString(Path.of(System.getenv("SUPERNOVA_HEALTH_IN"))));
         JSONArray told = new JSONArray();
@@ -66,25 +72,87 @@ public class ReadersFuzz
         JSONArray given = reader.getJSONArray("seeds");
         for (int at = 0; at < given.length(); at++)
             seeds.add(given.getString(at));
-        Map<String, JSONObject> faults = new TreeMap<>();
-        long until = System.nanoTime() + forEach;
-        long inputs = 0;
-        long refused = 0;
-        while (System.nanoTime() < until || inputs < seeds.size())
+        Walk walk = new Walk(method, reader.getJSONArray("more"), seeds, System.nanoTime() + forEach);
+        Thread walker = new Thread(walk, "reader");
+        walker.setDaemon(true);
+        walker.start();
+        while (walker.isAlive())
         {
-            String input = inputs < seeds.size() ? seeds.get((int) inputs) : damaged(seeds);
-            inputs++;
-            long began = System.nanoTime();
-            Throwable failed = tried(method, reader.getJSONArray("more"), input);
-            long took = System.nanoTime() - began;
-            if (failed != null && allowed(method, failed))
-                refused++;
-            else if (failed != null)
-                add(faults, failed.getClass().getSimpleName() + " at " + at(failed), failed.toString(), input);
-            if (took > SLOW_NS)
-                add(faults, "slow", took / 1_000_000 + " ms", input);
+            walker.join(500);
+            long began = walk.began;
+            if (!walker.isAlive() || began == 0 || System.nanoTime() - began < ENDLESS_NS)
+                continue;
+            // It never comes back from this one: written down with where it goes round, and left behind
+            synchronized (walk.faults)
+            {
+                add(walk.faults, "endless at " + at(walker.getStackTrace()), "never ends", walk.input);
+            }
+            break;
         }
-        return told.put("inputs", inputs).put("refused", refused).put("faults", new JSONArray(faults.values()));
+        if (walk.broken != null)
+            throw new IllegalStateException(walk.broken);
+        synchronized (walk.faults)
+        {
+            return told.put("inputs", walk.inputs)
+                .put("refused", walk.refused)
+                .put("faults", new JSONArray(new ArrayList<>(walk.faults.values())));
+        }
+    }
+
+    /** One reader given one input after another, on a thread of its own, as a reader may never come back. */
+    private final class Walk implements Runnable
+    {
+        final Map<String, JSONObject> faults = new TreeMap<>();
+        private final Method method;
+        private final JSONArray more;
+        private final List<String> seeds;
+        private final long until;
+        volatile long inputs;
+        volatile long refused;
+        volatile long began;
+        volatile String input;
+        volatile Throwable broken;
+
+        Walk(Method method, JSONArray more, List<String> seeds, long until)
+        {
+            this.method = method;
+            this.more = more;
+            this.seeds = seeds;
+            this.until = until;
+        }
+
+        @Override public void run()
+        {
+            try
+            {
+                while (System.nanoTime() < until || inputs < seeds.size())
+                    once();
+            }
+            catch (Throwable ownFault)
+            {
+                broken = ownFault;
+            }
+        }
+
+        private void once() throws JSONException
+        {
+            input = inputs < seeds.size() ? seeds.get((int) inputs) : damaged(seeds);
+            inputs++;
+            began = System.nanoTime();
+            Throwable failed = tried(method, more, input);
+            long took = System.nanoTime() - began;
+            began = 0;
+            synchronized (faults)
+            {
+                if (failed != null && allowed(method, failed))
+                    refused++;
+                else if (failed != null)
+                    add(faults, failed.getClass().getSimpleName() + " at " + at(failed.getStackTrace()),
+                        failed.toString(), input);
+                if (took > SLOW_NS)
+                    add(faults, "slow", took / 1_000_000 + " ms", input);
+            }
+        }
     }
 
     private static void add(Map<String, JSONObject> faults, String key, String what, String input) throws JSONException
@@ -110,9 +178,9 @@ public class ReadersFuzz
         return false;
     }
 
-    private static String at(Throwable failed)
+    private static String at(StackTraceElement[] steps)
     {
-        for (StackTraceElement step : failed.getStackTrace())
+        for (StackTraceElement step : steps)
         {
             if (step.getClassName().startsWith("com.archos") && !step.getClassName().contains(".robot."))
                 return step.toString();

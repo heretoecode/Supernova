@@ -7,7 +7,7 @@ old or foreign screen opens, a film never starts from a button that isn't for it
 import page as pages
 import places
 import remote
-from checks import actions
+from checks import actions, rapid
 from remote import press
 
 KEYS = ["menu", "play", "forward", "rewind", "stop", "next", "previous", "hold ok", "hold down", "hold left", "back"]
@@ -58,6 +58,7 @@ class Buttons:
         where = f"{self.place.name} › {words[:40]}, {key}"
         before = remote.front()
         count = len(pages.look().windows)
+        alone = key == "back" and len(rapid.pile()) < 2
         pressed(key)
         page = self.bench.look()
         self.bench.did(where)
@@ -66,6 +67,9 @@ class Buttons:
             return
         front = remote.front()
         for kind, what in outcome(key, before, front, page, remote.playing()[0] == "playing"):
+            if kind == "left" and alone:
+                # Opened from outside, as from the home screen's own rows, it stands on nothing: Back goes there
+                continue
             self.bench.find(f"{self.place.name} › {words[:40]}", what, area="finding the way",
                             key=f"{kind}|{key}|{self.place.name}")
         if places.keyboard_up():

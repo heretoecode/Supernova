@@ -15,11 +15,13 @@ from pathlib import Path
 
 import bench as benches
 import kept
+import monkey
 import page as pages
 import remote
 from remote import adb, press, shell
 
 DATA = f"/data/data/{remote.APP}"
+PREFERENCES = f"{DATA}/shared_prefs/{remote.APP}_preferences.xml"
 ROOTS = "/storage/emulated/0/Movies/Supernova"
 LIBRARY, PEOPLE = "databases/media-v64.db", "databases/supernova-people.db"
 #: What the first pages are called, from the first to the last.
@@ -34,7 +36,7 @@ def installed():
 def start():
     """A start from the launcher, without the debug build's own tools; True when the app stays up."""
     shell("logcat -c")
-    shell(f"monkey -p {remote.APP} -c android.intent.category.LEANBACK_LAUNCHER 1 > /dev/null 2>&1")
+    remote.open_again()
     time.sleep(14)
     return bool(remote.alive()) and remote.front()[0] == remote.APP
 
@@ -73,10 +75,8 @@ def settings():
 
 
 def crashed():
-    log = adb("logcat", "-d", "-v", "threadtime", timeout=120)
-    return next((line[-200:] for line in log.splitlines()
-                 if "FATAL EXCEPTION" in line or "ANR in " + remote.APP in line),
-                "")
+    return next((f"{fault['kind']}: {fault['what']} {fault['frame']}"[:300]
+                 for fault in monkey.faults(adb("logcat", "-d", "-v", "threadtime", timeout=120))), "")
 
 
 def judged(before, after):
@@ -100,10 +100,16 @@ class Installing:
         """The older version, with its library read in and some settings changed."""
         start()
         stop()
+        adb("root")
         owner = shell(f"stat -c %U {DATA}").strip()
-        file = f"{DATA}/shared_prefs/{remote.APP}_preferences.xml"
+        file = PREFERENCES
+        # A file with nothing in it yet has no end to write before
+        shell(f"[ -s {file} ] || echo '<map></map>' > {file}; sed -i 's|<map />|<map></map>|' {file}")
         shell(f"sed -i 's|</map>|<set name=\"supernova_library_roots\"><string>file://{ROOTS}</string></set>"
+              f"<int name=\"user_defined_density\" value=\"320\" />"
+              f"<boolean name=\"user_defined_density_confirmed\" value=\"true\" />"
               f"<boolean name=\"supernova_onboarding_complete\" value=\"true\" />"
+              f"<boolean name=\"supernova_library_policy_initialized\" value=\"true\" />"
               f"<boolean name=\"preview_subtitles_by_default\" value=\"true\" /></map>|' {file}")
         shell(f"chown {owner}:{owner} {file}")
         start()
@@ -124,6 +130,10 @@ class Installing:
         shell(f"appops set {remote.APP} MANAGE_EXTERNAL_STORAGE allow")
         self.lived_in()
         before = {"rows": rows(), "settings": settings()}
+        if not before["rows"].get("files"):
+            self.bench.skip(where, f"the older one never read its library in: {before['rows']}; in front: {remote.front()}; "
+                            f"roots kept: {'library_roots' in shell('cat ' + PREFERENCES)}")
+            return
         self.bench.measured[where] = before["rows"]
         said = adb("install", "-r", "-g", str(self.newest[1]), timeout=300)
         if "Success" not in said:
@@ -168,6 +178,7 @@ class First:
             for permission in ("READ_MEDIA_VIDEO", "READ_EXTERNAL_STORAGE"):
                 shell(f"pm grant {remote.APP} android.permission.{permission} 2>/dev/null")
         shell(f"appops set {remote.APP} MANAGE_EXTERNAL_STORAGE {'allow' if access else 'deny'}")
+        remote.like_a_tv()
         remote.open_app()
         time.sleep(8)
         self.bench.walk.started = remote.alive()
@@ -235,6 +246,7 @@ class First:
         self.fresh(True)
         self.bench.library()
         shell("pm clear " + remote.APP)
+        remote.like_a_tv()
         remote.open_app()
         time.sleep(8)
         self.bench.walk.started = remote.alive()
@@ -247,7 +259,7 @@ def stop():
 
 
 def run(bench):
-    files = kept.signed(bench.folder / "signed")
+    files = kept.signed(kept.aside(bench.folder) / "signed")
     if files:
         check = Installing(bench, files)
         for version, file in files[1:]:

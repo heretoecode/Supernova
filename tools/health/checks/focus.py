@@ -60,7 +60,9 @@ def slips(page, key):
     others = [view for view in boxes if view is not at and at not in view.above() and view not in at.above()]
     if others and not artwork(at):
         found.append(("two", f"{others[0].name()} looks focused too, beside {at.name()}"))
-    if boxes == [] and not artwork(at) and at.seen and not at.typing:
+    # Artwork of any size has its ring, and the player's line its knob
+    ringed = any((one.told.get(part) or {}).get("ring") for one in at.inside() for part in ("front", "back"))
+    if boxes == [] and not artwork(at) and at.seen and not at.typing and not ringed and "Slider" not in at.type:
         inside = [view for view in at.inside() if light(pages.fill(view.told.get("back")))]
         if not inside:
             found.append(("plain", f"{at.name()} has the remote but no white box"))
@@ -76,7 +78,9 @@ def path(page):
         tag.startswith(("semantic:tabs.", "settings.tab.")) and tag[-1].isdigit() for tag in view.tags)]
     if len(tabs) < 2 or not page.windows or len(page.windows) > 1:
         return []
-    boxed = [view for view in tabs if (pages.fill(view.told.get("back")) or "#00000000")[1:3] != "00"]
+    boxed = [view for view in tabs if any(
+        (pages.fill(one.told.get("back")) or "#00000000")[1:3] != "00" and one.width > view.width * 0.8
+        for one in view.inside())]
     if len(boxed) != 1:
         return [("path", f"{len(boxed)} tabs look open while the remote is on {at.name()}")]
     return []
@@ -119,6 +123,10 @@ def run(bench):
     names = [place.name for place in places.all_places()]
     mine = set(bench.share(names))
     for place, page in places.visit(bench, lambda one: one.name in mine):
+        if any(kind == "cut" for kind, _ in slips(page, "it opened")):
+            # Still on its way: a slow machine scrolls for longer
+            remote.settled()
+            page = pages.look()
         for kind, what in slips(page, "it opened") + path(page):
             bench.find(place.name, what, area="finding the way", key=f"{kind}|{place.name}")
         wander(bench, place)

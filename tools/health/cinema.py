@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Playing a sample and looking at what comes of it (the test expansion): what the player says, and what is seen."""
 import io
+import re
 import time
 
 import media
@@ -12,6 +13,10 @@ KINDS = {"mkv": "video/x-matroska", "mp4": "video/mp4", "avi": "video/x-msvideo"
          "webm": "video/webm", "wmv": "video/x-ms-wmv", "ogv": "video/ogg"}
 #: The controls and the title go by themselves after this long.
 CONTROLS = 9
+
+
+#: What the player said, step by step, of the film opened last.
+FIRST_STEPS = []
 
 
 def told():
@@ -32,10 +37,36 @@ def play(name, folder=media.ON_DEVICE, wait=25):
     return started(wait)
 
 
+def player_log(most=60):
+    """What the app's player and Android's decoders said last, for a film that doesn't start."""
+    lines = shell("logcat -d -v time -t 4000", timeout=60).splitlines()
+    return [line[:200] for line in lines
+            if re.search(r"avos|MediaCodec|CCodec|ACodec|sfdec|AudioTrack|Player", line, re.I)][-most:]
+
+
+def stacks(told, most=12):
+    """The threads of the app that wait in its own code or are its main one, from debuggerd -b. Pure, for its test."""
+    kept = []
+    for thread in re.split(r"\n\s*\n", told):
+        lines = thread.strip().splitlines()
+        if lines and lines[0].startswith('"') and ("sysTid=" in lines[0]) and (
+                not kept or re.search(r"avos|avcodec|PlayerActivity|player\.Player|HealthProbe", thread)):
+            kept.append([line.strip()[:150] for line in lines[:14]])
+    return kept[:most]
+
+
+def why_not():
+    """All there is to know of a film that doesn't start, right after it didn't."""
+    threads = shell(f"debuggerd -b {(remote.alive() or ['0'])[0]}", timeout=90)
+    return {"the player said": FIRST_STEPS[-4:], "log": player_log(), "where its threads wait": stacks(threads)}
+
+
 def started(wait=25):
     until = time.time() + wait
+    FIRST_STEPS.clear()
     while time.time() < until:
         now = told()
+        FIRST_STEPS.append({name: now.get(name) for name in ("state", "at", "of", "wide", "decoder", "error")})
         if now.get("state") == "playing" and now.get("at", 0) > 0:
             return True
         if now.get("error"):

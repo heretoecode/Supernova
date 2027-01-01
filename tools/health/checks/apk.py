@@ -64,7 +64,7 @@ def grown(sizes):
 
 
 def run(report):
-    signed = kept.signed(report.folder / "signed")
+    signed = kept.signed(kept.aside(report.folder) / "signed")
     if not signed:
         raise SystemExit("No signed APK is kept any more")
     inside(report, *signed[0])

@@ -22,10 +22,14 @@ OLD = Path(__file__).resolve().parents[3] / "src/test/resources/backup-0.159.3/b
 NOW, RESTORE = "settings.preference.supernova_backup_now", "settings.preference.supernova_restore"
 #: Settings as an owner might leave them, away from how they come: name, kind, value.
 CHANGED = [("supernova_start_earlier", "words", "30"), ("preview_subtitles_by_default", "switch", "true"),
-           ("prefer_original_audio_track", "switch", "false"), ("supernova_sdh_subtitles", "switch", "true")]
+           ("prefer_original_audio_track", "switch", "false"), ("supernova_sdh_subtitles", "words", "prefer")]
 #: What belongs to this moment or this television, and is rightly not brought back.
 OWN = ("last", "tried", "stamp", "time", "_at", "version", "cache", "count", "session", "setup", "scan", "migrat",
-       "restore", "onboarding", "backup", "epoch", "revision", "viewer", "folder", "roots", "seen", "report")
+       "restore", "reopen", "onboarding", "backup", "epoch", "revision", "viewer", "folder", "roots", "seen", "report")
+
+
+#: How the app says that a backup isn't put back.
+REFUSED = ("couldn't", "Couldn’t", "can't be", "damaged", "isn't a", "Didn't finish", "Didn’t finish")
 
 
 def backups():
@@ -124,10 +128,14 @@ class Backups:
                     press("ok", pause=8)
                 self.bench.restart()
                 return True
-            if any(word in said for word in ("couldn't", "Couldn’t", "can't be", "damaged", "isn't a")):
+            if any(word in said for word in REFUSED):
                 return False
             time.sleep(2)
         return False
+
+    def why(self, name):
+        """The same steps taken by the app's own code, with the failure that Settings keeps to itself."""
+        return {"the app's own code says": remote.job("restore", limit=200, file=f"{FOLDER}/{name}")}
 
     def round_trip(self):
         self.lived_in()
@@ -141,7 +149,7 @@ class Backups:
         self.bench.did(where)
         if not self.put_back(where):
             self.bench.find(where, "the restore never says that it is done: " + " | ".join(remote.words()[0])[:300],
-                            area="settings", serious=True)
+                            area="settings", serious=True, evidence=self.why(name))
             return
         self.bench.library()
         time.sleep(15)
@@ -156,7 +164,8 @@ class Backups:
         shell(f"rm -f {FOLDER}/*.zip")
         adb("push", str(OLD), f"{FOLDER}/Supernova-old.zip")
         if not self.put_back(where):
-            self.bench.find(where, "it isn't put back: " + " | ".join(remote.words()[0])[:300], area="settings")
+            self.bench.find(where, "it isn't put back: " + " | ".join(remote.words()[0])[:300], area="settings",
+                            evidence=self.why("Supernova-old.zip"))
         self.bench.alive(where)
 
     def damaged(self):
@@ -173,7 +182,7 @@ class Backups:
                                 serious=True)
             said = " | ".join(remote.words()[0])
             if not any(word in said.lower() for word in ("couldn", "damaged", "can't", "can’t", "isn", "not a",
-                                                         "no backups")):
+                                                         "could not", "no backups")):
                 self.bench.find(where, "it isn't said that the backup can't be used: " + said[:300], area="settings")
             for words in lost(before, state()):
                 self.bench.find(where, "it changed something here: " + words, area="settings", serious=True)

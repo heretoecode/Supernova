@@ -7,10 +7,11 @@ are only words. Words come in as from a phone or the microphone; one is typed on
 """
 import base64
 
+import page as pages
 import places
 import remote
 from checks import texts
-from places import after, all_places, bar, tab
+from places import all_places, bar, tab
 from remote import ask, press
 
 WORDS = {"nothing": "", "spaces only": "     ", "a thousand letters": "Marmalade " * 100,
@@ -24,16 +25,36 @@ WORDS = {"nothing": "", "spaces only": "     ", "a thousand letters": "Marmalade
 NAMES = ("Your own page's name", "A new user", "A new tag")
 
 
+#: How many steps a way took, and the page it ended on when no box came.
+ended = {}
+
+
 def boxes():
-    movies = bar("custom", "down")
-    people = after(bar("home"), "left", "ok", r"Edit users and tags.*")
-    return [("Search", bar("search")), ("Fix match", after(places.details("Lighthouse"), r"More.*", r"Fix match.*")),
-            ("Your own page's name", after(movies, places.CUSTOMISE.pattern, r"Name.*")),
-            ("OMDb key", after(tab("settings", "settings.tab.4"), "settings.preference.omdb_api_key")),
-            ("A connection's address", after(tab("network", "semantic:tabs.1"), r"Add a connection.*")),
-            ("A new user", after(people, r"Add a user.*", r"Name.*")),
-            ("A new tag", after(people, r"Add a tag.*|New tag.*",
-                                                                                       r"Name.*"))]
+    people = (places.watching, r"Edit users and tags.*")
+    return [("Search", by(bar("search"))), ("Fix match", by(places.details("Lighthouse"), r"More.*", r"Fix match.*")),
+            ("Your own page's name", by(bar("custom", "down"), places.CUSTOMISE.pattern, r"Page name.*")),
+            ("OMDb key", by(tab("settings", "settings.tab.4"), "settings.preference.omdb_api_key")),
+            ("A connection's address", by(tab("network", "semantic:tabs.1"), r"Add a connection.*", r"Address.*")),
+            ("A new user", by(*people, r"Add a user.*", r"Name.*")),
+            ("A new tag", by(*people, r"New tag.*", r"Name.*"))]
+
+
+def by(place, *steps):
+    """The way to a box: some open of themselves before the last step, and then that step isn't taken."""
+    def go(bench):
+        ended.clear()
+        if not place(bench):
+            ended.update({"step": "the page itself"})
+            return False
+        for step in steps:
+            if box_of(bench.look()) is not None:
+                return True
+            if pages.reach(step) is None:
+                ended.update({"step": step, "the page says": " | ".join(bench.look().texts())[:300]})
+                return False
+            press("ok", pause=2)
+        return True
+    return go
 
 
 def typed(words):
@@ -100,7 +121,7 @@ def run(bench):
         for kind, words in WORDS.items():
             if not opened:
                 if not way(bench) or box_of(bench.look()) is None:
-                    bench.skip(name, "its box could not be opened")
+                    bench.skip(name, f"its box could not be opened: {ended}")
                     break
                 press("down", pause=0.5)
                 before = shape(bench.look())

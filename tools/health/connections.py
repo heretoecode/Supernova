@@ -24,10 +24,13 @@ def row(bench, name, limit=14):
 
 
 def button(label):
-    """The button of the focused row with these words, pressed; False when the row has none."""
-    found = pages.reach(lambda view: view.focusable and view.says_all().strip() == label, limit=8, searching="right")
-    if found is None:
-        return False
+    """The button of the focused row with these words, or that choice under its More, pressed; False without one."""
+    def same(view):
+        return view.focusable and view.says_all().strip() == label
+    if pages.reach(same, limit=8, searching="right") is None:
+        if label == "More" or pages.look().find(lambda view: view.focusable and view.says_all().strip() == "More") \
+                is None or not button("More") or pages.reach(same, limit=12) is None:
+            return False
     press("ok", pause=1.5)
     return True
 

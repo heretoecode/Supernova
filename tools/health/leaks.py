@@ -48,9 +48,13 @@ def inside(data, secrets=None):
     return found
 
 
-def around(data, secret, most=80):
+def around(data, secret, most=400):
     """The words before it, so that its place in the app can be found, with the secret itself left out."""
     at = data.lower().find(secret.lower().encode())
+    if at < 0 and data[:2] == b"PK":
+        with zipfile.ZipFile(io.BytesIO(data)) as packed:
+            told = (around(packed.read(name), secret, most) for name in packed.namelist())
+            return next((words for words in told if words), "")
     if at < 0:
         return ""
     before = data[max(0, at - most):at].decode(errors="replace").splitlines()

@@ -1,6 +1,6 @@
 #!/bin/bash
 # pretend.sh <folder> pretend|capture: what has to stand before the emulator starts. "pretend" makes the pretend
-# services' certificates, starts them (pretend.py) and prints the emulator's flag for their name server; "capture"
+# services' certificates and starts them (pretend.py); checks/services.py leads the emulator to them. "capture"
 # prints the flag for a record of everything that goes over its network. What it prints goes into $GITHUB_ENV.
 set -euo pipefail
 folder=$1 what=$2
@@ -32,5 +32,4 @@ for _ in $(seq 40); do
   sleep 0.5
 done
 grep -q ready "$made/said.txt" || { cat "$made/said.txt" >&2; exit 1; }
-echo "EMULATOR_FLAGS=-dns-server 127.0.0.77"
 echo "SUPERNOVA_AUTHORITY=$made/authority.pem"

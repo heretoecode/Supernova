@@ -21,7 +21,7 @@ class Switching:
     def __init__(self, bench):
         self.bench = bench
         self.people = people.People(bench)
-        self.people.shared_out()
+        self.ready = self.people.shared_out()
 
     def quickly(self, times=12, apart=(0, 0.1, 0.4, 1.0)):
         """Any user, again and again; the name of the last."""
@@ -123,6 +123,9 @@ class Switching:
 def run(bench):
     check = Switching(bench)
     try:
+        if not check.ready:
+            bench.skip("Users switched rapidly", "the films never came into the library")
+            return
         check.on_pages()
         check.mid_scroll()
         check.mid_search()

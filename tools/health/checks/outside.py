@@ -10,6 +10,7 @@ import re
 import threading
 import time
 from functools import partial
+from pathlib import Path
 
 import cinema
 import media
@@ -23,8 +24,33 @@ CARDS = ("watch_next_program", "preview_program")
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
+    """Python's own server, which also gives parts of a file, as every server of films does."""
+    asked = []
+
     def log_message(self, *_):
         pass
+
+    def do_GET(self):
+        part = re.match(r"bytes=(\d+)-(\d*)$", self.headers.get("Range", ""))
+        file = Path(self.translate_path(self.path))
+        self.asked.append(f"{self.path} {self.headers.get('Range', 'whole')}")
+        if part is None or not file.is_file():
+            super().do_GET()
+            return
+        size = file.stat().st_size
+        first, last = int(part[1]), min(int(part[2] or size - 1), size - 1)
+        if first > last:
+            self.send_error(416)
+            return
+        self.send_response(206)
+        self.send_header("Content-Type", self.guess_type(self.path))
+        self.send_header("Accept-Ranges", "bytes")
+        self.send_header("Content-Range", f"bytes {first}-{last}/{size}")
+        self.send_header("Content-Length", str(last - first + 1))
+        self.end_headers()
+        with file.open("rb") as film:
+            film.seek(first)
+            self.wfile.write(film.read(last - first + 1))
 
 
 def start(what):

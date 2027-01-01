@@ -59,7 +59,7 @@ def covered(report):
     newest = kept.artifacts(kept.EVIDENCE)
     if not newest:
         raise SystemExit("No conformance run's evidence is kept, so which lines the tests run isn't known")
-    found = next(iter(kept.fetch(newest[0], report.folder / "evidence").rglob("coverage.xml")), None)
+    found = next(iter(kept.fetch(newest[0], kept.aside(report.folder) / "evidence").rglob("coverage.xml")), None)
     if found is None:
         raise SystemExit("The newest conformance run kept no coverage")
     return lines_run(found)

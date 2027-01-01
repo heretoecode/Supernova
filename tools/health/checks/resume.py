@@ -18,8 +18,8 @@ from remote import adb, ask, press, shell
 KILLED, SAID = 12.0, 3.0
 #: "Start a little earlier" as it stands from new.
 EARLIER = 5
-FILMS = ["The Copper Orchard", "The Silent Ferry", "The Winter Harbour", "The Velvet Bakery", "The Amber Lighthouse",
-         "The Hollow Almanac", "The Tidal Telescope"]
+FILMS = ["The Copper Orchard", "The Silent Ferry", "The Winter Ferry", "The Velvet Orchard", "The Amber Lighthouse",
+         "The Hollow Ferry", "The Tidal Ferry"]
 
 
 def titles():
@@ -54,7 +54,7 @@ def judged(stood, found, most, earlier=0):
     if found is None:
         return "the film is no longer in the library"
     if found <= 0:
-        return f"no place is kept; the film stood at {stood:.0f} s"
+        return f"no place is kept; the film stood at {max(0, stood):.0f} s"
     lost = stood - found - earlier
     if lost > most:
         return f"{lost:.0f} s are lost: it stood at {stood:.0f} s and {found:.0f} s is kept"
@@ -131,6 +131,9 @@ def run(bench):
     bench.fresh()
     for (how, ending, most), name in zip(ENDINGS, FILMS):
         where = f"Resume after {how}"
+        if ending is switched_off and "redroid" in shell("getprop"):
+            bench.skip(where, "the ARM machine is a container, and can't be started again from inside")
+            continue
         bench.did(where)
         stood = play_to(bench, name, 40)
         if stood is None:
@@ -179,5 +182,5 @@ def from_the_start(bench, name):
         time.sleep(1)
     bench.out_of_player()
     left = kept(name)
-    if left:
+    if left and left > 0:
         bench.find(where, f"a place is still kept: {left:.0f} s", area="player")
