@@ -35,7 +35,8 @@ def differs(name, before, after):
     elif after["page"] != before["page"] and before["screen"] == "MainActivityLeanback":
         # On a screen of its own the app's word is that of the library behind it, which isn't there yet
         wrong.append(f"it is on {after['page']} instead of {before['page']}")
-    elif after["focus"] != before["focus"] and not any(word in name for word in OVER):
+    elif after["focus"] != before["focus"] and not any(word in name for word in OVER) and not before["film"]:
+        # A film's controls go by themselves after a while, and need not be up again with it
         wrong.append(f"the remote is on {after['focus']} instead of {before['focus']}")
     if before["film"] and after["film"] and before["film"][1] > 0:
         if abs(after["film"][1] - before["film"][1]) > 12:
