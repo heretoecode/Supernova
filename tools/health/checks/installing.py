@@ -95,6 +95,19 @@ class Installing:
         self.bench = bench
         self.files = files
         self.newest = files[0]
+        self.unread = 0
+
+    def why(self):
+        """What the log and the settings say of a library that isn't read in, without a word of anybody's."""
+        log = adb("logcat", "-d", "-v", "time", timeout=90).splitlines()
+        telling = [line[:240] for line in log
+                   if re.search(r"Import|LibraryPolicy|MediaStore|VideoProvider|Permission|SQLite", line)]
+        kept = {name: value for name, value in settings().items() if name.startswith("supernova_")}
+        listed = shell(f"ls -l {DATA}/databases").splitlines()
+        allowed = shell(f"appops get {remote.APP} MANAGE_EXTERNAL_STORAGE").strip()
+        services = [line.strip()[:160] for line in shell(f"dumpsys activity services {remote.APP}").splitlines()
+                    if "ServiceRecord" in line]
+        return {"log": telling[-60:], "settings": kept, "files": listed, "access": allowed, "services": services}
 
     def lived_in(self):
         """The older version, with its library read in and some settings changed."""
@@ -117,6 +130,10 @@ class Installing:
         start()
         shell(f"am broadcast -n {remote.APP}/com.archos.mediaprovider.video.VideoStoreImportReceiver "
               f"-a archos.intent.action.MEDIA_SCANNER_SCAN_FILE -d 'file://{ROOTS}'")
+        time.sleep(5)
+        # A whole reading, as after storage access has been given
+        shell(f"am broadcast -n {remote.APP}/com.archos.mediaprovider.video.VideoStoreImportReceiver "
+              "-a archos.media.intent.action.VIDEO_SCANNER_STORAGE_PERMISSION_GRANTED")
         for _ in range(24):
             if (rows().get("files") or 0) >= benches.VIDEOS:
                 break
@@ -135,6 +152,8 @@ class Installing:
         self.lived_in()
         before = {"rows": rows(), "settings": settings()}
         if not before["rows"].get("files"):
+            self.unread += 1
+            self.bench.measured[where + ", why not read in"] = self.why()
             self.bench.skip(where, f"the older one never read its library in: {before['rows']}; in front: {remote.front()}; "
                             f"roots kept: {'library_roots' in shell('cat ' + PREFERENCES)}; videos Android knows: "
                             + shell("content query --uri content://media/external/video/media --projection _id "
@@ -271,6 +290,10 @@ def run(bench):
         check = Installing(bench, files)
         for version, file in files[1:]:
             check.upgrade(version, file)
+            if check.unread == 3:
+                # The same with every one of them: an hour more of it would tell nothing new
+                bench.skip("the versions before " + version, "three in a row read nothing in")
+                break
         check.downgrade()
     else:
         bench.skip("upgrades", "no signed APK is kept")
