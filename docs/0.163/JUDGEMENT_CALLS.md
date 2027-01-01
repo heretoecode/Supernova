@@ -200,8 +200,9 @@ Things decided without asking, each with its reason, so they can be changed late
 - **#420** if you leave your own page with Back from the top bar, the remote stands on the name of the page that is open.
 - **#418** a film watched to its end goes to Trakt's history, and the pauses Trakt had kept of it go. With no connection it
   waits and is sent later. It is told once per viewing, and only with "Scrobble what you watch" on, as before. The
-  inspector took this fault back: at 100 % Trakt refuses the pause, and the next sync puts it right. The fix stays, because
-  a film left in its credits, short of the end, was still only ever a pause there.
+  inspector tried it on 0.162.2 after all (run 53192161828): a film watched to its last second was never told in one of
+  three tries, and one left in its credits only once the app was opened anew. Both now go the same one way. Our replay
+  (run 53189487532, check 67) saw the film watched to its end go straight to Trakt's history.
 - **#388** has tests for the ten classes the inspector put first. The other 38, mostly pages and looks, are left for the next
   build: nothing in the app is known to be wrong there. This was put off without being listed here until the owner asked.
 - **#425** a new install makes its first automatic backup after a day. Before, it made one within minutes, still empty, and
