@@ -39,7 +39,9 @@ for _ in $(seq 160); do
     sudo rmmod binder_linux 2>&1 | head -2 || true
     sleep 2
     binder || true
-    sudo systemctl restart docker || true
+    # Docker refuses to be started more than a few times in a short while, unless the count is wiped
+    sudo systemctl reset-failed docker docker.socket || true
+    sudo systemctl restart docker || { sleep 15; sudo systemctl reset-failed docker || true; sudo systemctl start docker; }
     sudo ip address add 10.0.2.2/32 dev docker0 2> /dev/null || true
     echo "$(uname -r), binder: $(ls /dev/binderfs /dev/*binder 2> /dev/null | tr '\n' ' ')"
     adb disconnect localhost:6555 > /dev/null 2>&1 || true
