@@ -172,6 +172,7 @@ class Usb:
                             + shell("sm list-disks; sm list-volumes all; dmesg | tail -5").replace("\n", " | ")[:500])
             return
         found = self.scan() or read()
+        self.bench.measured[where + ", titles before and after"] = [len(known), len(found)]
         gone = sorted(set(known) - set(found))
         if gone:
             self.bench.find(where + ", put back", f"{len(gone)} titles are not there again: " + ", ".join(gone[:4]),
@@ -216,14 +217,33 @@ class Usb:
         for key in ("movies", "shows"):
             ask("pref", name=f"supernova_copy_folder_{key}", kind="gone")
 
+    def followed(self, name, trail):
+        """The copy's state now; every change of it goes into the trail."""
+        one = servers.copies().get(name) or {}
+        now = [one.get(what) for what in ("state", "why", "hold")]
+        if not trail or trail[-1][1:4] != now:
+            trail.append([time.strftime("%H:%M:%S"), *now, one.get("done")])
+        return one.get("state")
+
+    def seen(self):
+        """The drive and its folder by the app's own eyes, and by Android's."""
+        folder = self.drive.folder
+        return shell(f"run-as {remote.APP} ls -ld {folder} {folder}/Copies 2>&1; ls -ld {folder} {folder}/Copies 2>&1; "
+                     f"df {folder} 2>&1 | tail -1; sm list-volumes public").splitlines()
+
     def one_copy(self, machine, file, where):
         self.bench.did(where)
+        trail = []
         ask("copy", address=machine.address("smb") + file.name.replace(" ", "%20"))
-        ended = until(lambda: (servers.copies().get(file.name) or {}).get("state") in ("FINISHED", "STOPPED",
-                                                                                       "NEEDS_OK")
+        ended = until(lambda: self.followed(file.name, trail) in ("FINISHED", "STOPPED", "NEEDS_OK")
                       and servers.copies()[file.name], 150)
         one = ended or servers.copies().get(file.name, {})
-        self.bench.measured[where] = {name: one.get(name) for name in ("state", "why", "hold", "tries")}
+        self.bench.measured[where] = {name: one.get(name) for name in ("state", "why", "hold", "tries", "root", "file")}
+        self.bench.measured[where + ", step by step"] = trail[:20]
+        self.bench.measured[where + ", the drive as the app sees it"] = self.seen()
+        if one.get("why") == "DRIVE_AWAY" and (volume() or ("", "", ""))[1] == "mounted":
+            self.bench.find(where, "it waits for a drive that is plugged in", area="transfers", key="away|" + where,
+                            evidence={"step by step": trail[:20], "as the app sees it": self.seen()})
         if one.get("state") == "FINISHED":
             self.bench.find(where, "it says that it is finished, which can't be", area="transfers", serious=True)
         elif not one.get("why") and not one.get("hold"):
