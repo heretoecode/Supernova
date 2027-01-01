@@ -66,7 +66,7 @@ def _table():
         (11, "Focus", 1, emulator, "focus", 60, 2, library),
         (12, "Back from any depth", 3, emulator, "back", 35, 1, library),
         (13, "Ways in from outside", 3, emulator, "outside", 20, 1, library),
-        (14, "Held and rapid presses", 3, emulator, "rapid", 30, 1, library),
+        (14, "Held and rapid presses", 3, emulator, "rapid", 45, 2, library),
         (15, "Video formats", 2, emulator, "video", 60, 2, library),
         (16, "Audio formats", 2, emulator, "audio", 35, 1, library),
         (17, "Subtitles", 2, emulator, "subtitles", 45, 1, library),

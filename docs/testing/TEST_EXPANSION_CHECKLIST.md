@@ -4,7 +4,7 @@ The brief is `TEST_EXPANSION_BRIEF.md`; every check's place, time and needs are 
 no check changes the app.** "Written, not run yet" means the check stands in `tools/health/checks/` and its own tests
 pass, but no emulator has seen it: expect its first run to find faults in the check as well as in the app.
 
-**Progress:** 33 of 80 written, 0 of 80 run.
+**Progress:** 39 of 80 written, 0 of 80 run.
 
 | Check | Tier | State | What it does, and what it found |
 | --- | --- | --- | --- |
@@ -19,18 +19,18 @@ pass, but no emulator has seen it: expect its first run to find faults in the ch
 | 9 Every Undo | 2 | written, not run yet | Every row that acts at once is looked up in every menu; the notice comes, stands about six seconds, and Undo brings the page, the library and the settings back. |
 | 10 What's New | 2 | written, not run yet | About's version, What's New and all earlier versions read on the screen from top to foot and laid beside the release history file. |
 | 11 Focus | 1 | written, not run yet | On every place 45 presses chosen by the seed; after each the page is read (something under the remote, on the screen, one white box, the open tab still marked), and the app keeps its own diary of moments without focus. Two machines. |
-| 12 Back from any depth | 3 | not written yet | |
-| 13 Ways in from outside | 3 | not written yet | |
-| 14 Held and rapid presses | 3 | not written yet | |
+| 12 Back from any depth | 3 | written, not run yet | From every place until the app lets go, each press seen to do something; then films opened from one another, five deep, and the same way back. |
+| 13 Ways in from outside | 3 | written, not run yet | A file by path, content address and http, with the app closed, open and playing; the assistant's search; every card on Android TV's home screen; six kinds of nonsense. |
+| 14 Held and rapid presses | 3 | written, not run yet | OK five times in one breath, and held, on what opens something in every place; bursts of arrows, Back, Menu and OK. |
 | 15 Video formats | 2 | written, not run yet | Forty made-up films (every coding, packing, frame rate, interlaced, uneven, odd and stretched shapes), each looked at: colours, shape, movement, time, length and end. VC-1 can't be made by ffmpeg. Two machines. |
 | 16 Audio formats | 2 | written, not run yet | Eight tracks in one film chosen there and back while it plays, eleven ways alone, five delays, no sound at all; Android's own meter says whether anything is heard. |
 | 17 Subtitles | 2 | written, not run yet | Inside: SRT, ASS, Blu-ray and DVD pictures, forced. Beside the film: thirteen kinds of words and encodings and six broken files. Lines, place and end are read off the screen. |
-| 18 Bad files | 3 | not written yet | |
+| 18 Bad files | 3 | written, not run yet | Sixteen spoiled films (cut, holed, empty, noise, wrong ending, a hundred gigabytes claimed), from the television and over a share, and lying in the library during a scan. |
 | 19 Seeking | 2 | written, not run yet | One press and runs of 3, 6 and 10 on four buttons, against both ends, chapters by their cards, 24 jumps, five at once, forty wild presses, and over slow SFTP and SMB lines. |
 | 20 Resume | 2 | written, not run yet | Seven endings: Back, Home, stopped, killed, an upgrade, another user in between, the power gone; and nothing kept after the end. |
 | 21 Up Next | 2 | written, not run yet | Inside a season, over its end, the last episode, specials, a film; left alone, Play Now, Back; and with Play next off. |
-| 22 A slow or dropping connection | 3 | not written yet | |
-| 23 Player panels | 3 | not written yet | |
+| 22 A slow or dropping connection | 3 | written, not run yet | Half and a tenth of the film's speed, cut, hung, away for 30 s and for good, over a Windows share and SFTP; ring, place and Try again. |
+| 23 Player panels | 3 | written, not run yet | Every row and list of Playback Settings opened and closed over a playing film; no screensaver in play, one after a long pause, and back. |
 | 24 A long film and a whole season | 3 | not written yet | |
 | 25 Scanning | 2 | written, not run yet | Nineteen files named every way (deep, copies, two parts, specials, double and dated episodes, a TMDB number, odd names), six that must be left out, scanned three times, then added, renamed, moved and taken away. |
 | 26 Providers offline, slow or failing | 3 | not written yet | |

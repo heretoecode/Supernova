@@ -24,6 +24,7 @@ import page  # noqa: E402
 import plan  # noqa: E402
 import places  # noqa: E402
 import remote  # noqa: E402
+import servers  # noqa: E402
 import settings_list  # noqa: E402
 import sheets  # noqa: E402
 from pretend_tv import Television  # noqa: E402
@@ -460,6 +461,29 @@ class PiecesTest(unittest.TestCase):
                 made.commit()
             self.assertEqual({"files": 1, "tags": None}, installing.counts(file, ("files", "tags")))
 
+    def test_12_the_way_out(self):
+        from checks import back
+        home, menu, bar = ("Main", 1, "home", "card", ()), ("Main", 2, "home", "row", ()), ("Main", 1, "home", "bar", ())
+        self.assertEqual("", back.judged([menu, home, bar]))
+        self.assertIn("did nothing", back.judged([menu, home, home]))
+        self.assertIn("came round", back.judged([home, menu, home]))
+
+    def test_14_a_screen_that_opened_twice(self):
+        from checks import rapid
+        self.assertEqual([], rapid.twice(["Main"], ["Details", "Main"]))
+        self.assertEqual(["Details"], rapid.twice(["Main"], ["Details", "Details", "Main"]))
+        self.assertEqual([], rapid.twice(["Details", "Main"], ["Details", "Details", "Main"]))
+
+    def test_18_every_kind_of_spoiled_film(self):
+        from checks import badfiles
+        good = b"\x1a\x45\xdf\xa3" + bytes(40) + b"\x18\x53\x80\x67" + bytes(8) + b"rest" * 900
+        moved = b"ftyp" * 8 + bytes(5000) + b"size" + b"moov" + bytes(100)
+        files = badfiles.spoiled(good, moved)
+        self.assertEqual(len(good), len(files["A hundred gigabytes.mkv"]))
+        self.assertEqual(100 << 30, int.from_bytes(files["A hundred gigabytes.mkv"][49:56], "big"))
+        self.assertNotIn(b"moov", files["Contents missing.mp4"])
+        self.assertNotEqual(good, files["With holes.mkv"][:len(good) - 1])
+
     def test_1_a_switch_that_does_nothing_is_found(self):
         television = Television()
         television.dead.add("switch")
@@ -492,6 +516,7 @@ class RehearsalTest(unittest.TestCase):
     def test_every_check_runs_to_its_end(self):
         # HEALTH_SHARE=2/4 is the second quarter, for running them side by side
         mine, of = (int(part) for part in os.environ.get("HEALTH_SHARE", "1/1").split("/"))
+        servers.SMB, servers.SFTP = 1445 + 10 * mine, 1022 + 10 * mine
         for check in BUILT[mine - 1::of]:
             for part in range(1, check.parts + 1):
                 with self.subTest(check=check.number, part=part):
