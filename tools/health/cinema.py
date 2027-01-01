@@ -44,6 +44,23 @@ def player_log(most=60):
             if re.search(r"avos|MediaCodec|CCodec|ACodec|sfdec|AudioTrack|Player", line, re.I)][-most:]
 
 
+def stacks(told, most=12):
+    """The threads of the app that wait in its own code or are its main one, from debuggerd -b. Pure, for its test."""
+    kept = []
+    for thread in re.split(r"\n\s*\n", told):
+        lines = thread.strip().splitlines()
+        if lines and lines[0].startswith('"') and ("sysTid=" in lines[0]) and (
+                not kept or re.search(r"avos|avcodec|PlayerActivity|player\.Player|HealthProbe", thread)):
+            kept.append([line.strip()[:150] for line in lines[:14]])
+    return kept[:most]
+
+
+def why_not():
+    """All there is to know of a film that doesn't start, right after it didn't."""
+    threads = shell(f"debuggerd -b {(remote.alive() or ['0'])[0]}", timeout=90)
+    return {"the player said": FIRST_STEPS[-4:], "log": player_log(), "where its threads wait": stacks(threads)}
+
+
 def started(wait=25):
     until = time.time() + wait
     FIRST_STEPS.clear()

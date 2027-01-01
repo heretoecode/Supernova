@@ -69,6 +69,16 @@ def unclear(said):
     return ""
 
 
+#: So near to the edge of a list that goes on, words fade away on purpose, in px.
+FADES = 76
+
+
+def fading(view):
+    """Whether it stands where its list fades out, with more of the list beyond. Pure."""
+    return any(one.more_above and view.top < one.top + FADES or one.more_below and view.bottom > one.bottom - FADES
+               for one in view.above())
+
+
 class Access:
     def __init__(self, bench):
         self.bench = bench
@@ -109,7 +119,7 @@ class Access:
         for view in page.shown():
             if not view.text.strip() or not view.whole() or view.told.get("disabled") or not view.told.get("letters"):
                 continue
-            if (view.told.get("alpha") or 1) < 0.95 or any(one.told.get("disabled") for one in view.above()):
+            if fading(view) or (view.told.get("alpha") or 1) < 0.95 or any(one.told.get("disabled") for one in view.above()):
                 continue
             top, foot, _ = view.told["letters"]
             box = (view.left, view.top + top, min(view.right, view.left + int(view.told.get("wide") or view.width)),

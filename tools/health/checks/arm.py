@@ -59,17 +59,6 @@ def engine(bench):
     bench.out_of_player()
 
 
-def stacks(told, most=12):
-    """The threads of the app that wait in its own code or are its main one, from debuggerd -b. Pure, for its test."""
-    kept = []
-    for thread in re.split(r"\n\s*\n", told):
-        lines = thread.strip().splitlines()
-        if lines and lines[0].startswith('"') and ("sysTid=" in lines[0]) and (
-                not kept or re.search(r"avos|avcodec|PlayerActivity|player\.Player|HealthProbe", thread)):
-            kept.append([line.strip()[:150] for line in lines[:14]])
-    return kept[:most]
-
-
 def plain_and_lively(bench):
     """Run 10: films with nothing but a dark field never began here. Is it the size, the stillness, or neither?"""
     try:
@@ -86,9 +75,7 @@ def plain_and_lively(bench):
                 bench.measured.setdefault("starts", {})[name] = plays
                 if not plays:
                     bench.find("The player on ARM: " + name, "the film never starts", area="player",
-                               evidence={"the player said": cinema.FIRST_STEPS[-4:], "log": cinema.player_log(),
-                                         "where its threads wait": stacks(shell(
-                                             f"debuggerd -b {(remote.alive() or ['0'])[0]}", timeout=90))})
+                               evidence=cinema.why_not())
                 cinema.close(bench)
     finally:
         media.clear()

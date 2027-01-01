@@ -82,10 +82,16 @@ class Inputs:
         if not self.pad("down", "down"):
             self.bench.skip("a game controller", "this Android has no tool for pretend devices")
             return
+        known = self.known()
+        self.bench.measured["what Android made of the controller"] = known
+        if not known:
+            # Nothing was plugged in as far as Android knows, so nothing of it can come to the app
+            self.bench.skip("a game controller", "this Android doesn't take in the pretend one; a keyboard it does")
+            return
         after = pages.look().focus
         if after is None or before is not None and after.box == before.box:
             self.bench.find("A game controller", "its cross doesn't move the focus", area="finding the way",
-                            evidence={"what Android made of it": self.known()})
+                            evidence={"what Android made of it": known})
         press("down", pause=1)
         self.bench.home()
         remote.ask("open", words="Orchard")

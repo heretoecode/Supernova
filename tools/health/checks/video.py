@@ -56,10 +56,15 @@ def watch(bench, sample):
     heavy = HEAVY.get(sample.name, "")
     adb("logcat", "-c")
     if not cinema.play(sample.file):
-        told = cinema.told()
+        told, why = cinema.told(), cinema.why_not()
+        cinema.close(bench)
+        again = cinema.play(sample.file)
+        bench.measured.setdefault("not at the first try, and at the second", {})[sample.name] = again
+        why["at the second try"] = "it plays" if again else "the same"
         # The engine decodes without the television's chips too, so a missing chip is no excuse
-        bench.find(where, f"it never starts: {told.get('state')} {told.get('error') or ''}", area="player",
-                   key="never starts|" + sample.name, emulator=heavy)
+        bench.find(where, f"it {'starts only at the second try' if again else 'never starts'}: {told.get('state')} "
+                   f"{told.get('error') or ''}", area="player", key="never starts|" + sample.name, emulator=heavy,
+                   evidence=why)
         bench.alive(where)
         return cinema.close(bench)
     began, at = time.time(), cinema.told().get("at", 0)

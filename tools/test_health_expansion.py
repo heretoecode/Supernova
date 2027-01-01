@@ -712,7 +712,7 @@ class PiecesTest(unittest.TestCase):
             self.assertEqual([name for name, _ in grammar.forms(Path(folder))], ["a"])
 
     def test_62_where_the_threads_wait(self):
-        from checks import arm
+        import cinema
         told = """
 ----- pid 21 at 2027-01-01 -----
 
@@ -725,7 +725,7 @@ class PiecesTest(unittest.TestCase):
 "codec" sysTid=23
     #00 pc 1 libavos.so (decode)
 """
-        self.assertEqual([one[0].split('"')[1] for one in arm.stacks(told)], ["player", "codec"])
+        self.assertEqual([one[0].split('"')[1] for one in cinema.stacks(told)], ["player", "codec"])
 
     def test_71_halves(self):
         from checks import undo_killed
