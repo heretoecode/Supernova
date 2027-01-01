@@ -1,0 +1,4322 @@
+[
+ {
+  "id": "ApplySharedPref",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 6,
+  "summary": "Use `apply()` on `SharedPreferences`",
+  "message": "Consider using `apply()` instead; `commit` writes its data to persistent storage immediately, whereas `apply` will handle it in the background",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/settings/BackupRows.java",
+  "line": 397
+ },
+ {
+  "id": "ApplySharedPref",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 6,
+  "summary": "Use `apply()` on `SharedPreferences`",
+  "message": "Consider using `apply()` instead; `commit` writes its data to persistent storage immediately, whereas `apply` will handle it in the background",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/CrashSafetyNet.java",
+  "line": 95
+ },
+ {
+  "id": "ApplySharedPref",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 6,
+  "summary": "Use `apply()` on `SharedPreferences`",
+  "message": "Consider using `apply()` instead; `commit` writes its data to persistent storage immediately, whereas `apply` will handle it in the background",
+  "file": "src/main/java/com/archos/mediacenter/video/diagnostics/Diagnostics.java",
+  "line": 2038
+ },
+ {
+  "id": "ApplySharedPref",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 6,
+  "summary": "Use `apply()` on `SharedPreferences`",
+  "message": "Consider using `apply()` instead; `commit` writes its data to persistent storage immediately, whereas `apply` will handle it in the background",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/StudioLogos.java",
+  "line": 330
+ },
+ {
+  "id": "ApplySharedPref",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 6,
+  "summary": "Use `apply()` on `SharedPreferences`",
+  "message": "Consider using `apply()` instead; `commit` writes its data to persistent storage immediately, whereas `apply` will handle it in the background",
+  "file": "src/main/java/com/archos/mediacenter/video/utils/SubtitleDiscovery.java",
+  "line": 280
+ },
+ {
+  "id": "ApplySharedPref",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 6,
+  "summary": "Use `apply()` on `SharedPreferences`",
+  "message": "Consider using `apply()` instead; `commit` writes its data to persistent storage immediately, whereas `apply` will handle it in the background",
+  "file": "src/main/java/com/archos/mediacenter/video/utils/SubtitleDiscovery.java",
+  "line": 287
+ },
+ {
+  "id": "ApplySharedPref",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 6,
+  "summary": "Use `apply()` on `SharedPreferences`",
+  "message": "Consider using `apply()` instead; `commit` writes its data to persistent storage immediately, whereas `apply` will handle it in the background",
+  "file": "src/main/java/com/archos/mediacenter/video/utils/SubtitleDiscovery.java",
+  "line": 316
+ },
+ {
+  "id": "ApplySharedPref",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 6,
+  "summary": "Use `apply()` on `SharedPreferences`",
+  "message": "Consider using `apply()` instead; `commit` writes its data to persistent storage immediately, whereas `apply` will handle it in the background",
+  "file": "src/main/java/com/archos/mediacenter/video/utils/SubtitleDiscovery.java",
+  "line": 326
+ },
+ {
+  "id": "ApplySharedPref",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 6,
+  "summary": "Use `apply()` on `SharedPreferences`",
+  "message": "Consider using `apply()` instead; `commit` writes its data to persistent storage immediately, whereas `apply` will handle it in the background",
+  "file": "src/main/java/com/archos/mediacenter/video/utils/SubtitleDiscovery.java",
+  "line": 438
+ },
+ {
+  "id": "ApplySharedPref",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 6,
+  "summary": "Use `apply()` on `SharedPreferences`",
+  "message": "Consider using `apply()` instead; `commit` writes its data to persistent storage immediately, whereas `apply` will handle it in the background",
+  "file": "src/main/java/com/archos/mediacenter/video/player/SubtitleVerticalPosition.java",
+  "line": 28
+ },
+ {
+  "id": "ApplySharedPref",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 6,
+  "summary": "Use `apply()` on `SharedPreferences`",
+  "message": "Consider using `apply()` instead; `commit` writes its data to persistent storage immediately, whereas `apply` will handle it in the background",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/ViewingHistory.java",
+  "line": 777
+ },
+ {
+  "id": "CutPasteId",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 6,
+  "summary": "Likely cut & paste mistakes",
+  "message": "The id `R.id.card_view` has already been looked up in this method; possible cut & paste error?",
+  "file": "src/main/java/com/archos/mediacenter/video/player/PlayerController.java",
+  "line": 414
+ },
+ {
+  "id": "InconsistentLayout",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 6,
+  "summary": "Inconsistent Layouts",
+  "message": "The id \"play_touch_zone\" in layout \"player_controller_inside\" is missing from the following layout configurations: layout-sw500dp-notouch (present in layout, layout-land, layout-sw600dp)",
+  "file": "res/layout/player_controller_inside.xml",
+  "line": 27
+ },
+ {
+  "id": "InconsistentLayout",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 6,
+  "summary": "Inconsistent Layouts",
+  "message": "The id \"central_play_icon\" in layout \"player_controller_inside\" is missing from the following layout configurations: layout-sw500dp-notouch (present in layout, layout-land, layout-sw600dp)",
+  "file": "res/layout/player_controller_inside.xml",
+  "line": 205
+ },
+ {
+  "id": "SdCardPath",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 6,
+  "summary": "Hardcoded reference to `/sdcard`",
+  "message": "Do not hardcode \"/sdcard/\"; use `Environment.getExternalStorageDirectory().getPath()` instead",
+  "file": "src/main/java/com/archos/mediacenter/video/data/FilesArtwork.java",
+  "line": 149
+ },
+ {
+  "id": "UnusedAttribute",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 6,
+  "summary": "Attribute unused on older versions",
+  "message": "Attribute `enableOnBackInvokedCallback` is only used in API level 33 and higher (current min is 23)",
+  "file": "AndroidManifest.xml",
+  "line": 124
+ },
+ {
+  "id": "UnusedAttribute",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 6,
+  "summary": "Attribute unused on older versions",
+  "message": "Attribute `networkSecurityConfig` is only used in API level 24 and higher (current min is 23)",
+  "file": "AndroidManifest.xml",
+  "line": 125
+ },
+ {
+  "id": "UnusedAttribute",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 6,
+  "summary": "Attribute unused on older versions",
+  "message": "Attribute `resizeableActivity` is only used in API level 24 and higher (current min is 23)",
+  "file": "AndroidManifest.xml",
+  "line": 201
+ },
+ {
+  "id": "UnusedAttribute",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 6,
+  "summary": "Attribute unused on older versions",
+  "message": "Attribute `supportsPictureInPicture` is only used in API level 24 and higher (current min is 23)",
+  "file": "AndroidManifest.xml",
+  "line": 202
+ },
+ {
+  "id": "FragmentTagUsage",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 5,
+  "summary": "Use FragmentContainerView instead of the <fragment> tag",
+  "message": "Replace the <fragment> tag with FragmentContainerView.",
+  "file": "res/layout/androidtv_details_activity.xml",
+  "line": 24
+ },
+ {
+  "id": "FragmentTagUsage",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 5,
+  "summary": "Use FragmentContainerView instead of the <fragment> tag",
+  "message": "Replace the <fragment> tag with FragmentContainerView.",
+  "file": "res/layout/androidtv_root_activity.xml",
+  "line": 17
+ },
+ {
+  "id": "InflateParams",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 5,
+  "summary": "Layout Inflation without a Parent",
+  "message": "Avoid passing `null` as the view root (needed to resolve layout parameters on the inflated layout's root element)",
+  "file": "src/main/java/com/archos/mediacenter/video/player/PlayerActivity.java",
+  "line": 2305
+ },
+ {
+  "id": "InflateParams",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 5,
+  "summary": "Layout Inflation without a Parent",
+  "message": "Avoid passing `null` as the view root (needed to resolve layout parameters on the inflated layout's root element)",
+  "file": "src/main/java/com/archos/mediacenter/video/player/PlayerActivity.java",
+  "line": 2317
+ },
+ {
+  "id": "InflateParams",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 5,
+  "summary": "Layout Inflation without a Parent",
+  "message": "Avoid passing `null` as the view root (needed to resolve layout parameters on the inflated layout's root element)",
+  "file": "src/main/java/com/archos/mediacenter/video/player/PlayerActivity.java",
+  "line": 2356
+ },
+ {
+  "id": "InflateParams",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 5,
+  "summary": "Layout Inflation without a Parent",
+  "message": "Avoid passing `null` as the view root (needed to resolve layout parameters on the inflated layout's root element)",
+  "file": "src/main/java/com/archos/mediacenter/video/player/PlayerActivity.java",
+  "line": 2412
+ },
+ {
+  "id": "InflateParams",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 5,
+  "summary": "Layout Inflation without a Parent",
+  "message": "Avoid passing `null` as the view root (needed to resolve layout parameters on the inflated layout's root element)",
+  "file": "src/main/java/com/archos/mediacenter/video/player/PlayerActivity.java",
+  "line": 2469
+ },
+ {
+  "id": "InflateParams",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 5,
+  "summary": "Layout Inflation without a Parent",
+  "message": "Avoid passing `null` as the view root (needed to resolve layout parameters on the inflated layout's root element)",
+  "file": "src/main/java/com/archos/mediacenter/video/player/PlayerActivity.java",
+  "line": 2481
+ },
+ {
+  "id": "InflateParams",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 5,
+  "summary": "Layout Inflation without a Parent",
+  "message": "Avoid passing `null` as the view root (needed to resolve layout parameters on the inflated layout's root element)",
+  "file": "src/main/java/com/archos/mediacenter/video/player/SubtitleColorPicker.java",
+  "line": 164
+ },
+ {
+  "id": "InflateParams",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 5,
+  "summary": "Layout Inflation without a Parent",
+  "message": "Avoid passing `null` as the view root (needed to resolve layout parameters on the inflated layout's root element)",
+  "file": "src/main/java/com/archos/mediacenter/video/player/SubtitleSettingsDialog.java",
+  "line": 102
+ },
+ {
+  "id": "InflateParams",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 5,
+  "summary": "Layout Inflation without a Parent",
+  "message": "Avoid passing `null` as the view root (needed to resolve layout parameters on the inflated layout's root element)",
+  "file": "src/main/java/com/archos/mediacenter/video/player/tvmenu/TVMenuAdapter.java",
+  "line": 120
+ },
+ {
+  "id": "RedundantLabel",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 5,
+  "summary": "Redundant label on activity",
+  "message": "Redundant label can be removed",
+  "file": "AndroidManifest.xml",
+  "line": 1332
+ },
+ {
+  "id": "SelectedPhotoAccess",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 5,
+  "summary": "Behavior change when requesting photo library access",
+  "message": "Your app is currently not handling Selected Photos Access introduced in Android 14+",
+  "file": "AndroidManifest.xml",
+  "line": 60
+ },
+ {
+  "id": "SelectedPhotoAccess",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 5,
+  "summary": "Behavior change when requesting photo library access",
+  "message": "Your app is currently not handling Selected Photos Access introduced in Android 14+",
+  "file": "AndroidManifest.xml",
+  "line": 61
+ },
+ {
+  "id": "UseSwitchCompatOrMaterialCode",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 5,
+  "summary": "Replace usage of `Switch` widget",
+  "message": "Use `SwitchCompat` from AppCompat or `MaterialSwitch` from Material library",
+  "file": "src/main/java/com/archos/mediacenter/video/player/PlayerActivity.java",
+  "line": 3497
+ },
+ {
+  "id": "UseSwitchCompatOrMaterialXml",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 5,
+  "summary": "Replace usage of `Switch` widget",
+  "message": "Use `SwitchCompat` from AppCompat or `MaterialSwitch` from Material library",
+  "file": "res/layout/menu_item_switchable_layout.xml",
+  "line": 11
+ },
+ {
+  "id": "VectorRaster",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 5,
+  "summary": "Vector Image Generation",
+  "message": "Limit vector icons sizes to 200\u00d7200 to keep icon drawing fast; see https://developer.android.com/studio/write/vector-asset-studio#when for more",
+  "file": "res/drawable/preview_documentaries.xml",
+  "line": 1
+ },
+ {
+  "id": "PrivateResource",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 3,
+  "summary": "Using private resources",
+  "message": "Overriding `@dimen/lb_details_overview_margin_start` which is marked as private in androidx.leanback:leanback:1.2.0. If deliberate, use tools:override=\"true\", otherwise pick a different name.",
+  "file": "res/values/dimens.xml",
+  "line": 46
+ },
+ {
+  "id": "PrivateResource",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 3,
+  "summary": "Using private resources",
+  "message": "Overriding `@dimen/lb_details_overview_margin_end` which is marked as private in androidx.leanback:leanback:1.2.0. If deliberate, use tools:override=\"true\", otherwise pick a different name.",
+  "file": "res/values/dimens.xml",
+  "line": 47
+ },
+ {
+  "id": "PrivateResource",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 3,
+  "summary": "Using private resources",
+  "message": "Overriding `@dimen/lb_details_v2_card_height` which is marked as private in androidx.leanback:leanback:1.2.0. If deliberate, use tools:override=\"true\", otherwise pick a different name.",
+  "file": "res/values/dimens.xml",
+  "line": 48
+ },
+ {
+  "id": "PrivateResource",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 3,
+  "summary": "Using private resources",
+  "message": "Overriding `@dimen/lb_details_v2_logo_margin_start` which is marked as private in androidx.leanback:leanback:1.2.0. If deliberate, use tools:override=\"true\", otherwise pick a different name.",
+  "file": "res/values/dimens.xml",
+  "line": 49
+ },
+ {
+  "id": "PrivateResource",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 3,
+  "summary": "Using private resources",
+  "message": "Overriding `@dimen/lb_details_v2_description_margin_end` which is marked as private in androidx.leanback:leanback:1.2.0. If deliberate, use tools:override=\"true\", otherwise pick a different name.",
+  "file": "res/values/dimens.xml",
+  "line": 50
+ },
+ {
+  "id": "PrivateResource",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 3,
+  "summary": "Using private resources",
+  "message": "Overriding `@dimen/lb_details_v2_align_pos_for_actions` which is marked as private in androidx.leanback:leanback:1.2.0. If deliberate, use tools:override=\"true\", otherwise pick a different name.",
+  "file": "res/values/dimens.xml",
+  "line": 51
+ },
+ {
+  "id": "SpUsage",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 3,
+  "summary": "Using `dp` instead of `sp` for text sizes",
+  "message": "Should use \"`sp`\" instead of \"`dp`\" for text sizes (`@dimen/tv_menu_font_size` is defined as `19dip` in `values/dimens.xml`",
+  "file": "res/layout/audio_delay_tv_picker.xml",
+  "line": 34
+ },
+ {
+  "id": "SpUsage",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 3,
+  "summary": "Using `dp` instead of `sp` for text sizes",
+  "message": "Should use \"`sp`\" instead of \"`dp`\" for text sizes (`@dimen/tv_menu_font_size` is defined as `19dip` in `values/dimens.xml`",
+  "file": "res/layout/audio_speed_tv_picker.xml",
+  "line": 34
+ },
+ {
+  "id": "SpUsage",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 3,
+  "summary": "Using `dp` instead of `sp` for text sizes",
+  "message": "Should use \"`sp`\" instead of \"`dp`\" for text sizes",
+  "file": "res/layout/card_dialog_layout.xml",
+  "line": 33
+ },
+ {
+  "id": "SpUsage",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 3,
+  "summary": "Using `dp` instead of `sp` for text sizes",
+  "message": "Should use \"`sp`\" instead of \"`dp`\" for text sizes",
+  "file": "res/layout/clock.xml",
+  "line": 13
+ },
+ {
+  "id": "SpUsage",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 3,
+  "summary": "Using `dp` instead of `sp` for text sizes",
+  "message": "Should use \"`sp`\" instead of \"`dp`\" for text sizes",
+  "file": "res/layout/floating_player.xml",
+  "line": 175
+ },
+ {
+  "id": "SpUsage",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 3,
+  "summary": "Using `dp` instead of `sp` for text sizes",
+  "message": "Should use \"`sp`\" instead of \"`dp`\" for text sizes",
+  "file": "res/layout/leanback_overlay.xml",
+  "line": 43
+ },
+ {
+  "id": "SpUsage",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 3,
+  "summary": "Using `dp` instead of `sp` for text sizes",
+  "message": "Should use \"`sp`\" instead of \"`dp`\" for text sizes",
+  "file": "res/layout/leanback_overlay.xml",
+  "line": 64
+ },
+ {
+  "id": "SpUsage",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 3,
+  "summary": "Using `dp` instead of `sp` for text sizes",
+  "message": "Should use \"`sp`\" instead of \"`dp`\" for text sizes (`@dimen/tv_menu_font_size` is defined as `19dip` in `values/dimens.xml`",
+  "file": "res/layout/menu_item_checkable_layout.xml",
+  "line": 21
+ },
+ {
+  "id": "SpUsage",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 3,
+  "summary": "Using `dp` instead of `sp` for text sizes",
+  "message": "Should use \"`sp`\" instead of \"`dp`\" for text sizes (`@dimen/tv_menu_font_size` is defined as `19dip` in `values/dimens.xml`",
+  "file": "res/layout/menu_item_layout.xml",
+  "line": 22
+ },
+ {
+  "id": "SpUsage",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 3,
+  "summary": "Using `dp` instead of `sp` for text sizes",
+  "message": "Should use \"`sp`\" instead of \"`dp`\" for text sizes (`@dimen/tv_menu_font_size` is defined as `19dip` in `values/dimens.xml`",
+  "file": "res/layout/menu_item_switchable_layout.xml",
+  "line": 25
+ },
+ {
+  "id": "SpUsage",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 3,
+  "summary": "Using `dp` instead of `sp` for text sizes",
+  "message": "Should use \"`sp`\" instead of \"`dp`\" for text sizes (`@dimen/player_time_text_size` is defined as `14dip` in `values/dimens.xml`",
+  "file": "res/layout/player_controller_inside.xml",
+  "line": 74
+ },
+ {
+  "id": "SpUsage",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 3,
+  "summary": "Using `dp` instead of `sp` for text sizes",
+  "message": "Should use \"`sp`\" instead of \"`dp`\" for text sizes (`@dimen/player_time_text_size` is defined as `14dip` in `values/dimens.xml`",
+  "file": "res/layout/player_controller_inside.xml",
+  "line": 84
+ },
+ {
+  "id": "SpUsage",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 3,
+  "summary": "Using `dp` instead of `sp` for text sizes",
+  "message": "Should use \"`sp`\" instead of \"`dp`\" for text sizes (`@dimen/player_time_text_size` is defined as `14dip` in `values/dimens.xml`",
+  "file": "res/layout-sw500dp-notouch/player_controller_inside.xml",
+  "line": 98
+ },
+ {
+  "id": "SpUsage",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 3,
+  "summary": "Using `dp` instead of `sp` for text sizes",
+  "message": "Should use \"`sp`\" instead of \"`dp`\" for text sizes (`@dimen/player_time_text_size` is defined as `14dip` in `values/dimens.xml`",
+  "file": "res/layout-land/player_controller_inside.xml",
+  "line": 103
+ },
+ {
+  "id": "SpUsage",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 3,
+  "summary": "Using `dp` instead of `sp` for text sizes",
+  "message": "Should use \"`sp`\" instead of \"`dp`\" for text sizes (`@dimen/player_time_text_size` is defined as `14dip` in `values/dimens.xml`",
+  "file": "res/layout-sw600dp/player_controller_inside.xml",
+  "line": 103
+ },
+ {
+  "id": "SpUsage",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 3,
+  "summary": "Using `dp` instead of `sp` for text sizes",
+  "message": "Should use \"`sp`\" instead of \"`dp`\" for text sizes (`@dimen/player_time_text_size` is defined as `14dip` in `values/dimens.xml`",
+  "file": "res/layout-sw500dp-notouch/player_controller_inside.xml",
+  "line": 110
+ },
+ {
+  "id": "SpUsage",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 3,
+  "summary": "Using `dp` instead of `sp` for text sizes",
+  "message": "Should use \"`sp`\" instead of \"`dp`\" for text sizes (`@dimen/player_time_text_size` is defined as `14dip` in `values/dimens.xml`",
+  "file": "res/layout-land/player_controller_inside.xml",
+  "line": 113
+ },
+ {
+  "id": "SpUsage",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 3,
+  "summary": "Using `dp` instead of `sp` for text sizes",
+  "message": "Should use \"`sp`\" instead of \"`dp`\" for text sizes (`@dimen/player_time_text_size` is defined as `14dip` in `values/dimens.xml`",
+  "file": "res/layout-sw600dp/player_controller_inside.xml",
+  "line": 113
+ },
+ {
+  "id": "SpUsage",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 3,
+  "summary": "Using `dp` instead of `sp` for text sizes",
+  "message": "Should use \"`sp`\" instead of \"`dp`\" for text sizes (`@dimen/tv_menu_font_size` is defined as `19dip` in `values/dimens.xml`",
+  "file": "res/layout/subtitle_delay_tv_picker.xml",
+  "line": 66
+ },
+ {
+  "id": "SpUsage",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 3,
+  "summary": "Using `dp` instead of `sp` for text sizes",
+  "message": "Should use \"`sp`\" instead of \"`dp`\" for text sizes (`@dimen/player_time_text_size` is defined as `14dip` in `values/dimens.xml`",
+  "file": "res/layout/video_title.xml",
+  "line": 16
+ },
+ {
+  "id": "DiscouragedApi",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 2,
+  "summary": "Using discouraged APIs",
+  "message": "Use of this function is discouraged because resource reflection makes it harder to perform build optimizations and compile-time verification of code. It is much more efficient to retrieve resources by identifier (e.g. `R.foo.bar`) than by name (e.g. `getIdentifier(\"bar\", \"foo\", null)`).",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/PreviewDialog.java",
+  "line": 331
+ },
+ {
+  "id": "DiscouragedApi",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 2,
+  "summary": "Using discouraged APIs",
+  "message": "Use of this function is discouraged because resource reflection makes it harder to perform build optimizations and compile-time verification of code. It is much more efficient to retrieve resources by identifier (e.g. `R.foo.bar`) than by name (e.g. `getIdentifier(\"bar\", \"foo\", null)`).",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/PreviewDiscovery.java",
+  "line": 50
+ },
+ {
+  "id": "DiscouragedApi",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 2,
+  "summary": "Using discouraged APIs",
+  "message": "Use of this function is discouraged because resource reflection makes it harder to perform build optimizations and compile-time verification of code. It is much more efficient to retrieve resources by identifier (e.g. `R.foo.bar`) than by name (e.g. `getIdentifier(\"bar\", \"foo\", null)`).",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/PreviewLanguageIcon.java",
+  "line": 143
+ },
+ {
+  "id": "DiscouragedApi",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 2,
+  "summary": "Using discouraged APIs",
+  "message": "Use of this function is discouraged because resource reflection makes it harder to perform build optimizations and compile-time verification of code. It is much more efficient to retrieve resources by identifier (e.g. `R.foo.bar`) than by name (e.g. `getIdentifier(\"bar\", \"foo\", null)`).",
+  "file": "src/main/java/com/archos/mediacenter/video/utils/SubtitleDiscovery.java",
+  "line": 38
+ },
+ {
+  "id": "PxUsage",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 2,
+  "summary": "Using 'px' dimension",
+  "message": "Avoid using \"`px`\" as units; use \"`dp`\" instead",
+  "file": "res/layout/menu_track_separator_view.xml",
+  "line": 7
+ },
+ {
+  "id": "UseCompatLoadingForDrawables",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 1,
+  "summary": "Should not call `Context.getDrawable` or `Resources.getDrawable` directly",
+  "message": "Use `AppCompatResources.getDrawable()`",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/PreviewStartupSurface.java",
+  "line": 16
+ },
+ {
+  "id": "UseCompatLoadingForDrawables",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 1,
+  "summary": "Should not call `Context.getDrawable` or `Resources.getDrawable` directly",
+  "message": "Use `AppCompatResources.getDrawable()`",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/settings/SettingsAboutPage.java",
+  "line": 956
+ },
+ {
+  "id": "UseCompatLoadingForDrawables",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 1,
+  "summary": "Should not call `Context.getDrawable` or `Resources.getDrawable` directly",
+  "message": "Use `AppCompatResources.getDrawable()`",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/settings/SettingsAboutPage.java",
+  "line": 969
+ },
+ {
+  "id": "UseCompatTextViewDrawableXml",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 1,
+  "summary": "Compat compound drawable attributes should be used on `TextView`",
+  "message": "Use `app:drawableStartCompat` instead of `android:drawableStart`",
+  "file": "res/layout/player_controller_experimental.xml",
+  "line": 51
+ },
+ {
+  "id": "UseCompatTextViewDrawableXml",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 1,
+  "summary": "Compat compound drawable attributes should be used on `TextView`",
+  "message": "Use `app:drawableStartCompat` instead of `android:drawableStart`",
+  "file": "res/layout/player_controller_experimental.xml",
+  "line": 52
+ },
+ {
+  "id": "UseCompatTextViewDrawableXml",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 1,
+  "summary": "Compat compound drawable attributes should be used on `TextView`",
+  "message": "Use `app:drawableStartCompat` instead of `android:drawableStart`",
+  "file": "res/layout-sw500dp-notouch/player_controller_inside.xml",
+  "line": 150
+ },
+ {
+  "id": "UseCompatTextViewDrawableXml",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 1,
+  "summary": "Compat compound drawable attributes should be used on `TextView`",
+  "message": "Use `app:drawableStartCompat` instead of `android:drawableStart`",
+  "file": "res/layout-land/player_controller_inside.xml",
+  "line": 155
+ },
+ {
+  "id": "UseCompatTextViewDrawableXml",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 1,
+  "summary": "Compat compound drawable attributes should be used on `TextView`",
+  "message": "Use `app:drawableStartCompat` instead of `android:drawableStart`",
+  "file": "res/layout-sw600dp/player_controller_inside.xml",
+  "line": 155
+ },
+ {
+  "id": "UseCompatTextViewDrawableXml",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 1,
+  "summary": "Compat compound drawable attributes should be used on `TextView`",
+  "message": "Use `app:drawableStartCompat` instead of `android:drawableStart`",
+  "file": "res/layout/player_controller_inside.xml",
+  "line": 169
+ },
+ {
+  "id": "UseCompatTextViewDrawableXml",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 1,
+  "summary": "Compat compound drawable attributes should be used on `TextView`",
+  "message": "Use `app:drawableStartCompat` instead of `android:drawableStart`",
+  "file": "res/layout-sw500dp-notouch/player_controller_inside.xml",
+  "line": 170
+ },
+ {
+  "id": "UseCompatTextViewDrawableXml",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 1,
+  "summary": "Compat compound drawable attributes should be used on `TextView`",
+  "message": "Use `app:drawableStartCompat` instead of `android:drawableStart`",
+  "file": "res/layout-land/player_controller_inside.xml",
+  "line": 175
+ },
+ {
+  "id": "UseCompatTextViewDrawableXml",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 1,
+  "summary": "Compat compound drawable attributes should be used on `TextView`",
+  "message": "Use `app:drawableStartCompat` instead of `android:drawableStart`",
+  "file": "res/layout-sw600dp/player_controller_inside.xml",
+  "line": 175
+ },
+ {
+  "id": "UseCompatTextViewDrawableXml",
+  "severity": "Warning",
+  "category": "Correctness",
+  "priority": 1,
+  "summary": "Compat compound drawable attributes should be used on `TextView`",
+  "message": "Use `app:drawableStartCompat` instead of `android:drawableStart`",
+  "file": "res/layout/player_controller_inside.xml",
+  "line": 189
+ },
+ {
+  "id": "PluralsCandidate",
+  "severity": "Warning",
+  "category": "Correctness:Messages",
+  "priority": 5,
+  "summary": "Potential Plurals",
+  "message": "Formatting %d followed by words (\"remaining\"): This should probably be a plural rather than a string",
+  "file": "res/values/strings.xml",
+  "line": 203
+ },
+ {
+  "id": "PluralsCandidate",
+  "severity": "Warning",
+  "category": "Correctness:Messages",
+  "priority": 5,
+  "summary": "Potential Plurals",
+  "message": "Formatting %d followed by words (\"video\"): This should probably be a plural rather than a string",
+  "file": "res/values/strings.xml",
+  "line": 517
+ },
+ {
+  "id": "PluralsCandidate",
+  "severity": "Warning",
+  "category": "Correctness:Messages",
+  "priority": 5,
+  "summary": "Potential Plurals",
+  "message": "Formatting %d followed by words (\"scrobble\"): This should probably be a plural rather than a string",
+  "file": "res/values/strings.xml",
+  "line": 518
+ },
+ {
+  "id": "PluralsCandidate",
+  "severity": "Warning",
+  "category": "Correctness:Messages",
+  "priority": 5,
+  "summary": "Potential Plurals",
+  "message": "Formatting %d followed by words (\"pending\"): This should probably be a plural rather than a string",
+  "file": "res/values/strings.xml",
+  "line": 519
+ },
+ {
+  "id": "SetJavaScriptEnabled",
+  "severity": "Warning",
+  "category": "Security",
+  "priority": 6,
+  "summary": "Using `setJavaScriptEnabled`",
+  "message": "Using `setJavaScriptEnabled` can introduce XSS vulnerabilities into your application, review carefully",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/details/PreviewTrailer.java",
+  "line": 65
+ },
+ {
+  "id": "TrustAllX509TrustManager",
+  "severity": "Warning",
+  "category": "Security",
+  "priority": 6,
+  "summary": "Insecure TLS/SSL trust manager",
+  "message": "`checkServerTrusted` is empty, which could cause insecure network traffic due to trusting arbitrary TLS/SSL certificates presented by peers",
+  "file": "/home/runner/.gradle/caches/modules-2/files-2.1/org.bouncycastle/bcpkix-jdk18on/1.86/fb5ea65959db10fe5d61148bb2b77f6e231455b1/bcpkix-jdk18on-1.86.jar",
+  "line": null
+ },
+ {
+  "id": "TrustAllX509TrustManager",
+  "severity": "Warning",
+  "category": "Security",
+  "priority": 6,
+  "summary": "Insecure TLS/SSL trust manager",
+  "message": "`checkClientTrusted` is empty, which could cause insecure network traffic due to trusting arbitrary TLS/SSL certificates presented by peers",
+  "file": "/home/runner/.gradle/caches/modules-2/files-2.1/commons-net/commons-net/3.13.0/c16e8410310bbaa4ecaf2526ab7ed4f671d86bfa/commons-net-3.13.0.jar",
+  "line": null
+ },
+ {
+  "id": "TrustAllX509TrustManager",
+  "severity": "Warning",
+  "category": "Security",
+  "priority": 6,
+  "summary": "Insecure TLS/SSL trust manager",
+  "message": "`checkClientTrusted` is empty, which could cause insecure network traffic due to trusting arbitrary TLS/SSL certificates presented by peers",
+  "file": "/home/runner/.gradle/caches/modules-2/files-2.1/commons-net/commons-net/3.13.0/c16e8410310bbaa4ecaf2526ab7ed4f671d86bfa/commons-net-3.13.0.jar",
+  "line": null
+ },
+ {
+  "id": "InsecureBaseConfiguration",
+  "severity": "Warning",
+  "category": "Security",
+  "priority": 5,
+  "summary": "Insecure Base Configuration",
+  "message": "Insecure Base Configuration",
+  "file": "res/xml/network_security_config.xml",
+  "line": 3
+ },
+ {
+  "id": "DataExtractionRules",
+  "severity": "Warning",
+  "category": "Security",
+  "priority": 3,
+  "summary": "Missing data extraction rules",
+  "message": "The attribute `android:allowBackup` is deprecated from Android 12 and higher and may be removed in future versions. Consider adding the attribute `android:dataExtractionRules` specifying an `@xml` resource which configures cloud backups and device transfers on Android 12 and higher.",
+  "file": "AndroidManifest.xml",
+  "line": 113
+ },
+ {
+  "id": "DrawAllocation",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 9,
+  "summary": "Memory allocations within drawing code",
+  "message": "Avoid object allocations during draw/layout operations (preallocate and reuse instead)",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/CinematicCard.java",
+  "line": 160
+ },
+ {
+  "id": "DrawAllocation",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 9,
+  "summary": "Memory allocations within drawing code",
+  "message": "Avoid object allocations during draw/layout operations (preallocate and reuse instead)",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/CinematicCard.java",
+  "line": 163
+ },
+ {
+  "id": "DrawAllocation",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 9,
+  "summary": "Memory allocations within drawing code",
+  "message": "Avoid object allocations during draw/layout operations (preallocate and reuse instead)",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/CinematicCard.java",
+  "line": 169
+ },
+ {
+  "id": "DrawAllocation",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 9,
+  "summary": "Memory allocations within drawing code",
+  "message": "Avoid object allocations during draw/layout operations (preallocate and reuse instead)",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/KeyboardKey.java",
+  "line": 51
+ },
+ {
+  "id": "DrawAllocation",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 9,
+  "summary": "Memory allocations within drawing code",
+  "message": "Avoid object allocations during draw/layout operations (preallocate and reuse instead)",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/PreviewFeaturedCard.java",
+  "line": 203
+ },
+ {
+  "id": "DrawAllocation",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 9,
+  "summary": "Memory allocations within drawing code",
+  "message": "Avoid object allocations during draw/layout operations (preallocate and reuse instead)",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/search/ResultLists.java",
+  "line": 52
+ },
+ {
+  "id": "NotifyDataSetChanged",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 8,
+  "summary": "Invalidating All RecyclerView Data",
+  "message": "It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort.",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/details/PreviewEpisodeRow.java",
+  "line": 124
+ },
+ {
+  "id": "NotifyDataSetChanged",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 8,
+  "summary": "Invalidating All RecyclerView Data",
+  "message": "It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort.",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/search/PreviewSearch.java",
+  "line": 968
+ },
+ {
+  "id": "NotifyDataSetChanged",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 8,
+  "summary": "Invalidating All RecyclerView Data",
+  "message": "It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort.",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/search/PreviewSearch.java",
+  "line": 974
+ },
+ {
+  "id": "ObsoleteSdkInt",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 6,
+  "summary": "Obsolete SDK_INT Version Check",
+  "message": "Unnecessary; `SDK_INT` is always >= 26",
+  "file": "src/main/java/com/archos/mediacenter/video/player/PipPlaybackActions.java",
+  "line": 63
+ },
+ {
+  "id": "ObsoleteSdkInt",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 6,
+  "summary": "Obsolete SDK_INT Version Check",
+  "message": "Unnecessary; `SDK_INT` is always >= 26",
+  "file": "src/main/java/com/archos/mediacenter/video/player/PlayerActivity.java",
+  "line": 1352
+ },
+ {
+  "id": "StaticFieldLeak",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 6,
+  "summary": "Static Field Leaks",
+  "message": "Do not place Android context classes in static fields; this is a memory leak",
+  "file": "src/main/java/com/archos/mediacenter/video/diagnostics/Diagnostics.java",
+  "line": 174
+ },
+ {
+  "id": "StaticFieldLeak",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 6,
+  "summary": "Static Field Leaks",
+  "message": "Do not place Android context classes in static fields; this is a memory leak",
+  "file": "src/main/java/com/archos/mediacenter/video/data/LibraryChanges.java",
+  "line": 23
+ },
+ {
+  "id": "StaticFieldLeak",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 6,
+  "summary": "Static Field Leaks",
+  "message": "Do not place Android context classes in static fields (static reference to `MeasuredFiles` which has field `storeFor` pointing to `Context`); this is a memory leak",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/MeasuredFiles.java",
+  "line": 47
+ },
+ {
+  "id": "StaticFieldLeak",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 6,
+  "summary": "Static Field Leaks",
+  "message": "Do not place Android context classes in static fields; this is a memory leak",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/MeasuredFiles.java",
+  "line": 48
+ },
+ {
+  "id": "StaticFieldLeak",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 6,
+  "summary": "Static Field Leaks",
+  "message": "Do not place Android context classes in static fields; this is a memory leak",
+  "file": "src/main/java/com/archos/mediacenter/video/player/PreviewPlaybackMenus.java",
+  "line": 30
+ },
+ {
+  "id": "StaticFieldLeak",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 6,
+  "summary": "Static Field Leaks",
+  "message": "Do not place Android context classes in static fields; this is a memory leak",
+  "file": "src/main/java/com/archos/mediacenter/video/player/PreviewPlaybackMenus.java",
+  "line": 31
+ },
+ {
+  "id": "StaticFieldLeak",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 6,
+  "summary": "Static Field Leaks",
+  "message": "Do not place Android context classes in static fields; this is a memory leak",
+  "file": "src/main/java/com/archos/mediacenter/video/player/PreviewPlaybackMenus.java",
+  "line": 33
+ },
+ {
+  "id": "StaticFieldLeak",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 6,
+  "summary": "Static Field Leaks",
+  "message": "Do not place Android context classes in static fields (static reference to `TVMenuAdapter` which has field `mActivity` pointing to `Context`); this is a memory leak",
+  "file": "src/main/java/com/archos/mediacenter/video/player/PreviewPlaybackMenus.java",
+  "line": 34
+ },
+ {
+  "id": "StaticFieldLeak",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 6,
+  "summary": "Static Field Leaks",
+  "message": "Do not place Android context classes in static fields; this is a memory leak",
+  "file": "src/main/java/com/archos/mediacenter/video/player/PreviewPlaybackMenus.java",
+  "line": 35
+ },
+ {
+  "id": "StaticFieldLeak",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 6,
+  "summary": "Static Field Leaks",
+  "message": "Do not place Android context classes in static fields; this is a memory leak",
+  "file": "src/main/java/com/archos/mediacenter/video/player/PreviewPlaybackMenus.java",
+  "line": 36
+ },
+ {
+  "id": "StaticFieldLeak",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 6,
+  "summary": "Static Field Leaks",
+  "message": "Do not place Android context classes in static fields; this is a memory leak",
+  "file": "src/main/java/com/archos/mediacenter/video/player/PreviewPlaybackMenus.java",
+  "line": 36
+ },
+ {
+  "id": "StaticFieldLeak",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 6,
+  "summary": "Static Field Leaks",
+  "message": "Do not place Android context classes in static fields; this is a memory leak",
+  "file": "src/main/java/com/archos/mediacenter/video/player/PreviewPlaybackMenus.java",
+  "line": 36
+ },
+ {
+  "id": "StaticFieldLeak",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 6,
+  "summary": "Static Field Leaks",
+  "message": "Do not place Android context classes in static fields; this is a memory leak",
+  "file": "src/main/java/com/archos/mediacenter/video/player/PreviewPlaybackMenus.java",
+  "line": 36
+ },
+ {
+  "id": "StaticFieldLeak",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 6,
+  "summary": "Static Field Leaks",
+  "message": "Do not place Android context classes in static fields; this is a memory leak",
+  "file": "src/main/java/com/archos/mediacenter/video/player/PreviewPlaybackMenus.java",
+  "line": 37
+ },
+ {
+  "id": "StaticFieldLeak",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 6,
+  "summary": "Static Field Leaks",
+  "message": "Do not place Android context classes in static fields; this is a memory leak",
+  "file": "src/main/java/com/archos/mediacenter/video/player/PreviewPlaybackMenus.java",
+  "line": 38
+ },
+ {
+  "id": "StaticFieldLeak",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 6,
+  "summary": "Static Field Leaks",
+  "message": "Do not place Android context classes in static fields (static reference to `TVCardDialog` which has field `mContext` pointing to `Context`); this is a memory leak",
+  "file": "src/main/java/com/archos/mediacenter/video/player/PreviewPlaybackMenus.java",
+  "line": 41
+ },
+ {
+  "id": "StaticFieldLeak",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 6,
+  "summary": "Static Field Leaks",
+  "message": "Do not place Android context classes in static fields (static reference to `TVCardView` which has field `mContext` pointing to `Context`); this is a memory leak",
+  "file": "src/main/java/com/archos/mediacenter/video/player/PreviewPlaybackMenus.java",
+  "line": 42
+ },
+ {
+  "id": "StaticFieldLeak",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 6,
+  "summary": "Static Field Leaks",
+  "message": "Do not place Android context classes in static fields; this is a memory leak",
+  "file": "src/main/java/com/archos/mediacenter/video/player/PreviewPlaybackMenus.java",
+  "line": 44
+ },
+ {
+  "id": "StaticFieldLeak",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 6,
+  "summary": "Static Field Leaks",
+  "message": "Do not place Android context classes in static fields; this is a memory leak",
+  "file": "src/main/java/com/archos/mediacenter/video/player/PreviewPlaybackMenus.java",
+  "line": 45
+ },
+ {
+  "id": "StaticFieldLeak",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 6,
+  "summary": "Static Field Leaks",
+  "message": "Do not place Android context classes in static fields; this is a memory leak",
+  "file": "src/main/java/com/archos/mediacenter/video/player/PreviewPlaybackMenus.java",
+  "line": 45
+ },
+ {
+  "id": "StaticFieldLeak",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 6,
+  "summary": "Static Field Leaks",
+  "message": "Do not place Android context classes in static fields; this is a memory leak",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/PreviewVariants.java",
+  "line": 22
+ },
+ {
+  "id": "StaticFieldLeak",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 6,
+  "summary": "Static Field Leaks",
+  "message": "Do not place Android context classes in static fields; this is a memory leak",
+  "file": "src/main/java/com/archos/mediacenter/video/streaming/StreamingAnswers.java",
+  "line": 58
+ },
+ {
+  "id": "UseCompoundDrawables",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 6,
+  "summary": "Node can be replaced by a `TextView` with compound drawables",
+  "message": "This tag and its children can be replaced by one `<TextView/>` and a compound drawable",
+  "file": "res/layout/card_layout_experimental.xml",
+  "line": 30
+ },
+ {
+  "id": "VectorPath",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 5,
+  "summary": "Long vector paths",
+  "message": "Very long vector path (4889 characters), which is bad for performance. Considering reducing precision, removing minor details or rasterizing vector.",
+  "file": "res/drawable/provider_disneyplus.xml",
+  "line": 1
+ },
+ {
+  "id": "MergeRootFrame",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 4,
+  "summary": "FrameLayout can be replaced with `<merge>` tag",
+  "message": "This `<FrameLayout>` can be replaced with a `<merge>` tag",
+  "file": "res/layout/androidtv_details_activity.xml",
+  "line": 17
+ },
+ {
+  "id": "InefficientWeight",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 3,
+  "summary": "Inefficient layout weight",
+  "message": "Use a `layout_width` of `0dp` instead of `match_parent` for better performance",
+  "file": "res/layout/brightness_dialog.xml",
+  "line": 57
+ },
+ {
+  "id": "Overdraw",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 3,
+  "summary": "Overdraw: Painting regions more than once",
+  "message": "Possible overdraw: Root element paints background `@android:color/black` with a theme that also paints a background (inferred theme is `@android:style/Theme.Holo`)",
+  "file": "res/layout/floating_player.xml",
+  "line": 5
+ },
+ {
+  "id": "Overdraw",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 3,
+  "summary": "Overdraw: Painting regions more than once",
+  "message": "Possible overdraw: Root element paints background `#ff303030` with a theme that also paints a background (inferred theme is `@android:style/Theme.Holo`)",
+  "file": "res/layout/menu_track_separator_view.xml",
+  "line": 5
+ },
+ {
+  "id": "Overdraw",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 3,
+  "summary": "Overdraw: Painting regions more than once",
+  "message": "Possible overdraw: Root element paints background `@drawable/player_bar_2014` with a theme that also paints a background (inferred theme is `@style/ArchosThemeBlueOverlay`)",
+  "file": "res/layout/player_controller_left.xml",
+  "line": 14
+ },
+ {
+  "id": "UnusedResources",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 3,
+  "summary": "Unused resources",
+  "message": "The resource `R.string.APP_INFO` appears to be unused",
+  "file": "build.gradle",
+  "line": null
+ },
+ {
+  "id": "UnusedResources",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 3,
+  "summary": "Unused resources",
+  "message": "The resource `R.string.APP_INFO` appears to be unused",
+  "file": "build.gradle",
+  "line": null
+ },
+ {
+  "id": "UnusedResources",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 3,
+  "summary": "Unused resources",
+  "message": "The resource `R.string.VERSION_NAME` appears to be unused",
+  "file": "build.gradle",
+  "line": null
+ },
+ {
+  "id": "UnusedResources",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 3,
+  "summary": "Unused resources",
+  "message": "The resource `R.string.VERSION_NAME` appears to be unused",
+  "file": "build.gradle",
+  "line": null
+ },
+ {
+  "id": "UnusedResources",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 3,
+  "summary": "Unused resources",
+  "message": "The resource `R.dimen.lb_details_overview_margin_start` appears to be unused",
+  "file": "res/values/dimens.xml",
+  "line": 46
+ },
+ {
+  "id": "UnusedResources",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 3,
+  "summary": "Unused resources",
+  "message": "The resource `R.dimen.lb_details_overview_margin_end` appears to be unused",
+  "file": "res/values/dimens.xml",
+  "line": 47
+ },
+ {
+  "id": "UnusedResources",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 3,
+  "summary": "Unused resources",
+  "message": "The resource `R.dimen.lb_details_v2_card_height` appears to be unused",
+  "file": "res/values/dimens.xml",
+  "line": 48
+ },
+ {
+  "id": "UnusedResources",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 3,
+  "summary": "Unused resources",
+  "message": "The resource `R.dimen.lb_details_v2_logo_margin_start` appears to be unused",
+  "file": "res/values/dimens.xml",
+  "line": 49
+ },
+ {
+  "id": "UnusedResources",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 3,
+  "summary": "Unused resources",
+  "message": "The resource `R.dimen.lb_details_v2_description_margin_end` appears to be unused",
+  "file": "res/values/dimens.xml",
+  "line": 50
+ },
+ {
+  "id": "UnusedResources",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 3,
+  "summary": "Unused resources",
+  "message": "The resource `R.dimen.lb_details_v2_align_pos_for_actions` appears to be unused",
+  "file": "res/values/dimens.xml",
+  "line": 51
+ },
+ {
+  "id": "UnusedResources",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 3,
+  "summary": "Unused resources",
+  "message": "The resource `R.string.audio_7_1` appears to be unused",
+  "file": "res/values/donottranslate.xml",
+  "line": 20
+ },
+ {
+  "id": "UnusedResources",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 3,
+  "summary": "Unused resources",
+  "message": "The resource `R.string.audio_5_1` appears to be unused",
+  "file": "res/values/donottranslate.xml",
+  "line": 21
+ },
+ {
+  "id": "UnusedResources",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 3,
+  "summary": "Unused resources",
+  "message": "The resource `R.string.audio_2_0` appears to be unused",
+  "file": "res/values/donottranslate.xml",
+  "line": 22
+ },
+ {
+  "id": "UnusedResources",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 3,
+  "summary": "Unused resources",
+  "message": "The resource `R.drawable.youtube` appears to be unused",
+  "file": "res/drawable-xhdpi/youtube.webp",
+  "line": null
+ },
+ {
+  "id": "UsableSpace",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 3,
+  "summary": "Using getUsableSpace()",
+  "message": "Consider also using `StorageManager#getAllocatableBytes` and `allocateBytes` which will consider clearable cached data",
+  "file": "src/main/java/com/archos/mediacenter/video/diagnostics/Diagnostics.java",
+  "line": 2208
+ },
+ {
+  "id": "UselessParent",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 2,
+  "summary": "Unnecessary parent layout",
+  "message": "This `LinearLayout` layout or its `RelativeLayout` parent is unnecessary",
+  "file": "res/layout/card_layout_experimental.xml",
+  "line": 30
+ },
+ {
+  "id": "UselessParent",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 2,
+  "summary": "Unnecessary parent layout",
+  "message": "This `LinearLayout` layout or its `RelativeLayout` parent is unnecessary; transfer the `background` attribute to the other view",
+  "file": "res/layout/floating_player.xml",
+  "line": 49
+ },
+ {
+  "id": "UselessParent",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 2,
+  "summary": "Unnecessary parent layout",
+  "message": "This `FrameLayout` layout or its `FrameLayout` parent is unnecessary; transfer the `background` attribute to the other view",
+  "file": "res/layout/subtitle_color_picker_box.xml",
+  "line": 6
+ },
+ {
+  "id": "RedundantNamespace",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 1,
+  "summary": "Redundant namespace",
+  "message": "This namespace declaration is redundant",
+  "file": "res/layout/subtitle_color_picker_box.xml",
+  "line": 6
+ },
+ {
+  "id": "UnusedNamespace",
+  "severity": "Warning",
+  "category": "Performance",
+  "priority": 1,
+  "summary": "Unused namespace",
+  "message": "Unused namespace declaration xmlns:android; already declared on the root element",
+  "file": "res/layout/subtitle_color_picker_box.xml",
+  "line": 6
+ },
+ {
+  "id": "IconDensities",
+  "severity": "Warning",
+  "category": "Usability:Icons",
+  "priority": 4,
+  "summary": "Icon densities validation",
+  "message": "Missing the following drawables in `drawable-hdpi`: abc_menu_dropdown_panel_holo_light.9.png, arrow_left.webp, arrow_left_pressed.webp, arrow_right.webp, arrow_right_pressed.webp, filetype_new_folder.webp, filetype_new_sdcard.webp, filetype_new_server.webp, filetype_new_usb.webp, ic_menu_3d.webp, ic_menu_audioboost.webp, ic_menu_brightness.webp, ic_menu_cancel.webp, ic_menu_cancel_pressed.webp, ic_menu_delay.webp, ic_menu_fade.webp, ic_menu_fade_pressed.webp, ic_menu_info.webp, ic_menu_languages.webp, ic_menu_locked.webp, ic_menu_notifications.webp, ic_menu_playmode.webp, ic_menu_reduce.webp, ic_menu_reduce_pressed.webp, ic_menu_settings.webp, ic_menu_subtitles.webp, ic_menu_unlocked.webp, imdb_logo.webp, lock_icon.webp, nova_notification.webp, subtitle_baseline.9.png, tmdb_banner.webp, trakt_banner.webp, tv_3d.webp, tv_format.webp, tv_info.webp, tv_languages.webp, tv_notifications.webp, tv_playmode.webp, tv_settings.webp, tv_subtitles.webp, video_info_arrow_down.webp, video_info_arrow_up.webp, video_pause.webp, video_play.webp, youtube.webp",
+  "file": "res/drawable-hdpi",
+  "line": null
+ },
+ {
+  "id": "IconDensities",
+  "severity": "Warning",
+  "category": "Usability:Icons",
+  "priority": 4,
+  "summary": "Icon densities validation",
+  "message": "Missing the following drawables in `drawable-mdpi`: abc_menu_dropdown_panel_holo_light.9.png, arrow_left.webp, arrow_left_pressed.webp, arrow_right.webp, arrow_right_pressed.webp, filetype_new_folder.webp, filetype_new_sdcard.webp, filetype_new_server.webp, filetype_new_usb.webp, ic_menu_3d.webp, ic_menu_audioboost.webp, ic_menu_brightness.webp, ic_menu_cancel.webp, ic_menu_cancel_pressed.webp, ic_menu_delay.webp, ic_menu_fade.webp, ic_menu_fade_pressed.webp, ic_menu_info.webp, ic_menu_languages.webp, ic_menu_locked.webp, ic_menu_notifications.webp, ic_menu_playmode.webp, ic_menu_reduce.webp, ic_menu_reduce_pressed.webp, ic_menu_settings.webp, ic_menu_subtitles.webp, ic_menu_unlocked.webp, imdb_logo.webp, lock_icon.webp, nova_notification.webp, os_banner.webp, tmdb_banner.webp, trakt_banner.webp, tv_3d.webp, tv_format.webp, tv_info.webp, tv_languages.webp, tv_notifications.webp, tv_playmode.webp, tv_settings.webp, tv_subtitles.webp, video_info_arrow_down.webp, video_info_arrow_up.webp, video_pause.webp, video_play.webp, widget_default_video.webp, youtube.webp",
+  "file": "res/drawable-mdpi",
+  "line": null
+ },
+ {
+  "id": "IconDensities",
+  "severity": "Warning",
+  "category": "Usability:Icons",
+  "priority": 4,
+  "summary": "Icon densities validation",
+  "message": "Missing the following drawables in `drawable-xhdpi`: os_banner.webp, subtitle_baseline.9.png, widget_default_video.webp",
+  "file": "res/drawable-xhdpi",
+  "line": null
+ },
+ {
+  "id": "IconDuplicates",
+  "severity": "Warning",
+  "category": "Usability:Icons",
+  "priority": 3,
+  "summary": "Duplicated icons under different names",
+  "message": "The following unrelated icon files have identical contents: region_fr.png, region_mf.png",
+  "file": "res/drawable-nodpi/region_mf.png",
+  "line": null
+ },
+ {
+  "id": "IconDuplicates",
+  "severity": "Warning",
+  "category": "Usability:Icons",
+  "priority": 3,
+  "summary": "Duplicated icons under different names",
+  "message": "The following unrelated icon files have identical contents: region_no.png, region_sj.png",
+  "file": "res/drawable-nodpi/region_sj.png",
+  "line": null
+ },
+ {
+  "id": "IconMissingDensityFolder",
+  "severity": "Warning",
+  "category": "Usability:Icons",
+  "priority": 3,
+  "summary": "Missing density folder",
+  "message": "Missing density variation folders in `res`: drawable-xxhdpi",
+  "file": "res",
+  "line": null
+ },
+ {
+  "id": "AlwaysShowAction",
+  "severity": "Warning",
+  "category": "Usability",
+  "priority": 3,
+  "summary": "Usage of `showAsAction=always`",
+  "message": "Prefer \"`SHOW_AS_ACTION_IF_ROOM`\" instead of \"`SHOW_AS_ACTION_ALWAYS`\"",
+  "file": "src/main/java/com/archos/mediacenter/video/player/PlayerActivity.java",
+  "line": 3265
+ },
+ {
+  "id": "AlwaysShowAction",
+  "severity": "Warning",
+  "category": "Usability",
+  "priority": 3,
+  "summary": "Usage of `showAsAction=always`",
+  "message": "Prefer \"`SHOW_AS_ACTION_IF_ROOM`\" instead of \"`SHOW_AS_ACTION_ALWAYS`\"",
+  "file": "src/main/java/com/archos/mediacenter/video/player/PlayerActivity.java",
+  "line": 3283
+ },
+ {
+  "id": "AlwaysShowAction",
+  "severity": "Warning",
+  "category": "Usability",
+  "priority": 3,
+  "summary": "Usage of `showAsAction=always`",
+  "message": "Prefer \"`SHOW_AS_ACTION_IF_ROOM`\" instead of \"`SHOW_AS_ACTION_ALWAYS`\"",
+  "file": "src/main/java/com/archos/mediacenter/video/player/PlayerActivity.java",
+  "line": 3305
+ },
+ {
+  "id": "AlwaysShowAction",
+  "severity": "Warning",
+  "category": "Usability",
+  "priority": 3,
+  "summary": "Usage of `showAsAction=always`",
+  "message": "Prefer \"`SHOW_AS_ACTION_IF_ROOM`\" instead of \"`SHOW_AS_ACTION_ALWAYS`\"",
+  "file": "src/main/java/com/archos/mediacenter/video/player/PlayerActivity.java",
+  "line": 3315
+ },
+ {
+  "id": "AlwaysShowAction",
+  "severity": "Warning",
+  "category": "Usability",
+  "priority": 3,
+  "summary": "Usage of `showAsAction=always`",
+  "message": "Prefer \"`SHOW_AS_ACTION_IF_ROOM`\" instead of \"`SHOW_AS_ACTION_ALWAYS`\"",
+  "file": "src/main/java/com/archos/mediacenter/video/player/PlayerActivity.java",
+  "line": 3323
+ },
+ {
+  "id": "AlwaysShowAction",
+  "severity": "Warning",
+  "category": "Usability",
+  "priority": 3,
+  "summary": "Usage of `showAsAction=always`",
+  "message": "Prefer \"`SHOW_AS_ACTION_IF_ROOM`\" instead of \"`SHOW_AS_ACTION_ALWAYS`\"",
+  "file": "src/main/java/com/archos/mediacenter/video/player/PlayerActivity.java",
+  "line": 3331
+ },
+ {
+  "id": "AlwaysShowAction",
+  "severity": "Warning",
+  "category": "Usability",
+  "priority": 3,
+  "summary": "Usage of `showAsAction=always`",
+  "message": "Prefer \"`SHOW_AS_ACTION_IF_ROOM`\" instead of \"`SHOW_AS_ACTION_ALWAYS`\"",
+  "file": "src/main/java/com/archos/mediacenter/video/player/PlayerActivity.java",
+  "line": 3339
+ },
+ {
+  "id": "AlwaysShowAction",
+  "severity": "Warning",
+  "category": "Usability",
+  "priority": 3,
+  "summary": "Usage of `showAsAction=always`",
+  "message": "Prefer \"`SHOW_AS_ACTION_IF_ROOM`\" instead of \"`SHOW_AS_ACTION_ALWAYS`\"",
+  "file": "src/main/java/com/archos/mediacenter/video/player/PlayerActivity.java",
+  "line": 3357
+ },
+ {
+  "id": "AlwaysShowAction",
+  "severity": "Warning",
+  "category": "Usability",
+  "priority": 3,
+  "summary": "Usage of `showAsAction=always`",
+  "message": "Prefer \"`SHOW_AS_ACTION_IF_ROOM`\" instead of \"`SHOW_AS_ACTION_ALWAYS`\"",
+  "file": "src/main/java/com/archos/mediacenter/video/player/PlayerActivity.java",
+  "line": 3375
+ },
+ {
+  "id": "AlwaysShowAction",
+  "severity": "Warning",
+  "category": "Usability",
+  "priority": 3,
+  "summary": "Usage of `showAsAction=always`",
+  "message": "Prefer \"`SHOW_AS_ACTION_IF_ROOM`\" instead of \"`SHOW_AS_ACTION_ALWAYS`\"",
+  "file": "src/main/java/com/archos/mediacenter/video/player/TrackInfoController.java",
+  "line": 285
+ },
+ {
+  "id": "Autofill",
+  "severity": "Warning",
+  "category": "Usability",
+  "priority": 3,
+  "summary": "Use Autofill",
+  "message": "Missing `autofillHints` attribute",
+  "file": "res/layout/list_creator_layout.xml",
+  "line": 5
+ },
+ {
+  "id": "ViewConstructor",
+  "severity": "Warning",
+  "category": "Usability",
+  "priority": 3,
+  "summary": "Missing View constructors for XML inflation",
+  "message": "Custom view `AddNamePage` is missing constructor used by tools: `(Context)` or `(Context,AttributeSet)` or `(Context,AttributeSet,int)`",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/settings/AddNamePage.java",
+  "line": 29
+ },
+ {
+  "id": "ViewConstructor",
+  "severity": "Warning",
+  "category": "Usability",
+  "priority": 3,
+  "summary": "Missing View constructors for XML inflation",
+  "message": "Custom view `TextPatch` is missing constructor used by tools: `(Context)` or `(Context,AttributeSet)` or `(Context,AttributeSet,int)`",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/CinematicCard.java",
+  "line": 108
+ },
+ {
+  "id": "ViewConstructor",
+  "severity": "Warning",
+  "category": "Usability",
+  "priority": 3,
+  "summary": "Missing View constructors for XML inflation",
+  "message": "Custom view `ConnectionFormPage` is missing constructor used by tools: `(Context)` or `(Context,AttributeSet)` or `(Context,AttributeSet,int)`",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/files/ConnectionFormPage.java",
+  "line": 41
+ },
+ {
+  "id": "ViewConstructor",
+  "severity": "Warning",
+  "category": "Usability",
+  "priority": 3,
+  "summary": "Missing View constructors for XML inflation",
+  "message": "Custom view `CappedScroll` is missing constructor used by tools: `(Context)` or `(Context,AttributeSet)` or `(Context,AttributeSet,int)`",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/DeleteWarning.java",
+  "line": 455
+ },
+ {
+  "id": "ViewConstructor",
+  "severity": "Warning",
+  "category": "Usability",
+  "priority": 3,
+  "summary": "Missing View constructors for XML inflation",
+  "message": "Custom view `DetailsBlueprintPanel` is missing constructor used by tools: `(Context)` or `(Context,AttributeSet)` or `(Context,AttributeSet,int)`",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/details/DetailsBlueprintPanel.java",
+  "line": 38
+ },
+ {
+  "id": "ViewConstructor",
+  "severity": "Warning",
+  "category": "Usability",
+  "priority": 3,
+  "summary": "Missing View constructors for XML inflation",
+  "message": "Custom view `DiscoverRows` is missing constructor used by tools: `(Context)` or `(Context,AttributeSet)` or `(Context,AttributeSet,int)`",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/search/DiscoverRows.java",
+  "line": 37
+ },
+ {
+  "id": "ViewConstructor",
+  "severity": "Warning",
+  "category": "Usability",
+  "priority": 3,
+  "summary": "Missing View constructors for XML inflation",
+  "message": "Custom view `FilesScanControl` is missing constructor used by tools: `(Context)` or `(Context,AttributeSet)` or `(Context,AttributeSet,int)`",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/files/FilesScanControl.java",
+  "line": 24
+ },
+ {
+  "id": "ViewConstructor",
+  "severity": "Warning",
+  "category": "Usability",
+  "priority": 3,
+  "summary": "Missing View constructors for XML inflation",
+  "message": "Custom view `FinishedCard` is missing constructor used by tools: `(Context)` or `(Context,AttributeSet)` or `(Context,AttributeSet,int)`",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/FinishedCard.java",
+  "line": 22
+ },
+ {
+  "id": "ViewConstructor",
+  "severity": "Warning",
+  "category": "Usability",
+  "priority": 3,
+  "summary": "Missing View constructors for XML inflation",
+  "message": "Custom view `FittingName` is missing constructor used by tools: `(Context)` or `(Context,AttributeSet)` or `(Context,AttributeSet,int)`",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/search/FittingName.java",
+  "line": 13
+ },
+ {
+  "id": "ViewConstructor",
+  "severity": "Warning",
+  "category": "Usability",
+  "priority": 3,
+  "summary": "Missing View constructors for XML inflation",
+  "message": "Custom view `FolderBrowser` is missing constructor used by tools: `(Context)` or `(Context,AttributeSet)` or `(Context,AttributeSet,int)`",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/files/FolderBrowser.java",
+  "line": 68
+ },
+ {
+  "id": "ViewConstructor",
+  "severity": "Warning",
+  "category": "Usability",
+  "priority": 3,
+  "summary": "Missing View constructors for XML inflation",
+  "message": "Custom view `HeroPeople` is missing constructor used by tools: `(Context)` or `(Context,AttributeSet)` or `(Context,AttributeSet,int)`",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/people/HeroPeople.java",
+  "line": 25
+ },
+ {
+  "id": "ViewConstructor",
+  "severity": "Warning",
+  "category": "Usability",
+  "priority": 3,
+  "summary": "Missing View constructors for XML inflation",
+  "message": "Custom view `KeyboardKey` is missing constructor used by tools: `(Context)` or `(Context,AttributeSet)` or `(Context,AttributeSet,int)`",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/KeyboardKey.java",
+  "line": 15
+ },
+ {
+  "id": "ViewConstructor",
+  "severity": "Warning",
+  "category": "Usability",
+  "priority": 3,
+  "summary": "Missing View constructors for XML inflation",
+  "message": "Custom view `OnboardingPage` is missing constructor used by tools: `(Context)` or `(Context,AttributeSet)` or `(Context,AttributeSet,int)`",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/onboarding/OnboardingPage.java",
+  "line": 46
+ },
+ {
+  "id": "ViewConstructor",
+  "severity": "Warning",
+  "category": "Usability",
+  "priority": 3,
+  "summary": "Missing View constructors for XML inflation",
+  "message": "Custom view `OpenFailurePanel` is missing constructor used by tools: `(Context)` or `(Context,AttributeSet)` or `(Context,AttributeSet,int)`",
+  "file": "src/main/java/com/archos/mediacenter/video/player/OpenFailurePanel.java",
+  "line": 20
+ },
+ {
+  "id": "ViewConstructor",
+  "severity": "Warning",
+  "category": "Usability",
+  "priority": 3,
+  "summary": "Missing View constructors for XML inflation",
+  "message": "Custom view `PageTabs` is missing constructor used by tools: `(Context)` or `(Context,AttributeSet)` or `(Context,AttributeSet,int)`",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/PageTabs.java",
+  "line": 22
+ },
+ {
+  "id": "ViewConstructor",
+  "severity": "Warning",
+  "category": "Usability",
+  "priority": 3,
+  "summary": "Missing View constructors for XML inflation",
+  "message": "Custom view `PersonPage` is missing constructor used by tools: `(Context)` or `(Context,AttributeSet)` or `(Context,AttributeSet,int)`",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/requests/PersonPage.java",
+  "line": 43
+ },
+ {
+  "id": "ViewConstructor",
+  "severity": "Warning",
+  "category": "Usability",
+  "priority": 3,
+  "summary": "Missing View constructors for XML inflation",
+  "message": "Custom view `PilledCard` is missing constructor used by tools: `(Context)` or `(Context,AttributeSet)` or `(Context,AttributeSet,int)`",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/requests/PilledCard.java",
+  "line": 24
+ },
+ {
+  "id": "ViewConstructor",
+  "severity": "Warning",
+  "category": "Usability",
+  "priority": 3,
+  "summary": "Missing View constructors for XML inflation",
+  "message": "Custom view `PlaybackAgeOverlay` is missing constructor used by tools: `(Context)` or `(Context,AttributeSet)` or `(Context,AttributeSet,int)`",
+  "file": "src/main/java/com/archos/mediacenter/video/player/PlaybackAgeOverlay.java",
+  "line": 20
+ },
+ {
+  "id": "ViewConstructor",
+  "severity": "Warning",
+  "category": "Usability",
+  "priority": 3,
+  "summary": "Missing View constructors for XML inflation",
+  "message": "Custom view `PlaybackSubtitlePanel` is missing constructor used by tools: `(Context)` or `(Context,AttributeSet)` or `(Context,AttributeSet,int)`",
+  "file": "src/main/java/com/archos/mediacenter/video/player/PlaybackSubtitlePanel.java",
+  "line": 33
+ },
+ {
+  "id": "ViewConstructor",
+  "severity": "Warning",
+  "category": "Usability",
+  "priority": 3,
+  "summary": "Missing View constructors for XML inflation",
+  "message": "Custom view `Card` is missing constructor used by tools: `(Context)` or `(Context,AttributeSet)` or `(Context,AttributeSet,int)`",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/presenter/PreviewCardPresenter.java",
+  "line": 60
+ },
+ {
+  "id": "ViewConstructor",
+  "severity": "Warning",
+  "category": "Usability",
+  "priority": 3,
+  "summary": "Missing View constructors for XML inflation",
+  "message": "Custom view `PreviewEpisodeRow` is missing constructor used by tools: `(Context)` or `(Context,AttributeSet)` or `(Context,AttributeSet,int)`",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/details/PreviewEpisodeRow.java",
+  "line": 30
+ },
+ {
+  "id": "ViewConstructor",
+  "severity": "Warning",
+  "category": "Usability",
+  "priority": 3,
+  "summary": "Missing View constructors for XML inflation",
+  "message": "Custom view `PreviewFeaturedCard` is missing constructor used by tools: `(Context)` or `(Context,AttributeSet)` or `(Context,AttributeSet,int)`",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/PreviewFeaturedCard.java",
+  "line": 24
+ },
+ {
+  "id": "ViewConstructor",
+  "severity": "Warning",
+  "category": "Usability",
+  "priority": 3,
+  "summary": "Missing View constructors for XML inflation",
+  "message": "Custom view `PreviewKeyboard` is missing constructor used by tools: `(Context)` or `(Context,AttributeSet)` or `(Context,AttributeSet,int)`",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/PreviewKeyboard.java",
+  "line": 29
+ },
+ {
+  "id": "ViewConstructor",
+  "severity": "Warning",
+  "category": "Usability",
+  "priority": 3,
+  "summary": "Missing View constructors for XML inflation",
+  "message": "Custom view `PreviewMatchSearch` is missing constructor used by tools: `(Context)` or `(Context,AttributeSet)` or `(Context,AttributeSet,int)`",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/PreviewMatchSearch.java",
+  "line": 15
+ },
+ {
+  "id": "ViewConstructor",
+  "severity": "Warning",
+  "category": "Usability",
+  "priority": 3,
+  "summary": "Missing View constructors for XML inflation",
+  "message": "Custom view `PreviewMoviePage` is missing constructor used by tools: `(Context)` or `(Context,AttributeSet)` or `(Context,AttributeSet,int)`",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/details/PreviewMoviePage.java",
+  "line": 70
+ },
+ {
+  "id": "ViewConstructor",
+  "severity": "Warning",
+  "category": "Usability",
+  "priority": 3,
+  "summary": "Missing View constructors for XML inflation",
+  "message": "Custom view `PreviewPages` is missing constructor used by tools: `(Context)` or `(Context,AttributeSet)` or `(Context,AttributeSet,int)`",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/PreviewPages.java",
+  "line": 65
+ },
+ {
+  "id": "ViewConstructor",
+  "severity": "Warning",
+  "category": "Usability",
+  "priority": 3,
+  "summary": "Missing View constructors for XML inflation",
+  "message": "Custom view `PreviewPlaybackLoading` is missing constructor used by tools: `(Context)` or `(Context,AttributeSet)` or `(Context,AttributeSet,int)`",
+  "file": "src/main/java/com/archos/mediacenter/video/player/PreviewPlaybackLoading.java",
+  "line": 32
+ },
+ {
+  "id": "ViewConstructor",
+  "severity": "Warning",
+  "category": "Usability",
+  "priority": 3,
+  "summary": "Missing View constructors for XML inflation",
+  "message": "Custom view `PreviewSearch` is missing constructor used by tools: `(Context)` or `(Context,AttributeSet)` or `(Context,AttributeSet,int)`",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/search/PreviewSearch.java",
+  "line": 44
+ },
+ {
+  "id": "ViewConstructor",
+  "severity": "Warning",
+  "category": "Usability",
+  "priority": 3,
+  "summary": "Missing View constructors for XML inflation",
+  "message": "Custom view `ScreensaverView` is missing constructor used by tools: `(Context)` or `(Context,AttributeSet)` or `(Context,AttributeSet,int)`",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/screensaver/ScreensaverView.java",
+  "line": 37
+ },
+ {
+  "id": "ViewConstructor",
+  "severity": "Warning",
+  "category": "Usability",
+  "priority": 3,
+  "summary": "Missing View constructors for XML inflation",
+  "message": "Custom view `ScrollArrows` is missing constructor used by tools: `(Context)` or `(Context,AttributeSet)` or `(Context,AttributeSet,int)`",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/files/ScrollArrows.java",
+  "line": 15
+ },
+ {
+  "id": "ViewConstructor",
+  "severity": "Warning",
+  "category": "Usability",
+  "priority": 3,
+  "summary": "Missing View constructors for XML inflation",
+  "message": "Custom view `SettingsWorkspace` is missing constructor used by tools: `(Context)` or `(Context,AttributeSet)` or `(Context,AttributeSet,int)`",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/settings/SettingsWorkspace.java",
+  "line": 27
+ },
+ {
+  "id": "ViewConstructor",
+  "severity": "Warning",
+  "category": "Usability",
+  "priority": 3,
+  "summary": "Missing View constructors for XML inflation",
+  "message": "Custom view `StyleChips` is missing constructor used by tools: `(Context)` or `(Context,AttributeSet)` or `(Context,AttributeSet,int)`",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/settings/StyleChips.java",
+  "line": 15
+ },
+ {
+  "id": "ViewConstructor",
+  "severity": "Warning",
+  "category": "Usability",
+  "priority": 3,
+  "summary": "Missing View constructors for XML inflation",
+  "message": "Custom view `StyleRow` is missing constructor used by tools: `(Context)` or `(Context,AttributeSet)` or `(Context,AttributeSet,int)`",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/settings/StyleRow.java",
+  "line": 26
+ },
+ {
+  "id": "ViewConstructor",
+  "severity": "Warning",
+  "category": "Usability",
+  "priority": 3,
+  "summary": "Missing View constructors for XML inflation",
+  "message": "Custom view `TopNavigation` is missing constructor used by tools: `(Context)` or `(Context,AttributeSet)` or `(Context,AttributeSet,int)`",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/TopNavigation.java",
+  "line": 41
+ },
+ {
+  "id": "ViewConstructor",
+  "severity": "Warning",
+  "category": "Usability",
+  "priority": 3,
+  "summary": "Missing View constructors for XML inflation",
+  "message": "Custom view `TransferRow` is missing constructor used by tools: `(Context)` or `(Context,AttributeSet)` or `(Context,AttributeSet,int)`",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/files/TransferRow.java",
+  "line": 33
+ },
+ {
+  "id": "ViewConstructor",
+  "severity": "Warning",
+  "category": "Usability",
+  "priority": 3,
+  "summary": "Missing View constructors for XML inflation",
+  "message": "Custom view `TransfersTab` is missing constructor used by tools: `(Context)` or `(Context,AttributeSet)` or `(Context,AttributeSet,int)`",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/files/TransfersTab.java",
+  "line": 36
+ },
+ {
+  "id": "ViewConstructor",
+  "severity": "Warning",
+  "category": "Usability",
+  "priority": 3,
+  "summary": "Missing View constructors for XML inflation",
+  "message": "Custom view `UpNextCard` is missing constructor used by tools: `(Context)` or `(Context,AttributeSet)` or `(Context,AttributeSet,int)`",
+  "file": "src/main/java/com/archos/mediacenter/video/player/UpNextCard.java",
+  "line": 21
+ },
+ {
+  "id": "ViewConstructor",
+  "severity": "Warning",
+  "category": "Usability",
+  "priority": 3,
+  "summary": "Missing View constructors for XML inflation",
+  "message": "Custom view `WholeRows` is missing constructor used by tools: `(Context)` or `(Context,AttributeSet)` or `(Context,AttributeSet,int)`",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/details/WholeRows.java",
+  "line": 26
+ },
+ {
+  "id": "ClickableViewAccessibility",
+  "severity": "Warning",
+  "category": "Accessibility",
+  "priority": 6,
+  "summary": "Accessibility in Custom Views",
+  "message": "`SubtitleSettingsDialog#onTouch` should call `View#performClick` when a click is detected",
+  "file": "src/main/java/com/archos/mediacenter/video/player/SubtitleSettingsDialog.java",
+  "line": 314
+ },
+ {
+  "id": "ContentDescription",
+  "severity": "Warning",
+  "category": "Accessibility",
+  "priority": 3,
+  "summary": "Image without `contentDescription`",
+  "message": "Missing `contentDescription` attribute on image",
+  "file": "res/layout/card_layout_experimental.xml",
+  "line": 38
+ },
+ {
+  "id": "ContentDescription",
+  "severity": "Warning",
+  "category": "Accessibility",
+  "priority": 3,
+  "summary": "Image without `contentDescription`",
+  "message": "Missing `contentDescription` attribute on image",
+  "file": "res/layout/player_controller_experimental.xml",
+  "line": 42
+ },
+ {
+  "id": "ContentDescription",
+  "severity": "Warning",
+  "category": "Accessibility",
+  "priority": 3,
+  "summary": "Image without `contentDescription`",
+  "message": "Missing `contentDescription` attribute on image",
+  "file": "res/layout/preview_preference.xml",
+  "line": 2
+ },
+ {
+  "id": "ContentDescription",
+  "severity": "Warning",
+  "category": "Accessibility",
+  "priority": 3,
+  "summary": "Image without `contentDescription`",
+  "message": "Missing `contentDescription` attribute on image",
+  "file": "res/layout/subtitle_settings_dialog.xml",
+  "line": 78
+ },
+ {
+  "id": "ContentDescription",
+  "severity": "Warning",
+  "category": "Accessibility",
+  "priority": 3,
+  "summary": "Image without `contentDescription`",
+  "message": "Missing `contentDescription` attribute on image",
+  "file": "res/layout/subtitle_settings_dialog.xml",
+  "line": 97
+ },
+ {
+  "id": "ContentDescription",
+  "severity": "Warning",
+  "category": "Accessibility",
+  "priority": 3,
+  "summary": "Image without `contentDescription`",
+  "message": "Missing `contentDescription` attribute on image",
+  "file": "res/layout/subtitle_settings_dialog.xml",
+  "line": 116
+ },
+ {
+  "id": "ContentDescription",
+  "severity": "Warning",
+  "category": "Accessibility",
+  "priority": 3,
+  "summary": "Image without `contentDescription`",
+  "message": "Missing `contentDescription` attribute on image",
+  "file": "res/layout/subtitle_settings_dialog.xml",
+  "line": 138
+ },
+ {
+  "id": "ContentDescription",
+  "severity": "Warning",
+  "category": "Accessibility",
+  "priority": 3,
+  "summary": "Image without `contentDescription`",
+  "message": "Missing `contentDescription` attribute on image",
+  "file": "res/layout/subtitle_settings_dialog.xml",
+  "line": 159
+ },
+ {
+  "id": "LabelFor",
+  "severity": "Warning",
+  "category": "Accessibility",
+  "priority": 2,
+  "summary": "Missing accessibility label",
+  "message": "Missing accessibility label: provide either a view with an `android:labelFor` that references this view or provide an `android:hint`",
+  "file": "res/layout/list_creator_layout.xml",
+  "line": 5
+ },
+ {
+  "id": "SetTextI18n",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 6,
+  "summary": "TextView Internationalization",
+  "message": "String literal in `setText` can not be translated. Use Android resources instead.",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/settings/AddNamePage.java",
+  "line": 130
+ },
+ {
+  "id": "SetTextI18n",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 6,
+  "summary": "TextView Internationalization",
+  "message": "Do not concatenate text displayed with `setText`. Use resource string with placeholders.",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/files/ConnectionFormPage.java",
+  "line": 421
+ },
+ {
+  "id": "SetTextI18n",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 6,
+  "summary": "TextView Internationalization",
+  "message": "Do not concatenate text displayed with `setText`. Use resource string with placeholders.",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/files/ConnectionFormPage.java",
+  "line": 512
+ },
+ {
+  "id": "SetTextI18n",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 6,
+  "summary": "TextView Internationalization",
+  "message": "String literal in `setText` can not be translated. Use Android resources instead.",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/files/ConnectionFormPage.java",
+  "line": 888
+ },
+ {
+  "id": "SetTextI18n",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 6,
+  "summary": "TextView Internationalization",
+  "message": "String literal in `setText` can not be translated. Use Android resources instead.",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/files/ConnectionFormPage.java",
+  "line": 898
+ },
+ {
+  "id": "SetTextI18n",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 6,
+  "summary": "TextView Internationalization",
+  "message": "Do not concatenate text displayed with `setText`. Use resource string with placeholders.",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/files/ConnectionFormPage.java",
+  "line": 905
+ },
+ {
+  "id": "SetTextI18n",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 6,
+  "summary": "TextView Internationalization",
+  "message": "String literal in `setText` can not be translated. Use Android resources instead.",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/files/ConnectionFormPage.java",
+  "line": 905
+ },
+ {
+  "id": "SetTextI18n",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 6,
+  "summary": "TextView Internationalization",
+  "message": "Do not concatenate text displayed with `setText`. Use resource string with placeholders.",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/files/ConnectionFormPage.java",
+  "line": 939
+ },
+ {
+  "id": "SetTextI18n",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 6,
+  "summary": "TextView Internationalization",
+  "message": "String literal in `setText` can not be translated. Use Android resources instead.",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/files/ConnectionFormPage.java",
+  "line": 939
+ },
+ {
+  "id": "SetTextI18n",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 6,
+  "summary": "TextView Internationalization",
+  "message": "String literal in `setText` can not be translated. Use Android resources instead.",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/files/ConnectionFormPage.java",
+  "line": 986
+ },
+ {
+  "id": "SetTextI18n",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 6,
+  "summary": "TextView Internationalization",
+  "message": "String literal in `setText` can not be translated. Use Android resources instead.",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/files/ConnectionFormPage.java",
+  "line": 1003
+ },
+ {
+  "id": "SetTextI18n",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 6,
+  "summary": "TextView Internationalization",
+  "message": "Do not concatenate text displayed with `setText`. Use resource string with placeholders.",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/files/FolderBrowser.java",
+  "line": 627
+ },
+ {
+  "id": "SetTextI18n",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 6,
+  "summary": "TextView Internationalization",
+  "message": "String literal in `setText` can not be translated. Use Android resources instead.",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/files/FolderBrowser.java",
+  "line": 627
+ },
+ {
+  "id": "SetTextI18n",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 6,
+  "summary": "TextView Internationalization",
+  "message": "String literal in `setText` can not be translated. Use Android resources instead.",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/settings/InlineOpenSubtitles.java",
+  "line": 478
+ },
+ {
+  "id": "SetTextI18n",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 6,
+  "summary": "TextView Internationalization",
+  "message": "String literal in `setText` can not be translated. Use Android resources instead.",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/settings/InlineOpenSubtitles.java",
+  "line": 485
+ },
+ {
+  "id": "SetTextI18n",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 6,
+  "summary": "TextView Internationalization",
+  "message": "String literal in `setText` can not be translated. Use Android resources instead.",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/settings/InlineOpenSubtitles.java",
+  "line": 504
+ },
+ {
+  "id": "SetTextI18n",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 6,
+  "summary": "TextView Internationalization",
+  "message": "Do not concatenate text displayed with `setText`. Use resource string with placeholders.",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/MatchWork.java",
+  "line": 71
+ },
+ {
+  "id": "SetTextI18n",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 6,
+  "summary": "TextView Internationalization",
+  "message": "String literal in `setText` can not be translated. Use Android resources instead.",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/requests/PersonPage.java",
+  "line": 132
+ },
+ {
+  "id": "SetTextI18n",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 6,
+  "summary": "TextView Internationalization",
+  "message": "String literal in `setText` can not be translated. Use Android resources instead.",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/requests/PersonPage.java",
+  "line": 135
+ },
+ {
+  "id": "SetTextI18n",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 6,
+  "summary": "TextView Internationalization",
+  "message": "String literal in `setText` can not be translated. Use Android resources instead.",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/requests/PersonPage.java",
+  "line": 183
+ },
+ {
+  "id": "SetTextI18n",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 6,
+  "summary": "TextView Internationalization",
+  "message": "String literal in `setText` can not be translated. Use Android resources instead.",
+  "file": "src/main/java/com/archos/mediacenter/video/player/PlaybackSubtitlePanel.java",
+  "line": 1619
+ },
+ {
+  "id": "SetTextI18n",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 6,
+  "summary": "TextView Internationalization",
+  "message": "String literal in `setText` can not be translated. Use Android resources instead.",
+  "file": "src/main/java/com/archos/mediacenter/video/player/PlayerActivity.java",
+  "line": 3498
+ },
+ {
+  "id": "SetTextI18n",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 6,
+  "summary": "TextView Internationalization",
+  "message": "String literal in `setText` can not be translated. Use Android resources instead.",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/PreviewAccent.java",
+  "line": 74
+ },
+ {
+  "id": "SetTextI18n",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 6,
+  "summary": "TextView Internationalization",
+  "message": "String literal in `setText` can not be translated. Use Android resources instead.",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/PreviewAccent.java",
+  "line": 108
+ },
+ {
+  "id": "SetTextI18n",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 6,
+  "summary": "TextView Internationalization",
+  "message": "String literal in `setText` can not be translated. Use Android resources instead.",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/details/PreviewArtworkPanel.java",
+  "line": 315
+ },
+ {
+  "id": "SetTextI18n",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 6,
+  "summary": "TextView Internationalization",
+  "message": "String literal in `setText` can not be translated. Use Android resources instead.",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/details/PreviewArtworkPanel.java",
+  "line": 338
+ },
+ {
+  "id": "SetTextI18n",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 6,
+  "summary": "TextView Internationalization",
+  "message": "Do not concatenate text displayed with `setText`. Use resource string with placeholders.",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/presenter/PreviewCardPresenter.java",
+  "line": 406
+ },
+ {
+  "id": "SetTextI18n",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 6,
+  "summary": "TextView Internationalization",
+  "message": "String literal in `setText` can not be translated. Use Android resources instead.",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/details/PreviewLandscapeCard.java",
+  "line": 208
+ },
+ {
+  "id": "SetTextI18n",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 6,
+  "summary": "TextView Internationalization",
+  "message": "String literal in `setText` can not be translated. Use Android resources instead.",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/PreviewMatchSearch.java",
+  "line": 491
+ },
+ {
+  "id": "SetTextI18n",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 6,
+  "summary": "TextView Internationalization",
+  "message": "Do not concatenate text displayed with `setText`. Use resource string with placeholders.",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/PreviewMatchSearch.java",
+  "line": 493
+ },
+ {
+  "id": "SetTextI18n",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 6,
+  "summary": "TextView Internationalization",
+  "message": "String literal in `setText` can not be translated. Use Android resources instead.",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/PreviewMatchSearch.java",
+  "line": 493
+ },
+ {
+  "id": "SetTextI18n",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 6,
+  "summary": "TextView Internationalization",
+  "message": "String literal in `setText` can not be translated. Use Android resources instead.",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/PreviewMatchSearch.java",
+  "line": 542
+ },
+ {
+  "id": "SetTextI18n",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 6,
+  "summary": "TextView Internationalization",
+  "message": "String literal in `setText` can not be translated. Use Android resources instead.",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/PreviewMatchSearch.java",
+  "line": 547
+ },
+ {
+  "id": "SetTextI18n",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 6,
+  "summary": "TextView Internationalization",
+  "message": "String literal in `setText` can not be translated. Use Android resources instead.",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/PreviewMatchSearch.java",
+  "line": 572
+ },
+ {
+  "id": "SetTextI18n",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 6,
+  "summary": "TextView Internationalization",
+  "message": "Do not concatenate text displayed with `setText`. Use resource string with placeholders.",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/details/PreviewMoviePage.java",
+  "line": 801
+ },
+ {
+  "id": "SetTextI18n",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 6,
+  "summary": "TextView Internationalization",
+  "message": "String literal in `setText` can not be translated. Use Android resources instead.",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/details/PreviewMoviePage.java",
+  "line": 801
+ },
+ {
+  "id": "SetTextI18n",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 6,
+  "summary": "TextView Internationalization",
+  "message": "String literal in `setText` can not be translated. Use Android resources instead.",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/details/PreviewMoviePage.java",
+  "line": 1280
+ },
+ {
+  "id": "SetTextI18n",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 6,
+  "summary": "TextView Internationalization",
+  "message": "String literal in `setText` can not be translated. Use Android resources instead.",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/details/PreviewMoviePage.java",
+  "line": 2989
+ },
+ {
+  "id": "SetTextI18n",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 6,
+  "summary": "TextView Internationalization",
+  "message": "Do not concatenate text displayed with `setText`. Use resource string with placeholders.",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/search/PreviewSearch.java",
+  "line": 1394
+ },
+ {
+  "id": "SetTextI18n",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 6,
+  "summary": "TextView Internationalization",
+  "message": "String literal in `setText` can not be translated. Use Android resources instead.",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/search/PreviewSearch.java",
+  "line": 1394
+ },
+ {
+  "id": "SetTextI18n",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 6,
+  "summary": "TextView Internationalization",
+  "message": "String literal in `setText` can not be translated. Use Android resources instead.",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/search/PreviewSearch.java",
+  "line": 2161
+ },
+ {
+  "id": "SetTextI18n",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 6,
+  "summary": "TextView Internationalization",
+  "message": "Do not concatenate text displayed with `setText`. Use resource string with placeholders.",
+  "file": "src/main/java/com/archos/mediacenter/video/player/PreviewUpNext.java",
+  "line": 227
+ },
+ {
+  "id": "SetTextI18n",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 6,
+  "summary": "TextView Internationalization",
+  "message": "String literal in `setText` can not be translated. Use Android resources instead.",
+  "file": "src/main/java/com/archos/mediacenter/video/player/PreviewUpNext.java",
+  "line": 227
+ },
+ {
+  "id": "SetTextI18n",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 6,
+  "summary": "TextView Internationalization",
+  "message": "Do not concatenate text displayed with `setText`. Use resource string with placeholders.",
+  "file": "src/main/java/com/archos/mediacenter/video/player/PreviewUpNext.java",
+  "line": 245
+ },
+ {
+  "id": "SetTextI18n",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 6,
+  "summary": "TextView Internationalization",
+  "message": "String literal in `setText` can not be translated. Use Android resources instead.",
+  "file": "src/main/java/com/archos/mediacenter/video/player/PreviewUpNext.java",
+  "line": 245
+ },
+ {
+  "id": "SetTextI18n",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 6,
+  "summary": "TextView Internationalization",
+  "message": "Do not concatenate text displayed with `setText`. Use resource string with placeholders.",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/settings/SettingsTraktPage.java",
+  "line": 123
+ },
+ {
+  "id": "SetTextI18n",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 6,
+  "summary": "TextView Internationalization",
+  "message": "String literal in `setText` can not be translated. Use Android resources instead.",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/settings/SettingsTraktPage.java",
+  "line": 123
+ },
+ {
+  "id": "SetTextI18n",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 6,
+  "summary": "TextView Internationalization",
+  "message": "String literal in `setText` can not be translated. Use Android resources instead.",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/settings/SubtitlePreview.java",
+  "line": 84
+ },
+ {
+  "id": "SetTextI18n",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 6,
+  "summary": "TextView Internationalization",
+  "message": "String literal in `setText` can not be translated. Use Android resources instead.",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/settings/SubtitleStyleBlock.java",
+  "line": 68
+ },
+ {
+  "id": "SetTextI18n",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 6,
+  "summary": "TextView Internationalization",
+  "message": "String literal in `setText` can not be translated. Use Android resources instead.",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/SurprisePick.java",
+  "line": 93
+ },
+ {
+  "id": "SetTextI18n",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 6,
+  "summary": "TextView Internationalization",
+  "message": "Do not concatenate text displayed with `setText`. Use resource string with placeholders.",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/SurprisePick.java",
+  "line": 164
+ },
+ {
+  "id": "SetTextI18n",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 6,
+  "summary": "TextView Internationalization",
+  "message": "String literal in `setText` can not be translated. Use Android resources instead.",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/SurprisePick.java",
+  "line": 165
+ },
+ {
+  "id": "SetTextI18n",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 6,
+  "summary": "TextView Internationalization",
+  "message": "String literal in `setText` can not be translated. Use Android resources instead.",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/settings/TraktSignIn.java",
+  "line": 120
+ },
+ {
+  "id": "SetTextI18n",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 6,
+  "summary": "TextView Internationalization",
+  "message": "String literal in `setText` can not be translated. Use Android resources instead.",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/settings/TraktSignIn.java",
+  "line": 133
+ },
+ {
+  "id": "HardcodedText",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 5,
+  "summary": "Hardcoded text",
+  "message": "Hardcoded string \"test\", should use `@string` resource",
+  "file": "res/layout/menu_item_checkable_layout.xml",
+  "line": 22
+ },
+ {
+  "id": "HardcodedText",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 5,
+  "summary": "Hardcoded text",
+  "message": "Hardcoded string \"O\", should use `@string` resource",
+  "file": "res/layout/menu_item_switchable_layout.xml",
+  "line": 23
+ },
+ {
+  "id": "HardcodedText",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 5,
+  "summary": "Hardcoded text",
+  "message": "Hardcoded string \"I\", should use `@string` resource",
+  "file": "res/layout/menu_item_switchable_layout.xml",
+  "line": 24
+ },
+ {
+  "id": "HardcodedText",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 5,
+  "summary": "Hardcoded text",
+  "message": "Hardcoded string \"Play/Pause\", should use `@string` resource",
+  "file": "res/layout/player_controller_experimental.xml",
+  "line": 16
+ },
+ {
+  "id": "HardcodedText",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 5,
+  "summary": "Hardcoded text",
+  "message": "Hardcoded string \"Play\", should use `@string` resource",
+  "file": "res/layout/player_controller_experimental.xml",
+  "line": 17
+ },
+ {
+  "id": "HardcodedText",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 5,
+  "summary": "Hardcoded text",
+  "message": "Hardcoded string \"\u00b7\", should use `@string` resource",
+  "file": "res/layout/player_controller_experimental.xml",
+  "line": 26
+ },
+ {
+  "id": "HardcodedText",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 5,
+  "summary": "Hardcoded text",
+  "message": "Hardcoded string \"Playback Settings\", should use `@string` resource",
+  "file": "res/layout/player_controller_experimental.xml",
+  "line": 29
+ },
+ {
+  "id": "HardcodedText",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 5,
+  "summary": "Hardcoded text",
+  "message": "Hardcoded string \"Settings\", should use `@string` resource",
+  "file": "res/layout/player_controller_experimental.xml",
+  "line": 30
+ },
+ {
+  "id": "HardcodedText",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 5,
+  "summary": "Hardcoded text",
+  "message": "Hardcoded string \"Subtitles\", should use `@string` resource",
+  "file": "res/layout/player_controller_experimental.xml",
+  "line": 33
+ },
+ {
+  "id": "HardcodedText",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 5,
+  "summary": "Hardcoded text",
+  "message": "Hardcoded string \"Subtitles\", should use `@string` resource",
+  "file": "res/layout/player_controller_experimental.xml",
+  "line": 34
+ },
+ {
+  "id": "HardcodedText",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 5,
+  "summary": "Hardcoded text",
+  "message": "Hardcoded string \"Audio\", should use `@string` resource",
+  "file": "res/layout/player_controller_experimental.xml",
+  "line": 37
+ },
+ {
+  "id": "HardcodedText",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 5,
+  "summary": "Hardcoded text",
+  "message": "Hardcoded string \"Audio\", should use `@string` resource",
+  "file": "res/layout/player_controller_experimental.xml",
+  "line": 38
+ },
+ {
+  "id": "HardcodedText",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 5,
+  "summary": "Hardcoded text",
+  "message": "Hardcoded string \"Previous episode\", should use `@string` resource",
+  "file": "res/layout/player_controller_experimental.xml",
+  "line": 43
+ },
+ {
+  "id": "HardcodedText",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 5,
+  "summary": "Hardcoded text",
+  "message": "Hardcoded string \"Rewind 10 seconds\", should use `@string` resource",
+  "file": "res/layout/player_controller_experimental.xml",
+  "line": 44
+ },
+ {
+  "id": "HardcodedText",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 5,
+  "summary": "Hardcoded text",
+  "message": "Hardcoded string \"Forward 10 seconds\", should use `@string` resource",
+  "file": "res/layout/player_controller_experimental.xml",
+  "line": 45
+ },
+ {
+  "id": "HardcodedText",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 5,
+  "summary": "Hardcoded text",
+  "message": "Hardcoded string \"Next episode\", should use `@string` resource",
+  "file": "res/layout/player_controller_experimental.xml",
+  "line": 46
+ },
+ {
+  "id": "HardcodedText",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 5,
+  "summary": "Hardcoded text",
+  "message": "Hardcoded string \"Playback speed\", should use `@string` resource",
+  "file": "res/layout/player_controller_experimental.xml",
+  "line": 47
+ },
+ {
+  "id": "HardcodedText",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 5,
+  "summary": "Hardcoded text",
+  "message": "Hardcoded string \"Aspect ratio\", should use `@string` resource",
+  "file": "res/layout/player_controller_experimental.xml",
+  "line": 48
+ },
+ {
+  "id": "HardcodedText",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 5,
+  "summary": "Hardcoded text",
+  "message": "Hardcoded string \"Fullscreen\", should use `@string` resource",
+  "file": "res/layout/player_controller_experimental.xml",
+  "line": 49
+ },
+ {
+  "id": "HardcodedText",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 5,
+  "summary": "Hardcoded text",
+  "message": "Hardcoded string \"15\", should use `@string` resource",
+  "file": "res/layout/player_controller_experimental.xml",
+  "line": 51
+ },
+ {
+  "id": "HardcodedText",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 5,
+  "summary": "Hardcoded text",
+  "message": "Hardcoded string \"15\", should use `@string` resource",
+  "file": "res/layout/player_controller_experimental.xml",
+  "line": 52
+ },
+ {
+  "id": "HardcodedText",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 5,
+  "summary": "Hardcoded text",
+  "message": "Hardcoded string \"15\", should use `@string` resource",
+  "file": "res/layout-sw500dp-notouch/player_controller_inside.xml",
+  "line": 151
+ },
+ {
+  "id": "HardcodedText",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 5,
+  "summary": "Hardcoded text",
+  "message": "Hardcoded string \"15\", should use `@string` resource",
+  "file": "res/layout-land/player_controller_inside.xml",
+  "line": 156
+ },
+ {
+  "id": "HardcodedText",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 5,
+  "summary": "Hardcoded text",
+  "message": "Hardcoded string \"15\", should use `@string` resource",
+  "file": "res/layout-sw600dp/player_controller_inside.xml",
+  "line": 156
+ },
+ {
+  "id": "HardcodedText",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 5,
+  "summary": "Hardcoded text",
+  "message": "Hardcoded string \"15\", should use `@string` resource",
+  "file": "res/layout/player_controller_inside.xml",
+  "line": 170
+ },
+ {
+  "id": "HardcodedText",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 5,
+  "summary": "Hardcoded text",
+  "message": "Hardcoded string \"15\", should use `@string` resource",
+  "file": "res/layout-sw500dp-notouch/player_controller_inside.xml",
+  "line": 171
+ },
+ {
+  "id": "HardcodedText",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 5,
+  "summary": "Hardcoded text",
+  "message": "Hardcoded string \"15\", should use `@string` resource",
+  "file": "res/layout-land/player_controller_inside.xml",
+  "line": 176
+ },
+ {
+  "id": "HardcodedText",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 5,
+  "summary": "Hardcoded text",
+  "message": "Hardcoded string \"15\", should use `@string` resource",
+  "file": "res/layout-sw600dp/player_controller_inside.xml",
+  "line": 176
+ },
+ {
+  "id": "HardcodedText",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 5,
+  "summary": "Hardcoded text",
+  "message": "Hardcoded string \"15\", should use `@string` resource",
+  "file": "res/layout/player_controller_inside.xml",
+  "line": 190
+ },
+ {
+  "id": "HardcodedText",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 5,
+  "summary": "Hardcoded text",
+  "message": "Hardcoded string \"0 m 0.0s\", should use `@string` resource",
+  "file": "res/layout/subtitle_delay_tv_picker.xml",
+  "line": 62
+ },
+ {
+  "id": "RelativeOverlap",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 3,
+  "summary": "Overlapping items in RelativeLayout",
+  "message": "`@id/text_delay` can overlap `@id/plus` if @id/text_delay grows due to localized text expansion",
+  "file": "res/layout/audio_delay_picker.xml",
+  "line": 19
+ },
+ {
+  "id": "RelativeOverlap",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 3,
+  "summary": "Overlapping items in RelativeLayout",
+  "message": "`@id/text_delay` can overlap `@id/image_next` if @id/text_delay grows due to localized text expansion",
+  "file": "res/layout/audio_delay_tv_picker.xml",
+  "line": 26
+ },
+ {
+  "id": "RelativeOverlap",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 3,
+  "summary": "Overlapping items in RelativeLayout",
+  "message": "`@id/text_speed` can overlap `@id/image_next` if @id/text_speed grows due to localized text expansion",
+  "file": "res/layout/audio_speed_tv_picker.xml",
+  "line": 26
+ },
+ {
+  "id": "RelativeOverlap",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 3,
+  "summary": "Overlapping items in RelativeLayout",
+  "message": "`RelativeLayout-1` can overlap `@id/radio` if RelativeLayout-1 grows due to localized text expansion",
+  "file": "res/layout/menu_track_info_summary_view.xml",
+  "line": 10
+ },
+ {
+  "id": "RelativeOverlap",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 3,
+  "summary": "Overlapping items in RelativeLayout",
+  "message": "`@id/name` can overlap `@id/radio` if @id/name grows due to localized text expansion",
+  "file": "res/layout/menu_track_info_view.xml",
+  "line": 10
+ },
+ {
+  "id": "RelativeOverlap",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 3,
+  "summary": "Overlapping items in RelativeLayout",
+  "message": "`@id/time` can overlap `@id/seek_progress` if @id/time grows due to localized text expansion",
+  "file": "res/layout/player_controller_inside.xml",
+  "line": 77
+ },
+ {
+  "id": "RelativeOverlap",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 3,
+  "summary": "Overlapping items in RelativeLayout",
+  "message": "`@id/time` can overlap `@id/time_current` if @id/time_current, @id/time grow due to localized text expansion",
+  "file": "res/layout/player_controller_inside.xml",
+  "line": 77
+ },
+ {
+  "id": "RelativeOverlap",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 3,
+  "summary": "Overlapping items in RelativeLayout",
+  "message": "`@id/time` can overlap `@id/seek_progress` if @id/time grows due to localized text expansion",
+  "file": "res/layout-land/player_controller_inside.xml",
+  "line": 106
+ },
+ {
+  "id": "RelativeOverlap",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 3,
+  "summary": "Overlapping items in RelativeLayout",
+  "message": "`@id/time` can overlap `@id/seek_progress` if @id/time grows due to localized text expansion",
+  "file": "res/layout-sw600dp/player_controller_inside.xml",
+  "line": 106
+ },
+ {
+  "id": "RelativeOverlap",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 3,
+  "summary": "Overlapping items in RelativeLayout",
+  "message": "`@id/time` can overlap `@id/time_current` if @id/time_current, @id/time grow due to localized text expansion",
+  "file": "res/layout-land/player_controller_inside.xml",
+  "line": 106
+ },
+ {
+  "id": "RelativeOverlap",
+  "severity": "Warning",
+  "category": "Internationalization",
+  "priority": 3,
+  "summary": "Overlapping items in RelativeLayout",
+  "message": "`@id/time` can overlap `@id/time_current` if @id/time_current, @id/time grow due to localized text expansion",
+  "file": "res/layout-sw600dp/player_controller_inside.xml",
+  "line": 106
+ },
+ {
+  "id": "RtlSymmetry",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 6,
+  "summary": "Padding and margin symmetry",
+  "message": "When you define `paddingLeft` you should probably also define `paddingRight` for right-to-left symmetry",
+  "file": "res/layout-sw600dp/player_controller_inside.xml",
+  "line": 51
+ },
+ {
+  "id": "RtlSymmetry",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 6,
+  "summary": "Padding and margin symmetry",
+  "message": "When you define `paddingStart` you should probably also define `paddingEnd` for right-to-left symmetry",
+  "file": "res/layout/preview_preference_category.xml",
+  "line": 1
+ },
+ {
+  "id": "RtlSymmetry",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 6,
+  "summary": "Padding and margin symmetry",
+  "message": "When you define `paddingLeft` you should probably also define `paddingRight` for right-to-left symmetry",
+  "file": "res/layout/unlock_instructions.xml",
+  "line": 22
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Use \"`Gravity.END`\" instead of \"`Gravity.RIGHT`\" to ensure correct behavior in right-to-left locales",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/files/ConnectionFormPage.java",
+  "line": 506
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Use \"`Gravity.END`\" instead of \"`Gravity.RIGHT`\" to ensure correct behavior in right-to-left locales",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/FloatingPanel.java",
+  "line": 1040
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Use \"`Gravity.END`\" instead of \"`Gravity.RIGHT`\" to ensure correct behavior in right-to-left locales",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/settings/InThisBackupPanel.java",
+  "line": 139
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Use \"`Gravity.END`\" instead of \"`Gravity.RIGHT`\" to ensure correct behavior in right-to-left locales",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/settings/InlineOpenSubtitles.java",
+  "line": 547
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Use \"`Gravity.START`\" instead of \"`Gravity.LEFT`\" to ensure correct behavior in right-to-left locales",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/details/PreviewArtworkPanel.java",
+  "line": 139
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Use \"`Gravity.END`\" instead of \"`Gravity.RIGHT`\" to ensure correct behavior in right-to-left locales",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/presenter/PreviewCardPresenter.java",
+  "line": 234
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Use \"`Gravity.END`\" instead of \"`Gravity.RIGHT`\" to ensure correct behavior in right-to-left locales",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/PreviewDialog.java",
+  "line": 604
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Use \"`Gravity.START`\" instead of \"`Gravity.LEFT`\" to ensure correct behavior in right-to-left locales",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/PreviewDialog.java",
+  "line": 887
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Use \"`Gravity.END`\" instead of \"`Gravity.RIGHT`\" to ensure correct behavior in right-to-left locales",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/PreviewFeaturedCard.java",
+  "line": 53
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Use \"`Gravity.START`\" instead of \"`Gravity.LEFT`\" to ensure correct behavior in right-to-left locales",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/PreviewFeaturedCard.java",
+  "line": 53
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Use \"`Gravity.START`\" instead of \"`Gravity.LEFT`\" to ensure correct behavior in right-to-left locales",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/PreviewFeaturedCard.java",
+  "line": 169
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Use \"`Gravity.END`\" instead of \"`Gravity.RIGHT`\" to ensure correct behavior in right-to-left locales",
+  "file": "src/main/java/com/archos/mediacenter/video/player/PreviewPlaybackMenus.java",
+  "line": 229
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Use \"`Gravity.END`\" instead of \"`Gravity.RIGHT`\" to ensure correct behavior in right-to-left locales",
+  "file": "src/main/java/com/archos/mediacenter/video/player/PreviewPlaybackMenus.java",
+  "line": 729
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Use \"`Gravity.START`\" instead of \"`Gravity.LEFT`\" to ensure correct behavior in right-to-left locales",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/PreviewTextInput.java",
+  "line": 180
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Use \"`Gravity.END`\" instead of \"`Gravity.RIGHT`\" to ensure correct behavior in right-to-left locales",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/settings/SettingsWorkspace.java",
+  "line": 999
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Use \"`Gravity.START`\" instead of \"`Gravity.LEFT`\" to ensure correct behavior in right-to-left locales",
+  "file": "src/main/java/com/archos/mediacenter/video/leanback/StudioLogos.java",
+  "line": 169
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_marginLeft` with `android:layout_marginStart=\"@dimen/delai_picker_dialog_button_margin\"` to better support right-to-left layouts",
+  "file": "res/layout/audio_delay_picker.xml",
+  "line": 13
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_alignParentLeft` with `android:layout_alignParentStart=\"true\"` to better support right-to-left layouts",
+  "file": "res/layout/audio_delay_picker.xml",
+  "line": 14
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_marginRight` with `android:layout_marginEnd=\"@dimen/delai_picker_dialog_button_margin\"` to better support right-to-left layouts",
+  "file": "res/layout/audio_delay_picker.xml",
+  "line": 32
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_alignParentRight` with `android:layout_alignParentEnd=\"true\"` to better support right-to-left layouts",
+  "file": "res/layout/audio_delay_picker.xml",
+  "line": 33
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_marginLeft` with `android:layout_marginStart=\"32dip\"` to better support right-to-left layouts",
+  "file": "res/layout/audio_delay_tv_picker.xml",
+  "line": 21
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_alignParentLeft` with `android:layout_alignParentStart=\"true\"` to better support right-to-left layouts",
+  "file": "res/layout/audio_delay_tv_picker.xml",
+  "line": 22
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_marginRight` with `android:layout_marginEnd=\"32dip\"` to better support right-to-left layouts",
+  "file": "res/layout/audio_delay_tv_picker.xml",
+  "line": 41
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_alignParentRight` with `android:layout_alignParentEnd=\"true\"` to better support right-to-left layouts",
+  "file": "res/layout/audio_delay_tv_picker.xml",
+  "line": 42
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_marginLeft` with `android:layout_marginStart=\"32dip\"` to better support right-to-left layouts",
+  "file": "res/layout/audio_speed_tv_picker.xml",
+  "line": 21
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_alignParentLeft` with `android:layout_alignParentStart=\"true\"` to better support right-to-left layouts",
+  "file": "res/layout/audio_speed_tv_picker.xml",
+  "line": 22
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_marginRight` with `android:layout_marginEnd=\"32dip\"` to better support right-to-left layouts",
+  "file": "res/layout/audio_speed_tv_picker.xml",
+  "line": 41
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_alignParentRight` with `android:layout_alignParentEnd=\"true\"` to better support right-to-left layouts",
+  "file": "res/layout/audio_speed_tv_picker.xml",
+  "line": 42
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_alignParentRight` with `android:layout_alignParentEnd=\"true\"` to better support right-to-left layouts",
+  "file": "res/layout/clock.xml",
+  "line": 8
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_marginRight` with `android:layout_marginEnd=\"8dip\"` to better support right-to-left layouts",
+  "file": "res/layout/clock.xml",
+  "line": 10
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_alignParentLeft` with `android:layout_alignParentStart=\"true\"` to better support right-to-left layouts",
+  "file": "res/layout/floating_player.xml",
+  "line": 101
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Redundant attribute `layout_toLeftOf`; already defining `layout_toStartOf` with `targetSdkVersion` 36",
+  "file": "res/layout/floating_player.xml",
+  "line": 116
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Redundant attribute `layout_toLeftOf`; already defining `layout_toStartOf` with `targetSdkVersion` 36",
+  "file": "res/layout/floating_player.xml",
+  "line": 127
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Redundant attribute `layout_toLeftOf`; already defining `layout_toStartOf` with `targetSdkVersion` 36",
+  "file": "res/layout/floating_player.xml",
+  "line": 138
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Redundant attribute `layout_alignRight`; already defining `layout_alignEnd` with `targetSdkVersion` 36",
+  "file": "res/layout/floating_player.xml",
+  "line": 149
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Use \"`start`\" instead of \"`left`\" to ensure correct behavior in right-to-left locales",
+  "file": "res/layout/menu_item_layout.xml",
+  "line": 18
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:paddingLeft` with `android:paddingStart=\"10dp\"` to better support right-to-left layouts",
+  "file": "res/layout/menu_item_switchable_layout.xml",
+  "line": 18
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:paddingRight` with `android:paddingEnd=\"12dp\"` to better support right-to-left layouts",
+  "file": "res/layout/menu_item_switchable_layout.xml",
+  "line": 19
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_alignParentLeft` with `android:layout_alignParentStart=\"true\"` to better support right-to-left layouts",
+  "file": "res/layout/menu_track_info_summary_view.xml",
+  "line": 11
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_alignLeft` with `android:layout_alignStart=\"@id/name\"` to better support right-to-left layouts",
+  "file": "res/layout/menu_track_info_summary_view.xml",
+  "line": 26
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_alignParentRight` with `android:layout_alignParentEnd=\"true\"` to better support right-to-left layouts",
+  "file": "res/layout/menu_track_info_summary_view.xml",
+  "line": 34
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_alignParentLeft` with `android:layout_alignParentStart=\"true\"` to better support right-to-left layouts",
+  "file": "res/layout/menu_track_info_view.xml",
+  "line": 12
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_alignParentRight` with `android:layout_alignParentEnd=\"true\"` to better support right-to-left layouts",
+  "file": "res/layout/menu_track_info_view.xml",
+  "line": 21
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_alignParentLeft` with `android:layout_alignParentStart=\"true\"` to better support right-to-left layouts",
+  "file": "res/layout/menu_track_settings_view.xml",
+  "line": 11
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_toRightOf` with `android:layout_toEndOf=\"@id/icon\"` to better support right-to-left layouts",
+  "file": "res/layout/menu_track_settings_view.xml",
+  "line": 17
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_marginLeft` with `android:layout_marginStart=\"8dip\"` to better support right-to-left layouts",
+  "file": "res/layout/menu_track_settings_view.xml",
+  "line": 18
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_alignParentRight` with `android:layout_alignParentEnd=\"true\"` to better support right-to-left layouts",
+  "file": "res/layout/player.xml",
+  "line": 11
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Use \"`start`\" instead of \"`left`\" to ensure correct behavior in right-to-left locales",
+  "file": "res/layout-land/player_controller.xml",
+  "line": 7
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Use \"`start`\" instead of \"`left`\" to ensure correct behavior in right-to-left locales",
+  "file": "res/layout-sw500dp-notouch/player_controller.xml",
+  "line": 7
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Use \"`start`\" instead of \"`left`\" to ensure correct behavior in right-to-left locales",
+  "file": "res/layout-sw600dp/player_controller.xml",
+  "line": 7
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Use \"`start`\" instead of \"`left`\" to ensure correct behavior in right-to-left locales",
+  "file": "res/layout/player_controller.xml",
+  "line": 7
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_alignParentLeft` with `android:layout_alignParentStart=\"true\"` to better support right-to-left layouts",
+  "file": "res/layout/player_controller_experimental.xml",
+  "line": 10
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_alignParentLeft` with `android:layout_alignParentStart=\"true\"` to better support right-to-left layouts",
+  "file": "res/layout-land/player_controller_inside.xml",
+  "line": 26
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_alignParentLeft` with `android:layout_alignParentStart=\"true\"` to better support right-to-left layouts",
+  "file": "res/layout-sw600dp/player_controller_inside.xml",
+  "line": 27
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_alignParentLeft` with `android:layout_alignParentStart=\"true\"` to better support right-to-left layouts",
+  "file": "res/layout-sw500dp-notouch/player_controller_inside.xml",
+  "line": 28
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_toRightOf` with `android:layout_toEndOf=\"@+id/volume_bar\"` to better support right-to-left layouts",
+  "file": "res/layout-land/player_controller_inside.xml",
+  "line": 36
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_toRightOf` with `android:layout_toEndOf=\"@+id/volume_bar\"` to better support right-to-left layouts",
+  "file": "res/layout-sw600dp/player_controller_inside.xml",
+  "line": 37
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_marginRight` with `android:layout_marginEnd=\"0dip\"` to better support right-to-left layouts",
+  "file": "res/layout-land/player_controller_inside.xml",
+  "line": 49
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_toRightOf` with `android:layout_toEndOf=\"@+id/volume_bar\"` to better support right-to-left layouts",
+  "file": "res/layout-land/player_controller_inside.xml",
+  "line": 51
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:paddingLeft` with `android:paddingStart=\"@dimen/player2014_bar_width\"` to better support right-to-left layouts",
+  "file": "res/layout-sw600dp/player_controller_inside.xml",
+  "line": 51
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:paddingLeft` with `android:paddingStart=\"@dimen/player_button_padding_full\"` to better support right-to-left layouts",
+  "file": "res/layout-sw500dp-notouch/player_controller_inside.xml",
+  "line": 53
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:paddingRight` with `android:paddingEnd=\"@dimen/player_button_padding_small\"` to better support right-to-left layouts",
+  "file": "res/layout-sw500dp-notouch/player_controller_inside.xml",
+  "line": 54
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_marginRight` with `android:layout_marginEnd=\"@dimen/player_button_margin_half\"` to better support right-to-left layouts",
+  "file": "res/layout-land/player_controller_inside.xml",
+  "line": 59
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_marginRight` with `android:layout_marginEnd=\"@dimen/player_button_margin_half\"` to better support right-to-left layouts",
+  "file": "res/layout-sw600dp/player_controller_inside.xml",
+  "line": 59
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:paddingLeft` with `android:paddingStart=\"0dip\"` to better support right-to-left layouts",
+  "file": "res/layout-sw500dp-notouch/player_controller_inside.xml",
+  "line": 62
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:paddingRight` with `android:paddingEnd=\"@dimen/player_button_padding_half\"` to better support right-to-left layouts",
+  "file": "res/layout-sw500dp-notouch/player_controller_inside.xml",
+  "line": 63
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_alignParentLeft` with `android:layout_alignParentStart=\"true\"` to better support right-to-left layouts",
+  "file": "res/layout/player_controller_inside.xml",
+  "line": 71
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_alignParentRight` with `android:layout_alignParentEnd=\"true\"` to better support right-to-left layouts",
+  "file": "res/layout/player_controller_inside.xml",
+  "line": 81
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_toLeftOf` with `android:layout_toStartOf=\"@id/time\"` to better support right-to-left layouts",
+  "file": "res/layout-sw500dp-notouch/player_controller_inside.xml",
+  "line": 86
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_toRightOf` with `android:layout_toEndOf=\"@id/time_current\"` to better support right-to-left layouts",
+  "file": "res/layout-sw500dp-notouch/player_controller_inside.xml",
+  "line": 87
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_alignParentLeft` with `android:layout_alignParentStart=\"true\"` to better support right-to-left layouts",
+  "file": "res/layout-sw500dp-notouch/player_controller_inside.xml",
+  "line": 93
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_marginLeft` with `android:layout_marginStart=\"30dip\"` to better support right-to-left layouts",
+  "file": "res/layout-sw500dp-notouch/player_controller_inside.xml",
+  "line": 95
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Use \"`end`\" instead of \"`right`\" to ensure correct behavior in right-to-left locales",
+  "file": "res/layout-sw500dp-notouch/player_controller_inside.xml",
+  "line": 97
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_alignParentLeft` with `android:layout_alignParentStart=\"true\"` to better support right-to-left layouts",
+  "file": "res/layout-land/player_controller_inside.xml",
+  "line": 100
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_alignParentLeft` with `android:layout_alignParentStart=\"true\"` to better support right-to-left layouts",
+  "file": "res/layout-sw600dp/player_controller_inside.xml",
+  "line": 100
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_alignParentRight` with `android:layout_alignParentEnd=\"true\"` to better support right-to-left layouts",
+  "file": "res/layout-sw500dp-notouch/player_controller_inside.xml",
+  "line": 107
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_marginRight` with `android:layout_marginEnd=\"30dip\"` to better support right-to-left layouts",
+  "file": "res/layout-sw500dp-notouch/player_controller_inside.xml",
+  "line": 108
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_marginLeft` with `android:layout_marginStart=\"-12dip\"` to better support right-to-left layouts",
+  "file": "res/layout/player_controller_inside.xml",
+  "line": 109
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_alignParentRight` with `android:layout_alignParentEnd=\"true\"` to better support right-to-left layouts",
+  "file": "res/layout-land/player_controller_inside.xml",
+  "line": 110
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_alignParentRight` with `android:layout_alignParentEnd=\"true\"` to better support right-to-left layouts",
+  "file": "res/layout-sw600dp/player_controller_inside.xml",
+  "line": 110
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_toLeftOf` with `android:layout_toStartOf=\"@id/pause\"` to better support right-to-left layouts",
+  "file": "res/layout/player_controller_inside.xml",
+  "line": 110
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:paddingLeft` with `android:paddingStart=\"@dimen/player_button_padding_half\"` to better support right-to-left layouts",
+  "file": "res/layout-sw500dp-notouch/player_controller_inside.xml",
+  "line": 118
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:paddingRight` with `android:paddingEnd=\"@dimen/player_button_padding_small\"` to better support right-to-left layouts",
+  "file": "res/layout-sw500dp-notouch/player_controller_inside.xml",
+  "line": 119
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_toRightOf` with `android:layout_toEndOf=\"@id/pause\"` to better support right-to-left layouts",
+  "file": "res/layout/player_controller_inside.xml",
+  "line": 123
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:paddingLeft` with `android:paddingStart=\"@dimen/player_button_padding_small\"` to better support right-to-left layouts",
+  "file": "res/layout-sw500dp-notouch/player_controller_inside.xml",
+  "line": 127
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:paddingRight` with `android:paddingEnd=\"@dimen/player_button_padding_full\"` to better support right-to-left layouts",
+  "file": "res/layout-sw500dp-notouch/player_controller_inside.xml",
+  "line": 128
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_marginLeft` with `android:layout_marginStart=\"@dimen/player_button_margin_half\"` to better support right-to-left layouts",
+  "file": "res/layout-land/player_controller_inside.xml",
+  "line": 131
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_marginLeft` with `android:layout_marginStart=\"@dimen/player_button_margin_half\"` to better support right-to-left layouts",
+  "file": "res/layout-sw600dp/player_controller_inside.xml",
+  "line": 131
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_marginLeft` with `android:layout_marginStart=\"0dip\"` to better support right-to-left layouts",
+  "file": "res/layout/player_controller_inside.xml",
+  "line": 136
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_toRightOf` with `android:layout_toEndOf=\"@id/forward\"` to better support right-to-left layouts",
+  "file": "res/layout/player_controller_inside.xml",
+  "line": 137
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:paddingLeft` with `android:paddingStart=\"@dimen/player_button_padding_small\"` to better support right-to-left layouts",
+  "file": "res/layout-sw500dp-notouch/player_controller_inside.xml",
+  "line": 137
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:paddingRight` with `android:paddingEnd=\"@dimen/player_button_padding_full\"` to better support right-to-left layouts",
+  "file": "res/layout-sw500dp-notouch/player_controller_inside.xml",
+  "line": 138
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:paddingLeft` with `android:paddingStart=\"5dip\"` to better support right-to-left layouts",
+  "file": "res/layout/player_controller_inside.xml",
+  "line": 141
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_marginLeft` with `android:layout_marginStart=\"@dimen/player_button_margin_half\"` to better support right-to-left layouts",
+  "file": "res/layout-land/player_controller_inside.xml",
+  "line": 142
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_marginLeft` with `android:layout_marginStart=\"@dimen/player_button_margin_half\"` to better support right-to-left layouts",
+  "file": "res/layout-sw600dp/player_controller_inside.xml",
+  "line": 142
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:paddingRight` with `android:paddingEnd=\"0dip\"` to better support right-to-left layouts",
+  "file": "res/layout/player_controller_inside.xml",
+  "line": 142
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_marginLeft` with `android:layout_marginStart=\"0dip\"` to better support right-to-left layouts",
+  "file": "res/layout/player_controller_inside.xml",
+  "line": 151
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_toRightOf` with `android:layout_toEndOf=\"@id/fullscreen_cutouts\"` to better support right-to-left layouts",
+  "file": "res/layout/player_controller_inside.xml",
+  "line": 152
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:paddingLeft` with `android:paddingStart=\"5dip\"` to better support right-to-left layouts",
+  "file": "res/layout/player_controller_inside.xml",
+  "line": 156
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:paddingRight` with `android:paddingEnd=\"2dip\"` to better support right-to-left layouts",
+  "file": "res/layout/player_controller_inside.xml",
+  "line": 157
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_alignParentLeft` with `android:layout_alignParentStart=\"true\"` to better support right-to-left layouts",
+  "file": "res/layout/player_controller_left.xml",
+  "line": 10
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_marginRight` with `android:layout_marginEnd=\"16dip\"` to better support right-to-left layouts",
+  "file": "res/layout/subtitle_delay_tv_picker.xml",
+  "line": 50
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_marginLeft` with `android:layout_marginStart=\"16dip\"` to better support right-to-left layouts",
+  "file": "res/layout/subtitle_delay_tv_picker.xml",
+  "line": 72
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_alignParentLeft` with `android:layout_alignParentStart=\"true\"` to better support right-to-left layouts",
+  "file": "res/layout/subtitle_layout.xml",
+  "line": 11
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_alignParentRight` with `android:layout_alignParentEnd=\"true\"` to better support right-to-left layouts",
+  "file": "res/layout/subtitle_layout.xml",
+  "line": 12
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_alignParentLeft` with `android:layout_alignParentStart=\"true\"` to better support right-to-left layouts",
+  "file": "res/layout/subtitle_settings_dialog.xml",
+  "line": 83
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_toLeftOf` with `android:layout_toStartOf=\"@+id/right_a\"` to better support right-to-left layouts",
+  "file": "res/layout/subtitle_settings_dialog.xml",
+  "line": 92
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_toRightOf` with `android:layout_toEndOf=\"@+id/left_a\"` to better support right-to-left layouts",
+  "file": "res/layout/subtitle_settings_dialog.xml",
+  "line": 93
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_alignParentRight` with `android:layout_alignParentEnd=\"true\"` to better support right-to-left layouts",
+  "file": "res/layout/subtitle_settings_dialog.xml",
+  "line": 102
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_alignParentLeft` with `android:layout_alignParentStart=\"true\"` to better support right-to-left layouts",
+  "file": "res/layout/subtitle_settings_dialog.xml",
+  "line": 143
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_toLeftOf` with `android:layout_toStartOf=\"@+id/right_icon\"` to better support right-to-left layouts",
+  "file": "res/layout/subtitle_settings_dialog.xml",
+  "line": 154
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_toRightOf` with `android:layout_toEndOf=\"@+id/left_icon\"` to better support right-to-left layouts",
+  "file": "res/layout/subtitle_settings_dialog.xml",
+  "line": 155
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_alignParentRight` with `android:layout_alignParentEnd=\"true\"` to better support right-to-left layouts",
+  "file": "res/layout/subtitle_settings_dialog.xml",
+  "line": 164
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_marginLeft` with `android:layout_marginStart=\"@dimen/subtitles_settings_dialog_margin_small\"` to better support right-to-left layouts",
+  "file": "res/layout/subtitle_settings_dialog.xml",
+  "line": 196
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:paddingLeft` with `android:paddingStart=\"10dp\"` to better support right-to-left layouts",
+  "file": "res/layout/unlock_instructions.xml",
+  "line": 22
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Redundant attribute `layout_toRightOf`; already defining `layout_toEndOf` with `targetSdkVersion` 36",
+  "file": "res/layout/unlock_instructions.xml",
+  "line": 26
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Use \"`start`\" instead of \"`left`\" to ensure correct behavior in right-to-left locales",
+  "file": "res/layout/unlock_instructions.xml",
+  "line": 28
+ },
+ {
+  "id": "RtlHardcoded",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 5,
+  "summary": "Using left/right instead of start/end attributes",
+  "message": "Consider replacing `android:layout_alignParentLeft` with `android:layout_alignParentStart=\"true\"` to better support right-to-left layouts",
+  "file": "res/layout/unlock_instructions.xml",
+  "line": 38
+ },
+ {
+  "id": "RtlEnabled",
+  "severity": "Warning",
+  "category": "Internationalization:Bidirectional Text",
+  "priority": 3,
+  "summary": "Using RTL attributes without enabling RTL support",
+  "message": "The project references RTL attributes, but does not explicitly enable or disable RTL support with `android:supportsRtl` in the manifest",
+  "file": "AndroidManifest.xml",
+  "line": null
+ }
+]
