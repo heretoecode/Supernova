@@ -81,7 +81,8 @@ class Access:
         self.told.add((at.tag, at.box))
         said = spoken(at)
         self.bench.did(f"{where}: {said[:40] or at.name()}")
-        wrong = unclear(said)
+        # Of a slider Android itself says how far it is
+        wrong = "" if "Slider" in at.type and not said else unclear(said)
         if wrong:
             self.bench.find(f"{where} › {at.name()}", wrong, area="design",
                             key="reader|" + re.sub(r"\d+", "#", at.tag or at.type or where))
@@ -90,7 +91,8 @@ class Access:
         """Two things in one row that would be read the same."""
         rows = collections.defaultdict(list)
         for view in page.shown():
-            if view.focusable and view.whole():
+            # A frame round other things to press isn't read as one of them
+            if view.focusable and view.whole() and not any(one.focusable for one in view.inside() if one is not view):
                 rows[view.top].append(view)
         for row in rows.values():
             heard = collections.Counter(spoken(view) for view in row if spoken(view))
@@ -114,7 +116,11 @@ class Access:
                    view.top + foot)
             if box[2] - box[0] < 8 or box[3] - box[1] < 8 or box[2] > picture.width or box[3] > picture.height:
                 continue
-            found, wanted = measured(picture.crop(box)), enough(view)
+            wanted = enough(view)
+            found = measured(picture.crop(box))
+            if found < wanted:
+                # Words in the middle or at the right of their box: then all of it is looked at
+                found = max(found, measured(picture.crop((view.left, box[1], view.right, box[3]))))
             self.bench.did(f"contrast, {where}: {view.text[:40]}")
             if found >= wanted:
                 continue

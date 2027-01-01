@@ -9,6 +9,7 @@ import random
 import sys
 import tempfile
 import unittest
+import unittest.mock
 import zipfile
 from pathlib import Path
 from urllib.parse import quote
@@ -813,6 +814,13 @@ class PiecesTest(unittest.TestCase):
         self.assertEqual([("com.archos.mediascraper.Service.count(Service.java:988)", "java.lang.SecurityException")],
                          [one[:2] for one in told])
         self.assertEqual([], benches.swallowed(log.replace("com.archos", "com.other")), "another app's")
+
+    def test_the_page_in_front_is_read_on_android_11_too(self):
+        import remote
+        for line in ("  topResumedActivity=ActivityRecord{1 u0 app.supernova.player/com.archos.PlayerActivity t7}",
+                     "    mResumedActivity: ActivityRecord{1 u0 app.supernova.player/com.archos.PlayerActivity t7}"):
+            with unittest.mock.patch.object(remote, "shell", lambda command, line=line: line):
+                self.assertEqual(("app.supernova.player", "PlayerActivity"), remote.front())
 
     def test_a_run_said_aloud_is_heard_whole(self):
         import aloud
