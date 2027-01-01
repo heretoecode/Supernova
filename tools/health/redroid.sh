@@ -6,14 +6,18 @@ set -euo pipefail
 apk=$1 library=$2
 image=${IMAGE_ARM:-redroid/redroid:11.0.0-latest@sha256:60b0810684be4578733a847be3314c50b70f73bc92405b5a627ebe9b633ebb5e}
 sudo apt-get update -q
-sudo apt-get install -y -q adb "linux-modules-extra-$(uname -r)" > /dev/null
+sudo apt-get install -y -q adb > /dev/null
+# Newer machines have binder already; older ones keep it in a package of its own
+if ! find "/lib/modules/$(uname -r)" -name "binder_linux*" | grep -q .; then
+  sudo apt-get install -y -q "linux-modules-extra-$(uname -r)" > /dev/null || true
+fi
 if ! sudo modprobe binder_linux devices=binder,hwbinder,vndbinder; then
   echo "NOT POSSIBLE: this machine's kernel ($(uname -r)) has no binder, which Android can't run without"
   exit 78
 fi
 sudo docker run -d --name shield --privileged --memory 3g -v "$PWD/android-data:/data" -p 5555:5555 "$image" \
   androidboot.redroid_width=1920 androidboot.redroid_height=1080 androidboot.redroid_dpi=320 \
-  androidboot.redroid_fps=60 androidboot.redroid_gpu_mode=guest
+  androidboot.redroid_fps=60 androidboot.redroid_gpu_mode=guest androidboot.use_memfd=true
 adb start-server
 for _ in $(seq 100); do
   adb connect localhost:5555 > /dev/null 2>&1 || true

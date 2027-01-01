@@ -3,31 +3,27 @@ name: Supernova health ARM probe
 on:
   push:
     branches: [claude/test-expansion]
-    paths: [.github/workflows/supernova-health-arm-probe.yml]
+    paths: [.github/workflows/supernova-health-arm-probe.yml, tools/health/redroid.sh]
 permissions:
   contents: read
 jobs:
   probe:
-    strategy:
-      fail-fast: false
-      matrix:
-        on: [ubuntu-24.04-arm, ubuntu-22.04-arm]
-    runs-on: ${{ matrix.on }}
-    timeout-minutes: 15
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
     steps:
-      - name: What is there
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Android on it
         run: |
-          uname -a
-          ls -l /dev/kvm || true
-          grep -E "ANDROID|ASHMEM|MEMFD|PSI=" "/boot/config-$(uname -r)" || true
-          find "/lib/modules/$(uname -r)" -name "*binder*" || true
-          sudo modprobe binder_linux devices=binder,hwbinder,vndbinder && echo "BINDER LOADED" || true
-          sudo mkdir -p /dev/binderfs && sudo mount -t binder binder /dev/binderfs && ls /dev/binderfs || true
-          grep binder /proc/filesystems || true
-          ls -d /usr/src/linux-headers* || true
-          sudo apt-get update -q > /dev/null
-          apt-cache search "linux-modules-extra" | sort | tail -12
-          apt-cache search "linux-image" | grep -E "azure|generic" | sort | tail -12
-          apt-cache search "linux-headers-$(uname -r)"
-          apt-cache search "linux-source" | tail -5
-          apt-cache policy "linux-modules-$(uname -r)" | head -8
+          mkdir -p empty && touch empty/nothing.txt
+          time tools/health/redroid.sh none empty
+      - name: How it is
+        if: always()
+        run: |
+          adb devices
+          adb shell 'getprop ro.build.version.release; wm size; wm density; df -h /data /sdcard; free -m'
+          adb shell dumpsys SurfaceFlinger | grep -iE "GLES|refresh" | head -5
+          adb exec-out screencap -p | wc -c
+          adb shell 'dumpsys activity activities | grep -m3 Resumed; pm list packages | wc -l; cmd media_session --help | head -2'
+          adb shell 'ls -l /system/bin/su /sbin/su; id; input keyevent 3; uiautomator dump /sdcard/a.xml; wc -c /sdcard/a.xml'
+          adb logcat -d -b crash | tail -20 | cut -c1-200
+          sudo docker logs shield 2>&1 | tail -15
