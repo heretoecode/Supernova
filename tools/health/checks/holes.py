@@ -3,7 +3,8 @@
 Every library in the app, as docs/foundation/RUNTIME_SBOM.json lists them (conformance proves it against what Gradle
 really takes), and every C library in the engine by the commit it is built from, asked of the public list of known holes
 (OSV, which gathers CVE, GitHub and OSS-Fuzz). NOVA's own versions of a library are asked for under the name and number
-they come from. Holes judged before, such as those put right in our own build of Jetty, stand in judged_holes.json.
+they come from. Holes judged before, such as those put right in our own build of Jetty, stand in judged_holes.json;
+those that one of the engine's own patches puts right are named in that patch.
 Then: each has a licence the app may ship with, and its text is in the app.
 """
 import json
@@ -29,6 +30,17 @@ FINE = {"Apache-1.1", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "CC-BY-4.0",
         "GPL-2.0-only WITH Classpath-exception-2.0", "ISC", "LGPL-2.1-or-later", "Libpng", "MIT", "Zlib",
         "Apache-2.0 WITH LLVM-exception", "additional notices",
         "Component-specific terms; LGPL/GPL source and modification information"}
+
+
+def patched():
+    """{hole: the patch that closes it}, of the patches the engine is really built with."""
+    build = ROOT / ".github/build"
+    told = {}
+    for one in json.loads((build / "engine-supernova159.lock.json").read_text()).get("patches", []):
+        # What stands before the first change says what the patch is for
+        about = (build / one["path"]).read_text(errors="replace").split("\ndiff ")[0]
+        told.update({hole: f"put right in the engine by {one['path']}" for hole in re.findall(r"CVE-\d+-\d+", about)})
+    return told
 
 
 def ask(address, body=None):
@@ -121,10 +133,12 @@ def run(report):
         report.skip("Known holes", f"the public list didn't answer: {gone}")
     for name, _ in asked:
         report.did(name)
+    judged = {**JUDGED, **patched()}
     for name, holes in found.items():
         for hole in holes:
-            if hole["id"] in JUDGED:
-                report.measured.setdefault("judged before", {})[hole["id"]] = JUDGED[hole["id"]]
+            why = next((judged[one] for one in (hole["id"], *hole["also"]) if one in judged), None)
+            if why:
+                report.measured.setdefault("judged before", {})[hole["id"]] = why
                 continue
             fixed = f"; put right in {', '.join(hole['fixed'])}" if hole["fixed"] else "; no version puts it right yet"
             report.find(name, f"{hole['id']}: {hole['summary'][:200]}{fixed}", area="engine",

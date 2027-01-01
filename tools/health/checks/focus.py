@@ -113,7 +113,13 @@ def wander(bench, place):
         if key == "up" and at is not None and any("topnav" in tag for tag in at.tags):
             press("down", pause=0.6)
             continue
-        for kind, what in slips(page, key) + path(page):
+        found = slips(page, key)
+        if any(kind in ("off screen", "cut") for kind, _ in found):
+            # Still on its way: the page is read again once it stands
+            remote.settled()
+            page = pages.look()
+            found = slips(page, key)
+        for kind, what in found + path(page):
             bench.find(place.name, what, area="finding the way", key=f"{kind}|{place.name}")
     diary(bench, place.name, benches.watched())
 

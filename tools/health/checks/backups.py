@@ -21,7 +21,7 @@ FOLDER = "/sdcard/Download/Supernova/Backups"
 OLD = Path(__file__).resolve().parents[3] / "src/test/resources/backup-0.159.3/backup.zip"
 NOW, RESTORE = "settings.preference.supernova_backup_now", "settings.preference.supernova_restore"
 #: Settings as an owner might leave them, away from how they come: name, kind, value.
-CHANGED = [("supernova_start_earlier", "words", "30"), ("preview_subtitles_by_default", "switch", "true"),
+CHANGED = [("supernova_start_earlier", "words", "30"), ("subtitles_hide_default", "switch", "true"),
            ("prefer_original_audio_track", "switch", "false"), ("supernova_sdh_subtitles", "words", "prefer")]
 #: What belongs to this moment or this television, and is rightly not brought back.
 OWN = ("last", "tried", "stamp", "time", "_at", "version", "cache", "count", "session", "setup", "scan", "migrat",

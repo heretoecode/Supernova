@@ -110,7 +110,7 @@ class Installing:
               f"<boolean name=\"user_defined_density_confirmed\" value=\"true\" />"
               f"<boolean name=\"supernova_onboarding_complete\" value=\"true\" />"
               f"<boolean name=\"supernova_library_policy_initialized\" value=\"true\" />"
-              f"<boolean name=\"preview_subtitles_by_default\" value=\"true\" /></map>|' {file}")
+              f"<boolean name=\"subtitles_hide_default\" value=\"true\" /></map>|' {file}")
         shell(f"chown {owner}:{owner} {file}")
         # Android's own list of videos first, and then the app is told that there is something to read, as root may
         shell("content call --uri content://media --method scan_volume --arg external_primary", timeout=180)

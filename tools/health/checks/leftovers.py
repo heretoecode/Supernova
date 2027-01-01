@@ -110,7 +110,9 @@ def run(report):
                                  for one in re.findall(r'(?:@(?:\+)?\w+/|parent="|<item name=")([\w.]+)', text))
     gone = sorted(f"{kind} {name}" for name, kind in named.items()
                   if not MADE_UP.search(name) and not java[name.replace(".", "_")] and not screens[name]
-                  and not within[name.replace(".", "_")] and kind != "item")
+                  and not within[name.replace(".", "_")] and kind != "item"
+                  # A name with a dot in it is two words to the counting above
+                  and not ("." in name and any(f"/{name}\"" in text for text in [*plain.values(), *rest])))
     made = put_together([*gone, *(path.name.split(".")[0] for path in resources)], [*code.values(), *others.values()])
     gone = [one for one in gone if one not in made]
     told(report, "texts, colours and sizes", gone, testing, len(named))
