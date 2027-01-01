@@ -285,8 +285,9 @@ class Television:
             return {"id": 5, "done": True, "now": 1, "users": 2}
         if question == "titles":
             films = [{"name": words, "key": words, "resume": self.places.get(words, 0) * 1000, "of": 90000}
-                     for words in ("The Copper Orchard", "The Silent Ferry")]
-            return self.wrote("health-titles.json", {"films": films, "shows": [], "episodes": [], "unmatched": []})
+                     for words in ("The Copper Orchard", "The Silent Ferry", "The Velvet Bakery", "A Film", "B Film")]
+            return self.wrote("health-titles.json", {"films": films, "shows": [], "episodes": [], "unmatched": []},
+                              titles=len(films))
         if question == "player":
             return {"state": self.film or "none", "at": self.position, "of": 20000, "wide": 1280, "tall": 720,
                     "decoder": "software", "chosen": {}, "sounds": [{"format": "AAC"}] * 8,
@@ -359,6 +360,8 @@ class Television:
                 self.running, self.pid, self.stack, self.menu = True, self.pid + 1, ["home"], None
             self.stack = [one for one in self.stack if one != "outside"] or ["home"]
             return "TotalTime: 900"
+        if command.startswith("df "):
+            return "/dev/data 9000000 1000000 8000000 12% /data"
         if command.startswith("am kill"):
             # Android ends the process and keeps where it was, to come back to
             self.running, self.film = False, None

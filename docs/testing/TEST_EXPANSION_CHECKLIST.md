@@ -4,7 +4,7 @@ The brief is `TEST_EXPANSION_BRIEF.md`; every check's place, time and needs are 
 no check changes the app.** "Written, not run yet" means the check stands in `tools/health/checks/` and its own tests
 pass, but no emulator has seen it: expect its first run to find faults in the check as well as in the app.
 
-**Progress:** 26 of 80 written, 0 of 80 run.
+**Progress:** 33 of 80 written, 0 of 80 run.
 
 | Check | Tier | State | What it does, and what it found |
 | --- | --- | --- | --- |
@@ -36,22 +36,22 @@ pass, but no emulator has seen it: expect its first run to find faults in the ch
 | 26 Providers offline, slow or failing | 3 | not written yet | |
 | 27 Every sort with a big library | 3 | not written yet | |
 | 28 Watched state | 3 | not written yet | |
-| 29 Users and tags | 2 | not written yet | |
+| 29 Users and tags | 2 | written, not run yet | Two people, their group, the first user and Guest against a film for each of sixteen sets of owners; the child's Home, Movies and Search read; progress alone and together; tags; a user deleted. |
 | 30 Search | 3 | not written yet | |
-| 31 Pretend servers | 2 | not written yet | |
+| 31 Pretend servers | 2 | written, not run yet | Windows share and SFTP: fourteen odd names, an empty, a locked and a 5,000-file folder, a wrong password, no answer, switched off and back, a new key, a restart in the middle of a copy, a full television. |
 | 32 Transfers | 1 | written, not run yet | Made-up files over a Windows share and SFTP: odd names, empty, several at once, paused, cancelled, the app killed three times, the server gone, the source replaced meanwhile, moved. Every copy's SHA-256 against its source, and the server's own files after each step. |
 | 33 USB | 3 | not written yet | |
-| 34 Remember password | 2 | not written yet | |
+| 34 Remember password | 2 | written, not run yet | Done with the remote, then the app's own database read: kept sealed, forgotten when switched off, asked for again, kept through Undo, gone with the notice. |
 | 35 Secrets | 1 | written, not run yet | Made-up logins used in every way the app takes one, then looked for in every spelling (plain, in an address, base64, UTF-16) in Android's log, the diagnostics report, a backup, the app's own files, files others can read and notifications. |
-| 36 Backup and restore | 2 | not written yet | |
-| 37 Database | 2 | not written yet | |
+| 36 Backup and restore | 2 | written, not run yet | Lived in, saved, wiped and put back, compared piece by piece; the 0.159.3 backup; five damaged ones that must be refused. |
+| 37 Database | 2 | written, not run yet | Every layout from 36 to today's, made by the app's own steps with a half-watched film in it; five kinds of damage; killed twelve times while scanning. |
 | 38 Storage permission | 3 | not written yet | |
 | 39 Every internet address | 3 | not written yet | |
 | 40 Libraries, holes and licences | 3 | not written yet | |
 | 41 The APK itself | 3 | not written yet | |
 | 42 Android ending the app on every screen | 1 | written, not run yet | Every place left and come back to twice: with Don't keep activities, and with the app's process ended. Same page, same thing under the remote, the film where it stood. Two machines. |
 | 43 Low memory, full storage, slow processor | 3 | not written yet | |
-| 44 Clocks | 2 | not written yet | |
+| 44 Clocks | 2 | written, not run yet | Midnight, the new year, a leap day, both clock changes, years back and ahead, five time zones, and Stop playing at. |
 | 45 Languages | 3 | not written yet | |
 | 46 Screen sizes | 3 | not written yet | |
 | 47 Other Android versions | 3 | not written yet | |
@@ -62,7 +62,7 @@ pass, but no emulator has seen it: expect its first run to find faults in the ch
 | 52 Health of the code while it runs | 1 | written, not run yet | Closed screens still in memory by name, files and network on the drawing thread with the line that did it, anything there over 200 ms with its stack, frames, five cold starts, opening and memory of every place, and what opening and leaving each kind of screen six times leaves behind. |
 | 53 Accessibility | 3 | not written yet | |
 | 54 The design rules, measured | 1 | written, not run yet | Every place, at rest and one step down: tab boxes, gaps, corners, headings, cards, hero, panels, focus colours and no blue words from the app's own word; the 1 px edge, the 4 px ring and the black page from a screenshot. Every figure kept. The focused card is measured as 432×243, the later decision in RULES §14d (the brief says 440×248). |
-| 55 Installing | 2 | not written yet | |
+| 55 Installing | 2 | written, not run yet | On the ARM machine: each signed version still kept under the newest, an older one refused, and the first pages every way, with the debug build. |
 | 56 Pretend services | 3 | not written yet | |
 | 57 Android TV features | 3 | not written yet | |
 | 58 Mutation testing | 3 | not written yet | |

@@ -4,6 +4,7 @@ import contextlib
 import importlib
 import io
 import json
+import os
 import random
 import sys
 import tempfile
@@ -407,6 +408,58 @@ class PiecesTest(unittest.TestCase):
         self.assertEqual(["a/One.mkv", "a/Two.mkv", "b/S01E02.mkv", "c/gone.mkv"],
                          [file for file, _ in scanning.judged(files, found)])
 
+    def test_29_who_sees_what(self):
+        from checks import people
+        owned = {"Nobody's": set(), "Ada's": {2}, "Both": {2, 3}}
+        self.assertEqual((["Ada's"], []), people.judged({"Nobody's", "Ada's", "Both"}, owned, 3, 9))
+        self.assertEqual(([], ["Nobody's"]), people.judged({"Both"}, owned, 3, 9))
+        self.assertEqual(([], []), people.judged(set(owned), owned, 9, 9))
+
+    def test_34_what_lies_on_the_disk(self):
+        from checks import passwords
+        sealed = [("smbj://10.0.2.2:1445/films/", "robot", "k1:AbC=", "")]
+        self.assertEqual("", passwords.judged(sealed, True, "secret"))
+        self.assertEqual("", passwords.judged([], False, "secret"))
+        self.assertIn("still kept", passwords.judged(sealed, False, "secret"))
+        self.assertIn("to be read", passwords.judged([("smbj://a/", "robot", "secret", "")], True, "secret"))
+        self.assertIn("isn't sealed", passwords.judged([("smbj://a/", "robot", "c2Vj", "")], True, "secret"))
+
+    def test_36_a_restore_is_compared_piece_by_piece(self):
+        from checks import backups
+        before = {"places": {"/a.mkv": 40000}, "watched": ["/b.mkv"], "settings": {"one": True}}
+        self.assertEqual([], backups.lost(before, {"places": {"/a.mkv": 40900}, "watched": ["/b.mkv"],
+                                                   "settings": {"one": True, "two": 2}}))
+        after = {"places": {}, "watched": [], "settings": {"one": False}}
+        self.assertEqual(3, len(backups.lost(before, after)))
+        self.assertEqual(5, len(set(backups.broken(backups.OLD.read_bytes()).values())))
+
+    def test_37_the_film_after_the_climb(self):
+        from checks import databases
+        self.assertEqual("", databases.judged({"version": 67, "rows": 1, "place": 4444}, 67))
+        self.assertIn("place was", databases.judged({"version": 67, "rows": 1, "place": 0}, 67))
+        self.assertIn("0 times", databases.judged({"version": 67, "rows": 0}, 67))
+
+    def test_44_two_clocks_are_compared_round_midnight(self):
+        from checks import clocks
+        self.assertEqual(1, clocks.apart("0:00", "23:59"))
+        self.assertEqual(0, clocks.apart("9:15", "21:15"))
+        self.assertEqual(60, clocks.apart("2:10", "3:10"))
+
+    def test_55_what_an_upgrade_lost(self):
+        import sqlite3
+        from checks import installing
+        before = {"rows": {"files": 75, "tags": None}, "settings": {f"pref_{n}": "1" for n in range(5)}}
+        self.assertEqual([], installing.judged(before, before))
+        after = {"rows": {"files": 70, "tags": 0}, "settings": {}}
+        self.assertEqual(2, len(installing.judged(before, after)))
+        with tempfile.TemporaryDirectory() as folder:
+            file = Path(folder) / "rows.db"
+            with contextlib.closing(sqlite3.connect(file)) as made:
+                made.execute("CREATE TABLE files (a)")
+                made.execute("INSERT INTO files VALUES (1)")
+                made.commit()
+            self.assertEqual({"files": 1, "tags": None}, installing.counts(file, ("files", "tags")))
+
     def test_1_a_switch_that_does_nothing_is_found(self):
         television = Television()
         television.dead.add("switch")
@@ -437,7 +490,9 @@ class RehearsalTest(unittest.TestCase):
         return self.rehearsed(check, (part, check.parts), television)
 
     def test_every_check_runs_to_its_end(self):
-        for check in BUILT:
+        # HEALTH_SHARE=2/4 is the second quarter, for running them side by side
+        mine, of = (int(part) for part in os.environ.get("HEALTH_SHARE", "1/1").split("/"))
+        for check in BUILT[mine - 1::of]:
             for part in range(1, check.parts + 1):
                 with self.subTest(check=check.number, part=part):
                     report = self.rehearsed(check, (part, check.parts))

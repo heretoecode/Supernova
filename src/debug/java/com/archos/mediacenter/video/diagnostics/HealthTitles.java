@@ -7,6 +7,7 @@ import com.archos.mediacenter.video.browser.adapters.object.Episode;
 import com.archos.mediacenter.video.browser.adapters.object.Video;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader;
 import com.archos.mediacenter.video.people.Titles;
+import com.archos.mediacenter.video.people.UserViews;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -26,9 +27,12 @@ final class HealthTitles
     {
     }
 
-    static JSONObject written(Context context) throws JSONException, IOException
+    /** The whole library, or only what is in the view of whoever is watching. */
+    static JSONObject written(Context context, boolean viewers) throws JSONException, IOException
     {
         PreviewLibraryLoader.Snapshot library = PreviewLibraryLoader.memoryCache();
+        if (viewers)
+            library = UserViews.of(context, library);
         if (library == null)
             return new JSONObject().put("failed", "the library isn't read yet");
         JSONObject told = new JSONObject()

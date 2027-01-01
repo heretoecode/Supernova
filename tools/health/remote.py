@@ -95,9 +95,9 @@ def app_file(name):
     return adb("exec-out", f"run-as {APP} cat files/{name}", raw=True)
 
 
-def from_app(question, name):
+def from_app(question, name, **extras):
     """For answers too long for a broadcast: the probe writes them to a file."""
-    if not ask(question):
+    if not ask(question, **extras):
         return {}
     return json.loads(app_file(name).decode() or "{}")
 
