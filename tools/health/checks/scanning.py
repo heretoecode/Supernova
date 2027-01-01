@@ -111,7 +111,8 @@ def scanned(wanted, limit=300):
         time.sleep(4)
         found = read()
         busy = ask("copies").get("scanning")
-        still = still + 1 if found == last and not busy else 0
+        # Right after a fresh start it may take a while before the first file is there at all
+        still = still + 1 if found == last and found and not busy else 0
         last = found
         if still >= 2 and (still >= 8 or wanted == set(found) - {NUMBERED}):
             break
@@ -123,6 +124,7 @@ class Scanning:
         self.bench = bench
         self.clip = clip
         self.files = dict(FILES)
+        self.taken = set()
 
     def put(self, name, info=None):
         path = f"{ROOT}/{name}"
@@ -143,6 +145,10 @@ class Scanning:
         for file in self.files:
             self.bench.did(f"{called}: {file}")
         for file, words in judged(self.files, found, LEFT_OUT):
+            if file in self.taken:
+                # The app keeps the title and lists it under Library Care › Missing files (pages/FILES.md)
+                self.bench.measured.setdefault("still in the library after its file went", []).append(file)
+                continue
             self.bench.find(f"Scanning, {called}: {file[:80]}", words, area="library", key=f"{words[:40]}|{file}")
         self.bench.alive("Scanning, " + called)
         return found
@@ -180,6 +186,7 @@ class Scanning:
         gone = "Dots/The.Dotted.Lane.2003.1080p.BluRay.x264-NOBODY.mkv"
         shell(f"rm -rf '{ROOT}/Dots'")
         del self.files[gone]
+        self.taken.add(gone)
         self.step("a film taken away")
         self.whole_folder()
 

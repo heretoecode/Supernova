@@ -214,6 +214,8 @@ public final class HealthProbe extends BroadcastReceiver
             case "report":
                 // After a long walk it takes longer than a broadcast may
                 return HealthSetUp.start(ask, () -> report(context));
+            case "restore":
+                return HealthSetUp.start(ask, () -> HealthRestore.tried(context, intent.getStringExtra("file")));
             case "gather":
                 return HealthSetUp.start(ask, () -> HealthSetUp.gather(context));
             case "check":

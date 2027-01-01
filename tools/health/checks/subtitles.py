@@ -73,7 +73,10 @@ def shown(bench, where, least, most, part):
     if not wrong and not lines_at(20):
         bench.measured.setdefault("not shown when the film is sent into the middle of the words", []).append(where)
     if wrong:
-        bench.find(where, wrong, area="player", key="subtitles|" + where)
+        now = cinema.told()
+        bench.find(where, wrong, area="player", key="subtitles|" + where,
+                   evidence={"chosen": now.get("chosen"), "the film's": now.get("subtitles"), "at": now.get("at"),
+                             "log": cinema.player_log(90)})
     left = lines_at(46)
     if left:
         bench.find(where, "its words are still there after their time", area="player", key="stays|" + where)
@@ -170,11 +173,25 @@ def inside(bench, folder):
     forced = tracks[-1].get("disposition", 0) if len(tracks) == len(kinds) else 0
     if len(tracks) == len(kinds) and not forced & 0x40:
         bench.find("Subtitles: forced SRT", "the player doesn't know that the track is forced", area="player")
+    bench.measured["the last of them told as chosen"] = cinema.told().get("chosen")
     cinema.choose("subtitle", -1)
     bench.did("subtitles switched off")
     if lines_at(12):
         bench.find("Subtitles switched off", "words are still shown", area="player")
     cinema.close(bench)
+    alone(bench, folder, [(kind, track) for kind, track in zip(kinds, listed) if kind[0] not in ("SRT inside",)])
+
+
+def alone(bench, folder, kinds):
+    """Each kind as the only track of its film: what one track does to the next can't be to blame here."""
+    for (name, _, _, least, most, part), track in kinds:
+        where = f"Subtitles: {name}, the film's only track"
+        file, coder, language, marks = track
+        film = media.quiet_film(folder, "Alone.mkv", SECONDS, [(file, coder, language, marks)])
+        media.push(film)
+        if opened(bench, film.name, where):
+            shown(bench, where, least, most, part)
+            cinema.close(bench)
 
 
 def run(bench):

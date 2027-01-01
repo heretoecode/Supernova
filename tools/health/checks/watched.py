@@ -15,6 +15,8 @@ from remote import ask, press
 
 FILM = "The Copper Orchard"
 SHOW = "Kettle and Quill"
+#: The app's own mark for a film seen to its end, in place of where it was left (PlayerActivity.LAST_POSITION_END).
+AT_THE_END = -2
 MARK, RESET = "Mark as watched", "Reset watch status"
 #: (where it is stopped, as a part of the film; what the library must say; what its menu must offer)
 STOPS = [(0.1, "started", {MARK, RESET}), (0.5, "started", {MARK, RESET}), (0.9, "started", {MARK, RESET}),
@@ -28,9 +30,19 @@ def entry(name, kind="films"):
 
 def state(one):
     """Pure."""
-    if one.get("watched"):
+    if one.get("watched") or one.get("resume") == AT_THE_END:
         return "watched"
     return "started" if one.get("resume", 0) > 0 else "not started"
+
+
+def becomes(wanted, asked, limit=25):
+    """What is asked about, as soon as it is the wanted; the library is read afresh after every change."""
+    until = time.time() + limit
+    while True:
+        now = asked()
+        if now == wanted or time.time() > until:
+            return now
+        time.sleep(2)
 
 
 class Watched:
@@ -52,7 +64,7 @@ class Watched:
         return True
 
     def must_be(self, where, wanted, menu):
-        now = state(entry(FILM))
+        now = becomes(wanted, lambda: state(entry(FILM)))
         if now != wanted:
             self.bench.find(where, f"the library says {now}; it should be {wanted}", area="library", serious=True,
                             key=f"state|{wanted}|{now}")
@@ -104,8 +116,7 @@ class Watched:
         if not self.takes(MARK):
             self.bench.skip(where, "the episode's menu doesn't offer it; the season's page is in check 2")
             return
-        time.sleep(3)
-        after = entry(SHOW, "shows").get("watched_episodes")
+        after = becomes((before or 0) + 1, lambda: entry(SHOW, "shows").get("watched_episodes"))
         if before is None or after != before + 1:
             self.bench.find(where, f"{before} of its episodes were watched; now {after}", area="library")
 
@@ -120,13 +131,14 @@ class Watched:
             first = state(entry(FILM))
             if first != "not started":
                 self.bench.find(where, f"a user who never saw it finds it {first}", area="users", serious=True)
-            self.offered()
-            self.takes(MARK)
-            time.sleep(3)
-            mine = state(entry(FILM))
+            offered = self.offered()
+            if not self.takes(MARK):
+                self.bench.find(where, f"its menu offers {offered}, not {MARK}", area="users")
+                continue
+            mine = becomes("watched", lambda: state(entry(FILM)))
             ask("person", what="watch_as", who=other)
             time.sleep(8)
-            theirs = state(entry(FILM))
+            theirs = becomes("not started", lambda: state(entry(FILM)))
             if mine != "watched" or theirs != "not started":
                 self.bench.find(where, f"for the one who marked it, it is {mine}; for the other, {theirs}",
                                 area="users",

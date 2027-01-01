@@ -179,5 +179,5 @@ def from_the_start(bench, name):
         time.sleep(1)
     bench.out_of_player()
     left = kept(name)
-    if left:
+    if left and left > 0:
         bench.find(where, f"a place is still kept: {left:.0f} s", area="player")

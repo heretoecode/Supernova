@@ -1,7 +1,7 @@
 {
-  "request": 12,
+  "request": 13,
   "note": "Each change on the working branch starts the full health run (supernova-health-checks.yml). It also runs after every signing, with 'today' as it stands here.",
-  "only": "8,17,23,62,69,71,72",
+  "only": "17,19,21,22,25,28,29,36,55,62,72",
   "today": [],
-  "apk_run": "53107304935"
+  "apk_run": ""
 }

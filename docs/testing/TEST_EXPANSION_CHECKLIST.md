@@ -4,7 +4,7 @@ The brief is `TEST_EXPANSION_BRIEF.md`; every check's place, time and needs are 
 no check changes the app.** "Written, not run yet" means the check stands in `tools/health/checks/` and its own tests
 pass, but no emulator has seen it: expect its first run to find faults in the check as well as in the app.
 
-**Progress:** 80 of 80 written, 34 of 80 run on the signed 0.162.2 (3, 4, 5, 6, 11, 18, 19, 22, 26, 37, 38, 39, 40, 41, 42, 45, 47, 48, 52, 53, 54, 57, 58, 59, 60, 63, 66, 73, 74, 75, 76, 77, 78, 79).
+**Progress:** 80 of 80 written, 39 of 80 run on the signed 0.162.2 (3, 4, 5, 6, 11, 16, 18, 19, 20, 22, 26, 35, 37, 38, 39, 40, 41, 42, 45, 46, 47, 48, 52, 53, 54, 57, 58, 59, 60, 63, 65, 66, 73, 74, 75, 76, 77, 78, 79).
 
 | Check | Tier | State | What it does, and what it found |
 | --- | --- | --- | --- |
@@ -23,11 +23,11 @@ pass, but no emulator has seen it: expect its first run to find faults in the ch
 | 13 Ways in from outside | 3 | written, not run yet | A file by path, content address and http, with the app closed, open and playing; the assistant's search; every card on Android TV's home screen; six kinds of nonsense. |
 | 14 Held and rapid presses | 3 | written, not run yet | OK five times in one breath, and held, on what opens something in every place; bursts of arrows, Back, Menu and OK. |
 | 15 Video formats | 2 | written, not run yet | Forty made-up films (every coding, packing, frame rate, interlaced, uneven, odd and stretched shapes), each looked at: colours, shape, movement, time, length and end. VC-1 can't be made by ffmpeg. Two machines. |
-| 16 Audio formats | 2 | written, not run yet | Eight tracks in one film chosen there and back while it plays, eleven ways alone, five delays, no sound at all; Android's own meter says whether anything is heard. |
+| 16 Audio formats | 2 | run on 0.162.2 | Eight tracks in one film chosen there and back while it plays, eleven ways alone, five delays, no sound at all; Android's own meter says whether anything is heard. **Ran:** 23 sounds and delays through the speaker: every format plays, every change of track keeps its time. Nothing found. |
 | 17 Subtitles | 2 | written, not run yet | Inside: SRT, ASS, Blu-ray and DVD pictures, forced. Beside the film: thirteen kinds of words and encodings and six broken files. Lines, place and end are read off the screen. |
 | 18 Bad files | 3 | run on 0.162.2 | Sixteen spoiled films (cut, holed, empty, noise, wrong ending, a hundred gigabytes claimed), from the television and over a share, and lying in the library during a scan. **Ran:** sixteen spoiled films: each refused in words or played as far as it goes; no crash. |
 | 19 Seeking | 2 | run on 0.162.2 | One press and runs of 3, 6 and 10 on four buttons, against both ends, chapters by their cards, 24 jumps, five at once, forty wild presses, and over slow SFTP and SMB lines. **Ran:** every jump but one lands where it should; the second press of Right or Left goes 5 % of the film → #400. Jumps over a slow line are measured again. |
-| 20 Resume | 2 | written, not run yet | Seven endings: Back, Home, stopped, killed, an upgrade, another user in between, the power gone; and nothing kept after the end. |
+| 20 Resume | 2 | run on 0.162.2 | Seven endings: Back, Home, stopped, killed, an upgrade, another user in between, the power gone; and nothing kept after the end. **Ran:** a place is kept through seven endings, a power cut included, to within 2.3 s. Nothing found. |
 | 21 Up Next | 2 | written, not run yet | Inside a season, over its end, the last episode, specials, a film; left alone, Play Now, Back; and with Play next off. |
 | 22 A slow or dropping connection | 3 | run on 0.162.2 | Half and a tenth of the film's speed, cut, hung, away for 30 s and for good, over a Windows share and SFTP; ring, place and Try again. **Ran:** six ways to spoil a line: SFTP always recovers, SMB sometimes gives up or is slow to begin → #394. |
 | 23 Player panels | 3 | written, not run yet | Every row and list of Playback Settings opened and closed over a playing film; no screensaver in play, one after a long pause, and back. |
@@ -42,7 +42,7 @@ pass, but no emulator has seen it: expect its first run to find faults in the ch
 | 32 Transfers | 1 | written, not run yet | Made-up files over a Windows share and SFTP: odd names, empty, several at once, paused, cancelled, the app killed three times, the server gone, the source replaced meanwhile, moved. Every copy's SHA-256 against its source, and the server's own files after each step. |
 | 33 USB | 3 | written, not run yet | Android's pretend drive: added, pulled out at rest, mid-film and mid-scan, put back; read-only; a file over 4 GB. |
 | 34 Remember password | 2 | written, not run yet | Done with the remote, then the app's own database read: kept sealed, forgotten when switched off, asked for again, kept through Undo, gone with the notice. |
-| 35 Secrets | 1 | written, not run yet | Made-up logins used in every way the app takes one, then looked for in every spelling (plain, in an address, base64, UTF-16) in Android's log, the diagnostics report, a backup, the app's own files, files others can read and notifications. |
+| 35 Secrets | 1 | run on 0.162.2 | Made-up logins used in every way the app takes one, then looked for in every spelling (plain, in an address, base64, UTF-16) in Android's log, the diagnostics report, a backup, the app's own files, files others can read and notifications. **Ran:** no password, key or user name anywhere; a server's name in a failed scan's line → #401. |
 | 36 Backup and restore | 2 | written, not run yet | Lived in, saved, wiped and put back, compared piece by piece; the 0.159.3 backup; five damaged ones that must be refused. |
 | 37 Database | 2 | run on 0.162.2 | Every layout from 36 to today's, made by the app's own steps with a half-watched film in it; five kinds of damage; killed twelve times while scanning. **Ran:** versions 36 to 67 come over, and twelve kills while saving do no harm; noise in the middle empties the library until the next start → #398. |
 | 38 Storage permission | 3 | run on 0.162.2 | Every page without the permission, a refused folder, a refused scan; given while it runs; taken from a full library. **Ran:** the old NOVA box, and Files doesn't say why it is empty-handed → #393; the library survives. |
@@ -53,7 +53,7 @@ pass, but no emulator has seen it: expect its first run to find faults in the ch
 | 43 Low memory, full storage, slow processor | 3 | written, not run yet | Slow processor, little memory, 40 MB and then nothing left on the disk; root |
 | 44 Clocks | 2 | written, not run yet | Midnight, the new year, a leap day, both clock changes, years back and ahead, five time zones, and Stop playing at. |
 | 45 Languages | 3 | run on 0.162.2 | All 29 languages in two parts; the arrows too where the writing runs from the right **Ran:** all 29: nothing cut, turned round where it should be; but 98 % of the words on the screen stay English → #396. |
-| 46 Screen sizes | 3 | written, not run yet | 720p, 4K and two sizes of larger letters, each place compared with 1080p |
+| 46 Screen sizes | 3 | run on 0.162.2 | 720p, 4K and two sizes of larger letters, each place compared with 1080p **Ran:** 102 pages in two sizes and three sizes of letters: a few words end in dots with larger letters → #402. 4K isn't possible: Android TV gives an app 1080p. |
 | 47 Other Android versions | 3 | run on 0.162.2 | API 30, 34 and 37; ordinary images, for only API 36 has a television's **Ran:** Android 11, 14 and 17: the swallowed refusal → #384, nothing else. |
 | 48 After a restart | 3 | run on 0.162.2 | A real restart, what is left with Android, idle processor time, the network dropping **Ran:** after a restart nothing is left running and idle costs nothing; only #384. |
 | 49 Everything at once | 3 | written, not run yet | Eleven things to do, four or five at once, nine rounds in each of two parts |
@@ -72,7 +72,7 @@ pass, but no emulator has seen it: expect its first run to find faults in the ch
 | 62 On an ARM machine | 1 | written, not run yet | Android 11 in a container on GitHub's free ARM machine (Google has no emulator for it), with the Shield's own engine: the engine's libraries, then the playback, focus and coming-back checks again, over three machines. |
 | 63 Standby mid-film | 3 | run on 0.162.2 | Moments to ten minutes, panel open, paused, while opening, and on six pages **Ran:** standby from moments to ten minutes, in six ways: nothing lost. |
 | 64 Other inputs | 3 | written, not run yet | Controller, keyboard and wheel as pretend devices (uinput); mouse clicks; microphone |
-| 65 Interruptions | 3 | written, not run yet | The sound taken for a moment, quieter and for good; Settings in front; notifications |
+| 65 Interruptions | 3 | run on 0.162.2 | The sound taken for a moment, quieter and for good; Settings in front; notifications **Ran:** nine interruptions: the film behaves in each. Nothing found. |
 | 66 Awkward networks | 3 | run on 0.162.2 | The name server failing in three ways, newer addresses only, odd ports, an unsigned certificate **Ran:** Every page opens as quickly with the name server failing three ways, with newer addresses only, at an odd port and with a certificate nobody signed: nothing found. |
 | 67 Changes from elsewhere | 3 | written, not run yet | Watched and left in the middle elsewhere, here at the same time, and disagreeing |
 | 68 The diagnostics report | 3 | written, not run yet | Saved from its row, read for private things; the app's own ones with the clock moved |
