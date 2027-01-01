@@ -4,7 +4,7 @@ The brief is `TEST_EXPANSION_BRIEF.md`; every check's place, time and needs are 
 no check changes the app.** "Written, not run yet" means the check stands in `tools/health/checks/` and its own tests
 pass, but no emulator has seen it: expect its first run to find faults in the check as well as in the app.
 
-**Progress:** 80 of 80 written, 29 of 80 run on the signed 0.162.2 (3, 4, 5, 6, 11, 18, 26, 37, 38, 39, 40, 41, 45, 47, 48, 53, 54, 57, 58, 59, 60, 63, 73, 74, 75, 76, 77, 78, 79).
+**Progress:** 80 of 80 written, 30 of 80 run on the signed 0.162.2 (3, 4, 5, 6, 11, 18, 26, 37, 38, 39, 40, 41, 42, 45, 47, 48, 53, 54, 57, 58, 59, 60, 63, 73, 74, 75, 76, 77, 78, 79).
 
 | Check | Tier | State | What it does, and what it found |
 | --- | --- | --- | --- |
@@ -49,7 +49,7 @@ pass, but no emulator has seen it: expect its first run to find faults in the ch
 | 39 Every internet address | 3 | run on 0.162.2 | The app's own lines from Android's table, named from a record of the emulator's network **Ran:** every address in the code is a known service or a page shown, and nothing unexpected was asked over the network. No faults. |
 | 40 Libraries, holes and licences | 3 | run on 0.162.2 | All 130 libraries and the engine's 16 C libraries (by commit) asked of the public list of known holes, NOVA's copies under the name they come from; every licence one the app may ship with, its text in the app, the list's versions the engine's own. **Ran:** 146 asked about; 2 OpenSSL holes with fixes to take (#380), 14 others judged harmless here (tools/health/judged_holes.json). |
 | 41 The APK itself | 3 | run on 0.162.2 | The newest signed APK: debug switches, debug classes, old NOVA and Archos names in texts and in what other apps see, files only for building, and its size over every version still kept. **Ran:** 1 fault (#377). |
-| 42 Android ending the app on every screen | 1 | written, not run yet | Every place left and come back to twice: with Don't keep activities, and with the app's process ended. Same page, same thing under the remote, the film where it stood. Two machines. |
+| 42 Android ending the app on every screen | 1 | run on 0.162.2 | Every place left and come back to twice: with Don't keep activities, and with the app's process ended. Same page, same thing under the remote, the film where it stood. Two machines. **Ran:** every page ended by Android in two ways: no crash, and the film stands where it stood; Files › Your Library, Transfers and About lose their place → #399. |
 | 43 Low memory, full storage, slow processor | 3 | written, not run yet | Slow processor, little memory, 40 MB and then nothing left on the disk; root |
 | 44 Clocks | 2 | written, not run yet | Midnight, the new year, a leap day, both clock changes, years back and ahead, five time zones, and Stop playing at. |
 | 45 Languages | 3 | run on 0.162.2 | All 29 languages in two parts; the arrows too where the writing runs from the right **Ran:** all 29: nothing cut, turned round where it should be; but 98 % of the words on the screen stay English → #396. |
