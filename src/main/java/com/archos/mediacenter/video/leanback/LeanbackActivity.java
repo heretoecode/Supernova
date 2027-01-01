@@ -14,6 +14,7 @@
 
 package com.archos.mediacenter.video.leanback;
 
+import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
@@ -62,6 +63,7 @@ public abstract class LeanbackActivity extends FragmentActivity {
     }
 
     /** #408 (R479): OK pressed a few times quickly opened the same panel as many times, one on top of another. */
+    @SuppressLint("RestrictedApi") // Activity's own; only androidx's step between is not
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
         return OnePress.underAPanel(this, event) || super.dispatchKeyEvent(event);

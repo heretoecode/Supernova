@@ -36,6 +36,18 @@ public class LogWithoutServersTest
         assertFalse(line, line.contains(NAME));
     }
 
+    /** An FTP server that isn't there: its name stands a second time, in the failure's own words after a bracket. */
+    @Test
+    public void theNameGivenASecondTimeGoesToo()
+    {
+        assertEquals("connection to ftp://[server]/films failed ([server]: gone)",
+                     LogWords.clean("connection to ftp://" + NAME + "/films failed (" + NAME + ": gone)"));
+        assertEquals("sftp://[server]/a then [server]",
+                     LogWords.clean("sftp://film:word@" + NAME + ":22/a then " + NAME));
+        assertEquals("a longer word stays", "ftp://[server]/ my" + NAME,
+                     LogWords.clean("ftp://" + NAME + "/ my" + NAME));
+    }
+
     /** While the app starts, and after it: every line of both logs passes here. */
     @Test
     public void everyLineOfTheLogPassesHere() throws Exception

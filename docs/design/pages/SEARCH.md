@@ -61,7 +61,8 @@ These win over anything older on this sheet.
 - **Genre cards (owner, 14 Dec, R187; Drive "2026-12-14 Search - genre cards" 3):** each card a different title's
   backdrop: **no artwork shown twice on the page**; the genre's own icon before its name; a dark shade behind the
   text from the bottom-left (stronger than today, like the heroes' shade from the left) and a soft shadow round the
-  icon and words, so they read on any picture.
+  icon and words, so they read on any picture. **A long name** ("Science Fiction") gets smaller, from 13 down to 9 sp,
+  until it fits beside its icon; a short one keeps its size (owner, 1 Jan 2027, #422).
 - **People in your library** (person icon): as Details' cast cards (2:3, 112 × 168), name and "6 titles" under.
   **Only people with a photo are shown (owner, 14 Dec, R188):** no initials cards here. Not simply the people with
   the most titles: the cast of what was **watched or added recently**, people in more than one of those first,

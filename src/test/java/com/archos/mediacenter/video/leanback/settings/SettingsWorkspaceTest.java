@@ -188,6 +188,36 @@ public class SettingsWorkspaceTest {
             ((TextView)root.findFocus().findViewWithTag("settings.value")).getText()));
     }
 
+    /** #419: Left on a subtitle row is the value before, never the way to the tab. */
+    @Test
+    public void leftStepsASubtitleRowBack() {
+        workspace.open(2, null);
+        layout();
+        View size = tagged("settings.subtitle.size");
+        assertTrue(size.requestFocus());
+        // From "Standard", the presets' own size, onto the three that the row steps through
+        key(KeyEvent.KEYCODE_DPAD_RIGHT);
+        String before = value(root.findFocus());
+        key(KeyEvent.KEYCODE_DPAD_RIGHT);
+        assertFalse(before, before.equals(value(root.findFocus())));
+        key(KeyEvent.KEYCODE_DPAD_LEFT);
+        assertEquals("settings.subtitle.size", root.findFocus().getTag());
+        assertEquals(before, value(root.findFocus()));
+
+        assertTrue(tagged("settings.subtitle.style").requestFocus());
+        String preset = String.valueOf(root.findFocus().getContentDescription());
+        key(KeyEvent.KEYCODE_DPAD_RIGHT);
+        String next = String.valueOf(root.findFocus().getContentDescription());
+        assertFalse(preset, preset.equals(next));
+        key(KeyEvent.KEYCODE_DPAD_LEFT);
+        assertEquals("settings.subtitle.style", root.findFocus().getTag());
+        assertEquals(preset, String.valueOf(root.findFocus().getContentDescription()));
+    }
+
+    private static String value(View row) {
+        return ((TextView)row.findViewWithTag("settings.value")).getText().toString();
+    }
+
     private void hideOneMoreRow() {
         for (View row : workspace.verticalOrder()) {
             String tag = String.valueOf(row.getTag());

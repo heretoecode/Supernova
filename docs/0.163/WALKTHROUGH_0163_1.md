@@ -17,6 +17,12 @@ build. The list is long because the build is: take it a page an evening.
 8. **Trakt**, with scrobbling on: watch something to its end, then look at your history on Trakt. (#418)
 9. **A phone as the remote:** rewind, fast forward, and picking a place. (#386)
 
+## You asked to be reminded of these two
+1. **Search, before typing: the genre cards.** A long name ("Science Fiction", "Documentary") now has slightly smaller
+   letters, so that all of it fits; the short ones are as they were. Is it still easy to read from the sofa? (#422)
+2. **The tests for the four classes left over** (#388): nothing to see on the TV. They are the safety net under the player,
+   its controls, putting back a backup, and Search's pictures. Another 38 classes, mostly looks, are left for the next build.
+
 ## Settings
 - **Services:** the keys are never shown in full.
 - **Playback, Audio, Subtitles, Library:** the new rows; every description readable. Subtitles › Preview.
@@ -32,6 +38,7 @@ build. The list is long because the build is: take it a page an evening.
 - Marks on posters, as set in Settings.
 
 ## Details and Search
+- Search's genre cards: a long name fits now. **(Asked for: see above.)**
 - A title you don't have: Request, then Undo. A show with gaps. In This Collection. A person's page.
 
 ## The player
@@ -48,3 +55,5 @@ build. The list is long because the build is: take it a page an evening.
 - The tab row stands 12 px lower, as you chose. (#382)
 - Settings › System starts with Backup: Interface language is gone. (#396)
 - Settings › System › Restore, if you have a film on the Shield itself: it now works. (#405)
+- For your fresh install: your own backup should be the top one in Restore, not one made minutes ago, and after Restart now
+  the row should be back to normal. (#425)

@@ -14,6 +14,7 @@
 
 package com.archos.mediacenter.video.leanback.search;
 
+import android.annotation.SuppressLint;
 import android.content.ActivityNotFoundException;
 import android.speech.RecognizerIntent;
 import android.view.WindowManager;
@@ -167,6 +168,7 @@ public class VideoSearchActivity extends FragmentActivity {
             previewSearch.resumed();
     }
 
+    @SuppressLint("RestrictedApi") // Activity's own; only androidx's step between is not
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
         return OnePress.underAPanel(this, event) || super.dispatchKeyEvent(event);

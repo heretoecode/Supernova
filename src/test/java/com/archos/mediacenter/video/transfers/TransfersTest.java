@@ -724,6 +724,25 @@ public final class TransfersTest
         assertEquals(Why.FULL, look("1").why);
     }
 
+    /** #407: the drive filled as the last of the copy came; only its place in the library was still to be written. */
+    @Test public void aDriveFilledAtTheVeryEndIsNotTheServersDoingEither() throws Exception
+    {
+        byte[] film = world.put(FILM, SMALL);
+        world.whileAdopting = () -> {
+            world.free = 2L * 1024 * 1024;
+            throw new IllegalStateException("The library's note couldn't be kept");
+        };
+        queue.add(copy("1", FILM, "The Salt Road"));
+        untilState("1", State.STOPPED);
+        assertEquals(Why.FULL, look("1").why);
+        File named = new File(movies, "The Salt Road.mkv");
+        assertArrayEquals("whole, and kept", film, Files.readAllBytes(named.toPath()));
+        world.free = 500 * FakeWorld.GB;
+        queue.go("1");
+        untilState("1", State.FINISHED);
+        assertEquals("nothing came across twice", 1, movies.list().length);
+    }
+
     @Test public void withRoomLeftItIsTheServerThatIsAskedAgain() throws Exception
     {
         world.put(FILM, SMALL);

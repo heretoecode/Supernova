@@ -403,6 +403,8 @@ public final class PreviewLibraryLoader extends CursorLoader {
     }
 
     private static final Object CACHE_LOCK = new Object();
+    /** How often a read is begun again when what it reads changes under it. */
+    private static final int READ_AGAIN = 10;
     private static final AtomicLong CACHE_GENERATION =
         new AtomicLong();
     /** Held while the copy on the disk is read, so that whoever asks meanwhile gets the same one. */
@@ -724,7 +726,7 @@ public final class PreviewLibraryLoader extends CursorLoader {
         PreviewLibraryLoader source = new PreviewLibraryLoader(context.getApplicationContext());
         Handler screen = new Handler(Looper.getMainLooper());
         worker.execute(() -> {
-            try (Cursor rows = source.loadUndisturbed()) {
+            try (Cursor rows = source.loadInBackground()) {
                 Snapshot library = source.snapshot;
                 if (rows != null)
                     screen.post(() -> answer.accept(library));
@@ -734,17 +736,6 @@ public final class PreviewLibraryLoader extends CursorLoader {
                 screen.post(source::reset);
             }
         });
-    }
-
-    /** As {@link #loadInBackground}, begun again when the library changes in the middle of it, twice at most. */
-    private Cursor loadUndisturbed() {
-        for (int again = 0; again < 2; again++)
-            try {
-                return loadInBackground();
-            } catch (android.os.OperationCanceledException | androidx.core.os.OperationCanceledException changed) {
-                Diagnostics.event("whole_library_again", "times", again + 1);
-            }
-        return loadInBackground();
     }
 
     /**
@@ -788,9 +779,35 @@ public final class PreviewLibraryLoader extends CursorLoader {
 
     @Override
     public Cursor loadInBackground() {
-        Cursor rows = read();
+        Cursor rows = readUndisturbed();
         PreviewPages.madeReady(getContext(), snapshot);
         return rows;
+    }
+
+    /**
+     * Another person watching, or history cleared, in the middle of a read spoils it: it is begun again (R494). Android
+     * knows a read given up only by androidx's own word for it, and only for a page that has gone; the other word,
+     * or this one for a page still there, closed the app.
+     */
+    private Cursor readUndisturbed() {
+        for (int times = 1; times <= READ_AGAIN; times++)
+            try {
+                return read();
+            } catch (android.os.OperationCanceledException changed) {
+                if (isLoadInBackgroundCanceled())
+                    throw new androidx.core.os.OperationCanceledException();
+                Diagnostics.event("library_read_again", "times", times);
+            }
+        return unread();
+    }
+
+    /** No new reading: the page keeps the library as it last was, and says so. */
+    private Cursor unread() {
+        loadWarning =
+            "The library could not be read. Library data was not changed. Please export diagnostics and retry.";
+        Snapshot previous = memoryCache();
+        snapshot = previous != null ? previous : new Snapshot();
+        return null;
     }
 
     private Cursor read() {
@@ -1016,11 +1033,7 @@ public final class PreviewLibraryLoader extends CursorLoader {
                     Diagnostics.error(
                         "indexed_library_close_failed", closeFailure);
                 }
-            loadWarning =
-                "The library could not be read. Library data was not changed. Please export diagnostics and retry.";
-            Snapshot previous = memoryCache();
-            snapshot = previous != null ? previous : new Snapshot();
-            return null;
+            return unread();
         } finally {
             LIBRARY_READ.leave(place);
             // R269: a read that failed or was given up also ends its job; left open, it was counted as still running.

@@ -42,12 +42,17 @@ that found it run again on a test copy, is under "Health checks" below.
 | #401 a server's name in the diagnostics report, and addresses in the log | `R472ServerNameAloneTest.aScanThatCannotFindItsServerDoesNotNameIt`, `R472ServerNameAloneTest.norWhenTheFailureIsInsideAnotherOne`, `R472ServerNameAloneTest.theLogDoesNotListAddressesEither`; health check 35 | — | fixed (no picture) |
 | #402 rows packed and headings cut with Android's larger letters | `R74R84CustomiseHomeTest.withLargerLettersNoRowIsCutEither`; health check 46 | `r473-customise-home-letters-130` | done |
 | #403 the player's clock over a bright picture | `R474ClockShadeTest.theClockReadsOverAWhitePicture`, `R474ClockShadeTest.itComesAndGoesWithTheClock`; health check 53 | `r474-player-clock` | done |
-| #388 tests that let faults through: 6 of the first 10 classes | `LibraryPageModelTest`, `LibraryHealthDecisionsTest`, `PreviewVariantsDecisionsTest`, `VideoMetadataTest`, `VideoCursorMapperTest`, `PreviewMatchSearchTest.aMatchSaysWhatItIs` | — | not proven: the other classes come in the next build, and health check 58 counts again |
+| #388 tests that let faults through: the 10 classes to do first | `LibraryPageModelTest`, `LibraryHealthDecisionsTest`, `PreviewVariantsDecisionsTest`, `VideoMetadataTest`, `VideoCursorMapperTest`, `PreviewMatchSearchTest.aMatchSaysWhatItIs`, `SearchLandingCacheTest`, `PlayerControllerDecisionsTest`, `PlaybackRouteRecoveryTest.anotherSoundPausesAndOnlyAPassingOneGivesTheFilmBack`, `PreferenceRestoreTransactionTest.aRecoveryValueOfTheWrongKindIsRefusedWhole` | — | fixed (no picture) |
+| #388 the other 38 classes | — | — | not proven: left for the next build; most of them only draw |
+| #422 a long genre name lost its end on Search's card | `R207SearchArtworkReadyTest.aLongGenreNameGetsSmallerUntilItFitsAndAShortOneStaysAsItIs` | `search-long-genre-names` | done |
+| #423 the app closed when another person was chosen while the library was being read | `ReadingALibraryTest.aReadThatIsSpoiltIsBegunAgain`, `ReadingALibraryTest.aReadThatIsAlwaysSpoiltLeavesTheLibraryAsItWas`, `PreviewLibraryRestoreRaceTest`; health check 29 | — | fixed (no picture) |
+| #424 Test on a connection said "Connected" with a wrong password | `ConnectionCheckTest.aRefusedLoginIsSaidToBeOne`, `ConnectionCheckTest.aFolderThatCannotBeListedIsNotEmpty`; FileCore's `RefusedLoginTest` (`library/filecore`); health check 31 | — | fixed (no picture) |
+| #425 a new install covered your last backup with an empty one, and Restart now came back after the restart | `NewInstallBackupTest.aNewInstallWaitsADayBeforeItBacksItselfUp`, `NewInstallBackupTest.oneThatHasMadeOrTriedOneGoesByItsOwnTimes`, `NewInstallBackupTest.aClockPutRightStartsTheDayAgain`, `NewInstallBackupTest.theRestartThatWasTakenIsWrittenDownBeforeTheAppEnds`; health check 36 | — | fixed (no picture) |
 | #387 "Season 1" has no icon (owner: an exception, no icon) | nothing to change; RULES and DETAILS.md say so | — | fixed (no picture) |
 | #404 Search's genre cards stretched when a row isn't full | `R207SearchArtworkReadyTest`; health check 1 | `r207-search-first-frame` | done |
 | #405 a backup couldn't be put back with a film on the device itself | `BackupOperationModelTest.aFilmOnTheDeviceItselfDoesNotStopTheRestore`; health check 36 | — | fixed (no picture) |
 | #406 a newer Samba's own changes to a folder were never noticed | in the library itself: `FoldersAreAskedAfreshTest.noFolderIsBorrowed`; health checks 32 and 49 | — | fixed (no picture) |
-| #407 a copy to a full television blamed the server | `TransfersTest.aFullDriveIsNotTheServersDoing`, `TransfersTest.withRoomLeftItIsTheServerThatIsAskedAgain`; health check 31 | — | fixed (no picture) |
+| #407 a copy to a full television blamed the server | `TransfersTest.aFullDriveIsNotTheServersDoing`, `TransfersTest.aDriveFilledAtTheVeryEndIsNotTheServersDoingEither`, `TransfersTest.withRoomLeftItIsTheServerThatIsAskedAgain`; health check 31 | — | fixed (no picture) |
 | #408 OK pressed twice quickly opened a title's Details twice | `R479OnePressTest.fiveQuickPressesOpenItOnce`, `R479OnePressTest.backHereTheNextPressCountsAgain`, `R479OnePressTest.anotherPageOrAnotherAppIsNoSecondPress`; health check 14 | — | fixed (no picture) |
 | #409 a film a group left in its credits counted for none of its members | `R480GroupStopsInCreditsTest.leftInTheCreditsItCountsForEveryMember`, `R480GroupStopsInCreditsTest.leftHalfWayItCountsForNobody`; health check 29 | — | fixed (no picture) |
 | #410 the app crashed when a Details page further back got its pictures of people back, also as the player closed | `R481PortraitsComeBackTest.aPortraitThatHadItsSizeIsLoadedAgainAndAgain`; health checks 56, 67 | — | fixed (no picture) |
@@ -59,7 +64,7 @@ that found it run again on a test copy, is under "Health checks" below.
 | #416 a network film stopped for good after a jump over a line that stalled | `NetworkStreamRecovery156Test.aJumpIsGivenItsDataThoughTheFilmIsPausedForIt`, `NetworkStreamRecovery156Test.aLineOpenedAgainDuringAJumpGoesWhereTheFilmWasSent`, `NetworkStreamRecovery156Test.aJumpIsForgottenOnceItIsMade`; health check 22 | — | fixed (no picture) |
 | #417 a film opened right after another had ended stood still until Play was pressed | `PlaybackOwnership157Test.theNextPageAsksAgainForWhatTheClosingOneWasAsked`; health check 57 | — | fixed (no picture) |
 | #418 Trakt never heard that a film was watched to its end | `PlaybackOwnership157Test.aFilmWatchedToItsEndWaitsForTraktOnce`; in the library itself: `PlaybackWatchedTest.aFinishedFilmWaitsForTraktAndItsOldPausesGoWithIt` | — | fixed (no picture) |
-| #419 changing the subtitles' text size threw the remote off the page | `SettingsWorkspaceTest.textSizeKeepsTheRemoteWhenThePageIsDrawnAnew`; health check 1 | — | fixed (no picture) |
+| #419 Left on a subtitle style row threw the remote off the page | `SettingsWorkspaceTest.leftStepsASubtitleRowBack`, `SettingsWorkspaceTest.textSizeKeepsTheRemoteWhenThePageIsDrawnAnew`; health check 1 | — | fixed (no picture) |
 | #420 Back on your own page closed it instead of going to the top bar | `R2OwnPageTopBarTest.backGoesToThePagesNameAndOnlyFromThereAway`; health check 27 | — | fixed (no picture) |
 | #334 again: Settings still lagged (109 ms a press on average, the slowest 677) | `SettingsWorkspaceTest.rowsAreMadeAheadOnlyWhileTheRemoteIsStill`, `PreviewEnrichmentQueueTest.whatAnotherPageWantsWaitsForTheRemote` | — | not proven: two causes are gone here; how it feels is for the Shield and its next report |
 | Seen in the replay: a panel opened as many times as OK was pressed (#408) | `R479OnePressTest.fiveQuickPressesOpenOnePanel`; health check 14 | — | fixed (no picture) |
@@ -67,7 +72,7 @@ that found it run again on a test copy, is under "Health checks" below.
 | #421 the player's Settings opened with its tab grey, though the remote was on it | `PlaybackSubtitlePanelTest.theTabHasItsWhiteBoxFromTheStart`; health check 11 | — | fixed (no picture) |
 | Seen in the replay: a setting kept as another kind of value closed the app | `FinerSettings0163Test.aValueOfAnotherKindDoesNotKeepSettingsFromOpening`; health check 36 | — | fixed (no picture) |
 | Seen in the replay: this device's storage opened without a word when access had been taken away | `R464NotAllowedToSeeVideosTest.openingThisDeviceWithoutAccessAlwaysSaysSo`; health check 38 | — | fixed (no picture) |
-| Seen in the replay: a share's address stood in Android's log when a scan couldn't open it | `LogWithoutServersTest.aFailedScanDoesNotNameItsServer`, `LogWithoutServersTest.everyLineOfTheLogPassesHere`; health check 35 | — | fixed (no picture) |
+| Seen in the replay: a share's address stood in Android's log when a scan couldn't open it | `LogWithoutServersTest.aFailedScanDoesNotNameItsServer`, `LogWithoutServersTest.theNameGivenASecondTimeGoesToo`, `LogWithoutServersTest.everyLineOfTheLogPassesHere`; health check 35 | — | fixed (no picture) |
 | Seen in the replay: OK on a film without a match opened Fix match instead of playing it | `PreviewMoviePageTest.unmatchedHeroExposesTheExistingMatchHandlerAndHonestPlaceholders`; health check 19 | — | fixed (no picture) |
 | Seen in the replay: an SFTP server that has been set up anew was refused for ever, without a word | `AnotherKeyTest`; health check 31 | — | fixed (no picture) |
 | Seen in the replay: a film over SMB gave up when its server, just back, dropped the line again (#394) | `NetworkRecoveryPolicyTest.readFailuresCannotLoopButIntentionalPauseReopensDoNotConsumeReadRetryBudget`; health check 22 | — | fixed (no picture) |
@@ -112,4 +117,18 @@ that found it run again on a test copy, is under "Health checks" below.
 
 ## Health checks
 
-Nothing run yet.
+The checks that found the faults, run again on commit 539b11cd7 (run 53189487532), and what was fixed after it:
+
+- **Nothing found:** 14 (held and rapid presses), 22 (slow or dropping connection), 26 (providers offline), 38 (storage
+  permission), 67 (changes from elsewhere), 11 (focus; one of its two parts looked while a page was still sliding).
+- **Found, and fixed since; proven by the tests above, not yet by the check again:** 29 (the app closed, #423), 36 (the
+  empty automatic backup and Restart now, #425), 31 (a full drive at the very end of a copy, #407), 35 (a server's name
+  given a second time in one line of the log), 1 (Left on a subtitle preset, #419), 76 (a slow pattern in `LogWords`).
+- **Found once, and left:** 17 (a forced track chosen and jumped in the same instant; its own issue, engine).
+- **Found, and not the app's doing:** 19 and 62 (the film plays on while a slow machine works through the presses; the
+  check's own server lost its files), 15 (the emulator is too slow for these films), 1 (the check loses its way in the
+  panel of your own pages, and counts words with a time or a number as missing), 31 (it reads the row while Test is still
+  asking), 75 (a style that is used).
+- **As in 0.162.2, known and left:** 27, 42, 56, 57.
+
+The inspector's own second round waits for the owner's word.

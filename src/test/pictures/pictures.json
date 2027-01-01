@@ -227,9 +227,9 @@
    {
     "state": "Your own page",
     "picture": "custom-populated-after-refresh-api30",
-    "sha256": "b29cffc7bc06cd1efe09a2bcc85e201e3b669a796e2a6c8dedfb805620d086ef",
+    "sha256": "3aaebd22ce7d71629807f3b3e58ec89bd1e61faf3b0d3d0c84792e797ecdc34a",
     "approved": "1 Jan 2027",
-    "why": "#370 and #371: marks on posters, Surprise me, your own pages"
+    "why": "#411: figures in names count as numbers"
    },
    {
     "state": "Customise page",
@@ -392,23 +392,23 @@
    {
     "state": "Before typing, with a history",
     "picture": "0158c-search-01-landing-history",
-    "sha256": "36600d14a1addf955c3c88a75fc5b74470e744d3b713ca03ab501a5225342827",
+    "sha256": "37908ec4a9e83a0492307e731dbdd3932501eee215312cefedc8805041d7d15b",
     "approved": "1 Jan 2027",
-    "why": "#364: Search's headings in Title Case, as the drawings and RULES"
+    "why": "#422: long genre names fit"
    },
    {
     "state": "Before typing, without a history",
     "picture": "0158c-search-03-landing-no-history",
-    "sha256": "877d4cd5ae3825a8373623ea870d8d1d06f724cb2088e503844a719e6eba7da4",
+    "sha256": "2d0c8551ad1c9970936d0f4823767442e342f9b29dedb71abd72fd222597cd32",
     "approved": "1 Jan 2027",
-    "why": "#364: Search's headings in Title Case, as the drawings and RULES"
+    "why": "#422: long genre names fit"
    },
    {
     "state": "Recent searches focused",
     "picture": "0158c-search-02-right-to-recent",
-    "sha256": "23aecb051726891198459844dc5a3982d9feae96acde8b8cc9b6e1de714615a2",
+    "sha256": "d84f7895b5521242d77593913945ef74f5c077b0efa8b72b84dc4ba248a66e73",
     "approved": "1 Jan 2027",
-    "why": "#364: Search's headings in Title Case, as the drawings and RULES"
+    "why": "#422: long genre names fit"
    },
    {
     "state": "Clear history focused",
@@ -427,9 +427,9 @@
    {
     "state": "A genre focused",
     "picture": "0158c-search-04-genre-focused",
-    "sha256": "0d30cfb4e2928876e0484ef163ce099ccf278d987566a2a926bf0a0345187982",
+    "sha256": "fe824bf843aff38bf2409d412b426d12a2a80780565e2da0d4c391f4159b3c85",
     "approved": "1 Jan 2027",
-    "why": "#364: Search's headings in Title Case, as the drawings and RULES"
+    "why": "#422: long genre names fit"
    },
    {
     "state": "Results",
@@ -462,9 +462,9 @@
    {
     "state": "Listening",
     "picture": "0158c-search-09-voice-listening",
-    "sha256": "7a298a10ed037ed94e57ac8488453b81234a679d60ee4e44732f013dbbcc690e",
+    "sha256": "ec7ad0bd0761a5250e718a9c7c8b9e6f23b48b14d95ec1f76b62e9cb42cd44f3",
     "approved": "1 Jan 2027",
-    "why": "#364: Search's headings in Title Case, as the drawings and RULES"
+    "why": "#422: long genre names fit"
    },
    {
     "state": "One match, with more to stream",
@@ -552,7 +552,7 @@
      {
       "box": [
        400,
-       914,
+       926,
        330,
        34
       ],
@@ -570,7 +570,7 @@
      {
       "box": [
        400,
-       914,
+       926,
        330,
        34
       ],
@@ -700,7 +700,7 @@
      {
       "box": [
        200,
-       748,
+       760,
        240,
        34
       ],
@@ -718,7 +718,7 @@
      {
       "box": [
        200,
-       460,
+       472,
        240,
        34
       ],
@@ -1257,7 +1257,7 @@
      {
       "box": [
        235,
-       1116,
+       1128,
        800,
        40
       ],
@@ -1266,7 +1266,7 @@
      {
       "box": [
        235,
-       1360,
+       1372,
        700,
        40
       ],
@@ -1275,7 +1275,7 @@
      {
       "box": [
        235,
-       1490,
+       1502,
        700,
        40
       ],
@@ -1626,7 +1626,7 @@
       "box": [
        230,
        420,
-       390,
+       560,
        50
       ],
       "why": "a day that moves with the calendar"
@@ -1635,7 +1635,7 @@
       "box": [
        230,
        560,
-       390,
+       560,
        50
       ],
       "why": "a day that moves with the calendar"
@@ -1644,7 +1644,7 @@
       "box": [
        230,
        690,
-       390,
+       560,
        50
       ],
       "why": "a day that moves with the calendar"
@@ -1653,7 +1653,7 @@
       "box": [
        230,
        950,
-       390,
+       560,
        50
       ],
       "why": "a day that moves with the calendar"
@@ -1676,14 +1676,45 @@
     "picture": "space-i05-remove-question",
     "sha256": "3c70bee0b4389e18f43c2545910411273e7e8609e3ece5425a1843faca3713a2",
     "approved": "1 Jan 2027",
-    "why": "#370 and #371: marks on posters, Surprise me, your own pages"
+    "why": "#370 and #371: marks on posters, Surprise me, your own pages",
+    "left_out": [
+     {
+      "box": [
+       1560,
+       944,
+       320,
+       100
+      ],
+      "why": "\"Looking for its files…\" goes by itself, sooner or later"
+     },
+     {
+      "box": [
+       48,
+       756,
+       260,
+       30
+      ],
+      "why": "the day the film was added, which is today"
+     }
+    ]
    },
    {
     "state": "Removed, with Undo",
     "picture": "space-i05-undo",
     "sha256": "3e6c796d07edfed8e9fb5ae13edb2ba9b16362bfb57ff66d8c8ce7c5e78f4e9d",
     "approved": "1 Jan 2027",
-    "why": "#370 and #371: marks on posters, Surprise me, your own pages"
+    "why": "#370 and #371: marks on posters, Surprise me, your own pages",
+    "left_out": [
+     {
+      "box": [
+       1560,
+       944,
+       320,
+       100
+      ],
+      "why": "\"Looking for its files…\" goes by itself, sooner or later"
+     }
+    ]
    },
    {
     "state": "Space Saver",
@@ -1751,21 +1782,72 @@
     "picture": "ai-picks-01-surprise-me",
     "sha256": "e4c3a83785ad6958d227c7ec2c5faf63e1036a2f0fe335c619597b1d45b0a7b5",
     "approved": "1 Jan 2027",
-    "why": "#371: as mocked up"
+    "why": "#371: as mocked up",
+    "left_out": [
+     {
+      "box": [
+       52,
+       736,
+       300,
+       36
+      ],
+      "why": "the day each film was added, counted back from today"
+     },
+     {
+      "box": [
+       1590,
+       736,
+       290,
+       36
+      ],
+      "why": "the day each film was added, counted back from today"
+     }
+    ]
    },
    {
     "state": "Surprise me: the pick",
     "picture": "ai-picks-02-the-pick",
-    "sha256": "feb970b49cceb4191fc7ec6c7743979fd029725db86d0a24e0900cffead44aaf",
+    "sha256": "62f668f770c8c04ebe93ad49c8ac3166d7eaddac810314d1d69f87144c7ba10d",
     "approved": "1 Jan 2027",
-    "why": "#371: as mocked up"
+    "why": "#371: as mocked up, on the black background",
+    "left_out": [
+     {
+      "box": [
+       52,
+       736,
+       300,
+       36
+      ],
+      "why": "the day each film was added, counted back from today"
+     },
+     {
+      "box": [
+       1590,
+       736,
+       290,
+       36
+      ],
+      "why": "the day each film was added, counted back from today"
+     }
+    ]
    },
    {
     "state": "Surprise me in the toolbar",
     "picture": "ai-picks-toolbar",
-    "sha256": "0720c63ee15dd6b0313ee46e77037207049ca42a50df9d4844dd7be2675949ed",
+    "sha256": "547f954caf0554c927d35ca51cd69a445e5e5eb954fe6d26b1559043f57a5500",
     "approved": "1 Jan 2027",
-    "why": "#371: as mocked up"
+    "why": "#371: as mocked up, on the black background",
+    "left_out": [
+     {
+      "box": [
+       52,
+       736,
+       1816,
+       36
+      ],
+      "why": "the day each film was added, counted back from today"
+     }
+    ]
    },
    {
     "state": "Home: the three rows",

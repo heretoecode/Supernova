@@ -50,7 +50,7 @@ Signed in (`05c`), languages (`04`) and Font (`06`) as drawn.
 **Round 4, System and About (owner, 27 Nov), redrawn `12`, `13`, `18`, `18b`, `19`, `19b`:**
 - Steppers show ‹ › at rest too (RULES §8 changed, app-wide).
 - **Back up automatically** (new, owner): Off · Every day · Every week (default) · Every month; keeps the last five
-  automatic backups, never removes ones you made yourself.
+  automatic backups, never removes ones you made yourself. A new install makes its first after a day (#425).
 - **What to back up › Choose:** taller rows, each with a line on what it holds. **Connections are backed up without
   usernames or passwords** (owner): after a restore each connection asks for its sign-in once.
 - **Backups folder ›** opens Supernova's folder picker (RULES §7b): "Choose a folder for backups", Current marked,

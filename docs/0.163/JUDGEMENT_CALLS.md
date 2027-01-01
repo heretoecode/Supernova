@@ -202,3 +202,18 @@ Things decided without asking, each with its reason, so they can be changed late
   waits and is sent later. It is told once per viewing, and only with "Scrobble what you watch" on, as before. The
   inspector took this fault back: at 100 % Trakt refuses the pause, and the next sync puts it right. The fix stays, because
   a film left in its credits, short of the end, was still only ever a pause there.
+- **#388** has tests for the ten classes the inspector put first. The other 38, mostly pages and looks, are left for the next
+  build: nothing in the app is known to be wrong there. This was put off without being listed here until the owner asked.
+- **#425** a new install makes its first automatic backup after a day. Before, it made one within minutes, still empty, and
+  that one stood above your real backup in the list. A backup you make yourself is made at once, as ever.
+- **#407, again:** a copy that had only its place in the library left to get when the drive filled also says "full", and
+  keeps the whole film.
+- **A forced subtitle track, once in the last health run,** showed nothing when it was chosen straight after a DVD-picture
+  track and the film was sent back 50 ms later. By itself it always shows. No hand is that quick, and a cure means a new
+  engine, so it is left for a later build and has an issue of its own.
+- **#424** Test on a connection's row answers a wrong password with "The login was refused · check the user name and
+  password", the connection form's own words, for every kind of server.
+- **#423** when somebody else is chosen in the middle of reading the library, it is read again, ten times at most; after that
+  the page keeps the library as it was and says so.
+- **#422** long genre names shrink (the owner's yes, 1 January). The smallest is 9 against the usual 13; a name that is still
+  too long then ends in "…".

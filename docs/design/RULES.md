@@ -441,6 +441,7 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
   scaled with it.
   **A long title (0.159.2, cut-off titles):** comes down from 24 px to 20 px to fit before it ends in "…"; the box
   keeps its height. Home's hero title, like Details', takes two lines and shrinks (30 to 18) before it is cut.
+  A genre's name on Search's cards shrinks too (13 to 9 sp; owner, 1 Jan 2027, #422).
 - **One row card size:** 16:9, 400×225 (focused 432×243), 40 px gap (§14d), a sliver of the next card at the edge (§9).
   Title and details inside the picture on a shade; no blue caption bars. Library posters keep one portrait size on
   every library page, with a plain white title and grey line underneath.

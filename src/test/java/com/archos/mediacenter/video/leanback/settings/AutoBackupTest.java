@@ -21,7 +21,7 @@ public class AutoBackupTest
     public void everyWeekIsTheDefaultAndOffNeverRuns()
     {
         long now = 100 * DAY;
-        assertTrue("the first one runs at once", AutoBackup.due(null, 0, now));
+        assertTrue("one that never ran is due", AutoBackup.due(null, 0, now));
         assertFalse(AutoBackup.due("week", now - 6 * DAY, now));
         assertTrue(AutoBackup.due("week", now - 7 * DAY, now));
         assertTrue(AutoBackup.due("day", now - DAY, now));

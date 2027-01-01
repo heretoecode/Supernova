@@ -544,6 +544,10 @@ public final class PreviewSearch extends LinearLayout {
         return share;
     }
 
+    /** A genre's name on its card: this size, or smaller until a long one fits (owner, 1 Jan 2027). */
+    private static final int GENRE_NAME_SP = 13;
+    private static final int GENRE_NAME_SMALLEST_SP = 9;
+
     /**
      * A genre card (`search-v6/tv/09`): 214 × 120 at 1080p, a backdrop from a library title of that genre with the
      * artwork edge, the genre and "42 titles" over the foot on a dark fade. Focus grows it with the 4 px ring.
@@ -573,7 +577,8 @@ public final class PreviewSearch extends LinearLayout {
         LinearLayout words = new LinearLayout(activity);
         words.setOrientation(VERTICAL);
         words.setPadding(dp(8), 0, dp(6), dp(5));
-        TextView name = text(genre.name, 13);
+        TextView name = new FittingName(activity, GENRE_NAME_SP, GENRE_NAME_SMALLEST_SP);
+        name.setText(genre.name);
         name.setTag("search.genre.name");
         name.setTextColor(SupernovaStyle.TEXT);
         name.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));

@@ -259,6 +259,93 @@ public class PreferenceRestoreTransactionTest {
         journal.delete();
     }
 
+    /** #388: a restoration that fails says whether the old settings are back, or that nobody can tell. */
+    @Test
+    public void aFailureSaysWhatItLeftBehind() throws Exception {
+        PreferenceRestoreTransaction.Failure before =
+            failingAt(PreferenceRestoreTransaction.Checkpoint.PREFERENCES_DURABLE, false);
+        assertEquals(PreferenceRestoreTransaction.Recovery.ROLLED_BACK, before.outcome);
+        assertFalse(before.recoveryRequired);
+        assertTrue(before.getMessage(), before.getMessage().contains("original selected state was recovered"));
+        assertEquals(7, prefs.getInt("preview_accent41", 0));
+
+        PreferenceRestoreTransaction.Failure unsure =
+            failingAt(PreferenceRestoreTransaction.Checkpoint.PREFERENCES_DURABLE, true);
+        assertTrue(unsure.recoveryRequired);
+        assertTrue(unsure.getMessage(), unsure.getMessage().contains("do not assume"));
+        journal.delete();
+    }
+
+    private PreferenceRestoreTransaction.Failure failingAt(PreferenceRestoreTransaction.Checkpoint checkpoint,
+                                                           boolean spoilt) throws Exception {
+        try {
+            transaction.apply(transaction.prepare(selected(), null), () -> false, at -> {
+                if (at != checkpoint)
+                    return;
+                if (spoilt)
+                    Files.writeString(journal.toPath(), "{}");
+                throw new IOException("fixture failure");
+            });
+        } catch (PreferenceRestoreTransaction.Failure expected) {
+            return expected;
+        }
+        throw new AssertionError("the failure was swallowed");
+    }
+
+    /** #388: a journal whose values are not what they say they are changes nothing and stays for another look. */
+    @Test
+    public void aRecoveryValueOfTheWrongKindIsRefusedWhole() throws Exception {
+        Object[][] wrong = {
+            {"set", new JSONArray().put("one").put(2)}, {"set", new JSONArray().put("one").put("one")},
+            {"set", "one"}, {"string", 5}, {"boolean", "true"}, {"int", 3000000000L}, {"int", "7"},
+            {"long", "7"}, {"float", "7"}, {"colour", "red"}};
+        for (Object[] value : wrong) {
+            leftHalfDone(value[0], value[1]);
+            try {
+                transaction.recover();
+                fail(value[0] + " " + value[1] + " was taken");
+            } catch (IOException expected) {
+            }
+            assertTrue("the evidence stays", journal.exists());
+            assertEquals("nothing is put back in part", 19, prefs.getInt("preview_accent41", 0));
+            untouched();
+            journal.delete();
+            prefs.edit().putInt("preview_accent41", 7).putBoolean("enable_sponsor", true).commit();
+        }
+    }
+
+    @Test
+    public void aSetIsPutBackWithEveryMember() throws Exception {
+        leftHalfDone("set", new JSONArray().put("one").put("two"));
+        assertEquals(PreferenceRestoreTransaction.Recovery.ROLLED_BACK, transaction.recover());
+        assertEquals(Set.of("one", "two"), prefs.getStringSet("preview_accent41", null));
+        assertFalse(journal.exists());
+    }
+
+    /** The app gone after the new settings were written, and the old accent in the journal changed to this. */
+    private void leftHalfDone(Object type, Object value) throws Exception {
+        try {
+            transaction.apply(transaction.prepare(selected(), null), () -> false, at -> {
+                if (at == PreferenceRestoreTransaction.Checkpoint.PREFERENCES_DURABLE)
+                    throw new ProcessDeath();
+            });
+            fail();
+        } catch (ProcessDeath expected) {
+        }
+        JSONObject record = new JSONObject(Files.readString(journal.toPath()));
+        JSONArray values = record.getJSONArray("values");
+        boolean found = false;
+        for (int i = 0; i < values.length(); i++) {
+            JSONObject entry = values.getJSONObject(i);
+            if (entry.getString("key").equals("preview_accent41")) {
+                entry.put("type", type).put("value", value);
+                found = true;
+            }
+        }
+        assertTrue(found);
+        Files.writeString(journal.toPath(), record.toString());
+    }
+
     private Movie movie(long id) {
         Movie video = mock(Movie.class);
         when(video.getId()).thenReturn(id);

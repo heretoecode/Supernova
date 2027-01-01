@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.net.Uri;
 
+import com.archos.filecorelibrary.ServerAnswer;
 import com.archos.mediacenter.filecoreextension.upnp2.RawListerFactoryWithUpnp;
 
 import java.util.List;
@@ -44,7 +45,7 @@ public final class ConnectionCheck
         WORK.execute(() -> {
             for (Uri root : roots)
             {
-                boolean reachable = answers(root);
+                boolean reachable = state(root).answered();
                 if (reachable)
                 {
                     prefs(app).edit().putLong(key(root), System.currentTimeMillis()).apply();
@@ -54,10 +55,15 @@ public final class ConnectionCheck
         });
     }
 
-    /** A folder's state for Test: it answered with files, answered empty, or couldn't be reached. */
+    /** A folder's state for Test: it answered with files, answered empty, refused the login or couldn't be reached. */
     public enum Folder
     {
-        HOLDS_FILES, EMPTY, UNREACHABLE
+        HOLDS_FILES, EMPTY, REFUSED, UNREACHABLE;
+
+        boolean answered()
+        {
+            return this == HOLDS_FILES || this == EMPTY;
+        }
     }
 
     /** Lists each folder in turn (worker thread); {@code done} gets every folder's state, in order. */
@@ -69,7 +75,7 @@ public final class ConnectionCheck
             for (Uri folder : folders)
             {
                 Folder state = state(folder);
-                if (state != Folder.UNREACHABLE)
+                if (state.answered())
                 {
                     prefs(app).edit().putLong(key(folder), System.currentTimeMillis()).apply();
                 }
@@ -79,7 +85,7 @@ public final class ConnectionCheck
         });
     }
 
-    /** Test's words (P61): "Connected", "Connected · Media (2) is empty", or "Can't reach it · …". Pure. */
+    /** Test's words (P61): "Connected", "Connected · Media (2) is empty", or why not. Pure. */
     public static String answer(List<Uri> folders, List<Folder> states)
     {
         List<String> empty = new java.util.ArrayList<>();
@@ -87,7 +93,7 @@ public final class ConnectionCheck
         for (int index = 0; index < states.size(); index++)
         {
             Folder state = states.get(index);
-            any |= state != Folder.UNREACHABLE;
+            any |= state.answered();
             if (state == Folder.EMPTY)
             {
                 empty.add(folders.size() > 1 ? FilesPageData.folderName(folders.get(index)) + " (" + (index + 1) + ")"
@@ -96,6 +102,10 @@ public final class ConnectionCheck
         }
         if (!any)
         {
+            if (states.contains(Folder.REFUSED))
+            {
+                return "The login was refused · check the user name and password";
+            }
             return "Can't reach it · check it's switched on and on this network";
         }
         if (empty.isEmpty())
@@ -107,42 +117,38 @@ public final class ConnectionCheck
 
     private static Folder state(Uri folder)
     {
-        Future<Integer> listing = LIST.submit(() -> {
-            List<?> files = RawListerFactoryWithUpnp.getRawListerForUrl(folder).getFileList();
-            return files == null ? 0 : files.size();
-        });
+        Future<List<?>> listing =
+            LIST.submit(() -> RawListerFactoryWithUpnp.getRawListerForUrl(folder).getFileList());
         try
         {
-            return listing.get(LIMIT_SECONDS, TimeUnit.SECONDS) == 0 ? Folder.EMPTY : Folder.HOLDS_FILES;
+            return state(listing.get(LIMIT_SECONDS, TimeUnit.SECONDS));
         }
         catch (Exception failed)
         {
             listing.cancel(true);
+            return state(failed);
+        }
+    }
+
+    /** What a listing says of its folder. No listing at all is no empty folder (#424). Pure. */
+    static Folder state(List<?> files)
+    {
+        if (files == null)
+        {
             return Folder.UNREACHABLE;
         }
+        return files.isEmpty() ? Folder.EMPTY : Folder.HOLDS_FILES;
+    }
+
+    /** What a failed listing says of its folder. Pure. */
+    static Folder state(Exception failed)
+    {
+        return ServerAnswer.of(failed) == ServerAnswer.REFUSED ? Folder.REFUSED : Folder.UNREACHABLE;
     }
 
     public static long lastSeen(Context context, Uri root)
     {
         return prefs(context).getLong(key(root), 0);
-    }
-
-    private static boolean answers(Uri root)
-    {
-        Future<?> listing = LIST.submit(() -> {
-            RawListerFactoryWithUpnp.getRawListerForUrl(root).getFileList();
-            return null;
-        });
-        try
-        {
-            listing.get(LIMIT_SECONDS, TimeUnit.SECONDS);
-            return true;
-        }
-        catch (Exception failed)
-        {
-            listing.cancel(true);
-            return false;
-        }
     }
 
     private static SharedPreferences prefs(Context context)

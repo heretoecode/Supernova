@@ -1,8 +1,14 @@
 package com.archos.mediacenter.video.leanback;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.CALLS_REAL_METHODS;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.withSettings;
 
 import android.app.Application;
 import android.content.ContentValues;
@@ -22,6 +28,7 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.mockito.MockedStatic;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
@@ -150,5 +157,57 @@ public final class ReadingALibraryTest
         assertSame(((Episode) first.media).getShowName(), ((Episode) last.media).getShowName());
         assertSame(first.genres, last.genres);
         assertSame(library.movies.get(0).genres, library.movies.get(FILMS - 1).genres);
+    }
+
+    /** Every title is marked: a mock that kept a note of each call ran out of memory. */
+    private static MockedStatic<LibraryMark> marks()
+    {
+        return mockStatic(LibraryMark.class, withSettings().stubOnly().defaultAnswer(CALLS_REAL_METHODS));
+    }
+
+    /** #423 (R494): another person chosen while the library is read spoils that read; it closed the app. */
+    @Test
+    public void aReadThatIsSpoiltIsBegunAgain() throws Exception
+    {
+        int[] reads = {0};
+        PreviewLibraryLoader loader = new PreviewLibraryLoader(app);
+        try (MockedStatic<LibraryMark> marks = marks())
+        {
+            marks.when(() -> LibraryMark.of(any(Snapshot.class))).thenAnswer(mark -> {
+                if (++reads[0] <= 2)
+                    PreviewLibraryLoader.invalidateHistoryCache(app);
+                return mark.callRealMethod();
+            });
+            try (Cursor rows = loader.loadInBackground())
+            {
+                assertEquals("spoilt twice, good the third time", 3, reads[0]);
+                assertEquals(FILMS + EPISODES, loader.snapshot.technical.size());
+            }
+        }
+        finally
+        {
+            loader.reset();
+        }
+    }
+
+    /** However often it is spoilt, the app goes on with the library as it was. */
+    @Test
+    public void aReadThatIsAlwaysSpoiltLeavesTheLibraryAsItWas() throws Exception
+    {
+        PreviewLibraryLoader loader = new PreviewLibraryLoader(app);
+        try (MockedStatic<LibraryMark> marks = marks())
+        {
+            marks.when(() -> LibraryMark.of(any(Snapshot.class))).thenAnswer(mark -> {
+                PreviewLibraryLoader.invalidateHistoryCache(app);
+                return mark.callRealMethod();
+            });
+            assertNull(loader.loadInBackground());
+            assertNotNull("a library to show", loader.snapshot);
+            assertNotNull("and why it isn't new", loader.loadWarning);
+        }
+        finally
+        {
+            loader.reset();
+        }
     }
 }

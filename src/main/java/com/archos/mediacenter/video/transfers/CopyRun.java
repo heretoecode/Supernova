@@ -17,6 +17,8 @@ final class CopyRun extends Thread implements FileCopier.Gate
     /** The library lists a new file within seconds; after this many looks the copy is done without it. */
     private static final int LOOKS_AT_LIBRARY = 6;
     private static final long TELL_EVERY_MS = 1000;
+    /** With less than this free, hardly anything can be written, the library's own notes among them. */
+    private static final long NEXT_TO_NOTHING = 4L * 1024 * 1024;
     /** What a copy that filled the drive gives back, so the device itself has room to work. */
     private static final long GIVEN_BACK = 512L * 1024 * 1024;
     /** Two copies never settle on the same name at the same moment. */
@@ -96,7 +98,8 @@ final class CopyRun extends Thread implements FileCopier.Gate
 
     /**
      * #407: on a full drive anything can fail first, the note of how far the copy is as well as the copy itself. That
-     * is not the server's doing.
+     * is not the server's doing. Nor is it when the drive filled as the last of the copy came, and its name, its
+     * subtitles or its place in the library failed.
      */
     private boolean noRoom(Exception lost)
     {
@@ -105,7 +108,8 @@ final class CopyRun extends Thread implements FileCopier.Gate
             return true;
         }
         Surroundings.Drive drive = world.drive(new File(transfer.root));
-        return drive != null && drive.free() < Math.min(BlockLog.BLOCK, transfer.size - transfer.done);
+        long toCome = Math.min(BlockLog.BLOCK, transfer.size - transfer.done);
+        return drive != null && drive.free() < Math.max(NEXT_TO_NOTHING, toCome);
     }
 
     /**
@@ -546,6 +550,11 @@ final class CopyRun extends Thread implements FileCopier.Gate
 
     private void makeRoom()
     {
+        if (!Transfers.part(transfer).exists())
+        {
+            // It is whole and has its name: nothing of it is given back, nor begun again.
+            return;
+        }
         try
         {
             transfer.done = new FileCopier(Transfers.part(transfer), store.log(transfer.id), transfer.size,

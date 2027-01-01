@@ -3,12 +3,14 @@ package com.archos.mediacenter.video.leanback.search;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertTrue;
 
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
+import android.widget.TextView;
 import com.archos.mediacenter.video.CustomApplication;
 import com.archos.mediacenter.video.leanback.PreviewPagesTest;
 import java.util.ArrayList;
@@ -98,6 +100,45 @@ public class R207SearchArtworkReadyTest
         {
             host.pause().stop().destroy();
         }
+    }
+
+    /** Owner, 1 Jan 2027: a long genre name lost its end on its card; now it gets smaller, and a short one doesn't. */
+    @Test
+    public void aLongGenreNameGetsSmallerUntilItFitsAndAShortOneStaysAsItIs() throws Exception
+    {
+        String longest = "Science Fiction";
+        List<SearchLanding.Card> genres = new ArrayList<>();
+        for (String name : new String[] {"Drama", longest, "Crime", "Documentary"})
+            genres.add(new SearchLanding.Card(name, 24, ""));
+        SearchLandingCache.put(new SearchLanding(genres, Collections.emptyList()), Collections.emptyMap());
+        var host = Robolectric.buildActivity(androidx.fragment.app.FragmentActivity.class).setup().visible();
+        try
+        {
+            PreviewSearch search = new PreviewSearch(host.get(), 0, null);
+            host.get().setContentView(search);
+            // The Shield's own screen: 960 dp across.
+            search.measure(View.MeasureSpec.makeMeasureSpec(960, View.MeasureSpec.EXACTLY),
+                           View.MeasureSpec.makeMeasureSpec(540, View.MeasureSpec.EXACTLY));
+            search.layout(0, 0, 960, 540);
+            TextView shown = genreName(search, longest);
+            TextView drama = genreName(search, "Drama");
+            assertEquals("nothing is cut off", 0, shown.getLayout().getEllipsisCount(0));
+            assertEquals("the whole name is there", longest, shown.getLayout().getText().toString());
+            assertEquals("nor of the next", 0, genreName(search, "Documentary").getLayout().getEllipsisCount(0));
+            assertTrue("by being smaller than a short one", shown.getTextSize() < drama.getTextSize());
+            assertEquals("a short name keeps its size", 13f, drama.getTextSize(), 0.01f);
+            assertEquals("whatever stands beside it", 13f, genreName(search, "Crime").getTextSize(), 0.01f);
+            PreviewPagesTest.capture(search, "search-long-genre-names");
+        }
+        finally
+        {
+            host.pause().stop().destroy();
+        }
+    }
+
+    private static TextView genreName(View search, String genre)
+    {
+        return search.findViewWithTag("search.genre." + genre).findViewWithTag("search.genre.name");
     }
 
     private static void assertPicture(String name, View card, Bitmap expected)

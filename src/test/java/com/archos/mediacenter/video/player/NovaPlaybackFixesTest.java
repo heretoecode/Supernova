@@ -53,6 +53,19 @@ public class NovaPlaybackFixesTest
         assertEquals(0, Player.selectRefreshModeId(0f, 3840, 2160, IDS, WIDTHS, HEIGHTS, rates));
     }
 
+    /** #388: a mode of another width or another height is never chosen, however well its rate fits. */
+    @Test
+    public void aModeOfAnotherSizeIsNeverChosen()
+    {
+        int[] ids = {1, 2, 3};
+        int[] widths = {1920, 3840, 3840};
+        int[] heights = {2160, 1080, 2160};
+        assertEquals(3, Player.selectRefreshModeId(24f, 3840, 2160, ids, widths, heights, new float[] {24f, 24f, 60f}));
+        assertEquals("none of them slower either", 3,
+                     Player.selectRefreshModeId(120f, 3840, 2160, ids, widths, heights, new float[] {120f, 120f, 50f}));
+        assertEquals(0, Player.selectRefreshModeId(24f, 1280, 720, ids, widths, heights, new float[] {24f, 24f, 24f}));
+    }
+
     @Test
     public void onlySourceAndEncodingFailuresTryAnotherCopy()
     {

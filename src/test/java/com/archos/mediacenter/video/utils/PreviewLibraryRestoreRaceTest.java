@@ -6,7 +6,6 @@ import android.database.Cursor;
 import android.database.CursorWrapper;
 import android.database.sqlite.SQLiteQueryBuilder;
 import android.net.Uri;
-import android.os.OperationCanceledException;
 import androidx.preference.PreferenceManager;
 import com.archos.environment.ArchosUtils;
 import com.archos.mediacenter.video.CustomApplication;
@@ -91,6 +90,9 @@ public class PreviewLibraryRestoreRaceTest {
                 rows.getCount();
                 if (!Arrays.asList(columns).contains(VideoStore.Video.VideoColumns.DATE_ADDED))
                     return rows;
+                // A read just made is used again: this asks for no rows, only to hear of changes (R18).
+                if (where != null && where.startsWith("0 AND"))
+                    return rows;
                 try {
                     VideoCursorMapper mapper =
                         new VideoCursorMapper();
@@ -142,16 +144,14 @@ public class PreviewLibraryRestoreRaceTest {
         };
         provider.attachInfo(app, null);
         ShadowContentResolver.registerProviderInternal(VideoStore.AUTHORITY, provider);
-        PreviewLibraryLoader stale = new PreviewLibraryLoader(app);
-        try {
-            Cursor rows = stale.loadInBackground();
-            if (rows != null)
-                rows.close();
-            fail("Expected cancellation: warning=" + ReflectionHelpers.getField(stale, "loadWarning")
-                + ", cache=" + PreviewLibraryLoader.memoryCache());
-        } catch (OperationCanceledException expected) {
+        // The read that the restoration spoilt is begun again (#423), so that its answer is the restored library too.
+        PreviewLibraryLoader spoilt = new PreviewLibraryLoader(app);
+        try (Cursor rows = spoilt.loadInBackground()) {
+            assertNotNull(rows);
+            assertFalse("the restoration came in the middle", restore[0]);
+            assertFalse(spoilt.snapshot.movies.isEmpty());
+            assertTrue(spoilt.snapshot.movies.stream().noneMatch(entry -> ((Movie) entry.media).isPinned()));
         }
-        assertNull(PreviewLibraryLoader.memoryCache());
         PreviewLibraryLoader fresh = new PreviewLibraryLoader(app);
         try (Cursor rows = fresh.loadInBackground()) {
             assertNotNull(rows);

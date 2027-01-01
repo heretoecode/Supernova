@@ -28,6 +28,9 @@ public final class AutoBackup
     /** R197: when one was last tried; {@link #LAST} is when one last finished. */
     static final String TRIED = "supernova_backup_auto_tried";
     static final long TRY_AGAIN_MS = 6L * 60 * 60 * 1000;
+    /** #425: when a new install was first asked. */
+    static final String SINCE = "supernova_backup_auto_since";
+    static final long FIRST_MS = 24L * 60 * 60 * 1000;
     static final String PREFIX = "Supernova automatic backup ";
     static final String[] VALUES = {"off", "day", "week", "month"};
     static final String[] NAMES = {"Off", "Every day", "Every week", "Every month"};
@@ -72,6 +75,25 @@ public final class AutoBackup
     {
         boolean rested = tried <= 0 || now < tried || now - tried >= TRY_AGAIN_MS;
         return due(value, last, now) && rested;
+    }
+
+    /**
+     * #425: a new install has nothing of its own yet. It backed that up within moments, and the empty backup stood on
+     * top of the one that had come to be restored. Its first automatic backup waits a day.
+     */
+    static boolean tooNew(SharedPreferences prefs, long now)
+    {
+        if (prefs.getLong(LAST, 0) > 0 || prefs.getLong(TRIED, 0) > 0)
+        {
+            return false;
+        }
+        long since = prefs.getLong(SINCE, 0);
+        if (since <= 0 || since > now)
+        {
+            prefs.edit().putLong(SINCE, now).apply();
+            return true;
+        }
+        return now - since < FIRST_MS;
     }
 
     /** How long a backup is overdue; 0 when none is. Pure. */
@@ -125,6 +147,10 @@ public final class AutoBackup
         {
             Diagnostics.event("backup_auto_state", "every", every, "last_ms", last, "overdue_ms",
                               overdueMs(every, last, now));
+        }
+        if (tooNew(prefs, now))
+        {
+            return;
         }
         if (!dueNow(every, last, prefs.getLong(TRIED, 0), now) || !RUNNING.compareAndSet(false, true))
         {

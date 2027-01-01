@@ -547,6 +547,76 @@ public class PlaybackRouteRecoveryTest {
         return display;
     }
 
+    private void playing(AudioManager audio) throws Exception {
+        set("mAudioManager", audio);
+        set("mFocusGranted", true);
+        set("mFocusListener", mock(AudioManager.OnAudioFocusChangeListener.class));
+    }
+
+    /** #388: another sound for a moment pauses the film and gives it back; one that stays does not. */
+    @Test
+    public void anotherSoundPausesAndOnlyAPassingOneGivesTheFilmBack() throws Exception {
+        playing(mock(AudioManager.class));
+        player.onAudioFocusChange(AudioManager.AUDIOFOCUS_LOSS_TRANSIENT);
+        verify(media).pause();
+        assertEquals("the film still means to play", 5, get("mTargetState"));
+        player.onAudioFocusChange(AudioManager.AUDIOFOCUS_GAIN);
+        verify(media).start();
+
+        player.onAudioFocusChange(AudioManager.AUDIOFOCUS_LOSS);
+        verify(media, times(2)).pause();
+        player.onAudioFocusChange(AudioManager.AUDIOFOCUS_GAIN);
+        verify(media, times(1)).start();
+        assertTrue(player.isPauseRequested());
+    }
+
+    @Test
+    public void aFilmTheOwnerPausedIsNotStartedByAnotherSoundEnding() throws Exception {
+        playing(mock(AudioManager.class));
+        set("mTargetState", 6); // PAUSED
+        set("mCurrentState", 6);
+        player.onAudioFocusChange(AudioManager.AUDIOFOCUS_LOSS_TRANSIENT);
+        player.onAudioFocusChange(AudioManager.AUDIOFOCUS_GAIN);
+        verify(media, never()).start();
+        verify(media, never()).pause();
+    }
+
+    /** #388: the page is told when the film starts, and a film that may not sound does not start. */
+    @Test
+    public void startingAndPausingTellThePage() throws Exception {
+        playing(mock(AudioManager.class));
+        Player.Listener page = mock(Player.Listener.class);
+        set("mPlayerListener", page);
+        set("mCurrentState", 6);
+        player.start(PlayerController.STATE_OTHER);
+        verify(page).onPlay(PlayerController.STATE_OTHER);
+        player.pause(PlayerController.STATE_NORMAL);
+        verify(page).onPause(PlayerController.STATE_NORMAL);
+
+        set("mFocusGranted", false);
+        set("mFocusSuspended", true);
+        player.start(PlayerController.STATE_OTHER);
+        verify(media, times(1)).start();
+        verify(page, times(1)).onPlay(anyInt());
+    }
+
+    /** #388: the TV's new rate is waited for as often as it was told to, and then the film starts anyway. */
+    @Test
+    public void aRateTheTvNeverReachesIsWaitedForAndThenGivenUp() throws Exception {
+        configureRefreshCheck(4, 2);
+        try (MockedStatic<Toast> toasts = mockStatic(Toast.class)) {
+            toasts.when(() -> Toast.makeText(any(), anyInt(), anyInt())).thenReturn(mock(Toast.class));
+            player.checkRefreshRate();
+            player.checkRefreshRate();
+            assertEquals("still waiting", 2, get("mCurrentState"));
+            assertEquals(0, get("numberRetries"));
+            toasts.verifyNoInteractions();
+            player.checkRefreshRate();
+            assertEquals("the film starts", 3, get("mCurrentState"));
+            toasts.verify(() -> Toast.makeText(any(), anyInt(), anyInt()));
+        }
+    }
+
     private void changeMode(Display display, int modeId, float rate) throws Exception {
         Display.Mode mode = Display.Mode.class.getDeclaredConstructor(int.class, int.class, int.class, float.class)
                 .newInstance(modeId, 1920, 1080, rate);

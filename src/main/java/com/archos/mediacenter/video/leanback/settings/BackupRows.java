@@ -384,7 +384,17 @@ public final class BackupRows
         }
         start.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         c.startActivity(start);
+        written(c);
         end.run();
+    }
+
+    /**
+     * #425: a change just made is written within moments, but the app ends before that: after the restart the row still
+     * said Restart now, and no other backup could be restored. An empty commit waits for the changes before it.
+     */
+    private static void written(Context c)
+    {
+        PreferenceManager.getDefaultSharedPreferences(c).edit().commit();
     }
 
     /** R327: a test that let the app end itself took the whole test program with it. */

@@ -1433,10 +1433,15 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
         out.putBundle("supernova_settings_workspace", state);
     }
 
+    /** A row steps its value back with Left; on a subtitle row it went to the tab instead (#419). */
+    private static boolean leftIsItsOwn(View focused) {
+        return focused instanceof Row || focused instanceof StyleRow;
+    }
+
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
         if (category >= 0 && event.getAction() == KeyEvent.ACTION_DOWN &&
-            event.getKeyCode() == KeyEvent.KEYCODE_DPAD_LEFT && right.hasFocus() && !(findFocus() instanceof Row)
+            event.getKeyCode() == KeyEvent.KEYCODE_DPAD_LEFT && right.hasFocus() && !leftIsItsOwn(findFocus())
             && !(subtitlesPage != null && subtitlesPage.handleLeft())
             && !(addNamePage != null && addNamePage.handleLeft())) {
             if (aboutPage != null && aboutPage.handleLeft())
