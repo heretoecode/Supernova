@@ -8,7 +8,8 @@ Proof `docs/0.162/DONE_CHECKLIST_0162_2.md`, judgement calls `docs/0.162/JUDGEME
 `docs/0.162/WALKTHROUGH_0162_2.md`, beside the 0.162.1 list.
 **Not built:** NOVA's changes (the owner waits for its 6.6.17). **Open:** #341 (the first opening of Files; the Shield's
 report decides), #322 (every test says the second line is dark; a Hold-Home screenshot decides).
-**Next:** nothing runs. The owner's walkthrough, on 0.162.2, and a diagnostics report after an evening's use.
+**Next:** the 0.162.2 run is over; the builder (`docs/0.163/BRIEF_0163_1.md`) and the inspector
+(`docs/testing/TEST_EXPANSION_BRIEF.md`) start from this signing. The owner's walkthrough, on 0.162.2, and a diagnostics report after an evening's use.
 
 **31 December 2026, late (owner):** the test expansion is written and ready, not started: 80 checks the emulator runs on GitHub on every build, reports only (`docs/testing/TEST_EXPANSION_BRIEF.md`, start prompt beside it). Plan: it runs beside the owner's walkthrough of 0.162.2; both lists merge into one fix build. Next for the owner: approving the waiting mock-ups (today's `docs/design/proposals/ideas-v1/` first).
 
