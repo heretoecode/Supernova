@@ -1,6 +1,9 @@
 # Supernova 0.162 release notes
 
-## 0.162.2 (code 1623) — in development: a second pair of eyes
+## 0.162.2 (code 1623) — signed 1 Jan 2027: a second pair of eyes
+
+Signed by run 53070670556 from conformance run 53062995408 (every test passed, lint and ratchets within their counts, all 189
+page pictures as approved). The APK is that run's `supernova-0157-signed-qa` artifact.
 
 The audit's last check (check 14): a second, independent read of everything changed between 0.159.4 and 0.162.1, security
 first, then every page in full. 19 faults found, all put right here, and one the speed check had left (#343). Proof in `DONE_CHECKLIST_0162_2.md`;

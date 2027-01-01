@@ -1,5 +1,16 @@
 # Supernova — project status
 
+**1 January 2027: 0.162.2 (code 1623) SIGNED** by run 53070670556 from conformance run 53062995408 (every test passed,
+lint and ratchets within their counts, all 189 page pictures as approved; artifact `supernova-0157-signed-qa`).
+`docs/0.162/BRIEF_0162_2.md`: the audit's check 14, a second read of everything changed since 0.159.4. 19 faults found
+and fixed (#344 to #362), and #343 (sorting a very large library no longer holds the screen). **The audit is closed.**
+Proof `docs/0.162/DONE_CHECKLIST_0162_2.md`, judgement calls `docs/0.162/JUDGEMENT_CALLS_0162_2.md`, what to look at
+`docs/0.162/WALKTHROUGH_0162_2.md`, beside the 0.162.1 list.
+**Not built:** NOVA's changes (the owner waits for its 6.6.17). **Open:** #341 (the first opening of Files; the Shield's
+report decides), #322 (every test says the second line is dark; a Hold-Home screenshot decides).
+**Next:** the 0.162.2 run is over; the builder (`docs/0.163/BRIEF_0163_1.md`) and the inspector
+(`docs/testing/TEST_EXPANSION_BRIEF.md`) start from this signing. The owner's walkthrough, on 0.162.2, and a diagnostics report after an evening's use.
+
 **31 December 2026, late (owner):** the test expansion is written and ready, not started: 80 checks the emulator runs on GitHub on every build, reports only (`docs/testing/TEST_EXPANSION_BRIEF.md`, start prompt beside it). Plan: it runs beside the owner's walkthrough of 0.162.2; both lists merge into one fix build. Next for the owner: approving the waiting mock-ups (today's `docs/design/proposals/ideas-v1/` first).
 
 **31 December 2026, evening: next run 0.162.2** (owner): the audit's check 14 (second opinion), at high, aimed at the risky areas; small fixes signed as 0.162.2. Brief `docs/0.162/BRIEF_0162_2.md`, starting prompt `docs/0.162/START_PROMPT_0162_2.md`. The walkthrough of 0.162.1 runs alongside.
@@ -11,9 +22,8 @@ loose ends. Proof `docs/0.162/DONE_CHECKLIST.md`, judgement calls `docs/0.162/JU
 `docs/0.162/WALKTHROUGH_0162_1.md` (first: what only the Shield can prove).
 **The Search freeze (#340)** that held up signing was the emulator check's own doing, explained and proven
 (`docs/0.162/SPEED.md`).
-**Not built:** NOVA's changes since 22 December (for the owner to choose, `docs/0.159/NOVA_CHECKS.md`); audit check 14, on
-hold. **Open:** #341 (the first opening of Files; the Shield's report decides), #343 (60,000 titles hold the screen for up
-to 4 seconds; next build).
+**Not built:** NOVA's changes since 22 December (for the owner to choose, `docs/0.159/NOVA_CHECKS.md`); audit check 14 and
+#343 (both done since, in 0.162.2). **Open:** #341 (the first opening of Files; the Shield's report decides).
 **Next:** nothing runs. The owner's walkthrough of 0.162.1 and a diagnostics report after an evening's use.
 
 **25 December 2026: 0.161.2 (code 1621) SIGNED** by run 51730680204 from conformance run 51723384715 (every test

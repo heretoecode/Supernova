@@ -160,6 +160,11 @@ account, so **the owner decides which to send**; Claude posts nothing upstream i
   ideas for later, parked (owner, 30 Nov: Jellyfin is there only because Seerr needs it, not used for watching, so
   Jellyfin ideas are low priority): watched state shared with Jellyfin; Jellyfin as a source; deleting through Sonarr / Radarr
   (so a monitored title isn't fetched again after a delete from Supernova). Seerr requests above.
+- **[Decided 1 Jan 2027 (owner), after the mock-ups `proposals/ideas-v1`]** Approved and in 0.163.1: Space saver,
+  telling Radarr / Sonarr on removal, Rate it when it ends, Night mode and clearer dialogue, your own library pages,
+  subtitle presets (`pages/ARR_SPACE_NIGHT.md`). **No:** picture in picture (stays out), background themes. **Left for
+  now:** in-app updates. **Parked:** content warnings (wanted; waiting for a reliable source, FD-028). **Left out:**
+  Jellyfin (watched state, source) and anime metadata (AniList).
 - **Five ideas from Claude (30 Nov, owner: park all, discuss later):**
   1. **Coming to your library:** a Home row from Sonarr's calendar ("Dexter: Resurrection S1 E4 · Sunday"); the card
      turns real when the episode arrives (P40 rule).

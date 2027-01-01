@@ -1531,6 +1531,9 @@
   ]
  },
  "not_built": [
-  "DISCOVER_REQUEST"
+  "AI_PICKS",
+  "ARR_SPACE_NIGHT",
+  "DISCOVER_REQUEST",
+  "FINER_SETTINGS"
  ]
 }

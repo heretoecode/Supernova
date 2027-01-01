@@ -1,6 +1,9 @@
 # Page sheet: Discover and request (Seerr), person pages, Coming to Your Library
 
-Drawn 22 Dec 2026 at the owner's request; **waiting for the owner's look** (not yet approved for building).
+Drawn 22 Dec 2026 at the owner's request. **Approved for building (owner, 1 Jan 2027)** ahead of the owner's close look,
+as with users and tags: small changes may follow after the owner sees it built. Built in 0.163.1 (`docs/0.163/BRIEF_0163_1.md`).
+**Sonarr and Radarr:** their connections live in the one Services group of `pages/ARR_SPACE_NIGHT.md` (frame i06); this
+sheet's Sonarr panel is that same connection.
 Mock-ups `docs/design/proposals/discover-request-v1/tv/01`–`12` (Drive "2026-12-22 Discover and request (Seerr) v1").
 Earlier thinking: `docs/REVISIT_LATER.md` › Seerr (25 and 30 Nov). The owner runs one Seerr with Sonarr and Radarr
 behind it, one Radarr for every quality, so **Request has no HD / 4K choice**.

@@ -105,7 +105,8 @@ features get a delta audit: `git diff <last audited commit>..HEAD` with the same
 3. **In the evening walk with 10,000 films, one OK on Play in three did nothing** (Details stayed in front); not with an
    ordinary library. Not looked into; the checker now says where the remote was.
 4. **4 Speed** (0.162.1: causes fixed, see `docs/0.162/SPEED.md` for the figures; left open: #340, #341). Files › This Device 425 ms on its first opening, 650 with 10,000 films, on the emulator (limit 400).
-5. **14 Second opinion:** done in 0.162.2, over the whole change up to 0.162.1. Left: #349, the owner's to decide.
+5. **14 Second opinion:** done in 0.162.2, over the whole change up to 0.162.1. Nothing left: #349, the owner's to decide at first, was
+   approved and fixed the same day.
 
 ## Loose ends of 0.161.1
 - R371 (Settings and Search in Fix match) has no test of its own; nor has Search after a title is marked or removed.
