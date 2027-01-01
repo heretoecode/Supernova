@@ -15,12 +15,13 @@ if ! sudo modprobe binder_linux devices=binder,hwbinder,vndbinder; then
   echo "NOT POSSIBLE: this machine's kernel ($(uname -r)) has no binder, which Android can't run without"
   exit 78
 fi
-sudo docker run -d --name shield --privileged --memory 3g -v "$PWD/android-data:/data" -p 5555:5555 "$image" \
+sudo docker run -d --name shield --privileged --memory 3g -v "$PWD/android-data:/data" -p 6555:5555 "$image" \
   androidboot.redroid_width=1920 androidboot.redroid_height=1080 androidboot.redroid_dpi=320 \
   androidboot.redroid_fps=60 androidboot.redroid_gpu_mode=guest androidboot.use_memfd=true
+# Not at 5555 outside: adb would find it there by itself as well, and have two of it
 adb start-server
 for _ in $(seq 100); do
-  adb connect localhost:5555 > /dev/null 2>&1 || true
+  adb connect localhost:6555 > /dev/null 2>&1 || true
   [ "$(adb shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ] && break
   sleep 3
 done
@@ -31,8 +32,11 @@ if [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" != 1 ]; then
   exit 1
 fi
 adb root > /dev/null || true
-sleep 3
-adb connect localhost:5555 > /dev/null || true
+for _ in $(seq 20); do
+  sleep 2
+  adb connect localhost:6555 > /dev/null 2>&1 || true
+  [ "$(adb shell id -u 2> /dev/null | tr -d '\r')" = 0 ] && break
+done
 adb shell getprop ro.product.cpu.abilist
 adb logcat -G 16M
 [ "$apk" = none ] || adb install -g "$apk"
