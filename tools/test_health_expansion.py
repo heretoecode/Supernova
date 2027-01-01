@@ -484,6 +484,29 @@ class PiecesTest(unittest.TestCase):
         self.assertNotIn(b"moov", files["Contents missing.mp4"])
         self.assertNotEqual(good, files["With holes.mkv"][:len(good) - 1])
 
+    def test_27_what_a_person_sorts_by(self):
+        from checks import sorting
+        names = [name for name, _ in sorting.HARD]
+        self.assertEqual(names, sorted(names, key=sorting.human))
+        known = {name: {"name": name, "of": at} for at, name in enumerate("abcd")}
+        by = sorting.BY["Running time"]
+        self.assertIsNone(sorting.out_of_order("abcd", known, by))
+        self.assertIsNone(sorting.out_of_order("dcba", known, by))
+        self.assertEqual(("c", "b"), sorting.out_of_order("acbd", known, by))
+        self.assertEqual(2004, sorting.released({"released": "2004-05-06"}))
+        self.assertEqual(1999, sorting.released({"file": "/a/Film (1999).mkv"}))
+        self.assertIsNone(sorting.released({}))
+
+    def test_28_the_three_states(self):
+        from checks import watched
+        self.assertEqual(["watched", "started", "not started"],
+                         [watched.state(one) for one in ({"watched": True}, {"resume": 5}, {"resume": 0})])
+
+    def test_30_the_words_typed_are_no_answer(self):
+        from checks import searching
+        self.assertNotIn("orchard", searching.answers(["Orchard", "q"], "orchard "))
+        self.assertIn("orchard", searching.answers(["orchard", "The Copper Orchard"], "orchard"))
+
     def test_1_a_switch_that_does_nothing_is_found(self):
         television = Television()
         television.dead.add("switch")

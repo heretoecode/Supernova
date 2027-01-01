@@ -1,0 +1,194 @@
+"""Check 27: every sort on every page, with a big library.
+
+Five thousand films and two hundred shows, with a dozen titles among them that are hard to put in order: accents, "The"
+and "A" before the name, "Film 2" and "Film 10", two films of one name, capitals, figures, signs. On Movies, TV Shows
+and a page of one's own every choice of the Sort menu is taken, both ways round; what stands on the first rows is
+compared with what the library itself knows. How long the page takes to stand in its new order is measured.
+"""
+import re
+import time
+import unicodedata
+
+import media
+import page as pages
+import places
+import remote
+from remote import press, settled, shell
+
+ROOT = "/sdcard/Movies/Supernova/Sorting"
+#: In the order a person would put them, each with a year of its own; the twins differ in their year alone.
+HARD = [("2 Spoons", 1961), ("10 Spoons", 1962), ("Aardvark Lane", 1963), ("A Able Seaman", 1964), ("The Ácorn", 1965),
+        ("Ämber Ashes", 1966), ("¡Ay, Kettles!", 1967), ("Éclair Street", 1968), ("Eclipse Street", 1969),
+        ("Spoon Story 2", 1970), ("Spoon Story 10", 1971), ("Twin Spoons", 1972), ("Twin Spoons", 1973), ("zebra", 1974)]
+MANY = "5000,200,20"
+#: The page must stand in its new order by then, in s, on a machine without a graphics chip.
+SLOW = 6.0
+ROWS = 4
+
+
+def human(name):
+    """What a person sorts by: without its article and accents, and with figures as numbers. Pure."""
+    plain = "".join(letter for letter in unicodedata.normalize("NFD", name) if not unicodedata.combining(letter))
+    plain = re.sub(r"^\W+", "", plain).lower()
+    plain = re.sub(r"^(the|an|a)\s+(?=\S)", "", plain)
+    return [(0, int(part), "") if part.isdigit() else (1, 0, part) for part in re.split(r"(\d+)", plain) if part]
+
+
+def released(entry):
+    """The year, from whatever the library holds of a release: a year, a day, or milliseconds. Pure."""
+    raw = str(entry.get("released") or "")
+    if re.fullmatch(r"-?\d{6,}", raw):
+        return time.gmtime(int(raw) / 1000).tm_year
+    found = re.search(r"\d{4}", raw) or re.search(r"\((\d{4})\)", str(entry.get("file", "")))
+    return int(found.group(1) if found.re.groups else found.group(0)) if found else None
+
+
+#: What the words of a choice mean, as a value of the library's entry.
+BY = {"Title": lambda one: human(one["name"]), "Date added": lambda one: one.get("added"), "Release date": released,
+      "Air date": released, "Running time": lambda one: one.get("of"), "Size": lambda one: one.get("bytes"),
+      "Number of seasons": lambda one: one.get("seasons"), "Number of episodes": lambda one: one.get("episodes")}
+
+
+def out_of_order(names, known, by):
+    """The first two neighbours that don't belong in this order, whichever way round it goes: (a, b) or None. Pure."""
+    values = [(name, by(known[name])) for name in names if name in known]
+    values = [(name, value) for name, value in values if value is not None]
+    for backwards in (False, True):
+        wrong = next(((a, b) for (a, x), (b, y) in zip(values, values[1:]) if (x < y if backwards else x > y)), None)
+        if wrong is None:
+            return None
+    ups = sum(x < y for (_, x), (_, y) in zip(values, values[1:]))
+    downs = sum(x > y for (_, x), (_, y) in zip(values, values[1:]))
+    return next(((a, b) for (a, x), (b, y) in zip(values, values[1:]) if (x > y if ups >= downs else x < y)), None)
+
+
+class Sorting:
+    def __init__(self, bench):
+        self.bench = bench
+        told = remote.from_app("titles", "health-titles.json")
+        self.known = {one["name"]: one for kind in ("films", "shows") for one in told.get(kind, [])}
+
+    def names(self, rows=ROWS):
+        """The titles on the first rows, as they stand, from left to right and down."""
+        found = []
+        for _ in range(rows):
+            page = pages.look()
+            cards = sorted((view for view in page.shown() if view.focusable and view.height > 150),
+                           key=lambda view: (round(view.top / 60), view.left))
+            for card in cards:
+                name = next((text for text in card.words() if text in self.known), None)
+                if name and name not in found:
+                    found.append(name)
+            press("down", pause=0.5)
+        press(*["up"] * (rows + 1), pause=0.3)
+        return found
+
+    def choices(self):
+        if pages.reach(r"Sort.*", limit=14, searching="up") is None:
+            return []
+        press("ok", pause=1.2)
+        found = [view.words()[0] for view in places.menu_items(pages.look()) if view.words()]
+        press("back", pause=0.8)
+        return found
+
+    def choose(self, choice):
+        """One choice taken; how long until the page stands still again."""
+        if pages.reach(r"Sort.*", limit=14, searching="up") is None:
+            return None
+        press("ok", pause=1)
+        if pages.reach(lambda view: view.focusable and choice in view.words(), limit=20) is None:
+            press("back")
+            return None
+        began = time.time()
+        press("ok", pause=0)
+        settled(20)
+        return round(time.time() - began, 1)
+
+    def page(self, called, go):
+        if not go():
+            self.bench.skip(called, "it could not be opened")
+            return
+        every = self.choices()
+        if not every:
+            self.bench.find(called, "its Sort menu was not reached", area="finding the way")
+            return
+        for choice in every:
+            where = f"{called}, sorted by {choice}"
+            took = self.choose(choice)
+            if took is None:
+                self.bench.skip(where, "the choice was not reached")
+                continue
+            self.bench.did(where)
+            self.bench.measured[where + ", s"] = took
+            if took > SLOW:
+                self.bench.find(where, f"the page took {took} s to stand in its new order", area="home-details-search",
+                                key="slow sort")
+            press("back", pause=0.5)
+            self.judge(where, choice)
+            if pages.reach(r".*(→|first).*", limit=8, searching="right") is not None:
+                press("ok", pause=3)
+                self.bench.did(where + ", the other way round")
+                self.judge(where + ", the other way round", choice)
+                if pages.reach(r".*(→|first).*", limit=8, searching="right") is not None:
+                    press("ok", pause=2)
+            self.bench.alive(where)
+
+    def judge(self, where, choice):
+        press("down", pause=0.6)
+        names = self.names()
+        if len(names) < 6:
+            self.bench.find(where, f"only {len(names)} titles were read from the page", area="finding the way",
+                            key="few titles")
+            return
+        by = BY.get(choice)
+        wrong = out_of_order(names, self.known, by) if by else None
+        if wrong:
+            self.bench.find(where, f"“{wrong[0]}” stands before “{wrong[1]}”", area="home-details-search",
+                            key=f"order|{choice}|{wrong[0][:12]}")
+
+    def hard_ones(self):
+        """The dozen hard titles by themselves, as Movies has them by title."""
+        where = "Movies by title, the hard names"
+        self.bench.did(where)
+        said = remote.from_app("titles", "health-titles.json", whose="all").get("films", [])
+        wanted = [name for name, _ in HARD]
+        order = [one["name"] for one in sorted(said, key=lambda one: (one.get("sort") or one["name"]).lower())
+                 if one["name"] in wanted]
+        self.bench.measured[where] = order
+        for a, b in zip(order, order[1:]):
+            if human(a) > human(b):
+                self.bench.find(where, f"“{a}” comes before “{b}”", area="home-details-search", key="hard|" + a)
+
+
+def more_titles(folder):
+    film = media.make(media.Sample("one", media.H264, size=(320, 180), seconds=6), folder)
+    shell(f"mkdir -p '{ROOT}'")
+    here = folder / "sorting"
+    here.mkdir(exist_ok=True)
+    for number, (name, year) in enumerate(HARD):
+        file = here / f"{number:02d} ({year})"
+        file.with_suffix(".mkv").write_bytes(film.read_bytes())
+        file.with_suffix(".nfo").write_text(f"<movie><title>{name}</title><year>{year}</year><id>{93000000 + number}"
+                                            "</id><plot>Made up.</plot></movie>\n")
+    media.push(*sorted(here.iterdir()), to=ROOT)
+
+
+def run(bench):
+    more_titles(bench.folder)
+    try:
+        remote.ask("setup", roots="file:///storage/emulated/0/Movies/Supernova")
+        time.sleep(45)
+        remote.job("fill", limit=900, many=MANY)
+        bench.restart()
+        time.sleep(15)
+        check = Sorting(bench)
+        check.hard_ones()
+        for called, place in (("Movies", "movies"), ("TV Shows", "tv"), ("Your own page", "custom")):
+            check.page(called, lambda place=place: places.bar(place, "down")(bench))
+    finally:
+        media.clear(ROOT)
+
+
+def rehearsal(folder):
+    from unittest import mock
+    return [mock.patch.object(media, "ffmpeg", lambda *parts, **more: parts[-1].write_bytes(b"film"))]

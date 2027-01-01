@@ -82,7 +82,7 @@ def _table():
         (27, "Every sort with a big library", 3, emulator, "sorting", 45, 1, library, True),
         (28, "Watched state", 3, emulator, "watched", 30, 1, fresh),
         (29, "Users and tags", 2, emulator, "people", 45, 1, fresh),
-        (30, "Search", 3, emulator, "searching", 35, 1, library),
+        (30, "Search", 3, emulator, "searching", 35, 1, library, True),
         (31, "Pretend servers", 2, emulator, "servers", 60, 1, fresh),
         (32, "Transfers", 1, emulator, "transfers", 70, 1, fresh),
         (33, "USB", 3, emulator, "usb", 40, 1, root, True),

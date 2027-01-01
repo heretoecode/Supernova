@@ -4,7 +4,7 @@ The brief is `TEST_EXPANSION_BRIEF.md`; every check's place, time and needs are 
 no check changes the app.** "Written, not run yet" means the check stands in `tools/health/checks/` and its own tests
 pass, but no emulator has seen it: expect its first run to find faults in the check as well as in the app.
 
-**Progress:** 39 of 80 written, 0 of 80 run.
+**Progress:** 44 of 80 written, 0 of 80 run.
 
 | Check | Tier | State | What it does, and what it found |
 | --- | --- | --- | --- |
@@ -34,18 +34,18 @@ pass, but no emulator has seen it: expect its first run to find faults in the ch
 | 24 A long film and a whole season | 3 | not written yet | |
 | 25 Scanning | 2 | written, not run yet | Nineteen files named every way (deep, copies, two parts, specials, double and dated episodes, a TMDB number, odd names), six that must be left out, scanned three times, then added, renamed, moved and taken away. |
 | 26 Providers offline, slow or failing | 3 | not written yet | |
-| 27 Every sort with a big library | 3 | not written yet | |
-| 28 Watched state | 3 | not written yet | |
+| 27 Every sort with a big library | 3 | written, not run yet | Fourteen hard names, 5,000 films and 200 shows; every choice of Sort on Movies, TV Shows and a page of one's own, both ways round, first rows read from the screen and compared; seconds measured. |
+| 28 Watched state | 3 | written, not run yet | Stopped at 10, 50, 90 and 97.5 per cent, by the menu, an episode and its show, two people. Trakt's side is in check 67. |
 | 29 Users and tags | 2 | written, not run yet | Two people, their group, the first user and Guest against a film for each of sixteen sets of owners; the child's Home, Movies and Search read; progress alone and together; tags; a user deleted. |
-| 30 Search | 3 | not written yet | |
+| 30 Search | 3 | written, not run yet | Fifteen ways of asking, seven that match nothing, typed quickly, emptied; with 75 files and with 5,000 films, seconds measured. |
 | 31 Pretend servers | 2 | written, not run yet | Windows share and SFTP: fourteen odd names, an empty, a locked and a 5,000-file folder, a wrong password, no answer, switched off and back, a new key, a restart in the middle of a copy, a full television. |
 | 32 Transfers | 1 | written, not run yet | Made-up files over a Windows share and SFTP: odd names, empty, several at once, paused, cancelled, the app killed three times, the server gone, the source replaced meanwhile, moved. Every copy's SHA-256 against its source, and the server's own files after each step. |
-| 33 USB | 3 | not written yet | |
+| 33 USB | 3 | written, not run yet | Android's pretend drive: added, pulled out at rest, mid-film and mid-scan, put back; read-only; a file over 4 GB. |
 | 34 Remember password | 2 | written, not run yet | Done with the remote, then the app's own database read: kept sealed, forgotten when switched off, asked for again, kept through Undo, gone with the notice. |
 | 35 Secrets | 1 | written, not run yet | Made-up logins used in every way the app takes one, then looked for in every spelling (plain, in an address, base64, UTF-16) in Android's log, the diagnostics report, a backup, the app's own files, files others can read and notifications. |
 | 36 Backup and restore | 2 | written, not run yet | Lived in, saved, wiped and put back, compared piece by piece; the 0.159.3 backup; five damaged ones that must be refused. |
 | 37 Database | 2 | written, not run yet | Every layout from 36 to today's, made by the app's own steps with a half-watched film in it; five kinds of damage; killed twelve times while scanning. |
-| 38 Storage permission | 3 | not written yet | |
+| 38 Storage permission | 3 | written, not run yet | Every page without the permission, a refused folder, a refused scan; given while it runs; taken from a full library. |
 | 39 Every internet address | 3 | not written yet | |
 | 40 Libraries, holes and licences | 3 | not written yet | |
 | 41 The APK itself | 3 | not written yet | |
