@@ -15,6 +15,7 @@ import servers
 from remote import adb, ask, press, shell
 
 FILMS = 24
+PASSING = "/data/local/tmp/for-the-drive"
 
 
 def disk():
@@ -34,6 +35,15 @@ def until(finished, limit=60):
 class Drive:
     def __init__(self):
         self.name = ""
+        self.filled = ""
+
+    def fill(self, files):
+        """The films onto the drive, by way of the television's own storage: adb can't always write to a drive itself."""
+        media.push(*files, to=PASSING)
+        folder = f"/mnt/media_rw/{self.name}/Films"
+        self.filled = shell(f"mkdir -p {folder}; cp {PASSING}/* {folder}/ 2>&1; rm -rf {PASSING}; sync; "
+                            f"ls {folder} | wc -l; df -h {folder} | tail -1", timeout=180)
+        return self.filled
 
     def plug(self, new=False):
         shell("sm set-virtual-disk true")
@@ -87,7 +97,8 @@ class Usb:
     def why(self):
         """What lies on the drive, and what Android itself knows of it."""
         listed = "content query --uri content://media/external/video/media --projection _data"
-        return {"on the drive": shell(f"ls -la /mnt/media_rw/{self.drive.name}/Films | head -5")[:600],
+        return {"what the copying said": self.drive.filled[:600],
+                "on the drive": shell(f"ls -la /mnt/media_rw/{self.drive.name}/Films | head -5")[:600],
                 "as an app sees it": shell(f"ls -la {self.drive.folder}/Films | head -5")[:600],
                 "Android's own list": shell(f"{listed} | grep -c 'On a Drive'"),
                 "volumes": shell("sm list-volumes all")[:600],
@@ -110,6 +121,7 @@ class Usb:
         self.on_movies()
         known = read()
         before()
+        self.bench.measured[where + ", open files on it"] = self.open_files()
         self.drive.pull()
         time.sleep(10)
         if remote.alive() != self.bench.walk.started and re.search(
@@ -129,9 +141,13 @@ class Usb:
                                 serious=True)
         cinema.close(self.bench)
         self.bench.home()
-        self.drive.plug()
+        for _ in range(3):
+            if self.drive.plug():
+                break
+            self.drive.pull()
         if not self.drive.name:
-            self.bench.skip(where + ", put back", "the emulator didn't bring its drive back")
+            self.bench.skip(where + ", put back", "the emulator didn't bring its drive back: "
+                            + shell("sm list-disks; sm list-volumes all; dmesg | tail -5").replace("\n", " | ")[:500])
             return
         found = self.scan() or read()
         gone = sorted(set(known) - set(found))
@@ -142,6 +158,11 @@ class Usb:
         if lost:
             self.bench.find(where + ", put back", "the places in " + ", ".join(lost[:4]) + " are lost", area="library",
                             serious=True)
+
+    def open_files(self):
+        """What the app holds open on the drive: for these Android ends the whole app when the drive goes."""
+        number = (remote.alive() or ["0"])[0]
+        return shell(f"ls -l /proc/{number}/fd 2>/dev/null | grep -E '{self.drive.name}|media_rw'").splitlines()[:10]
 
     def films(self):
         name = "On a Drive 03 (2003).mkv"
@@ -193,7 +214,7 @@ def run(bench):
     here.mkdir(exist_ok=True)
     for number in range(FILMS):
         (here / f"On a Drive {number:02d} ({2000 + number}).mkv").write_bytes(film.read_bytes())
-    media.push(*sorted(here.iterdir()), to=f"/mnt/media_rw/{drive.name}/Films")
+    print("onto the drive:", drive.fill(sorted(here.iterdir())), flush=True)
     machine = servers.Machine(bench.folder / "server")
     check = Usb(bench, drive)
     try:

@@ -87,7 +87,9 @@ def show(*keys):
             return False
         settled()
         press("down", pause=0.6)
-        # A list instead of posters, when an earlier step left the page so
+        # Filters that an earlier step left, and a list instead of posters
+        if pages.look().find(r"Clear filters") and pages.reach(r"Clear filters") is not None:
+            press("ok", pause=2)
         if pages.reach(poster) is None and pages.reach(SHOW_ROW, searching="up") is None:
             return False
         press("ok", pause=3)
@@ -249,6 +251,9 @@ def judged(bench, where, page):
     if keyboard_up():
         bench.find(where, "Android's own keyboard came up", area="design", key="keyboard|" + where)
     if front[0] == remote.APP and page.focus is None:
+        if "QR code" in where and not any(view.focusable for view in page.shown()):
+            # DETAILS.md: the code alone, page blurred; Back closes
+            return
         bench.find(where, "nothing is under the remote", area="finding the way", key="no focus|" + where)
     at = page.focus
     if at is not None and any(tag.startswith(walking.BAR) for tag in at.tags):
