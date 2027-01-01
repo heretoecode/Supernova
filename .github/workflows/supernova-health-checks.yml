@@ -3,7 +3,8 @@ name: Supernova full health run
 # twenty machines, after every signing. Reports only: it signs, releases and changes nothing, and opens no issues itself.
 on:
   push:
-    branches: [claude/supernova-github-access-yfhe89]
+    # The second is the inspector's own, to try the checks out without coming between the builder and theirs
+    branches: [claude/supernova-github-access-yfhe89, claude/test-expansion]
     paths: [.github/diagnostics/health-checks-request.json]
   workflow_run:
     # A signed APK: the whole run on the commit it was signed from (GitHub reads this file on main for that)
