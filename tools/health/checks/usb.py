@@ -146,11 +146,12 @@ class Usb:
         self.bench.measured[where + ", open files on it"] = self.open_files()
         self.drive.pull()
         time.sleep(10)
-        if remote.alive() != self.bench.walk.started and re.search(
-                r"(?i)vold.*(SIGINT|SIGTERM|SIGKILL|Interrupt|Terminat|Kill)", adb("logcat", "-d", timeout=60)):
-            # Android ends every app that still has a file of a drive open when the drive goes
-            self.bench.did(where + ": Android itself ended the app, which had a file of it open")
-            self.bench.measured[where] = "Android ended the app"
+        said = [line[:240] for line in adb("logcat", "-d", timeout=60).splitlines()
+                if re.search(r"(?i)\bvold\b.*(SIGINT|SIGTERM|SIGKILL|Interrupt|Terminat|Kill|referenc|open file)", line)]
+        if remote.alive() != self.bench.walk.started and said:
+            # Android ends whatever still uses a drive as it goes; its own words say which file, map or mount it was
+            self.bench.did(where + ": Android itself ended the app")
+            self.bench.measured[where + ", Android's own words"] = said[-12:]
             self.bench.restart()
         self.bench.alive(where)
         said = " | ".join(remote.words()[0])
