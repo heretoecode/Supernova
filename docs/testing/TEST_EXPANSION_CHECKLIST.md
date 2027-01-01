@@ -4,7 +4,7 @@ The brief is `TEST_EXPANSION_BRIEF.md`; every check's place, time and needs are 
 no check changes the app.** "Written, not run yet" means the check stands in `tools/health/checks/` and its own tests
 pass, but no emulator has seen it: expect its first run to find faults in the check as well as in the app.
 
-**Progress:** 80 of 80 written, 33 of 80 run on the signed 0.162.2 (3, 4, 5, 6, 11, 18, 19, 22, 26, 37, 38, 39, 40, 41, 42, 45, 47, 48, 52, 53, 54, 57, 58, 59, 60, 63, 73, 74, 75, 76, 77, 78, 79).
+**Progress:** 80 of 80 written, 34 of 80 run on the signed 0.162.2 (3, 4, 5, 6, 11, 18, 19, 22, 26, 37, 38, 39, 40, 41, 42, 45, 47, 48, 52, 53, 54, 57, 58, 59, 60, 63, 66, 73, 74, 75, 76, 77, 78, 79).
 
 | Check | Tier | State | What it does, and what it found |
 | --- | --- | --- | --- |
@@ -73,7 +73,7 @@ pass, but no emulator has seen it: expect its first run to find faults in the ch
 | 63 Standby mid-film | 3 | run on 0.162.2 | Moments to ten minutes, panel open, paused, while opening, and on six pages **Ran:** standby from moments to ten minutes, in six ways: nothing lost. |
 | 64 Other inputs | 3 | written, not run yet | Controller, keyboard and wheel as pretend devices (uinput); mouse clicks; microphone |
 | 65 Interruptions | 3 | written, not run yet | The sound taken for a moment, quieter and for good; Settings in front; notifications |
-| 66 Awkward networks | 3 | written, not run yet | The name server failing in three ways, newer addresses only, odd ports, an unsigned certificate |
+| 66 Awkward networks | 3 | run on 0.162.2 | The name server failing in three ways, newer addresses only, odd ports, an unsigned certificate **Ran:** Every page opens as quickly with the name server failing three ways, with newer addresses only, at an odd port and with a certificate nobody signed: nothing found. |
 | 67 Changes from elsewhere | 3 | written, not run yet | Watched and left in the middle elsewhere, here at the same time, and disagreeing |
 | 68 The diagnostics report | 3 | written, not run yet | Saved from its row, read for private things; the app's own ones with the clock moved |
 | 69 Supernova's own screensaver | 3 | written, not run yet | An hour and three quarters, then thirty quick starts |
