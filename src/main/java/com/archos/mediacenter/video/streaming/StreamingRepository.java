@@ -302,7 +302,8 @@ public final class StreamingRepository
      */
     public static String traktText(Context context, String path) throws Exception
     {
-        if (!path.matches("lists/(?:trending|popular)\\?page=1&limit=[0-9]{1,3}"
+        if (!path.matches("(?:movies|shows)/watched/weekly\\?limit=[0-9]{1,2}"
+                          + "|lists/(?:trending|popular)\\?page=1&limit=[0-9]{1,3}"
                           + "|search/list\\?query=[A-Za-z0-9%+*._-]{1,900}&page=1&limit=[0-9]{1,3}"
                           + "|lists/[A-Za-z0-9_-]{1,120}"
                           + "|users/[A-Za-z0-9_.-]{1,60}/lists/[A-Za-z0-9_-]{1,120}"

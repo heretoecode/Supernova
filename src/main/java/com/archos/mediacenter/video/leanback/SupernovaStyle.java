@@ -6,6 +6,10 @@ import android.graphics.*;
 import android.graphics.drawable.*;
 import android.text.TextUtils;
 import android.view.Gravity;
+import android.text.SpannableStringBuilder;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.RelativeSizeSpan;
+import android.text.style.TypefaceSpan;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
@@ -827,6 +831,16 @@ public final class SupernovaStyle {
     }
 
     // ---- menus ---------------------------------------------------------------------------------
+
+    /** A heading and what is said softly beside it: "Season 2", "3 of 8 episodes in your library" (#364). */
+    public static CharSequence beside(String name, String quieter) {
+        SpannableStringBuilder words = new SpannableStringBuilder(name + "   " + quieter);
+        int from = name.length();
+        words.setSpan(new RelativeSizeSpan(.75f), from, words.length(), 0);
+        words.setSpan(new ForegroundColorSpan(TEXT_SECONDARY), from, words.length(), 0);
+        words.setSpan(new TypefaceSpan("sans-serif"), from, words.length(), 0);
+        return words;
+    }
 
     /** Group heading text size: 28 px at 1080p, a little larger than rows' second lines (RULES §10). */
     public static final float GROUP_HEADING_SP = 14f;

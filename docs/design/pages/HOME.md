@@ -50,6 +50,8 @@ underline, this sheet wins.
   minus circle) when focus reaches the heading. Down from a card lands on Move; Down again on the next row's first card;
   Right from Move to Hide.
 - Rows a left arrow appears beside: the whole row moves right to make room (never just the first card) (RULES §16).
+- **Coming to Your Library** (0.163.1, #364; `DISCOVER_REQUEST.md` `09`), after Continue Watching, once Seerr, Sonarr or
+  Radarr is connected: what is downloading first, then what is soonest. OK opens the title's page.
 - **Move mode** (app-wide gesture): the heading lifts with ⌃⌄ and "Row 1 of 6 · OK when done", other rows dimmed; Up /
   Down moves it live; OK or Back puts it down; focus locked to the row meanwhile (never escapes to the hero or top bar).
 - Continue Watching updates as soon as playback ends.
@@ -58,8 +60,8 @@ underline, this sheet wins.
 Opened from the **Customise Home** button at the bottom of Home, below the last row (as today).
 Floating side panel on the right; changes apply live; Back closes.
 - **Two groups (0.158; corrected here 21 Dec 2026): Shown On Home · Hidden.** Every row, built-in or your own, sits in
-  one of them, in Home's order. Built-in rows: Continue Watching, Recently Added, Watch Next, Trending on Trakt (the
-  rising arrow), Popular on Trakt (the star; R246), Recently Watched, Because You Watched.
+  one of them, in Home's order. Built-in rows: Continue Watching, Recently Added, Watch Next, Coming to Your Library (the
+  calendar, once a server is connected; 0.163.1), Trending on Trakt (the rising arrow), Popular on Trakt (the star; R246), Recently Watched, Because You Watched.
 - A focused row offers **Move · Hide** (a hidden one **Show**); your own rows also open their settings. Move uses the
   move gesture (RULES §16). **Add a row** below.
 - The panel keeps at least 24 px clear of the Customise Home button (R247).

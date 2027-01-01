@@ -48,6 +48,7 @@ public final class PreviewLandscapeCard extends LinearLayout {
         body.addView(availability, new FrameLayout.LayoutParams(dp(28), dp(28), Gravity.CENTER));
         setOnFocusChangeListener((v, focus) -> {
             visual.setPresentationFocus(focus);
+            fade();
             // No play icon on library items (D16, RULES §14); a service card's logo stays.
             if (availability.getDrawable() == playGlyph)
                 availability.setVisibility(INVISIBLE);
@@ -108,6 +109,34 @@ public final class PreviewLandscapeCard extends LinearLayout {
 
     private com.squareup.picasso.RequestCreator still(String address) {
         return Picasso.get().load(address).resize(dp(352), dp(198)).centerCrop().noFade();
+    }
+
+    private boolean outside;
+    private boolean later;
+
+    /** #364: on Home's way in: how much of it has come ({@code percent}), or quieter while none has (-1). */
+    public void coming(int percent) {
+        later = percent < 0;
+        fade();
+        ProgressBadge.apply((FrameLayout) visual.getChildAt(0), Math.max(0, percent) / 100f, false,
+                            ProgressBadge.SIZE_PX_1080);
+    }
+
+    /** #364: one that isn't in the library: grey and quiet, until the remote is on it. */
+    public void outside(boolean isOutside) {
+        outside = isOutside;
+        fade();
+    }
+
+    private void fade() {
+        boolean grey = (outside || later) && !isFocused();
+        android.graphics.ColorMatrix none = new android.graphics.ColorMatrix();
+        none.setSaturation(later ? .6f : 0);
+        image.setColorFilter(grey ? new android.graphics.ColorMatrixColorFilter(none) : null);
+        image.setImageAlpha(grey ? later ? 165 : 110 : 255);
+        float words = grey ? later ? .8f : .6f : 1f;
+        title.setAlpha(words);
+        metadata.setAlpha(words);
     }
 
     /** P38: the red play mark, centred, on an Extras card; it stays at rest and when focused. */

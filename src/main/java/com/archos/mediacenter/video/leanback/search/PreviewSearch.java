@@ -9,6 +9,7 @@ import com.archos.mediacenter.video.leanback.TvLayout;
 import android.content.Context;
 import android.database.Cursor;
 import android.graphics.Color;
+import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.*;
@@ -111,6 +112,19 @@ public final class PreviewSearch extends LinearLayout {
         /** A title to stream, under its group's heading ("Stream more from the world of …"). */
         SearchStreaming.Title stream;
         String streamHeading = "";
+        /** #364: a title Seerr can ask for, under "Not in Your Library". */
+        com.archos.mediacenter.video.requests.SeerrTitle outside;
+
+        Result(com.archos.mediacenter.video.requests.SeerrTitle outside) {
+            this.outside = outside;
+            this.streamHeading = OutsideResults.HEADING;
+            this.genres = "";
+        }
+
+        /** In the lower list: what streams and what can be asked for. */
+        boolean elsewhere() {
+            return stream != null || outside != null || loading;
+        }
 
         Result(SearchStreaming.Title stream, String heading) {
             this.stream = stream;
@@ -126,12 +140,14 @@ public final class PreviewSearch extends LinearLayout {
                 return -1_999_999_999L;
             if (stream != null)
                 return -2_000_000_000L - stream.id;
+            if (outside != null)
+                return -4_000_000_000L - 2 * outside.id - (outside.show() ? 1 : 0);
             return show == null ? video.getId() : -show.getTvshowId() - 2;
         }
 
         /** Films · TV shows · Episodes · People (matched by cast, crew or studio rather than the title). */
         String group() {
-            if (stream != null || loading)
+            if (elsewhere())
                 return STREAM;
             if (people)
                 return PEOPLE;
@@ -148,6 +164,10 @@ public final class PreviewSearch extends LinearLayout {
     private TextView peopleHeading;
     private LinearLayout peopleRow;
     private SearchLanding landing;
+    /** #364: Trending, Popular and Coming Soon before typing; and what Seerr finds that isn't here. */
+    private DiscoverRows discover;
+    private OutsideResults outside;
+    private OutsideResults.Found outsideFound;
     /** Nothing in the library matches (`search-v6/tv/06`): centred on the right. */
     private LinearLayout nothingPanel;
     private TextView nothingTitle;
@@ -185,6 +205,7 @@ public final class PreviewSearch extends LinearLayout {
         this.activity = activity;
         this.mode = mode;
         news = new LibraryNews(activity, this::libraryChanged);
+        outside = new OutsideResults(activity, this::outsideFound);
         setOrientation(VERTICAL);
         setPadding(TvLayout.sideMargin(getContext()), dp(8), TvLayout.sideMargin(getContext()), dp(14));
         setBackgroundColor(Color.TRANSPARENT);
@@ -270,7 +291,15 @@ public final class PreviewSearch extends LinearLayout {
         FrameLayout resultArea = new FrameLayout(activity);
         resultColumn.addView(resultArea, new LayoutParams(-1, 0, 1));
         resultArea.addView(splitLists(), new FrameLayout.LayoutParams(-1, -1));
-        guidancePanel = new ScrollView(activity);
+        guidancePanel = new ScrollView(activity) {
+            /** #364: what the remote is on comes in whole: its ring, and a person's name and titles under it. */
+            @Override
+            protected int computeScrollDeltaToGetChildRectOnScreen(Rect rect) {
+                int room = Math.max(0, getChildAt(0).getHeight() - rect.bottom);
+                Rect whole = new Rect(rect.left, rect.top, rect.right, rect.bottom + Math.min(dp(48), room));
+                return super.computeScrollDeltaToGetChildRectOnScreen(whole);
+            }
+        };
         // More than fits: arrows in the margin, never a scroll bar (RULES §16).
         guidancePanel.setVerticalScrollBarEnabled(false);
         guidancePanel.setClipChildren(false);
@@ -329,6 +358,9 @@ public final class PreviewSearch extends LinearLayout {
             return;
         int box = yIn(searchBox) + searchBox.getHeight() / 2;
         int line = yIn(first) + (first.getPaddingTop() + first.getHeight() - first.getPaddingBottom()) / 2;
+        // Where it stands unscrolled: the landing is longer than the page since Discover (#364).
+        if (guidancePanel != null && guidancePanel.getVisibility() == VISIBLE)
+            line += guidancePanel.getScrollY();
         int delta = line - box;
         if (Math.abs(delta) < 1)
             return;
@@ -355,6 +387,8 @@ public final class PreviewSearch extends LinearLayout {
             return null;
         if (recentLine != null && recentLine.getVisibility() == VISIBLE)
             return (TextView) ((ViewGroup) recentLine).getChildAt(0);
+        if (discover != null && discover.shows())
+            return discover.firstHeading();
         if (genreHeading != null && genreHeading.getVisibility() == VISIBLE)
             return genreHeading;
         return null;
@@ -401,14 +435,16 @@ public final class PreviewSearch extends LinearLayout {
         recentChips.setOrientation(VERTICAL);
         recentChips.setPadding(0, dp(6), 0, 0);
         column.addView(recentChips, new LayoutParams(-1, -2));
-        genreHeading = heading("Genres in your library", "tag");
+        discover = new DiscoverRows(activity, this::artworkCard, this::discoverChanged);
+        column.addView(discover, new LayoutParams(-1, -2));
+        genreHeading = heading("Genres in Your Library", "tag");
         column.addView(genreHeading, new LayoutParams(-1, -2));
         genreGrid = new LinearLayout(activity);
         genreGrid.setOrientation(VERTICAL);
         genreGrid.setClipChildren(false);
         genreGrid.setClipToPadding(false);
         column.addView(genreGrid, new LayoutParams(-1, -2));
-        peopleHeading = heading("People in your library", "people");
+        peopleHeading = heading("People in Your Library", "people");
         column.addView(peopleHeading, new LayoutParams(-1, -2));
         peopleRow = new LinearLayout(activity);
         peopleRow.setClipChildren(false);
@@ -443,7 +479,8 @@ public final class PreviewSearch extends LinearLayout {
         if (landing == null || genreGrid == null)
             return;
         boolean recent = recentChips.getVisibility() == VISIBLE;
-        int shown = Math.min(landing.genres.size(), SearchLanding.GENRES_ACROSS * (recent ? 1 : 2));
+        boolean above = recent || discover.shows();
+        int shown = Math.min(landing.genres.size(), SearchLanding.GENRES_ACROSS * (above ? 1 : 2));
         genreGrid.removeAllViews();
         LinearLayout row = null;
         for (int i = 0; i < shown; i++) {
@@ -459,7 +496,8 @@ public final class PreviewSearch extends LinearLayout {
                                                                      SearchLanding.GENRES_ACROSS));
         }
         genreHeading.setVisibility(shown > 0 ? VISIBLE : GONE);
-        spaceAbove(genreHeading, recent);
+        spaceAbove(discover, recent);
+        spaceAbove(genreHeading, above);
         peopleRow.removeAllViews();
         // R145: seven across, the same width as the four genres; their size is set by the width.
         for (int i = 0; i < SearchLanding.PEOPLE; i++) {
@@ -469,7 +507,23 @@ public final class PreviewSearch extends LinearLayout {
                 peopleRow.addView(new View(activity), shareOfRow(i, SearchLanding.PEOPLE));
         }
         peopleHeading.setVisibility(landing.people.isEmpty() ? GONE : VISIBLE);
-        spaceAbove(peopleHeading, recent || shown > 0);
+        spaceAbove(peopleHeading, above || shown > 0);
+    }
+
+    /** #364: Discover came, went or changed: what the remote is on below it stays where it is on the screen. */
+    private void discoverChanged() {
+        if (genreGrid == null)
+            return;
+        View focused = guidancePanel == null ? null : guidancePanel.findFocus();
+        int was = focused == null || discover.hasFocus() ? -1 : yIn(focused);
+        Object tag = focused == null ? null : focused.getTag();
+        bindLanding();
+        View same = was < 0 || tag == null ? null : guidancePanel.findViewWithTag(tag);
+        if (same == null)
+            return;
+        if (!same.isFocused())
+            same.requestFocus();
+        WhileOnScreen.beforeNextPicture(guidancePanel, () -> guidancePanel.scrollBy(0, yIn(same) - was));
     }
 
     /** A later section's heading sits 64 px below the section above (RULES §5); the first has no gap. */
@@ -553,7 +607,14 @@ public final class PreviewSearch extends LinearLayout {
             ArtworkRequest.load(picture, art, 0, "search.landing", "portrait",
                                 Picasso.get().load(art).resize(dp(112), dp(168)).centerCrop());
         }
-        card.setOnClickListener(v -> fill(person.name));
+        card.setOnClickListener(v -> {
+            // #364: with Seerr connected a person has a page of their own (`discover-request-v1/tv/08`).
+            if (com.archos.mediacenter.video.requests.Seerr.connected(activity))
+                activity.startActivity(com.archos.mediacenter.video.leanback.requests.PersonActivity.intent(
+                    activity, 0, person.name));
+            else
+                fill(person.name);
+        });
         column.addView(card, new LayoutParams(-1, -2));
         TextView name = text(person.name, 11);
         name.setTextColor(SupernovaStyle.TEXT);
@@ -616,6 +677,9 @@ public final class PreviewSearch extends LinearLayout {
     private View firstLandingItem() {
         if (recentChips.getVisibility() == VISIBLE && recentChips.getChildCount() > 0)
             return recentChips.getChildAt(0);
+        View first = discover.shows() ? firstFocusable(discover) : null;
+        if (first != null)
+            return first;
         View genre = firstFocusable(genreGrid);
         return genre != null ? genre : firstFocusable(peopleRow);
     }
@@ -669,8 +733,14 @@ public final class PreviewSearch extends LinearLayout {
 
     /** The words of the nothing-found panel (SEARCH.md). */
     static String[] nothingWords(String typed, boolean streaming) {
+        return nothingWords(typed, streaming, false);
+    }
+
+    /** {@code seerr}: what isn't here is looked for there too (#364). */
+    static String[] nothingWords(String typed, boolean streaming, boolean seerr) {
         String title = "Nothing in your library matches \u201c" + typed + "\u201d";
-        String first = "Search looks only in your library.";
+        String first = seerr ? "What Seerr can find shows up here by itself."
+                             : "Search looks only in your library.";
         String lines = streaming ? first + "\nTitles you can stream show up under what it finds." : first;
         return new String[] {title, lines};
     }
@@ -687,7 +757,9 @@ public final class PreviewSearch extends LinearLayout {
         tips.setPadding(0, dp(20), 0, 0);
         tips.addView(heading("What you can search", "info"));
         List<String[]> features = new ArrayList<>(Arrays.asList(
-            new String[] {"film", "Titles", "your movies and TV shows"},
+            new String[] {"film", "Titles",
+                          OutsideResults.on(activity) ? "in your library, and not yet in it"
+                                                      : "your movies and TV shows"},
             new String[] {"people", "People", "actors, directors and writers"},
             new String[] {"genre", "Genres", "e.g. \"comedy\" or \"crime drama\""},
             new String[] {"year", "Years", "e.g. \"1994\" or \"1990s\""}));
@@ -854,7 +926,7 @@ public final class PreviewSearch extends LinearLayout {
         libraryPart.setTag("search.library");
         LinearLayout headingLine = new LinearLayout(activity);
         headingLine.setGravity(Gravity.CENTER_VERTICAL);
-        libraryHeading = heading("In your library", "library");
+        libraryHeading = heading("In Your Library", "library");
         libraryHeading.setTag("search.library.heading");
         headingLine.addView(libraryHeading, new LayoutParams(0, -2, 1));
         libraryCount = text("", 12);
@@ -901,7 +973,9 @@ public final class PreviewSearch extends LinearLayout {
             results.setVisibility(VISIBLE);
         libraryCount.setText(titlesCount(library.size()));
         streamPart.setVisibility(streaming.isEmpty() ? GONE : VISIBLE);
-        streamTitle.setText(streaming.isEmpty() ? "" : streaming.get(0).streamHeading);
+        String first = streaming.isEmpty() ? "" : streaming.get(0).streamHeading;
+        streamTitle.setText(first.equals(OutsideResults.HEADING) ? SupernovaStyle.beside(first, "through Seerr")
+                                                                 : first);
         split.requestLayout();
     }
 
@@ -959,7 +1033,7 @@ public final class PreviewSearch extends LinearLayout {
     List<Result> visible() {
         List<Result> library = new ArrayList<>();
         for (Result result : visibleAll())
-            if (result.stream == null && !result.loading)
+            if (!result.elsewhere())
                 library.add(result);
         return library;
     }
@@ -968,7 +1042,7 @@ public final class PreviewSearch extends LinearLayout {
     List<Result> streamVisible() {
         List<Result> streaming = new ArrayList<>();
         for (Result result : visibleAll())
-            if (result.stream != null || result.loading)
+            if (result.elsewhere())
                 streaming.add(result);
         return streaming;
     }
@@ -1014,7 +1088,8 @@ public final class PreviewSearch extends LinearLayout {
         boolean empty = count == 0;
         if (empty) {
             String[] words = nothingWords(lastQuery,
-                                          com.archos.mediacenter.video.streaming.StreamingRepository.enabled(activity));
+                                          com.archos.mediacenter.video.streaming.StreamingRepository.enabled(activity),
+                                          OutsideResults.on(activity));
             nothingTitle.setText(words[0]);
             nothingLines.setText(words[1]);
         }
@@ -1037,6 +1112,8 @@ public final class PreviewSearch extends LinearLayout {
      * (SEARCH.md). Nothing found: focus stays on the keyboard.
      */
     private void focusRight() {
+        if (visible().isEmpty() && intoStreaming(0))
+            return;
         if (!items.isEmpty()) {
             results.scrollToPosition(0);
             results.post(() -> {
@@ -1227,6 +1304,7 @@ public final class PreviewSearch extends LinearLayout {
             lastQuery = "";
             results.setVisibility(GONE);
             filters.setVisibility(GONE);
+            outside.forget();
             bindRecent();
             bindLanding();
             guidancePanel.setVisibility(VISIBLE);
@@ -1650,9 +1728,16 @@ public final class PreviewSearch extends LinearLayout {
         // The library has changed since: found again for the same words, and what streams stays as it is.
         boolean again = request == foundFor;
         foundFor = request;
-        items.removeIf(old -> !again || old.stream == null && !old.loading);
+        items.removeIf(old -> !again || !old.elsewhere());
         items.addAll(0, found);
         lastQuery = value;
+        if (!again)
+            outsideFound = null;
+        List<Tvshow> shows = new ArrayList<>();
+        for (Result result : found)
+            if (result.show != null && !result.people)
+                shows.add(result.show);
+        outside.look(value, shows);
         results.setVisibility(items.isEmpty() ? GONE : VISIBLE);
         // No filter chips on the 0.158 Search (page sheet): one list, library first.
         filters.setVisibility(GONE);
@@ -1711,18 +1796,22 @@ public final class PreviewSearch extends LinearLayout {
     }
 
     private boolean here(Result result) {
-        return result.stream != null || result.loading ||
+        return result.elsewhere() ||
             Departures.here(result.show != null ? result.show : result.video, result.showId, foundAt);
     }
 
     /** Search is in front: its results follow the library, first of all what was done on a Details page on top. */
     public void resumed() {
         news.start();
+        discover.there(true);
+        outside.there(true);
         libraryChanged();
     }
 
     public void paused() {
         news.stop();
+        discover.there(false);
+        outside.there(false);
     }
 
     /** What was found is looked up again where it stands, without the "Searching for…" line. */
@@ -1783,7 +1872,8 @@ public final class PreviewSearch extends LinearLayout {
             && streamResults != null && streamResults.hasFocus()) {
             View focus = streamResults.findFocus();
             View row = focus == null ? null : streamResults.findContainingItemView(focus);
-            if (row != null && streamResults.getChildAdapterPosition(row) == 0 && backToLibrary())
+            if (row != null && streamResults.getChildAdapterPosition(row) == 0
+                && (backToLibrary() || focusTopBar()))
                 return true;
         }
         if (e.getAction() == KeyEvent.ACTION_DOWN && e.getKeyCode() == KeyEvent.KEYCODE_DPAD_UP && results.hasFocus()) {
@@ -2164,6 +2254,91 @@ public final class PreviewSearch extends LinearLayout {
         });
     }
 
+    /** #364: Seerr has answered: its titles stand first in the lower list, and a show here says what it lacks. */
+    private void outsideFound(OutsideResults.Found found) {
+        outsideFound = found;
+        List<Result> titles = new ArrayList<>();
+        com.archos.mediacenter.video.requests.InLibrary library =
+            com.archos.mediacenter.video.requests.InLibrary.now();
+        for (com.archos.mediacenter.video.requests.SeerrTitle title : OutsideResults.outside(found.titles, library))
+            titles.add(new Result(title));
+        View focus = streamResults.findFocus();
+        View row = focus == null ? null : streamResults.findContainingItemView(focus);
+        int at = row == null ? -1 : streamResults.getChildAdapterPosition(row);
+        long on = at < 0 || at >= streamVisible().size() ? 0 : streamVisible().get(at).id();
+        items.removeIf(old -> old.outside != null);
+        int lower = 0;
+        while (lower < items.size() && !items.get(lower).elsewhere())
+            lower++;
+        items.addAll(lower, titles);
+        if (results.hasFocus())
+            keepingRow(this::refreshLists);
+        else
+            refreshLists();
+        updateStatus(null);
+        if (at >= 0)
+            focusLower(on, at);
+    }
+
+    /** The remote on the same title of the lower list, or on the one that took its place. */
+    private void focusLower(long id, int place) {
+        List<Result> shown = streamVisible();
+        if (shown.isEmpty()) {
+            if (!backToLibrary())
+                keyboard.focusLastKey();
+            return;
+        }
+        int found = -1;
+        for (int i = 0; i < shown.size(); i++)
+            if (shown.get(i).id() == id)
+                found = i;
+        int target = found >= 0 ? found : Math.min(place, shown.size() - 1);
+        streamResults.scrollToPosition(target);
+        WhileOnScreen.beforeNextPicture(streamResults, () -> {
+            RecyclerView.ViewHolder row = streamResults.findViewHolderForAdapterPosition(target);
+            if (row != null)
+                row.itemView.requestFocus();
+        });
+    }
+
+    /** A title that isn't in the library (`discover-request-v1/tv/01`): what it is, and how it stands; OK its page. */
+    private void bindOutside(Holder h, com.archos.mediacenter.video.requests.SeerrTitle title, String typed) {
+        Diagnostics.semantic(h.itemView, "search.result.outside." + title.key());
+        ArtworkRequest.cancel(h.image);
+        h.image.setImageDrawable(null);
+        h.title.setText(highlighted(title.name, typed));
+        h.metadata.setText(OutsideResults.line(title, java.time.LocalDate.now()));
+        pill(h.pill, com.archos.mediacenter.video.leanback.requests.StatePill.icon(title.state.kind),
+             OutsideResults.pill(title.state));
+        String picture = title.artwork(300);
+        if (!picture.isEmpty()) {
+            Uri art = Uri.parse(picture);
+            ArtworkRequest.load(h.image, art, title.id, "search.results", "backdrop",
+                                Picasso.get().load(art).resize(dp(128), dp(72)).centerCrop().noFade());
+        }
+        h.itemView.setOnFocusChangeListener(null);
+        h.itemView.setOnClickListener(v -> {
+            remember(activity, lastQuery.isEmpty() ? typed : lastQuery);
+            hideKeyboard();
+            recordDetailsEntry(v);
+            com.archos.mediacenter.video.leanback.requests.TitlePages.open(activity, title.kind, title.id,
+                                                                           title.name, title.backdrop);
+        });
+    }
+
+    private void pill(TextView pill, String icon, String words) {
+        android.graphics.drawable.GradientDrawable shape = new android.graphics.drawable.GradientDrawable();
+        shape.setCornerRadius(dp(12));
+        shape.setColor(Color.TRANSPARENT);
+        shape.setStroke(Math.max(1, dp(1)), 0x80FFFFFF);
+        pill.setText(words);
+        pill.setTextColor(SupernovaStyle.TEXT);
+        pill.setBackground(shape);
+        PreviewIcon.apply(pill, icon, 12);
+        pill.setCompoundDrawablePadding(dp(5));
+        pill.setVisibility(VISIBLE);
+    }
+
     private static String genresOf(List<Result> found, Movie film) {
         for (Result result : found)
             if (result.video == film)
@@ -2337,6 +2512,10 @@ public final class PreviewSearch extends LinearLayout {
                 bindStream(h, r.stream);
                 return;
             }
+            if (r.outside != null) {
+                bindOutside(h, r.outside, query.getText().toString());
+                return;
+            }
             Diagnostics.semantic(h.itemView, "search.result." + (r.show == null ? "video." : "series.") +
                                                  (r.show == null ? r.video.getId() : r.show.getTvshowId()));
             String typed = query.getText().toString();
@@ -2352,9 +2531,17 @@ public final class PreviewSearch extends LinearLayout {
                 String seasons = show.getSeasonCount() > 0
                                      ? show.getSeasonCount() + (show.getSeasonCount() == 1 ? " season" : " seasons")
                                      : "";
+                com.archos.mediacenter.video.requests.SeerrTitle whole = outsideFound == null ? null
+                    : outsideFound.shows.get(com.archos.mediacenter.video.requests.InLibrary.now().number(show));
+                java.time.LocalDate today = java.time.LocalDate.now();
+                String missing = whole == null ? "" : OutsideResults.missing(whole, show.getSeasonCount(), today);
+                if (!missing.isEmpty())
+                    seasons = OutsideResults.seasons(whole, show.getSeasonCount(), today);
                 String about = secondLine(show.getYear(), "TV show", seasons);
                 about(h, show, r.reason.isEmpty() ? about : r.reason + " · " + about);
                 h.pill.setVisibility(GONE);
+                if (!missing.isEmpty())
+                    pill(h.pill, "plus", missing);
                 ProgressBadge.apply(h.thumb, show.getEpisodeCount() > 0
                                                  ? (float)show.getEpisodeWatchedCount() / show.getEpisodeCount()
                                                  : 0f,

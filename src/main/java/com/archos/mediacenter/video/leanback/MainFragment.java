@@ -292,6 +292,7 @@ public class MainFragment extends Fragment implements LoaderManager.LoaderCallba
         mOverlay.resume();
         PrivateModeUIHelper.updatePrivateModeIndicator(getView());
         mPreviewPages.setFiles(drives());
+        mPreviewPages.setInFront(true);
         IntentFilter storage = new IntentFilter(ExtStorageReceiver.ACTION_MEDIA_MOUNTED);
         storage.addAction(ExtStorageReceiver.ACTION_MEDIA_UNMOUNTED);
         storage.addAction(ExtStorageReceiver.ACTION_MEDIA_CHANGED);
@@ -307,6 +308,8 @@ public class MainFragment extends Fragment implements LoaderManager.LoaderCallba
     {
         super.onPause();
         mOverlay.pause();
+        if (mPreviewPages != null)
+            mPreviewPages.setInFront(false);
         if (storageReceiverContext != null)
         {
             storageReceiverContext.unregisterReceiver(storageReceiver);

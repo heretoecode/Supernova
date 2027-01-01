@@ -28,7 +28,7 @@ public class R225MarginRailTest
         int cards = 8;
         int content = cards * 440;
         Rect last = new Rect(PAD + 7 * 440, 0, PAD + 7 * 440 + 400, 225);
-        int delta = PreviewMoviePage.MarginRail.delta(last, 0, WIDTH, PAD, PAD, content);
+        int delta = MarginRail.delta(last, 0, WIDTH, PAD, PAD, content);
         int right = last.right - delta;
         assertTrue("the last card's right edge " + right + " is inside the margin", right <= WIDTH - PAD);
         int grown = right + 20 + 4;
@@ -39,14 +39,14 @@ public class R225MarginRailTest
     public void aCardAlreadyInsideDoesNotMoveTheRow()
     {
         Rect first = new Rect(PAD, 0, PAD + 400, 225);
-        assertEquals(0, PreviewMoviePage.MarginRail.delta(first, 0, WIDTH, PAD, PAD, 8 * 440));
+        assertEquals(0, MarginRail.delta(first, 0, WIDTH, PAD, PAD, 8 * 440));
     }
 
     @Test
     public void goingBackLeftBringsACardInsideTheLeftMargin()
     {
         Rect second = new Rect(PAD + 440, 0, PAD + 840, 225);
-        int delta = PreviewMoviePage.MarginRail.delta(second, 1000, WIDTH, PAD, PAD, 8 * 440);
+        int delta = MarginRail.delta(second, 1000, WIDTH, PAD, PAD, 8 * 440);
         assertEquals("the card's left edge on the padding", PAD, second.left - (1000 + delta));
     }
 }

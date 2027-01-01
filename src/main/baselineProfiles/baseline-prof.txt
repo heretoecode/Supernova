@@ -9529,9 +9529,9 @@ PLcom/archos/mediacenter/video/leanback/details/PreviewMoviePage$6;-><init>(Lcom
 PLcom/archos/mediacenter/video/leanback/details/PreviewMoviePage$6;->onSuccess()V
 PLcom/archos/mediacenter/video/leanback/details/PreviewMoviePage$7;-><init>(Lcom/archos/mediacenter/video/leanback/details/PreviewMoviePage;)V
 PLcom/archos/mediacenter/video/leanback/details/PreviewMoviePage$7;->getOutline(Landroid/view/View;Landroid/graphics/Outline;)V
-PLcom/archos/mediacenter/video/leanback/details/PreviewMoviePage$MarginRail;-><init>(Landroid/content/Context;)V
-PLcom/archos/mediacenter/video/leanback/details/PreviewMoviePage$MarginRail;->computeScrollDeltaToGetChildRectOnScreen(Landroid/graphics/Rect;)I
-PLcom/archos/mediacenter/video/leanback/details/PreviewMoviePage$MarginRail;->delta(Landroid/graphics/Rect;IIIII)I
+PLcom/archos/mediacenter/video/leanback/details/MarginRail;-><init>(Landroid/content/Context;)V
+PLcom/archos/mediacenter/video/leanback/details/MarginRail;->computeScrollDeltaToGetChildRectOnScreen(Landroid/graphics/Rect;)I
+PLcom/archos/mediacenter/video/leanback/details/MarginRail;->delta(Landroid/graphics/Rect;IIIII)I
 HPLcom/archos/mediacenter/video/leanback/details/PreviewMoviePage;->onMeasure(II)V
 HPLcom/archos/mediacenter/video/leanback/details/PreviewMoviePage;->renderDetails(Ljava/lang/String;)V
 PLcom/archos/mediacenter/video/leanback/details/PreviewMoviePage;->$r8$lambda$-TQUFnKFEOruAjktytfCPEUEqFo(Lcom/archos/mediacenter/video/leanback/details/PreviewMoviePage;)V

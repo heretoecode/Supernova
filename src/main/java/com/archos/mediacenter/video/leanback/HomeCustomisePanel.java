@@ -24,6 +24,7 @@ final class HomeCustomisePanel
     /** Built-in rows in the sheet's order, with their soft second line. */
     static final String[][] BUILT_IN = {
         {"continue", "Continue Watching", "Unfinished movies and next episodes", "history"},
+        {PreviewHomeRows.COMING, "Coming to Your Library", "Requests and upcoming episodes", "date"},
         {"recent", "Recently Added", "Newest in your library", "date added"},
         {"watchnext", "Watch Next", "Titles you saved for later", "bookmark"},
         {"trending", "Trending on Trakt", "In your library", "trending"},
@@ -161,9 +162,11 @@ final class HomeCustomisePanel
     }
 
     /** Built-in rows Supernova knows, and every row of your own. */
-    private static boolean known(Row row)
+    private boolean known(Row row)
     {
-        return yours(row) || builtIn(row.id) != null;
+        // Nothing can come while no server is connected.
+        return (!row.id.equals(PreviewHomeRows.COMING) || ComingRail.News.wanted(context)) && (yours(row)
+            || builtIn(row.id) != null);
     }
 
     /** A row you made: from your library, or from a Trakt list. */

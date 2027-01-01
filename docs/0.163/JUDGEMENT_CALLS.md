@@ -29,3 +29,27 @@ Things decided without asking, each with its reason, so they can be changed late
 - **A new address or key tests itself** when the keyboard closes, so Test is only needed to look again.
 - **Request as lists Seerr's users by name.** One who has only an email address goes by what stands before its @.
 - **Rows that wait for a connection** say so ("Connect Seerr first") instead of hiding.
+
+## #364 Discover and request
+
+- **"Arrived"** is a seventh pill: Seerr has the title, this library hasn't noticed it yet.
+- **The rest of a season** goes through Sonarr when Seerr says it has nothing left to ask for.
+- **People's pages, and faces you can select in Cast and Crew,** are there only with Seerr connected, as the sheet says of
+  everything in it. Without it a person in Search still fills the field.
+- **The season picker** opens with the seasons that are out ticked, and its button sends at once; "Ask before requesting"
+  is the one extra question.
+- **Coming Soon** has at most two new seasons of shows you follow (Sonarr), then films and new shows, soonest first.
+- **Trending This Week** is Seerr's own ("through Seerr") when you aren't signed in to Trakt.
+- **Not in Your Library** shows ten titles at most and stands above the titles to stream. Missing seasons are looked up for
+  the first three shows found.
+- **A person's All Titles** comes twenty at a time as the remote nears the end, so the drawing's "and 24 more" isn't there.
+  **Known For** is the twelve with the most votes on TMDB. Talk shows and the news are left out.
+- **Trakt on a person's page** opens the code to scan, as TMDB does on Details: a TV has no browser worth the name.
+- **Coming to Your Library** has fifteen cards at most and includes Radarr's calendar when Radarr is connected. Its one
+  switch is in Customise Home and in Settings › Services; Customise Home lists it only with a server connected.
+- **The explanatory line under Home's row** in the drawing is taken as a note to the reader, not built.
+- **Your Requests** opens from a row at the top of Your Library, under the heading Requests. The drawing doesn't say where.
+- **Cancel request there** asks nothing first; a notice says it is cancelled, and asking again is one press.
+- **"airs weekly"** isn't shown: Seerr doesn't say it.
+- **Search's own headings** are in Title Case now (In Your Library, Genres in Your Library, People in Your Library), as
+  the drawings have them and RULES asks of headings.

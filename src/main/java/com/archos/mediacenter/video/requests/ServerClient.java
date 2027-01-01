@@ -174,7 +174,7 @@ public final class ServerClient
         {
             String text = text(response.body());
             record(server, response.code(), started, Outcome.ANSWERED);
-            return answer(server, url, response, text);
+            return answer(server, url, response, text, as);
         }
         catch (IOException failure)
         {
@@ -183,12 +183,12 @@ public final class ServerClient
         }
     }
 
-    private static ServerAnswer answer(MediaServer server, HttpUrl asked, Response response, String text)
+    private static ServerAnswer answer(MediaServer server, HttpUrl asked, Response response, String text, int as)
     {
         int status = response.code();
         if (status == 401 || status == 403)
         {
-            return new ServerAnswer(status, text, wrongKey(server), null);
+            return new ServerAnswer(status, text, refused(server, text, as), null);
         }
         if (response.isRedirect())
         {
@@ -220,6 +220,18 @@ public final class ServerClient
         String whole = to.toString();
         int api = whole.indexOf(server.api);
         return api < 0 ? null : whole.substring(0, api);
+    }
+
+    /** Seerr says why it won't ("Movie Quota exceeded."), or that the user it was asked as may not; else the key. */
+    private static String refused(MediaServer server, String text, int as)
+    {
+        if (server != MediaServer.SEERR)
+        {
+            return wrongKey(server);
+        }
+        String why = SeerrTitle.text(new ServerAnswer(0, text, null, null).object(), "message");
+        return !why.isEmpty() && why.length() <= 120 ? server.label + " says: " + why
+            : as > 0 ? server.label + " doesn't let that user do this" : wrongKey(server);
     }
 
     private static String wrongKey(MediaServer server)

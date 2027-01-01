@@ -93,7 +93,7 @@ public class R153SearchSplitTest
                          PreviewSearchTestAccess.wholeRows(((ViewGroup) library).getChildAt(1)).size());
             TextView count = (TextView) search.findViewWithTag("search.library.count");
             assertEquals("4 titles", count.getText().toString());
-            assertNotNull("R146: a real heading", Review0158Fixture.anyText(search, "In your library"));
+            assertNotNull("R146: a real heading", Review0158Fixture.anyText(search, "In Your Library"));
             assertNotNull(Review0158Fixture.anyText(search, "Looking on your services"));
             PreviewPagesTest.capture(nav, "r153-search-split");
         }

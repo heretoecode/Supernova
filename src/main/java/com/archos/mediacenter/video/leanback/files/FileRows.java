@@ -2,8 +2,13 @@ package com.archos.mediacenter.video.leanback.files;
 
 import android.content.Context;
 import android.graphics.Color;
+import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.text.SpannableString;
+import android.text.Spanned;
 import android.text.TextUtils;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.StyleSpan;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
@@ -79,9 +84,27 @@ final class FileRows
         });
     }
 
-    void heading(LinearLayout column, String title, String icon, boolean gapAbove)
+    /** "Library Care › Suggested tags · 48 titles", the page's own name bright. */
+    void crumb(LinearLayout column, String tab, String name, String count)
     {
-        TextView heading = text(title, 16, Color.WHITE);
+        String path = tab + " › ";
+        SpannableString words = new SpannableString(path + name + (count.isEmpty() ? "" : " · " + count));
+        int from = path.length();
+        words.setSpan(new ForegroundColorSpan(Color.WHITE), from, from + name.length(),
+                      Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        words.setSpan(new StyleSpan(Typeface.BOLD), from, from + name.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        TextView crumb = text("", 15, FilesPage.SECOND_LINE);
+        crumb.setTag("care.crumb");
+        crumb.setText(words);
+        LayoutParams size = new LayoutParams(-2, -2);
+        size.bottomMargin = SupernovaStyle.dp(context, 12);
+        column.addView(crumb, size);
+    }
+
+    void heading(LinearLayout column, CharSequence title, String icon, boolean gapAbove)
+    {
+        TextView heading = text("", 16, Color.WHITE);
+        heading.setText(title);
         PreviewIcon.apply(heading, icon, 16);
         heading.setTag(HEADING);
         LayoutParams size = new LayoutParams(-2, -2);

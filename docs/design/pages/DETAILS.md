@@ -61,6 +61,8 @@ on the open tab; Down goes to the tab's first row.
   with the two columns beside it.
 - Then **Cast** and **Crew** side by side, seven each, 2:3 portraits 112 × 168 with the artwork edge, name and role
   under (show: "Main cast"; season: "Season cast"; episode: guests included).
+- **Faces (with Seerr, 0.163.1, #364):** a face under Cast and Crew can be selected; OK opens the person's page
+  (`DISCOVER_REQUEST.md` `08`). Without Seerr nothing here is focusable, as before.
 - **Long lists** (studios, countries, languages, subtitles, mixed formats): at most two, then "and N more"; mixed
   technical values across files: the most common first. Never a full line. **A show and a season (#318, 0.162.1)** sum
   up their episodes' files: Video "1080p HEVC · 14 episodes, and 2 more" (2 more kinds), Size "Average 493 MB · total
@@ -93,6 +95,9 @@ episode shows its own scores where they exist, otherwise "Unknown".
   (those of its season that aren't yet; only when there are some), Tags ("For the whole show"), Fix match (this
   episode), Remove from library) · Files & Media (Subtitles, Delete episode file) (R114, 12 Dec; R402, 0.161.1). The
   card keeps its focus ring while its menu is open (R113).
+- **Gaps (with Seerr, 0.163.1, #364; `DISCOVER_REQUEST.md` `06`):** a missing episode stands greyed in its season, "Not
+  in your library"; under the season a row offers **Request the rest of Season n**, or **Request Season n** for one
+  that isn't there at all.
 - **An episode that can't be reached stays**, with "Source offline" or "Missing media" as its second line; in the
   choice of versions such a copy is greyed and says why (R388, 0.161.1).
 
@@ -104,6 +109,9 @@ corners and the artwork edge, a soft shadow, page and top bar blurred and dimmed
 **no YouTube controls**, a thin progress line at the foot; Back closes.
 
 ## More Like This tab (`tv/04`, `tv/20`)
+A film of a collection opens it with **In This Collection** (with Seerr, 0.163.1, #364; `DISCOVER_REQUEST.md` `07`): its
+missing films greyed with their pill; OK opens that film's page.
+
 "In Your Library" first (OK opens its Details; **long-press**: Playback (Resume / Play, Play from the start) ·
 Library (Add to Watch Next, Mark as watched)). Then one row per service, headed with the service's logo and
 **"On Netflix"** ("On Prime Video" …); the logo centred on each card; OK opens the title in that app.

@@ -102,8 +102,8 @@ public class Review0158cSearchTest
             // tv/09: with history, recent searches (three), one row of genres, the six people.
             assertNotNull(Review0158Fixture.byText(search, "Tidelands of the Northern Coast"));
             assertNull("Only the last three", Review0158Fixture.byText(search, "Old"));
-            assertNotNull(Review0158Fixture.anyText(search, "Genres in your library"));
-            assertNotNull(Review0158Fixture.anyText(search, "People in your library"));
+            assertNotNull(Review0158Fixture.anyText(search, "Genres in Your Library"));
+            assertNotNull(Review0158Fixture.anyText(search, "People in Your Library"));
             assertNotNull(search.findViewWithTag("search.genre.Documentary"));
             assertNull("One row of genres with history", search.findViewWithTag("search.genre.Comedy"));
             assertNotNull(search.findViewWithTag("search.person.Theo"));

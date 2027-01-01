@@ -50,6 +50,8 @@ These win over anything older on this sheet.
 - **Exactly one focus:** on the right the remote is on an item; the keyboard shows no focus.
 
 ## Before typing (`tv/09` with history, `tv/10` without)
+- **With Seerr (0.163.1, #364):** Trending This Week · Popular · Coming Soon stand above Genres and People. The three
+  headings that speak of the library say so: In Your Library, Genres in Your Library, People in Your Library.
 - **Recent searches** (clock icon): the last three, rows with a magnifying glass; **Clear history** (plain words with a
   small ✕, no box until focused) at the end of the heading. Not shown when nothing has been searched or when search
   history is off (Settings › Library › Viewing History: Keep search history · Clear search history).
@@ -106,6 +108,9 @@ These win over anything older on this sheet.
 | Clear history | Recent searches cleared at once; the landing shows two rows of genres; the Undo notice (`tv/05`, RULES §7b) |
 | OK on a library result | That title's Details; Back returns to Search with the text and focus kept |
 | Long-press / Menu on a library result | The library long-press menu beside the row (LIBRARY.md; `tv/03`); with Tags once users and tags is built (USERS_TAGS.md) |
+| OK on a card under Trending This Week, Popular or Coming Soon (with Seerr, 0.163.1; `DISCOVER_REQUEST.md` `02`) | That title's Details: the library's own, or the page of a title not in the library |
+| OK on a title under Not in Your Library (with Seerr; `01`) | The page of a title not in the library (`03`) |
+| OK on a person under People in Your Library (with Seerr; `08`) | The person's page; without Seerr as before: their name fills the field |
 | OK on a streaming result | The title in its service's app (deep link where possible), no Supernova page |
 | Typing or pasting in the phone app | The text lands in the field, no button (RULES §15) |
 | Voice key | "Listening…" in the field; the spoken words fill it (`tv/07`) |

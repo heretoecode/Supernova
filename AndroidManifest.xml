@@ -1349,6 +1349,8 @@
             android:theme="@style/MyLeanbackTheme" />
 
         <activity android:name="com.archos.mediacenter.video.leanback.details.PreviewSeasonActivity" android:exported="false" android:theme="@style/MyLeanbackTheme" />
+        <activity android:name="com.archos.mediacenter.video.leanback.details.OutsideActivity" android:exported="false" android:theme="@style/MyLeanbackTheme" />
+        <activity android:name="com.archos.mediacenter.video.leanback.requests.PersonActivity" android:exported="false" android:theme="@style/MyLeanbackTheme" />
 
         <activity
             android:name="com.archos.mediacenter.video.leanback.details.VideoDetailsActivity"

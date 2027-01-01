@@ -670,7 +670,8 @@ public final class TopNavigation extends LinearLayout {
 
     /** How far the page has scrolled, in pixels: the fade follows it (0 at the top, full after ~60dp). */
     public void setScrollOffset(int pixels) {
-        boolean allowed = selectedIndex >= 0 && selectedIndex <= 2 || selectedIndex == 6;
+        // A page opened from another has the fade whichever place the bar marks (#364: a person's page from Search).
+        boolean allowed = selectedIndex >= 0 && selectedIndex <= 2 || selectedIndex == 6 || followsOrigin;
         int alpha = allowed ? Math.max(0, Math.min(255, Math.round(255f * pixels / dp(FADE_IN_DP)))) : 0;
         if (scrimAnimation != null)
             scrimAnimation.cancel();

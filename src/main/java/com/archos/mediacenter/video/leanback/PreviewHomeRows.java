@@ -14,10 +14,11 @@ import org.json.*;
 /** Home presentation and explicit row membership. Never changes playback or watched state. */
 public final class PreviewHomeRows {
     public static final String[] SYSTEM = {
-        "continue", "watchnext", "recent", "trending", "popular", "watched", "similar"
+        "continue", "coming", "watchnext", "recent", "trending", "popular", "watched", "similar"
     };
+    static final String COMING = "coming";
     private static final String[] LABELS = {
-        "Continue Watching", "Watch Next", "Recently Added",
+        "Continue Watching", "Coming to Your Library", "Watch Next", "Recently Added",
         "Trending on Trakt · In Your Library", "Popular on Trakt · In Your Library", "Recently Watched",
         "Because You Watched"
     };
@@ -101,12 +102,24 @@ public final class PreviewHomeRows {
         for (int i = 0; i < SYSTEM.length; i++) {
             final String id = SYSTEM[i];
             if (rows.stream().noneMatch(r -> r.id.equals(id)))
-                rows.add(new Row(id, LABELS[i]));
+                rows.add(id.equals(COMING) ? placeOfComing() : rows.size(), new Row(id, LABELS[i]));
         }
+        // One switch, in Customise Home and in Settings › Services alike.
+        for (Row row : rows)
+            if (row.id.equals(COMING))
+                row.visible = prefs.getBoolean(com.archos.mediacenter.video.requests.Requests.COMING, true);
         for (Row row : rows)
             for (int i = 0; i < SYSTEM.length; i++)
                 if (row.id.equals(SYSTEM[i]))
                     row.name = LABELS[i];
+    }
+
+    /** #364: a Home arranged before the row was made gets it where it belongs, right after Continue Watching. */
+    private int placeOfComing() {
+        for (int i = 0; i < rows.size(); i++)
+            if (rows.get(i).id.equals("continue"))
+                return i + 1;
+        return 0;
     }
 
     String encode() throws JSONException {
@@ -148,7 +161,12 @@ public final class PreviewHomeRows {
         if (reading)
             return;
         try {
-            prefs.edit().putString("preview_home_rows41", encode()).apply();
+            SharedPreferences.Editor edit = prefs.edit().putString("preview_home_rows41", encode());
+            String coming = com.archos.mediacenter.video.requests.Requests.COMING;
+            for (Row row : rows)
+                if (row.id.equals(COMING) && row.visible != prefs.getBoolean(coming, true))
+                    edit.putBoolean(coming, row.visible);
+            edit.apply();
         } catch (JSONException error) {
             throw new IllegalStateException(error);
         }
@@ -374,6 +392,8 @@ public final class PreviewHomeRows {
         switch (row.id) {
             case "continue":
                 return "history";
+            case COMING:
+                return "date";
             case "watchnext":
                 return "list";
             case "recent":

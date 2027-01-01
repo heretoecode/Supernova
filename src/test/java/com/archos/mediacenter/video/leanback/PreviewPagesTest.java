@@ -342,6 +342,11 @@ public class PreviewPagesTest {
         d.dismiss();
     }
 
+    /** The page with the window that opened last over it, at the Shield's size. */
+    public static void captureDialog(View page, String name) throws Exception {
+        Review0158Fixture.saveWithDialog(page, name);
+    }
+
     public static void layout(View v) {
         for (int i = 0; i < 3; i++) {
             v.measure(View.MeasureSpec.makeMeasureSpec(960, View.MeasureSpec.EXACTLY),

@@ -280,6 +280,8 @@ public final class PreviewPages extends FrameLayout {
         }
         if (cells.get(pos).type == STREAM_RAIL)
             a.inner = TraktStreamRail.position(streams(cells.get(pos)), a.child, 0);
+        if (cells.get(pos).type == COMING_RAIL)
+            a.inner = ComingRail.position(coming(cells.get(pos)), a.child, 0);
         anchors[tab] = a;
     }
 
@@ -557,9 +559,11 @@ public final class PreviewPages extends FrameLayout {
                         item = holder.itemView;
                 }
                 if (item != null && anchor != null && target < cells.size() &&
-                    cells.get(target).type == STREAM_RAIL) {
+                    (cells.get(target).type == STREAM_RAIL || cells.get(target).type == COMING_RAIL)) {
                     RecyclerView rail = railIn(item);
-                    int inner = TraktStreamRail.position(streams(cells.get(target)), anchor.child, anchor.inner);
+                    int inner = cells.get(target).type == COMING_RAIL
+                                    ? ComingRail.position(coming(cells.get(target)), anchor.child, anchor.inner)
+                                    : TraktStreamRail.position(streams(cells.get(target)), anchor.child, anchor.inner);
                     if (rail.findViewHolderForAdapterPosition(inner) == null && attempts++ < 8) {
                         rail.scrollToPosition(inner);
                         list.postOnAnimation(this);
@@ -1117,10 +1121,12 @@ public final class PreviewPages extends FrameLayout {
     private final SharedPreferences.OnSharedPreferenceChangeListener homeSettings = (prefs, key) -> {
         if (key != null && (key.startsWith("preview_featured_") || key.equals("preview_home_rows41") ||
                             key.equals("preview_accent41") ||
+                            key.equals(com.archos.mediacenter.video.requests.Requests.COMING) ||
                             key.equals("sort_ignore_articles") || key.equals("supernova_onboarding_complete") ||
                             tab == 0 && TraktStreamRail.dependsOn(key)))
             post(() -> {
                 if (isAttachedToWindow()) {
+                    askWhatIsComing();
                     render("home_settings_changed");
                 }
             });
@@ -1293,7 +1299,7 @@ public final class PreviewPages extends FrameLayout {
         }
     };
     private static final int HEADER = 0, POSTER = 1, RAIL = 2, HERO = 4, NOTICE = 5, LIST = 6, CUSTOMISE = 8,
-                             NETWORK = 10, PLACEHOLDERS = 12, SET_UP = 13, STREAM_RAIL = 14;
+                             NETWORK = 10, PLACEHOLDERS = 12, SET_UP = 13, STREAM_RAIL = 14, COMING_RAIL = 15;
 
     static class Cell {
         int type;
@@ -1318,6 +1324,10 @@ public final class PreviewPages extends FrameLayout {
     public PreviewPages(Context c, Click click) {
         super(c);
         this.click = click;
+        coming = new ComingRail.News(c, () -> {
+            if (isAttachedToWindow() && tab == 0)
+                render("coming_changed");
+        });
         setBackgroundColor(Color.TRANSPARENT);
         setFocusable(true);
         setFocusableInTouchMode(true);
@@ -1550,6 +1560,7 @@ public final class PreviewPages extends FrameLayout {
         carouselGeneration++;
         featuredMoving = false;
         this.tab = tab;
+        askWhatIsComing();
         selection.forget();
         // R27: the gap under the bar depends on the page (none on Files), so it is worked out again on every switch,
         // not only when the bar is measured (Files kept Home's extra 10 dp and sat 12 px low).
@@ -1767,12 +1778,45 @@ public final class PreviewPages extends FrameLayout {
 
     /** One of Home's rows of cards. */
     private static boolean row(Cell cell) {
-        return cell.type == RAIL || cell.type == STREAM_RAIL || cell.type == PLACEHOLDERS;
+        return cell.type == RAIL || cell.type == STREAM_RAIL || cell.type == COMING_RAIL || cell.type == PLACEHOLDERS;
     }
 
     @SuppressWarnings("unchecked")
     private static List<TraktRows.Stream> streams(Cell cell) {
         return (List<TraktRows.Stream>)cell.value;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<com.archos.mediacenter.video.requests.Coming> coming(Cell cell) {
+        return (List<com.archos.mediacenter.video.requests.Coming>)cell.value;
+    }
+
+    /** #364: what Seerr, Sonarr and Radarr have on its way, asked only while Home is what you see. */
+    private final ComingRail.News coming;
+    private boolean inFront;
+
+    /** The app's first screen has come to the front, or left it. */
+    public void setInFront(boolean front) {
+        inFront = front;
+        askWhatIsComing();
+    }
+
+    private void askWhatIsComing() {
+        coming.there(inFront && tab == 0);
+    }
+
+    /** Home › Coming to Your Library (DISCOVER_REQUEST.md, `tv/09`); hidden while nothing is on its way. */
+    private void comingRow(PreviewHomeRows.Row row) {
+        List<com.archos.mediacenter.video.requests.Coming> titles = coming.titles();
+        if (titles.isEmpty())
+            return;
+        header(row.name, false);
+        Cell heading = cells.get(cells.size() - 1);
+        heading.homeRowId = row.id;
+        heading.headingIcon = PreviewHomeRows.iconName(row);
+        Cell cards = new Cell(COMING_RAIL, row.name, titles);
+        cards.homeRowId = row.id;
+        cells.add(cards);
     }
 
     /** Tags on Home, always or in season (USERS_TAGS.md), right under what is being watched. */
@@ -2077,7 +2121,7 @@ public final class PreviewPages extends FrameLayout {
                     if (row(cells.get(p))) {
                         boolean first = true;
                         for (int i = 0; i < p; i++)
-                            if (cells.get(i).type == RAIL || cells.get(i).type == STREAM_RAIL)
+                            if (row(cells.get(i)) && cells.get(i).type != PLACEHOLDERS)
                                 first = false;
                         if (first) {
                             FocusAnchor a = new FocusAnchor();
@@ -2207,12 +2251,17 @@ public final class PreviewPages extends FrameLayout {
             HomeRowTitles titles = new HomeRowTitles(home, snapshot, discovery);
             boolean tagged = false;
             for (PreviewHomeRows.Row row : home.rows) {
-                if (!tagged && !row.id.equals("continue") && !row.id.equals("watchnext")) {
+                if (!tagged && !row.id.equals("continue") && !row.id.equals("watchnext") &&
+                    !row.id.equals(PreviewHomeRows.COMING)) {
                     tagRows();
                     tagged = true;
                 }
                 if (!row.visible || !SupernovaLibraryPolicy.configured(getContext()))
                     continue;
+                if (row.id.equals(PreviewHomeRows.COMING)) {
+                    comingRow(row);
+                    continue;
+                }
                 if (row.trakt()) {
                     traktRow(row);
                     continue;
@@ -3356,6 +3405,10 @@ public final class PreviewPages extends FrameLayout {
                 ((TraktStreamRail)railIn(v).getAdapter()).update(streams(c), () -> editTraktRow(c.homeRowId));
                 return;
             }
+            if (c.type == COMING_RAIL && railIn(v) != null && railIn(v).getAdapter() instanceof ComingRail) {
+                ((ComingRail)railIn(v).getAdapter()).update(coming(c));
+                return;
+            }
             // Changing hero (HOME.md; P128): keep a picture of the outgoing card to slide out beside the new one.
             boolean changingHero = tab == 0 && c.type == HERO && featuredDirection != 0 && motionAllowed();
             // R241: the same hero bound again mid-slide (its logo arriving, a refresh) waits for the slide's end, so
@@ -3512,7 +3565,7 @@ public final class PreviewPages extends FrameLayout {
                     // RULES §14d (owner, 21 Nov): Home's row headings are never focusable and have no Move or Hide;
                     // ordering and hiding live in Customise Home.
                 }
-            } else if (c.type == RAIL || c.type == STREAM_RAIL) {
+            } else if (c.type == RAIL || c.type == STREAM_RAIL || c.type == COMING_RAIL) {
                 v.setPadding(0, 0, 0, dp(10));
                 RecyclerView rail = new FocusRecycler(getContext(), true);
                 rail.setLayoutManager(new LinearLayoutManager(getContext(), RecyclerView.HORIZONTAL, false));
@@ -3522,7 +3575,8 @@ public final class PreviewPages extends FrameLayout {
                 rail.setItemAnimator(null);
                 if (c.type == RAIL)
                     rail.setRecycledViewPool(rowCards);
-                rail.setAdapter(c.type == STREAM_RAIL
+                rail.setAdapter(c.type == COMING_RAIL ? new ComingRail(coming(c))
+                                : c.type == STREAM_RAIL
                                     ? new TraktStreamRail(streams(c), () -> editTraktRow(c.homeRowId))
                                     : new RailAdapter((List<Entry>)c.value, "Continue Watching".equals(c.title)));
                 Diagnostics.uiRebuild(rail, "home.rail", "row_bound", 0,

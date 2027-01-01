@@ -30,6 +30,16 @@ that found it run again on a test copy, is under "Health checks" below.
 | Item | Test | Render | Status |
 | --- | --- | --- | --- |
 | #363 Connections: Seerr, Sonarr and Radarr in Settings › Services | `ServerClientTest`, `ServerPanelTest`, `SettingsInBackupsTest` | `requests-settings-connected`, `requests-settings-sonarr-radarr`, `requests-seerr-panel`, `requests-seerr-request-as`, `requests-seerr-disconnect` | done |
+| #364 Search: titles that aren't in the library | `DiscoverRequest0163Test.whatIsNotInTheLibraryIsFoundToo`, `SeerrTest` | `requests-search` | done |
+| #364 Search before typing: Trending This Week, Popular, Coming Soon | `DiscoverRequest0163Test.searchOpensWithWhatThereIsToDiscover`, `DiscoverRequest0163Test.withDiscoverOffSearchIsAsItWas` | `requests-landing` | done |
+| #364 Details of a title outside the library: Request, its state, Undo | `Requests0163Test.aFilmIsAskedForInOnePress`, `Requests0163Test.itAsksFirstWhereThatIsChosen` | `requests-film-outside` | done |
+| #364 Choosing a show's seasons, and after | `Requests0163Test.aShowsSeasonsAreChosenFirst` | `requests-seasons`, `requests-show-asked` | done |
+| #364 A show's missing episodes and seasons | `Requests0163Test.aShowsGapsCanBeAskedFor` | `requests-gaps` | done |
+| #364 In This Collection | `Requests0163Test.aFilmsCollectionSaysWhatIsMissing` | `requests-collection` | done |
+| #364 A person's page | `DiscoverRequest0163Test.aPersonHasAPageOfTheirOwn`, `DiscoverRequest0163Test.aLongCareerComesInHelpings` | `requests-person`, `requests-person-titles` | done |
+| #364 Home › Coming to Your Library | `DiscoverRequest0163Test.homeSaysWhatIsComing`, `DiscoverRequest0163Test.anArrangedHomeGetsTheRowWhereItBelongs` | `requests-home` | done |
+| #364 Files › Your Library › Your Requests | `DiscoverRequest0163Test.filesKeepsTheListOfRequests`, `DiscoverRequest0163Test.withoutSeerrFilesHasNoSuchRow` | `requests-files`, `requests-files-door`, `requests-files-cancel` | done |
+| #364 with a real Seerr, Sonarr and Radarr | every test uses a pretend one | — | not proven: no server to reach from here; for the walkthrough |
 
 ## Health checks
 

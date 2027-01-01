@@ -34,6 +34,12 @@ public final class PreviewTmdbCode
 
     public static Dialog show(Context context, String address)
     {
+        return show(context, address, LINE);
+    }
+
+    /** {@code line}: what scanning it opens, for talkback. */
+    public static Dialog show(Context context, String address, String line)
+    {
         Bitmap code = code(address, 256);
         Dialog dialog = PreviewDialog.create(context, "tmdb");
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
@@ -43,7 +49,7 @@ public final class PreviewTmdbCode
         int pad = SupernovaStyle.dp(context, 18);
         panel.setPadding(pad, pad, pad, pad);
         panel.setBackground(SupernovaStyle.glass(context));
-        panel.setContentDescription(LINE);
+        panel.setContentDescription(line);
         // R123 (owner, 114258): the code alone, no heading; the page blurred behind (BlurBehind).
         ImageView image = new ImageView(context);
         image.setImageBitmap(code);

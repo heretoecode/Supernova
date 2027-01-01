@@ -245,7 +245,8 @@ and backup-nas.local found on the network; empty folders; long file and title na
   - Kept for the last ten scans; the same record feeds the diagnostics report (BRIEF_0158_C item 9).
 
 ## Your Library (`tv/22` v2)
-Read-only, nothing focusable; Down / Up scroll; arrows as above. Faint row lines (a long read-only list of facts).
+**Your Requests ›** (with Seerr, 0.163.1, #364; `DISCOVER_REQUEST.md` `12`) is the one row with the remote: OK opens what
+is on its way and what has arrived in the last 30 days. The rest is read-only, nothing focusable; Down / Up scroll; arrows as above. Faint row lines (a long read-only list of facts).
 Values on the right stay stacked (owner, 26 Nov): a size over its count, a quality label over its number, so sizes
 line up in one column.
 - **Total Library:** All library pages ("520 titles · 1,808 videos", size) · Watched ("318 of 520 titles", %) · Time

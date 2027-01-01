@@ -111,6 +111,12 @@ final class WholeRows extends ScrollView
                 list.add(new Row(top, headingEnd, end - child.getPaddingBottom()));
                 top = -1;
             }
+            else if (!list.isEmpty())
+            {
+                // A line under the cards belongs to their row (#364).
+                Row row = list.remove(list.size() - 1);
+                list.add(new Row(row.top, row.headingEnd, end - child.getPaddingBottom()));
+            }
             at = end + margins.bottomMargin;
         }
         return list;

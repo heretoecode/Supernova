@@ -2,11 +2,6 @@ package com.archos.mediacenter.video.leanback.files;
 
 import android.content.Context;
 import android.graphics.Color;
-import android.graphics.Typeface;
-import android.text.SpannableString;
-import android.text.Spanned;
-import android.text.style.ForegroundColorSpan;
-import android.text.style.StyleSpan;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -218,18 +213,7 @@ final class CareTags
     /** "Library Care › Suggested tags · 48 titles", the page's own name bright. */
     private void crumb(LinearLayout column, String name, String count)
     {
-        String path = "Library Care › ";
-        SpannableString words = new SpannableString(path + name + (count.isEmpty() ? "" : " · " + count));
-        int from = path.length();
-        words.setSpan(new ForegroundColorSpan(Color.WHITE), from, from + name.length(),
-                      Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        words.setSpan(new StyleSpan(Typeface.BOLD), from, from + name.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        TextView crumb = rows.text("", 15, FilesPage.SECOND_LINE);
-        crumb.setTag("care.crumb");
-        crumb.setText(words);
-        LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(-2, -2);
-        size.bottomMargin = SupernovaStyle.dp(context, 12);
-        column.addView(crumb, size);
+        rows.crumb(column, "Library Care", name, count);
     }
 
     private void untaggedPage(LinearLayout column)

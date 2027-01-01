@@ -164,7 +164,8 @@ final class DetailsBlueprintPanel extends LinearLayout {
         setOrientation(VERTICAL);
         setTag("details.blueprint.v3");
         setFocusable(false);
-        setDescendantFocusability(FOCUS_BLOCK_DESCENDANTS);
+        // Nothing here takes the remote but the faces, while they open their people's pages (#364).
+        setDescendantFocusability(DetailsPeopleGrid.open(c) ? FOCUS_AFTER_DESCENDANTS : FOCUS_BLOCK_DESCENDANTS);
         setPadding(dp(8), dp(8), dp(8), dp(12));
         crewSource = crew;
         // The full description is not shown on this tab (it is in the hero and More › Full description); the view

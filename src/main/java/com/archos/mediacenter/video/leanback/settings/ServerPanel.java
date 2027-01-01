@@ -14,12 +14,12 @@ import com.archos.mediacenter.video.leanback.PreviewIcon;
 import com.archos.mediacenter.video.leanback.PreviewNotice;
 import com.archos.mediacenter.video.leanback.PreviewTextInput;
 import com.archos.mediacenter.video.leanback.SupernovaStyle;
+import com.archos.mediacenter.video.leanback.requests.RequestAs;
 import com.archos.mediacenter.video.requests.MediaServer;
 import com.archos.mediacenter.video.requests.SeerrUser;
 import com.archos.mediacenter.video.requests.ServerAnswer;
 import com.archos.mediacenter.video.requests.ServerClient;
 
-import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
@@ -266,32 +266,8 @@ final class ServerPanel
                 PreviewNotice.show(context, "Seerr didn't say who its users are", true);
                 return;
             }
-            choose(found);
+            RequestAs.choose(context, (View) user.getParent(), found, this::values);
         });
-    }
-
-    private void choose(List<SeerrUser> found)
-    {
-        FloatingPanel list = new FloatingPanel(context, "Request as");
-        list.under((View) user.getParent());
-        int now = server.requestAs(context);
-        View[] chosen = {null};
-        View me = list.choice("server.user.0", "person", "Me", "Whoever the API key belongs to", now == 0, () -> {
-            server.requestAs(context, 0, "Me");
-            list.dismiss();
-            values();
-        });
-        chosen[0] = me;
-        for (SeerrUser one : found)
-        {
-            View row = list.choice("server.user." + one.id, "person", one.name, null, now == one.id, () -> {
-                server.requestAs(context, one.id, one.name);
-                list.dismiss();
-                values();
-            });
-            chosen[0] = now == one.id ? row : chosen[0];
-        }
-        list.show(chosen[0]);
     }
 
     /** Asks first; Back and Keep lead to the panel again. */

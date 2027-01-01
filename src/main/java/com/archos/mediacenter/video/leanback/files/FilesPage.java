@@ -66,6 +66,7 @@ public final class FilesPage extends LinearLayout
     {
         super(context);
         rows = new FileRows(context);
+        requests = new YourRequests(context, rows, this::requestsChanged);
         careTags = new CareTags(context, rows, careHost);
         setOrientation(VERTICAL);
         setBackground(new com.archos.mediacenter.video.leanback.PreviewUtilityBackground(context));
@@ -121,6 +122,7 @@ public final class FilesPage extends LinearLayout
                 form = null;
                 topFolders = null;
             }
+            requestsOpen = false;
             show(index);
         });
         getViewTreeObserver().addOnGlobalFocusChangeListener((before, after) -> {
@@ -152,6 +154,7 @@ public final class FilesPage extends LinearLayout
         carePage = null;
         form = null;
         topFolders = null;
+        requestsOpen = false;
         lastFocused = null;
         leftAt = null;
         openAtStart();
@@ -180,7 +183,8 @@ public final class FilesPage extends LinearLayout
     /** The row of the open tab that has the remote, or had it last; the first one for a page inside the tab. */
     public int openRow()
     {
-        RowPlace stood = carePage != null || topFolders != null ? null : RowPlace.of(column(), lastFocused);
+        RowPlace stood = carePage != null || topFolders != null || requestsOpen
+            ? null : RowPlace.of(column(), lastFocused);
         return stood == null ? 0 : stood.place();
     }
 
@@ -211,7 +215,7 @@ public final class FilesPage extends LinearLayout
         View focus = findFocus();
         // P33 (owner, 27 Nov): Your Library scrolled down is not at its top: Up scrolls it back first, and only Up at
         // the very top leaves for the top bar.
-        if (tabs.openTab() == YOUR_LIBRARY && browser == null && yourLibraryScroll() > 0)
+        if (tabs.openTab() == YOUR_LIBRARY && !requestsOpen && browser == null && yourLibraryScroll() > 0)
         {
             return false;
         }
@@ -270,6 +274,13 @@ public final class FilesPage extends LinearLayout
         {
             topFolders = null;
             show(CONNECTIONS);
+            focusContent();
+            return true;
+        }
+        if (requestsOpen && tabs.openTab() == YOUR_LIBRARY)
+        {
+            requestsOpen = false;
+            show(YOUR_LIBRARY);
             focusContent();
             return true;
         }
@@ -716,7 +727,8 @@ public final class FilesPage extends LinearLayout
         View focus = findFocus();
         boolean inside = focus != null && isInside(body, focus);
         String key = inside ? keyOf(focus) : null;
-        String page = tab + " " + (tab == LIBRARY_CARE ? carePage : topFolders == null ? null : topFolders.root);
+        String page = tab + " " + (tab == LIBRARY_CARE ? carePage : topFolders == null ? null : topFolders.root)
+            + (requestsOpen ? " requests" : "");
         // With the remote elsewhere (in Fix match, say) it comes back to where it was.
         RowPlace stood = page.equals(shownPage) ? RowPlace.of(column(), inside ? focus : lastFocused) : null;
         int scrolled = stood == null ? 0 : body.getChildAt(0).getScrollY();
@@ -767,6 +779,10 @@ public final class FilesPage extends LinearLayout
         else if (tab == THIS_DEVICE)
         {
             thisDevice(column);
+        }
+        else if (tab == YOUR_LIBRARY && requestsOpen)
+        {
+            requests.page(column);
         }
         else if (tab == YOUR_LIBRARY)
         {
@@ -893,7 +909,12 @@ public final class FilesPage extends LinearLayout
     private void yourLibrary(LinearLayout column)
     {
         LibraryStats s = stats();
-        rows.heading(column, "Total Library", "chart", false);
+        requests.door(column, () -> {
+            requestsOpen = true;
+            show(YOUR_LIBRARY);
+            focusContent();
+        });
+        rows.heading(column, "Total Library", "chart", column.getChildCount() > 0);
         rows.statRow(column, "list", s.all.name, places(s.all), size(s.all.bytes()),
                 joinDot(count(s.all.titles, "title"), count(s.all.videos, "video")), true);
         rows.statRow(column, "check", "Watched", "Titles you have finished", s.percent(s.watchedTitles) + "%",
@@ -929,6 +950,18 @@ public final class FilesPage extends LinearLayout
                         joinDot(count(heavy.episodes, "episode"), size(heavy.bytes)),
                         size(heavy.perEpisode()), "per episode", false);
             }
+        }
+    }
+
+    /** #364: Your Requests, a page inside Your Library. */
+    private final YourRequests requests;
+    private boolean requestsOpen;
+
+    private void requestsChanged()
+    {
+        if (tabs.openTab() == YOUR_LIBRARY && browser == null)
+        {
+            show(YOUR_LIBRARY);
         }
     }
 
@@ -3078,14 +3111,19 @@ public final class FilesPage extends LinearLayout
                 return true;
             }
         }
-        if (event.getAction() == android.view.KeyEvent.ACTION_DOWN && tabs.openTab() == YOUR_LIBRARY
-            && browser == null && (focus == null || isInside(tabs, focus)) && scrollYourLibrary(event.getKeyCode()))
+        // #364: Your Requests is the one row of the tab: Down comes to it first, and goes on from it.
+        boolean onRow = focus != null && isInside(body, focus);
+        if (event.getAction() == android.view.KeyEvent.ACTION_DOWN && tabs.openTab() == YOUR_LIBRARY && !requestsOpen
+            && browser == null && (focus == null || isInside(tabs, focus)
+                || onRow && event.getKeyCode() == android.view.KeyEvent.KEYCODE_DPAD_DOWN)
+            && (!onRow && toRequests(event.getKeyCode()) || scrollYourLibrary(event.getKeyCode())))
         {
             return true;
         }
         boolean inside = browser != null || form != null && tabs.openTab() == CONNECTIONS
             || carePage != null && tabs.openTab() == LIBRARY_CARE
-            || topFolders != null && tabs.openTab() == CONNECTIONS;
+            || topFolders != null && tabs.openTab() == CONNECTIONS
+            || requestsOpen && tabs.openTab() == YOUR_LIBRARY;
         if (inside && event.getKeyCode() == android.view.KeyEvent.KEYCODE_BACK)
         {
             if (event.getAction() == android.view.KeyEvent.ACTION_UP)
@@ -3126,6 +3164,13 @@ public final class FilesPage extends LinearLayout
         View next = focus.focusSearch(direction);
         // At the foot of Connections the search can hand back the focused row itself: nowhere to go too.
         return next == null || next == focus || !next.isShown() || !isInside(body, next);
+    }
+
+    private boolean toRequests(int key)
+    {
+        View door = key == android.view.KeyEvent.KEYCODE_DPAD_DOWN && yourLibraryScroll() == 0
+            ? body.findViewWithTag("files.row.first") : null;
+        return door != null && door.requestFocus();
     }
 
     /**

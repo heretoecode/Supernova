@@ -146,13 +146,19 @@ final class TraktStreamRail extends RecyclerView.Adapter<TraktStreamRail.Holder>
     public Holder onCreateViewHolder(@NonNull ViewGroup parent, int type)
     {
         PreviewLandscapeCard card = new PreviewLandscapeCard(parent.getContext());
-        RecyclerView.LayoutParams size = new RecyclerView.LayoutParams(
-            PreviewDialog.dp(parent.getContext(), PreviewCardPresenter.Card.ROW_WIDTH_DP),
-            PreviewDialog.dp(parent.getContext(),
-                             PreviewCardPresenter.Card.ROW_PICTURE_DP + PreviewCardPresenter.Card.ROW_CAPTION_DP));
-        size.rightMargin = PreviewDialog.dp(parent.getContext(), PreviewCardPresenter.Card.ROW_GAP_DP);
-        card.setLayoutParams(size);
+        card.setLayoutParams(cardSize(parent.getContext()));
         return new Holder(card);
+    }
+
+    /** The one row card's size on Home, with the gap after it. */
+    static RecyclerView.LayoutParams cardSize(Context context)
+    {
+        RecyclerView.LayoutParams size = new RecyclerView.LayoutParams(
+            PreviewDialog.dp(context, PreviewCardPresenter.Card.ROW_WIDTH_DP),
+            PreviewDialog.dp(context,
+                             PreviewCardPresenter.Card.ROW_PICTURE_DP + PreviewCardPresenter.Card.ROW_CAPTION_DP));
+        size.rightMargin = PreviewDialog.dp(context, PreviewCardPresenter.Card.ROW_GAP_DP);
+        return size;
     }
 
     @Override

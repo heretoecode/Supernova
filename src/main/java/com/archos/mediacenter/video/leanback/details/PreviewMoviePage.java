@@ -82,6 +82,10 @@ public final class PreviewMoviePage extends ScrollView {
     private final List<PreviewLandscapeCard> landscapeCards = new ArrayList<>(), extraCards = new ArrayList<>();
     private final TextView title, meta, plot, heroLine, play, trailer, context, moreButton, matchMetadata;
     private final LinearLayout pills;
+    /** #364: what Seerr knows of this title; the button and the pill of one that isn't in the library. */
+    private final PageRequests requests;
+    private TextView outsideButton;
+    private com.archos.mediacenter.video.leanback.requests.StatePill outsidePill;
     /** Next-episode label above the logo (owner, 25 Nov; placement A; BRIEF_0158_B › Next episode on the hero). */
     private final TextView nextEpisode;
     private final LinearLayout providerActions;
@@ -258,6 +262,7 @@ public final class PreviewMoviePage extends ScrollView {
         heroText.buttons(buttons, -2);
         trailer = button("Play Trailer", this::chooseTrailer);
         trailer.setVisibility(GONE);
+        requests = new PageRequests(c, this::requestsChanged);
         play = button("Play", this::play);
         buttons.addView(play);
         providerActions = new LinearLayout(c);
@@ -746,6 +751,10 @@ public final class PreviewMoviePage extends ScrollView {
 
     /** Down into the Episodes tab: onto the episode Play would play, else the first card. */
     private void focusNextEpisode() {
+        if (outsideButton != null && !episodeRows.isEmpty()) {
+            episodeRows.get(0).focusRemembered();
+            return;
+        }
         Video toPlay = next != null ? next : movie;
         if (toPlay != null)
             for (PreviewEpisodeRow row : episodeRows)
@@ -776,7 +785,9 @@ public final class PreviewMoviePage extends ScrollView {
     }
 
     public void focusPrimary() {
-        if (play.getVisibility() == VISIBLE)
+        if (outsideButton != null)
+            outsideButton.requestFocus();
+        else if (play.getVisibility() == VISIBLE)
             play.requestFocus();
         else if (trailer.getVisibility() == VISIBLE)
             trailer.requestFocus();
@@ -860,9 +871,13 @@ public final class PreviewMoviePage extends ScrollView {
             }
             if (key == KeyEvent.KEYCODE_DPAD_DOWN) {
                 // #317: the Details tab is all on the page, and nothing on it takes the remote: it stays where it is.
-                if (activeSection.equals("Details"))
+                // #364: but for the faces, where they open their people's pages.
+                if (activeSection.equals("Details")) {
                     scrollTo(0, expandedScrollTarget());
-                else
+                    View face = DetailsPeopleGrid.open(getContext()) ? DetailsPeopleGrid.first(lower) : null;
+                    if (face != null)
+                        face.requestFocus();
+                } else
                     showSection(tag.substring(8), true);
                 return true;
             }
@@ -875,6 +890,16 @@ public final class PreviewMoviePage extends ScrollView {
                 openTab().requestFocus();
                 return true;
             }
+        } else if (focused != null && focused.getParent() instanceof DetailsPeopleGrid &&
+                   key >= KeyEvent.KEYCODE_DPAD_UP && key <= KeyEvent.KEYCODE_DPAD_RIGHT) {
+            View next = key == KeyEvent.KEYCODE_DPAD_LEFT    ? DetailsPeopleGrid.beside(focused, -1)
+                        : key == KeyEvent.KEYCODE_DPAD_RIGHT ? DetailsPeopleGrid.beside(focused, 1)
+                                                             : null;
+            if (key == KeyEvent.KEYCODE_DPAD_UP)
+                focusSectionTab();
+            else if (next != null)
+                next.requestFocus();
+            return true;
         } else if (focused != null && (key == KeyEvent.KEYCODE_DPAD_UP || key == KeyEvent.KEYCODE_DPAD_DOWN)) {
             if (inside(focused, trailers)) {
                 View rail = focused;
@@ -892,6 +917,14 @@ public final class PreviewMoviePage extends ScrollView {
                 return true;
             }
 
+            if (focused instanceof GapRow) {
+                int above = episodes.indexOfChild(focused) - 1;
+                int place = episodeRows.indexOf(episodes.getChildAt(above))
+                    + (key == KeyEvent.KEYCODE_DPAD_UP ? 0 : 1);
+                if (place < episodeRows.size())
+                    episodeRows.get(place).focusRemembered();
+                return true;
+            }
             for (int i = 0; i < episodeRows.size(); i++)
                 if (inside(focused, episodeRows.get(i))) {
                     int rowPosition = episodes.indexOfChild(episodeRows.get(i));
@@ -901,6 +934,11 @@ public final class PreviewMoviePage extends ScrollView {
                         return true;
                     }
                     int next = i + (key == KeyEvent.KEYCODE_DPAD_UP ? -1 : 1);
+                    GapRow under = gapUnder(key == KeyEvent.KEYCODE_DPAD_UP ? next : i);
+                    if (under != null) {
+                        under.requestFocus();
+                        return true;
+                    }
                     if (next >= 0 && next < episodeRows.size())
                         episodeRows.get(next).focusRemembered();
                     else if (next < 0)
@@ -1979,7 +2017,7 @@ public final class PreviewMoviePage extends ScrollView {
         refreshMoreRows();
         matchMetadata.setVisibility(movie != null && !movie.hasScraperData() && matchingAction() != null ? VISIBLE
                                                                                                          : GONE);
-        moreButton.setVisibility(remoteDetails == null ? VISIBLE : GONE);
+        moreButton.setVisibility(remoteDetails == null || outsideButton != null ? VISIBLE : GONE);
         View focused = providerActions.findFocus();
         Object focusKey = focused == null ? null : focused.getTag();
         // The hero's buttons are rebuilt only when what they offer changes; rebuilding the same buttons on every
@@ -2086,6 +2124,11 @@ public final class PreviewMoviePage extends ScrollView {
     }
 
     private void person(LinearLayout row, String name, String role) {
+        person(row, name, role, 0);
+    }
+
+    /** {@code id}: TMDB's number of the person, 0 where it isn't known. */
+    private void person(LinearLayout row, String name, String role, long id) {
         if (row.getChildCount() >= 8)
             return;
         LinearLayout cell = new LinearLayout(getContext());
@@ -2110,6 +2153,19 @@ public final class PreviewMoviePage extends ScrollView {
         portrait.setForeground(new com.archos.mediacenter.video.leanback.ArtworkEdge(getContext(), 4, false));
         portraits.put(name, portrait);
         cell.addView(portrait, new LinearLayout.LayoutParams(dp(40), dp(60)));
+        if (DetailsPeopleGrid.open(getContext())) {
+            // #364: OK on a face opens that person's page; focused it grows and has the white ring, as artwork does.
+            cell.setFocusable(true);
+            cell.setFocusableInTouchMode(true);
+            cell.setOnFocusChangeListener((v, focused) -> {
+                portrait.setScaleX(focused ? 1.1f : 1);
+                portrait.setScaleY(focused ? 1.1f : 1);
+                portrait.setForeground(
+                    new com.archos.mediacenter.video.leanback.ArtworkEdge(getContext(), 4, focused));
+            });
+            cell.setOnClickListener(v -> getContext().startActivity(
+                com.archos.mediacenter.video.leanback.requests.PersonActivity.intent(getContext(), id, name)));
+        }
         boolean first = true;
         for (String value : new String[] {name, safe(role)}) {
             TextView text = text(value, first ? 10 : 9);
@@ -2166,8 +2222,8 @@ public final class PreviewMoviePage extends ScrollView {
                     continue;
                 if (!seen.add(value.optLong("id") + ":" + name))
                     continue;
-                person(people, name, role);
                 long personId = value.optLong("id");
+                person(people, name, role, personId);
                 Diagnostics.semantic(
                     people.getChildAt(people.getChildCount() - 1),
                     "details." + section + (personId > 0 ? ".person." + personId : ".slot." + n));
@@ -2259,6 +2315,7 @@ public final class PreviewMoviePage extends ScrollView {
      * remote on it: a show is read again each time its page is back in front (R359).
      */
     public void setSeasons(Map<Integer, List<Episode>> values) {
+        given(values);
         episodeCopies.clear();
         SortedMap<Integer, List<Episode>> seasons = new TreeMap<>();
         for (Map.Entry<Integer, List<Episode>> season : values.entrySet()) {
@@ -2269,6 +2326,9 @@ public final class PreviewMoviePage extends ScrollView {
             if (!listed.isEmpty())
                 seasons.put(number, listed);
         }
+        gaps = gaps(seasons);
+        for (int number : gaps.keySet())
+            seasons.putIfAbsent(number, new ArrayList<>());
         // A single-season show has no season page: its heading is plain and the episodes are listed here
         // (owner, 12 Nov 2026; notes §29).
         boolean seasonPages = seasonNumber < 0 && series != null && seasons.tailMap(1).size() > 1;
@@ -2278,7 +2338,11 @@ public final class PreviewMoviePage extends ScrollView {
             if (row == null)
                 row = addRow(number);
             List<Episode> listed = seasons.get(number);
-            if (!row.show(listed, seasonPages ? seasonCard(number, listed) : null))
+            SeasonGap gap = gaps.get(number);
+            if (!row.show(listed, seasonPages && !listed.isEmpty() ? seasonCard(number, listed) : null, gap,
+                          () -> requestSeason(number)))
+                lost = row;
+            if (under(row, gap))
                 lost = row;
         }
         for (PreviewEpisodeRow row : new ArrayList<>(episodeRows)) {
@@ -2289,8 +2353,9 @@ public final class PreviewMoviePage extends ScrollView {
                 lost = place + 1 < episodeRows.size() ? episodeRows.get(place + 1)
                        : place > 0                    ? episodeRows.get(place - 1)
                                                       : row;
+            under(row, null);
             episodeRows.remove(row);
-            episodes.removeViews(2 * place, 2);
+            episodes.removeViews(episodes.indexOfChild(row) - 1, 2);
         }
         spaceHeadings(episodes);
         if (lost != null) {
@@ -2334,7 +2399,9 @@ public final class PreviewMoviePage extends ScrollView {
             place++;
         TextView heading = rowHeading(text(seasonName(season), 16));
         PreviewIcon.apply(heading, "tv", 16);
-        episodes.addView(heading, 2 * place);
+        int at = place < episodeRows.size() ? episodes.indexOfChild(episodeRows.get(place)) - 1
+                                            : episodes.getChildCount();
+        episodes.addView(heading, at);
         PreviewEpisodeRow row = new PreviewEpisodeRow((Activity)getContext(), season, this::copiesOf);
         // DT3 (D6): the row runs off the page's edges; its padding keeps the first card where it was.
         int side = rowSide();
@@ -2342,7 +2409,7 @@ public final class PreviewMoviePage extends ScrollView {
         rowSize.leftMargin = -side;
         rowSize.rightMargin = -side;
         row.setPadding(side, dp(ROW_ROOM_DP), side, dp(ROW_ROOM_DP));
-        episodes.addView(row, 2 * place + 1, rowSize);
+        episodes.addView(row, at + 1, rowSize);
         episodeRows.add(place, row);
         return row;
     }
@@ -2403,12 +2470,14 @@ public final class PreviewMoviePage extends ScrollView {
         // Users and tags: what is somebody else's isn't recommended here; Search still finds it.
         Set<Long> others = UserViews.othersOnline(getContext(), library, television);
         Set<String> shown = new HashSet<>();
+        for (com.archos.mediacenter.video.requests.SeerrTitle film : collection())
+            shown.add("id:" + film.id);
         if (enrichment != null)
             for (PreviewDetailsData.Remote recommendation : enrichment.related) {
                 if (landscapeCards.size() >= 12)
                     break;
                 long id = recommendation.title.optLong("id");
-                if (others.contains(id))
+                if (others.contains(id) || shown.contains("id:" + id))
                     continue;
                 Entry entry = local.get(id);
                 if (entry != null) {
@@ -2656,11 +2725,71 @@ public final class PreviewMoviePage extends ScrollView {
         landscapeCards.add(card);
     }
 
+    /** #364: the film's collection, when it has more than one film. */
+    private List<com.archos.mediacenter.video.requests.SeerrTitle> collection() {
+        List<com.archos.mediacenter.video.requests.SeerrTitle> films = requests.films();
+        return films.size() > 1 && !(movie instanceof Episode) && show == null ? films : Collections.emptyList();
+    }
+
+    /**
+     * #364 (DISCOVER_REQUEST.md, `tv/07`): In This Collection first, the films here as usual, the others grey with the
+     * state pill under them.
+     */
+    private void collectionRow() {
+        List<com.archos.mediacenter.video.requests.SeerrTitle> films = collection();
+        filmsShown = filmsFingerprint();
+        if (films.isEmpty())
+            return;
+        com.archos.mediacenter.video.requests.InLibrary library =
+            com.archos.mediacenter.video.requests.InLibrary.of(library());
+        int here = 0;
+        for (com.archos.mediacenter.video.requests.SeerrTitle film : films)
+            here += library.has(film) ? 1 : 0;
+        JSONObject of = enrichment == null || enrichment.details == null
+            ? null : enrichment.details.optJSONObject("belongs_to_collection");
+        String name = of == null ? "" : of.optString("name");
+        TextView heading = rowHeading(text("", 16));
+        heading.setText(SupernovaStyle.beside("In This Collection", (name.isEmpty() ? "" : name + " · ") + here + " of "
+            + films.size() + " in your library"));
+        PreviewIcon.apply(heading, "layers", 16);
+        related.addView(heading);
+        HorizontalScrollView rail = new MarginRail(getContext());
+        rail.setFocusable(false);
+        rail.setDescendantFocusability(FOCUS_AFTER_DESCENDANTS);
+        rail.setHorizontalScrollBarEnabled(false);
+        rail.setClipChildren(false);
+        rail.setClipToPadding(false);
+        int side = rowSide();
+        rail.setPadding(side, dp(ROW_ROOM_DP), side, dp(ROW_ROOM_DP));
+        LinearLayout row = new LinearLayout(getContext());
+        row.setClipChildren(false);
+        row.setClipToPadding(false);
+        rail.addView(row);
+        int room = here == films.size()
+            ? 0 : com.archos.mediacenter.video.leanback.requests.PilledCard.room(getContext());
+        LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(-1, railHeight() + room);
+        size.leftMargin = -side;
+        size.rightMargin = -side;
+        related.addView(rail, size);
+        for (com.archos.mediacenter.video.requests.SeerrTitle film : films) {
+            com.archos.mediacenter.video.leanback.requests.PilledCard card =
+                com.archos.mediacenter.video.leanback.requests.PilledCard.of(
+                    (Activity)getContext(), film, library,
+                    com.archos.mediacenter.video.leanback.requests.PilledCard.where(film, library));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(extraCardWidth(), -2);
+            lp.rightMargin = rowGap();
+            row.addView(card, lp);
+            card.along(row);
+            landscapeCards.add(card.card);
+        }
+    }
+
     /**
      * DT5 (owner, 18 Nov 2026; review-0157-2/01 2): More Like This in rows like Episodes and Extras: In your library
      * first, then one row per service, the top of Your services first, each heading with the service's colour logo.
      */
     private void layoutRelatedRows() {
+        collectionRow();
         List<String> order = new ArrayList<>(relatedGroups.keySet());
         List<String> yours = new ArrayList<>(StreamingRepository.selected(getContext()));
         order.sort((a, b) -> Integer.compare(groupRank(a, yours), groupRank(b, yours)));
@@ -2718,37 +2847,6 @@ public final class PreviewMoviePage extends ScrollView {
             }
         }
         spaceHeadings(related);
-    }
-
-    /**
-     * R225 (owner, 18 Dec: More Like This' last card cut off at the right when focused): a row that scrolls a focused
-     * card to inside its padding (the side margin and room for the grown card and its ring), not to the screen's
-     * edge, and stops with the last card inside the right margin as every other row does.
-     */
-    static final class MarginRail extends HorizontalScrollView {
-        MarginRail(Context context) {
-            super(context);
-        }
-
-        @Override
-        protected int computeScrollDeltaToGetChildRectOnScreen(Rect rect) {
-            if (getChildCount() == 0)
-                return 0;
-            return delta(rect, getScrollX(), getWidth(), getPaddingLeft(), getPaddingRight(),
-                         getChildAt(0).getWidth());
-        }
-
-        /** How far to scroll so the card sits inside the padding, never past either end of the row. */
-        static int delta(Rect card, int scroll, int width, int left, int right, int content) {
-            int target = scroll;
-            if (card.right + right > scroll + width)
-                target = card.right + right - width;
-            else if (card.left - left < scroll)
-                target = card.left - left;
-            int range = Math.max(0, content + left + right - width);
-            target = Math.max(0, Math.min(range, target));
-            return target - scroll;
-        }
     }
 
     /** In your library first, then services in the order of Your services, then any others. */
@@ -2872,6 +2970,179 @@ public final class PreviewMoviePage extends ScrollView {
         restoreRowFocus(trailers, focusKey, y);
     }
 
+    /**
+     * #364 (DISCOVER_REQUEST.md, frames `03` and `05`): the page of a title that isn't in the library: how it stands is
+     * its first button and its pill; then Trailer and More.
+     */
+    void outside() {
+        outsideButton = button("Request", this::pressOutside);
+        outsideButton.setTag("outside.request");
+        LinearLayout buttons = (LinearLayout)play.getParent();
+        buttons.addView(outsideButton, 0);
+        trailer.setText("Trailer");
+        margin(buttons, trailer);
+        buttons.removeView(moreButton);
+        margin(buttons, moreButton);
+        outsidePill = new com.archos.mediacenter.video.leanback.requests.StatePill(getContext());
+        outsidePill.setTag("outside.pill");
+        LinearLayout copy = (LinearLayout)heroPeople.getParent();
+        LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(-2, px1080(
+            com.archos.mediacenter.video.leanback.requests.StatePill.HEIGHT_PX));
+        size.topMargin = px1080(12);
+        copy.addView(outsidePill, copy.indexOfChild(heroPeople) + 1, size);
+        showOutside();
+    }
+
+    private void showOutside() {
+        com.archos.mediacenter.video.requests.SeerrTitle known = requests.title();
+        com.archos.mediacenter.video.requests.TitleState state =
+            known == null ? com.archos.mediacenter.video.requests.TitleState.UNKNOWN : known.state;
+        outsideButton.setText(OutsideWords.button(known));
+        PreviewIcon.apply(outsideButton, com.archos.mediacenter.video.leanback.requests.StatePill.icon(state.kind), 16);
+        SupernovaStyle.tintIcons(outsideButton);
+        if (state.onItsWay())
+            outsidePill.show(state);
+        else
+            outsidePill.show("cloud", "Not in your library");
+    }
+
+    private void pressOutside() {
+        com.archos.mediacenter.video.requests.SeerrTitle known = requests.title();
+        if (known == null)
+            return;
+        if (known.state.free() || known.show() && known.seasons.stream().anyMatch(season -> season.free()))
+            com.archos.mediacenter.video.leanback.requests.Requesting.start((Activity)getContext(), known,
+                                                                            requests::again);
+        else if (!known.requests.isEmpty())
+            cancelMenu(outsideButton, known.requests);
+    }
+
+    /** Beside what was asked for: taking it back. */
+    private void cancelMenu(View anchor, List<Integer> asked) {
+        PreviewDialog.menu(getContext(), anchor, "Request", new String[] {"Cancel request"}, new String[] {"close"},
+                           -1, n -> com.archos.mediacenter.video.leanback.requests.Requesting.cancel(
+                               (Activity)getContext(), asked, requests::again));
+    }
+
+    private void requestSeason(int number) {
+        com.archos.mediacenter.video.requests.SeerrTitle known = requests.title();
+        SeasonGap gap = gaps.get(number);
+        if (known == null || gap == null)
+            return;
+        View row = episodes.findViewWithTag("gap:" + number);
+        if (!gap.state.isEmpty()) {
+            List<Integer> asked = known.requestsOf(number);
+            if (!asked.isEmpty() && row != null)
+                cancelMenu(row, asked);
+            return;
+        }
+        Activity activity = (Activity)getContext();
+        if (gap.whole())
+            com.archos.mediacenter.video.leanback.requests.Requesting.season(activity, known, number, requests::again);
+        else
+            com.archos.mediacenter.video.leanback.requests.Requesting.rest(activity, known, number, gap.numbers(),
+                                                                           requests::again);
+    }
+
+    /** #364: the seasons as the library has them, kept to lay them out again when Seerr or TMDB has said more. */
+    private Map<Integer, List<Episode>> seasonsGiven = Collections.emptyMap();
+    private SortedMap<Integer, SeasonGap> gaps = new TreeMap<>();
+
+    private void given(Map<Integer, List<Episode>> values) {
+        seasonsGiven = values;
+    }
+
+    /** What is missing, where the page knows enough to say so; on a season's page, of that season. */
+    private SortedMap<Integer, SeasonGap> gaps(Map<Integer, List<Episode>> seasons) {
+        if (requests.title() == null || enrichment == null || movie != null)
+            return new TreeMap<>();
+        Map<Integer, Set<Integer>> here = new HashMap<>();
+        for (Map.Entry<Integer, List<Episode>> season : seasons.entrySet())
+            for (Episode episode : season.getValue())
+                here.computeIfAbsent(season.getKey(), none -> new HashSet<>()).add(episode.getEpisodeNumber());
+        SortedMap<Integer, SeasonGap> found =
+            SeasonGap.of(requests.title(), enrichment.episodes, here, java.time.LocalDate.now());
+        if (seasonNumber >= 0)
+            found.keySet().retainAll(Collections.singleton(seasonNumber));
+        return found;
+    }
+
+    /** The line under a season's cards that asks for what isn't here; true when one that had the remote went. */
+    private boolean under(PreviewEpisodeRow row, SeasonGap gap) {
+        int at = episodes.indexOfChild(row);
+        TextView heading = (TextView)episodes.getChildAt(at - 1);
+        String beside = gap == null ? complete(row) : gap.heading();
+        heading.setText(beside.isEmpty() ? seasonName(row.season) : SupernovaStyle.beside(seasonName(row.season), beside));
+        View next = episodes.getChildAt(at + 1);
+        GapRow line = next instanceof GapRow ? (GapRow)next : null;
+        if (gap == null) {
+            boolean focused = line != null && line.isFocused();
+            if (line != null)
+                episodes.removeView(line);
+            return focused;
+        }
+        if (line == null) {
+            line = new GapRow(getContext());
+            int number = row.season;
+            line.setOnClickListener(v -> requestSeason(number));
+            LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(-1, GapRow.height(getContext()));
+            size.topMargin = px1080(14);
+            episodes.addView(line, at + 1, size);
+        }
+        line.show(gap);
+        return false;
+    }
+
+    /** "6 of 6 episodes" beside a season that is all here, once the seasons beside it say what they lack. */
+    private String complete(PreviewEpisodeRow row) {
+        int held = row.held();
+        return gaps.isEmpty() || row.season < 1 || held == 0 ? "" : held + " of " + held + " episodes";
+    }
+
+    private GapRow gapUnder(int row) {
+        if (row < 0 || row >= episodeRows.size())
+            return null;
+        View next = episodes.getChildAt(episodes.indexOfChild(episodeRows.get(row)) + 1);
+        return next instanceof GapRow ? (GapRow)next : null;
+    }
+
+    private static long collectionId(JSONObject film) {
+        JSONObject collection = film.optJSONObject("belongs_to_collection");
+        return collection == null ? 0 : collection.optLong("id");
+    }
+
+    private String identityKind() {
+        return remoteDetails != null ? remoteKind : show != null || movie instanceof Episode ? "tv" : "movie";
+    }
+
+    /** Seerr has answered, or something was asked for here. */
+    private void requestsChanged() {
+        if (outsideButton != null)
+            showOutside();
+        if (requests.title() != null && movie == null) {
+            setSeasons(seasonsGiven);
+            rebuildTabs();
+        }
+        if (!requests.films().isEmpty() && !filmsShown.equals(filmsFingerprint()))
+            renderRelated();
+    }
+
+    private String filmsShown = "";
+
+    private String filmsFingerprint() {
+        StringBuilder text = new StringBuilder();
+        for (com.archos.mediacenter.video.requests.SeerrTitle film : requests.films())
+            text.append(film.id).append(film.state.words()).append('|');
+        return text.toString();
+    }
+
+    @Override
+    protected void onWindowVisibilityChanged(int visibility) {
+        super.onWindowVisibilityChanged(visibility);
+        if (requests != null)
+            requests.there(visibility == VISIBLE);
+    }
+
     public void bindRemote(JSONObject details, String kind, long id) {
         freshTitle(kind + ":" + id, "Details");
         remoteDetails = details;
@@ -2936,6 +3207,7 @@ public final class PreviewMoviePage extends ScrollView {
             peopleSignature = "";
         }
         enrichmentKey = key;
+        requests.of(kind, id, remoteDetails != null);
         if (seasonNumber < 0)
             PreviewEnrichmentQueue.enqueue(getContext(), kind, id, PreviewEnrichmentQueue.FOREGROUND);
         int generation = ++enrichmentGeneration;
@@ -3014,6 +3286,11 @@ public final class PreviewMoviePage extends ScrollView {
             renderDetails();
         if (!relatedFingerprint(old).equals(relatedFingerprint(enrichment)))
             renderRelated();
+        if (enrichment.details != null && "movie".equals(identityKind()))
+            requests.collection(collectionId(enrichment.details));
+        if (requests.title() != null && !enrichment.episodes.keySet().equals(
+                old == null ? Collections.emptySet() : old.episodes.keySet()))
+            setSeasons(seasonsGiven);
         if (!extrasFingerprint(old).equals(extrasFingerprint(enrichment))) {
             List<ScraperTrailer> extras = new ArrayList<>();
             for (PreviewDetailsData.Extra e : enrichment.extras)
@@ -3022,6 +3299,8 @@ public final class PreviewMoviePage extends ScrollView {
                 trailerList = extras;
             renderExtras();
             rebuildTabs();
+            if (outsideButton != null)
+                trailer.setVisibility(primaryTrailer() == null ? GONE : VISIBLE);
         }
     }
 
@@ -3239,6 +3518,10 @@ public final class PreviewMoviePage extends ScrollView {
                      show != null && a.getId() == TvshowActionAdapter.ACTION_DELETE)
                 delete = a;
         }
+        if (outsideButton != null) {
+            outsideMore(labels, icons, commands);
+            return;
+        }
         restart(labels, icons, commands);
         if (watched != null || movie != null || unindex != null || fixShow != null) {
             moreItem(labels, icons, commands, "— Library", null, null);
@@ -3294,13 +3577,35 @@ public final class PreviewMoviePage extends ScrollView {
             moreItem(labels, icons, commands, "Delete file", "delete",
                      () -> Deletion.onDetails((Activity)getContext(), movie));
         }
+        moreCode(labels, icons, commands);
+        GuestNotice.lock(getContext(), labels, commands, "Fix match", "Remove from library", "Delete file", "Artwork");
+        showMore(labels, icons, commands);
+    }
+
+    /** #364: nothing of it is here to copy, tag or delete: taking the request back, and reading about it. */
+    private void outsideMore(List<String> labels, List<String> icons, List<Runnable> commands) {
+        com.archos.mediacenter.video.requests.SeerrTitle known = requests.title();
+        if (known != null && !known.requests.isEmpty()) {
+            List<Integer> asked = known.requests;
+            moreItem(labels, icons, commands, "Cancel request", "close",
+                     () -> com.archos.mediacenter.video.leanback.requests.Requesting.cancel(
+                         (Activity)getContext(), asked, requests::again));
+        }
+        moreItem(labels, icons, commands, "Full description", "synopsis", this::fullDescription);
+        moreCode(labels, icons, commands);
+        showMore(labels, icons, commands);
+    }
+
+    private void moreCode(List<String> labels, List<String> icons, List<Runnable> commands) {
         String tmdb = tmdbPage();
         if (tmdb != null) {
             moreItem(labels, icons, commands, "— ", null, null);
             moreItem(labels, icons, commands, "TMDB page QR code", "external",
                      () -> PreviewTmdbCode.show(getContext(), tmdb));
         }
-        GuestNotice.lock(getContext(), labels, commands, "Fix match", "Remove from library", "Delete file", "Artwork");
+    }
+
+    private void showMore(List<String> labels, List<String> icons, List<Runnable> commands) {
         Dialog dialog = PreviewDialog.menu(getContext(), moreButton, "More", labels.toArray(new String[0]),
                                            icons.toArray(new String[0]), -1, n -> {
                                                if (commands.get(n) != null)
@@ -3414,7 +3719,7 @@ public final class PreviewMoviePage extends ScrollView {
             id = ((Movie)movie).getOnlineId();
         if (id <= 0)
             return null;
-        boolean television = show != null || movie instanceof Episode;
+        boolean television = show != null || movie instanceof Episode || "tv".equals(remoteKind);
         return "https://www.themoviedb.org/" + (television ? "tv/" : "movie/") + id;
     }
 

@@ -59,6 +59,10 @@ final class PreviewEpisodeRow extends PreviewFocusRecycler
     /** P3: the copies of an episode. */
     private final Function<Episode, List<Episode>> copies;
     private final List<Episode> episodes = new ArrayList<>();
+    /** #364: what the row shows after its season's card: an {@link Episode}, or one that isn't here. */
+    private final List<Object> shownHere = new ArrayList<>();
+    /** What OK does on an episode that isn't here. */
+    private Runnable ask;
     /** Null when no season's card leads the row. */
     private SeasonCard card;
     private int remembered;
@@ -86,24 +90,56 @@ final class PreviewEpisodeRow extends PreviewFocusRecycler
      */
     boolean show(List<Episode> now, SeasonCard lead)
     {
+        return show(now, lead, null, null);
+    }
+
+    /** {@code gap}: the episodes that aren't in the library, grey in their places; null when none are missing. */
+    boolean show(List<Episode> now, SeasonCard lead, SeasonGap gap, Runnable request)
+    {
+        ask = request;
+        List<Object> all = new ArrayList<>(now);
+        for (SeasonGap.Missing missing : gap == null ? new ArrayList<SeasonGap.Missing>() : gap.missing)
+        {
+            all.add(missing);
+        }
+        all.sort(java.util.Comparator.comparingInt(PreviewEpisodeRow::number));
         Set<Long> stay = new HashSet<>();
         if (lead != null)
         {
             stay.add(SEASON_CARD_ID);
         }
-        for (Episode episode : now)
+        for (Object item : all)
         {
-            stay.add(episode.getId());
+            stay.add(idOf(item));
         }
         boolean kept = !hasFocus() || stay.contains(idAt(remembered)) || focusNearest(stay);
         long stood = idAt(remembered);
         card = lead;
         episodes.clear();
         episodes.addAll(now);
+        shownHere.clear();
+        shownHere.addAll(all);
         int place = placeOf(stood);
         remembered = place >= 0 ? place : Math.max(0, Math.min(remembered, count() - 1));
         getAdapter().notifyDataSetChanged();
         return kept;
+    }
+
+    /** How many of its episodes are in the library. */
+    int held()
+    {
+        return episodes.size();
+    }
+
+    private static int number(Object item)
+    {
+        return item instanceof Episode ? ((Episode) item).getEpisodeNumber() : ((SeasonGap.Missing) item).number;
+    }
+
+    /** An episode's number in the library; one that isn't there goes by its place in the season. */
+    private static long idOf(Object item)
+    {
+        return item instanceof Episode ? ((Episode) item).getId() : -1000L - ((SeasonGap.Missing) item).number;
     }
 
     private boolean focusNearest(Set<Long> stay)
@@ -130,7 +166,7 @@ final class PreviewEpisodeRow extends PreviewFocusRecycler
 
     private int count()
     {
-        return episodes.size() + lead();
+        return shownHere.size() + lead();
     }
 
     /** The number of the card at this place; none outside the row. */
@@ -140,7 +176,7 @@ final class PreviewEpisodeRow extends PreviewFocusRecycler
         {
             return NO_ID;
         }
-        return place < lead() ? SEASON_CARD_ID : episodes.get(place - lead()).getId();
+        return place < lead() ? SEASON_CARD_ID : idOf(shownHere.get(place - lead()));
     }
 
     private int placeOf(long id)
@@ -214,7 +250,7 @@ final class PreviewEpisodeRow extends PreviewFocusRecycler
 
     void focusRemembered()
     {
-        if (episodes.isEmpty())
+        if (count() == 0)
         {
             return;
         }
@@ -296,14 +332,20 @@ final class PreviewEpisodeRow extends PreviewFocusRecycler
         {
             PreviewLandscapeCard shown = (PreviewLandscapeCard) holder.itemView;
             shown.setTag(nameAt(place));
+            Object item = place < lead() ? null : shownHere.get(place - lead());
+            shown.outside(item instanceof SeasonGap.Missing);
             if (place < lead())
             {
                 shown.bindSeason(card.poster, card.name, card.line);
                 actions(shown, card.open, card.menu);
             }
+            else if (item instanceof Episode)
+            {
+                episode(shown, (Episode) item);
+            }
             else
             {
-                episode(shown, episodes.get(place - lead()));
+                missing(shown, (SeasonGap.Missing) item);
             }
         }
 
@@ -312,6 +354,21 @@ final class PreviewEpisodeRow extends PreviewFocusRecycler
         {
             ((PreviewLandscapeCard) holder.itemView).release();
         }
+    }
+
+    private void missing(PreviewLandscapeCard shown, SeasonGap.Missing episode)
+    {
+        boolean whole = episodes.isEmpty();
+        shown.bind(whole ? "Episode " + episode.number : episode.number + " · Not in your library", episode.line, null, false, 0, "details.episodes",
+                   "missing_episode");
+        shown.progress.setVisibility(View.GONE);
+        actions(shown, () -> {
+            if (ask != null)
+            {
+                ask.run();
+            }
+        }, held -> {
+        });
     }
 
     private void episode(PreviewLandscapeCard shown, Episode episode)
