@@ -50,6 +50,7 @@ import org.slf4j.LoggerFactory;
 import java.io.IOException;
 import java.net.SocketException;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.function.Predicate;
 
@@ -69,6 +70,14 @@ public class SmbjUtils {
     private static volatile SmbjUtils sInstance;
 
     private static SmbConfig smbConfig;
+
+    /**
+     * How long the server may take over a small question, and over a piece of a film. Both were a minute, as long as
+     * the player waits altogether, so a line that had gone quiet was never given up in time to ask over a new one
+     * (heretoecode/Supernova#394).
+     */
+    private static final long ANSWER_SECONDS = 20;
+    private static final long READ_SECONDS = 30;
 
     // get the instance, context is used for initial context injection
     public static SmbjUtils getInstance(Context context) {
@@ -103,6 +112,9 @@ public class SmbjUtils {
                 .withSecurityProvider(new BCSecurityProvider())
                 .withMultiProtocolNegotiate(true)
                 .withSigningRequired(false)
+                .withSocketFactory(new LineSocketFactory())
+                .withTransactTimeout(ANSWER_SECONDS, TimeUnit.SECONDS)
+                .withReadTimeout(READ_SECONDS, TimeUnit.SECONDS)
                 .build();
     }
 
@@ -199,28 +211,16 @@ public class SmbjUtils {
     }
 
     /**
-     * Reset cached share/session/connection for a URI and close existing resources.
+     * Forgets the share, session and connection kept for a URI, and hangs up. Nothing is said to the server first: the
+     * line is taken for lost, and the library waited a minute for the answer to each goodbye while everything else
+     * of that server waited behind it (heretoecode/Supernova#394). The server closes what was open by itself.
      */
     public synchronized void resetConnection(Uri uri) {
         NetworkCredentialsDatabase.Credential cred = NetworkCredentialsDatabase.getInstance().getCredential(uri.toString());
         if (cred == null)
             cred = new NetworkCredentialsDatabase.Credential("anonymous", "", buildKeyFromUri(uri).toString(), "", true);
-        DiskShare share = smbjShares.remove(cred);
-        if (share != null) {
-            try {
-                share.close();
-            } catch (Exception e) {
-                log.warn("resetConnection: failed closing share for {}: {}", uri, e.getMessage());
-            }
-        }
-        Session session = smbjSessions.remove(cred);
-        if (session != null) {
-            try {
-                session.close();
-            } catch (Exception e) {
-                log.warn("resetConnection: failed closing session for {}: {}", uri, e.getMessage());
-            }
-        }
+        smbjShares.remove(cred);
+        smbjSessions.remove(cred);
         Connection connection = smbjConnections.remove(cred);
         if (connection != null) {
             try {
