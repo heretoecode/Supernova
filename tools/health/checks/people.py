@@ -61,7 +61,12 @@ class People:
 
     def shared_out(self):
         """A film for every set of owners."""
-        whole = sorted(titles("all").get("films", []), key=lambda one: one["name"])
+        until = time.time() + 180
+        whole = []
+        while time.time() < until and not (len(whole) > 20 and any(one["name"] == ADULT for one in whole)):
+            # After a fresh start the library is still being read
+            time.sleep(3)
+            whole = sorted(titles("all").get("films", []), key=lambda one: one["name"])
         self.keys = {one["name"]: one["key"] for one in whole}
         owners = [self.users[name] for name in ("Me", GROWN_UP, CHILD, "Together")]
         sets = [set(some) for size in range(5) for some in itertools.combinations(owners, size)]
