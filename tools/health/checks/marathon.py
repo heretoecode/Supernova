@@ -83,9 +83,9 @@ def flat(bench, where, samples):
 
 
 def season(bench):
-    remote.ask("pref", name="pref_play_mode_int_key", kind="words", value=upnext.BINGE)
+    remote.ask("pref", name="pref_play_mode_int_key", kind="number", value=upnext.BINGE)
     samples, began = [], time.time()
-    for again in range(3):
+    for again in range(8):
         bench.home()
         known = upnext.names()
         if "opened" not in remote.ask("open", words=SEASON):

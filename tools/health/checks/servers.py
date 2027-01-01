@@ -5,6 +5,7 @@ key, no answer, a restart in the middle of a copy, no room on the television, a 
 that is empty, one of five thousand files, and names of every odd kind. Each time the app must say what is the matter
 in words, never turn its ring for ever, lose nothing it had, and work again as soon as the server does.
 """
+import re
 import time
 
 import connections
@@ -111,8 +112,8 @@ class Servers:
         if took is None or not connections.names():
             self.bench.find(where, "it isn't shown within two minutes", area="files")
             return
-        for _ in range(10):
-            remote.hold("down", pause=0.1)
+        # As many as come from a key held down for some seconds
+        shell("input keyevent" + " DPAD_DOWN" * 90, timeout=120)
         if not any(int(name[5:9]) > 50 for name in connections.names() if name.startswith("Clip ")):
             self.bench.find(where, "holding Down doesn't get down the list", area="files")
         self.bench.alive(where)
@@ -155,12 +156,23 @@ class Servers:
                     "sudo systemctl restart ssh")
         self.machine.lines["sftp"].drop()
         where = "Files › Connections, the SFTP server shows another key"
+        before = remote.alive()
         if connections.row(self.bench, "The SFTP machine") and connections.button("Open"):
+            after = []
+            for _ in range(8):
+                here = pages.look()
+                after.append([here.focus.name() if here.focus else "nothing", here.texts()[10:24], remote.front()[1],
+                              remote.alive()])
+                time.sleep(1)
+            self.bench.measured["after a new key, second by second"] = after
             said = self.says(where, ())
             self.bench.measured["after a new key"] = said[:400]
             if "Big Film" not in said and not any(word in said.lower() for word in ("key", "changed", "identity")):
+                log = [line[:220] for line in remote.adb("logcat", "-d", "-v", "time", timeout=90).splitlines()
+                       if re.search(r"sshj|jsch|sftp|HostKey|host key|FolderBrowser", line, re.I)][-25:]
                 self.bench.find(where, "it neither opens nor says that the key has changed: " + said[:300],
-                                area="files")
+                                area="files", evidence={"process": [before, remote.alive()], "log": log,
+                                                        "on the page": pages.look().texts()[:40]})
 
     def copied(self, kind, how, trouble):
         """A copy with trouble in the middle of it: it ends as the same file, or says why not."""

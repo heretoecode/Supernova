@@ -53,6 +53,8 @@ class Transfers:
         """The copy is finished, and is the source to the last byte."""
         one = self.wait(name, limit)
         where = f"Files › Transfers, {how}"
+        if one.get("why") == "GONE" and (self.machine.folder / name).stat().st_size > 0:
+            one = self.looked_again(where, name, one, limit)
         if one.get("state") != "FINISHED":
             self.bench.find(where, f"“{name[:50]}” did not finish: {one.get('state')} {one.get('why')} "
                             f"{one.get('hold')}, {one.get('done')} of {one.get('size')}", area="transfers",
@@ -64,6 +66,18 @@ class Transfers:
                             key=f"differs|{how}", serious=True, evidence=dict(one, sha=there, wanted=self.sums[name]))
             return False
         return True
+
+    def looked_again(self, where, name, one, limit):
+        """A file that stands whole on the server is said to have gone: what the app wrote of it, and a second try."""
+        said = shell("logcat -d -v time | grep -iE 'smbj|sshj|sftp|transfer|RawLister' | tail -40", timeout=60)
+        seen = servers.both_sides(self.machine, name)
+        ask("change", id=one.get("id", ""), what="go")
+        time.sleep(3)
+        again = self.wait(name, limit)
+        self.bench.find(where, f"“{name[:50]}” stands on the server, and the app says that it has gone; looked for "
+                        f"again, it is {again.get('state')}", area="transfers", key="gone at first sight",
+                        evidence=dict(one, seen=seen, log=said))
+        return again
 
     def source_kept(self, how, but=()):
         """The server's files are what they were."""
@@ -81,7 +95,6 @@ class Transfers:
     def one_by_one(self):
         for number, name in enumerate(NAMES):
             self.file(name, [3 << 20, 1, 5 << 20][number % 3])
-        self.file("Nothing in it (2008).mkv", 0)
         self.machine.permit()
         for kind in ("smb", "sftp"):
             self.machine.join(kind)
@@ -91,6 +104,18 @@ class Transfers:
             self.copy(kind, name)
             self.same(name, f"one file by {kind.upper()}")
         self.source_kept("one by one")
+        self.nothing_in_it()
+
+    def nothing_in_it(self):
+        """A file of no bytes, such as a failed download leaves: no copy, and the app says so."""
+        name = self.file("Nothing in it (2008).mkv", 0)
+        self.machine.permit()
+        self.copy("sftp", name)
+        one = self.wait(name, 60)
+        self.bench.measured["a file with nothing in it"] = f"{one.get('state')} {one.get('why')}"
+        if one.get("state") != "STOPPED":
+            self.bench.find("Files › Transfers, a file with nothing in it", f"it is {one.get('state')} "
+                            f"{one.get('why')} {one.get('hold')}", area="transfers", evidence=one)
 
     def at_once(self):
         names = [self.file(f"Together {number} (2010).mkv", 25 << 20) for number in range(6)]

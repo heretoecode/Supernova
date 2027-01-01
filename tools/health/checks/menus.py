@@ -17,7 +17,8 @@ def rows(page):
         if not any("dialog.choice." in tag and tag[-1].isdigit() for tag in view.tags):
             continue
         tick = next((one for one in view.inside() if (one.told.get("tag") or "").startswith("preview-check:")), None)
-        icons = [name for name in view.icons_in() if name != "check"]
+        # "Mark as watched" has a tick for its icon; the tick of the current choice is another one
+        icons = [name for one in view.inside() if one is not tick for name in one.icons()]
         told.append((view.says_all(), icons, tick, view))
     return told
 
@@ -31,10 +32,14 @@ def broken(page):
     long_list = any("dialog.choice.search" in view.tags for view in page.front) or len(listed) > 14
     if not long_list:
         with_icon = [icons[0] for _, icons, _, _ in listed if icons]
-        for words, icons, _, _ in listed:
-            if with_icon and not icons:
+        for words, icons, _, view in listed:
+            # A flag has no name, yet is an icon
+            flag = any((one.told.get("picture") or {}).get("kind", "none") != "none" for one in view.inside())
+            if with_icon and not icons and not flag:
                 wrong.append(("icon", f"“{words[:40]}” has no icon"))
-        for name in sorted({name for name in with_icon if with_icon.count(name) > 1}):
+        # People and tags carry the icon their owner chose for them
+        chosen = [icons[0] for _, icons, _, _ in listed if icons and not icons[0].startswith("pick:")]
+        for name in sorted({name for name in chosen if chosen.count(name) > 1}):
             twins = [words[:30] for words, icons, _, _ in listed if icons and icons[0] == name]
             wrong.append(("alike", "the same icon stands beside " + " and ".join(f"“{one}”" for one in twins[:3])))
     for words, _, tick, view in listed:
@@ -44,11 +49,13 @@ def broken(page):
         for one in view.inside():
             if one.told.get("cut") == "side":
                 wrong.append(("cut", f"“{one.text[:60]}” is cut in its menu"))
-    wrong += width(listed)
+    # What a side panel opens stands over it and keeps its width
+    behind = [views[0] for focused, views in page.windows if not focused and views and views[0].width < 1900]
+    wrong += width(listed, any(abs(one.right - page.front[0].right) < 60 for one in behind))
     return wrong
 
 
-def width(listed):
+def width(listed, over_a_panel=False):
     """Room to spare beside the longest row: a menu a third wider than it needs is wrong, unless it is the narrowest."""
     spare = []
     for _, _, _, view in listed:
@@ -56,6 +63,8 @@ def width(listed):
             if one.told.get("wide") and (one.told.get("tag") or "").startswith("preview-label:"):
                 spare.append(one.width - one.told["wide"])
     menu = listed[0][3].width
+    if over_a_panel:
+        return []
     if spare and min(spare) > 160 and menu > 420:
         return [("wide", f"the menu is {menu:.0f} px wide with {min(spare):.0f} px to spare beside its longest row")]
     return []

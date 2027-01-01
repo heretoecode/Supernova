@@ -55,7 +55,8 @@ def everywhere(bench):
         bench.measured.setdefault("presses to leave", {})[place.name] = len(way)
         wrong = judged(way)
         if wrong:
-            bench.find(place.name, wrong, area="finding the way", key="back|" + wrong[:60])
+            bench.find(place.name, wrong, area="finding the way", key="back|" + wrong[:60],
+                       evidence={"the way": [f"{one[0]}, {one[2]}, {one[3]} {one[4]}" for one in way]})
         if not left:
             bench.find(place.name, f"after {MOST} times Back the app is still there, on {way[-1][0]}",
                        area="finding the way", serious=True)

@@ -29,7 +29,9 @@ def judged(sample, told, first, second, box):
     """What is wrong with a playing film: [(key, words)]. Pure."""
     wrong = []
     wide, tall = told.get("wide", 0), told.get("tall", 0)
-    if sorted((wide, tall)) != sorted(sample.size) and not sample.aspect:
+    # Coded films are kept in blocks of sixteen: 1088 for 1080 is the same film
+    if any(not 0 <= told - real < 16 for told, real in zip(sorted((wide, tall)), sorted(sample.size))) \
+            and not sample.aspect:
         wrong.append(("size", f"the player says {wide} by {tall}; the film is {sample.size[0]} by {sample.size[1]}"))
     if first is None or second is None:
         return [*wrong, ("no picture", "no picture of the screen came")]
@@ -54,15 +56,23 @@ def watch(bench, sample):
     heavy = HEAVY.get(sample.name, "")
     adb("logcat", "-c")
     if not cinema.play(sample.file):
-        told = cinema.told()
+        told, why = cinema.told(), cinema.why_not()
+        cinema.close(bench)
+        again = cinema.play(sample.file)
+        bench.measured.setdefault("not at the first try, and at the second", {})[sample.name] = again
+        why["at the second try"] = "it plays" if again else "the same"
         # The engine decodes without the television's chips too, so a missing chip is no excuse
-        bench.find(where, f"it never starts: {told.get('state')} {told.get('error') or ''}", area="player",
-                   key="never starts|" + sample.name, emulator=heavy)
+        bench.find(where, f"it {'starts only at the second try' if again else 'never starts'}: {told.get('state')} "
+                   f"{told.get('error') or ''}", area="player", key="never starts|" + sample.name, emulator=heavy,
+                   evidence=why)
         bench.alive(where)
         return cinema.close(bench)
     began, at = time.time(), cinema.told().get("at", 0)
     first, second, box = cinema.look(shape(sample))
     told = cinema.told()
+    shown, left_out = [*(told.get("frames") or []), 0, 0, 0, 0][2:4]
+    if left_out > shown:
+        heavy = heavy or f"it drew {shown} pictures and left out {left_out}: too slow for this film"
     for key, words in judged(sample, told, first, second, box):
         bench.find(where, words, area="player", key=f"{key}|{sample.name}", emulator=heavy)
     passed, gone = time.time() - began, (told.get("at", 0) - at) / 1000

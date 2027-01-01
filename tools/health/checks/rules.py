@@ -14,6 +14,8 @@ FILL, INK = "#F4F6FB", "#0B0D12"
 PANEL = "#16181C"
 #: A soft edge or a half pixel is not a broken rule.
 SLACK = 2
+#: A service named in its own colour is its mark, not a value.
+SERVICES = ("TMDB", "TVDB", "Trakt")
 
 
 def rgb(colour):
@@ -58,7 +60,8 @@ def tab_row(page, top=None):
     words = [one for view in tabs for one in view.inside() if one.text and one.told.get("size")]
     told += [compare("a tab's words are 28 px", words[0].told["size"], 28)] if words else []
     if top is not None:
-        told += [compare("the first tab begins at 64 px", tabs[0].left, 64),
+        # Section 4 still says 64; since 18 Nov the page's margin is the top bar's edges, 52 (section 1)
+        told += [compare("the first tab begins at 52 px", tabs[0].left, 52),
                  compare("the tab row begins at 116 px", tabs[0].top, top)]
     return told
 
@@ -72,8 +75,16 @@ def focused_box(page):
     if not boxes:
         return []
     colour = pages.fill(boxes[0].told["back"])
+    if min(rgb(colour)[1:]) < 0x40:
+        # The chosen chip of a row that is not painted white itself
+        return []
     told = [("the focused box is " + FILL, colour, FILL, same(colour, FILL))]
     for one in at.inside():
+        # A badge or a chip in the white box has a ground of its own
+        ground = next((fill for fill in (pages.fill(view.told.get("back")) for view in [one, *one.above()])
+                       if (rgb(fill) or (0,))[0] > 0x80), None)
+        if not same(ground, FILL):
+            continue
         ink = rgb(one.told.get("ink"))
         if one.text and one.seen and ink and ink[0] > 0x60:
             light = min(ink[1:]) > 0xA0
@@ -93,8 +104,10 @@ def row_cards(page):
                                                                                  view.height, 225)]
     for view in cards:
         if view.focused:
-            told += [compare("the focused card is 432 px wide", view.width, 432),
-                     compare("the focused card is 243 px tall", view.height, 243)]
+            # The frame keeps its size, so that the row stays still; what it holds grows
+            grown = max(view.inside(), key=lambda one: one.width)
+            told += [compare("the focused card is 432 px wide", grown.width, 432),
+                     compare("the focused card is 243 px tall", grown.height, 243)]
     for one, other in zip(rest, rest[1:]):
         if abs(one.top - other.top) < 2 and 0 < other.left - one.right < 120:
             told.append(compare("row cards stand 40 px apart", other.left - one.right, 40))
@@ -109,6 +122,8 @@ def headings(page):
     solid = [view for view in views if view.text.strip() or view.focusable or view.told.get("picture")]
     for view in views:
         if view.told.get("size") != 32 or view.focusable or not view.text.strip() or not view.whole():
+            continue
+        if " · " in view.text:  # a title's facts, which are as tall as a heading
             continue
         if view.told.get("weight", 400) < 500 or any(above.focusable for above in view.above()) or len(view.text) > 40:
             continue
@@ -135,7 +150,8 @@ def headings(page):
 def inks(page):
     """No blue values anywhere (rule 6). A service's own logo is a picture, not words."""
     return [("no blue words", f"{view.told['ink']} on “{view.text[:40]}”", "white", False)
-            for view in page.shown() if view.text.strip() and blue(view.told.get("ink"))]
+            for view in page.shown() if view.text.strip() and blue(view.told.get("ink"))
+            and view.text.strip() not in SERVICES]
 
 
 def panel(page):
@@ -159,8 +175,9 @@ def panel(page):
 
 def hero(page):
     """Rule 14d: the hero is 1816 x 820 at 52, 112."""
+    # The one in the middle: its neighbours in the carousel stand just off the screen, a sliver in sight
     found = [view for view in page.shown() if view.width > 1700 and 700 < view.height < 900 and view.top > 60
-             and pages.corner(view.told.get("back")) not in (None, 0)]
+             and view.left < 960 < view.right and pages.corner(view.told.get("back")) not in (None, 0)]
     if not found:
         return []
     view = found[0]
@@ -193,7 +210,8 @@ def painted(page, picture):
     told = []
     cards = [view for view in page.pressable() if view.whole() and view.height > 150 and 140 < view.width < 700]
     for view in cards[:6]:
-        readings = sorted(white_line(picture, (int(view.left) + 6, int(view.top + view.height * part)), (-1, 0))
+        drawn = max(view.inside(), key=lambda one: one.width) if view.focused else view
+        readings = sorted(white_line(picture, (int(drawn.left) + 6, int(drawn.top + drawn.height * part)), (-1, 0))
                           for part in (0.3, 0.45, 0.6))
         if view.focused:
             told.append(("the ring round the focused card is 4 px", readings[1], 4, 3 <= readings[1] <= 6))
@@ -220,7 +238,8 @@ def measured(name, page, picture=None):
     for measure in MEASURES:
         told += measure(page)
     if picture is not None and not name.startswith("Player"):
-        told += painted(page, picture)
+        # What stands behind a menu or a panel is darkened, its edges too
+        told += painted(page, picture) if len(page.windows) == 1 else []
         if name.startswith(("Files", "Settings", "Search")):
             told += ground(page, picture)
     return told

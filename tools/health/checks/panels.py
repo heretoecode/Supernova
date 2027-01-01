@@ -16,11 +16,56 @@ from remote import APP, press, shell
 DREAM = APP + "/com.archos.mediacenter.video.leanback.screensaver.SupernovaDream"
 SOON = 30
 TABS = 5
+#: Past this the film goes back to its start, so that it doesn't end under the panel, in ms.
+EARLY = 30_000
 
 
 def wakefulness():
     """Awake, Dreaming, Dozing or Asleep."""
     return shell("dumpsys power | grep -m1 mWakefulness=").partition("=")[2].strip()
+
+
+def dreams(seconds):
+    """Whether the screensaver is there within so many seconds."""
+    ended = time.time() + seconds
+    while time.time() < ended:
+        if wakefulness() == "Dreaming":
+            return True
+        time.sleep(1)
+    return wakefulness() == "Dreaming"
+
+
+def dream():
+    """Supernova's screensaver, started now: how it was done, or nothing. A television's Android lacks the door that a
+    phone has for it, so Android's own dream service is asked next, and last of all the remote is left alone."""
+    for name, value in (("enabled", 1), ("components", DREAM), ("activate_on_sleep", 1)):
+        shell(f"settings put secure screensaver_{name} {value}")
+    for how, command in (("the system's door", "am start -n com.android.systemui/.Somnambulator"),
+                         ("the dream service", "service call dreams 1")):
+        shell(command)
+        if dreams(6):
+            return how
+    before = shell("settings get system screen_off_timeout").strip()
+    shell("settings put secure sleep_timeout -1; settings put system screen_off_timeout 10000; svc power stayon false")
+    try:
+        return "left alone" if dreams(75) else ""
+    finally:
+        shell(f"settings put system screen_off_timeout {before if before.isdigit() else 1800000}")
+        shell("svc power stayon true")
+
+
+def windows():
+    """The app's windows from the top down, and whether each asks for the screen to stay on."""
+    told = shell("dumpsys window windows | grep -E '^ *Window #|fl=|mHoldScreen'")
+    kept, name = [], ""
+    for line in told.splitlines():
+        if "Window #" in line:
+            name = line.strip()[:110]
+        elif "fl=" in line and APP in name:
+            kept.append(f"{name}: {'KEEPS THE SCREEN ON' if 'KEEP_SCREEN_ON' in line else 'says nothing of the screen'}")
+        elif "mHoldScreen" in line:
+            kept.append(line.strip()[:160])
+    return kept
 
 
 class Panels:
@@ -60,6 +105,10 @@ class Panels:
                 press("down", pause=0.4)
 
     def row(self, where, row):
+        if cinema.told().get("at", 0) > EARLY:
+            # The made-up films last a minute and a half, and a panel has more rows than that
+            cinema.choose("place", 1000)
+            time.sleep(1.5)
         before, place = len(pages.look().windows), cinema.told().get("at", 0)
         press("ok", pause=1.2)
         if remote.front()[1] != "PlayerActivity":
@@ -120,17 +169,29 @@ class Saver:
         press("wake", pause=1)
 
     def never(self, where):
-        """Nothing is pressed for three times as long as Android waits."""
+        """Nothing is pressed for nearly twice as long as Android waits, and the film isn't touched either."""
         self.bench.did(where)
-        ended = time.time() + SOON * 3
+        told = []
+        ended = time.time() + SOON * 1.8
         while time.time() < ended:
-            now = wakefulness()
+            now, film = wakefulness(), cinema.told()
+            told.append((round(ended - time.time()), now, film.get("state"), film.get("at")))
             if now and now != "Awake":
-                self.bench.find(where, f"the television is {now} while the film plays", area="player", serious=True,
-                                key="saver in play")
+                holds = shell("dumpsys power | grep -iE 'wake_lock|mUserActivity|mHolding|mDreams'")
+                time.sleep(4)
+                later = cinema.told()
+                if film.get("state") == "playing":
+                    self.bench.find(where, f"the television is {now} while the film plays", area="player",
+                                    serious=True, key="saver in play|" + where,
+                                    evidence={"s left, television, film, ms": told, "four seconds later": later,
+                                              "what keeps Android awake": holds[:1500], "windows": windows()})
+                else:
+                    self.bench.find(where, f"the television is {now}, and the film is {film.get('state')}, which "
+                                    "nobody asked for", area="player", key="saver, stopped|" + where,
+                                    evidence={"s left, television, film, ms": told, "windows": windows()})
                 press("wake", pause=2)
                 return
-            time.sleep(5)
+            time.sleep(4)
 
     def comes(self):
         where = "A film paused for long"
@@ -168,14 +229,21 @@ def run(bench):
     saver = Saver(bench)
     saver.soon()
     try:
-        if bench.film("Ferry"):
-            cinema.choose("place", 1000)
-            saver.never("A film playing")
-            check.panel()
-            saver.never("A film playing behind the panel")
-            press("back", "back", pause=1)
+        trials = (("A film playing", lambda: None), ("A film playing, after a jump", lambda: cinema.choose("place", 9000)),
+                  ("A film playing behind the panel", check.panel),
+                  ("A film playing under its controls", lambda: press("down", pause=1)))
+        for where, before in trials:
+            if not bench.film("Ferry"):
+                bench.skip(where, "no film plays")
+                continue
+            before()
+            if remote.front()[1] == "PlayerActivity" and cinema.told().get("state") == "playing":
+                saver.never(where)
+            else:
+                bench.skip(where, f"{remote.front()[1]} is in front, the film is {cinema.told().get('state')}")
+            bench.out_of_player()
         if remote.front()[1] != "PlayerActivity":
-            bench.film("Harbour")
+            bench.film("Lighthouse")
         saver.comes()
     finally:
         saver.as_it_was()

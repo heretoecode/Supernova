@@ -15,11 +15,12 @@ import page as pages
 import remote
 import walk as walking
 from remote import ask, press, settled
+from checks import watched
 
 FIRST = 1
 GROWN_UP, CHILD = "Ada", "Tomas"
 #: The film that only the grown-up may see while the child is watching.
-ADULT = "The Velvet Bakery"
+ADULT = "The Velvet Orchard"
 PLACES = ("home", "movies")
 
 
@@ -61,7 +62,12 @@ class People:
 
     def shared_out(self):
         """A film for every set of owners."""
-        whole = sorted(titles("all").get("films", []), key=lambda one: one["name"])
+        until = time.time() + 180
+        whole = []
+        while time.time() < until and not (len(whole) > 20 and any(one["name"] == ADULT for one in whole)):
+            # After a fresh start the library is still being read
+            time.sleep(3)
+            whole = sorted(titles("all").get("films", []), key=lambda one: one["name"])
         self.keys = {one["name"]: one["key"] for one in whole}
         owners = [self.users[name] for name in ("Me", GROWN_UP, CHILD, "Together")]
         sets = [set(some) for size in range(5) for some in itertools.combinations(owners, size)]
@@ -120,7 +126,7 @@ class People:
         self.bench.did("Search while the child is watching")
         self.bench.walk.place("search")
         settled()
-        ask("type", words=base64.b64encode(b"Velvet Bakery").decode())
+        ask("type", words=base64.b64encode(b"Velvet Orchard").decode())
         time.sleep(4)
         said = " | ".join(pages.look().texts())
         if ADULT not in said:
@@ -130,7 +136,7 @@ class People:
             self.bench.find("Search, the child is watching", "it isn't said whose the title is", area="users")
         press("back", "back", pause=1)
 
-    def played(self, film, name, second):
+    def played(self, film, name, second, wait=6):
         """This user watches a film to this second."""
         self.watch_as(name)
         if not walking.opened(film):
@@ -142,20 +148,29 @@ class People:
             press("ok", pause=2)
             cinema.started(20)
         cinema.choose("place", second * 1000)
-        time.sleep(6)
+        time.sleep(wait)
         self.bench.out_of_player()
         time.sleep(3)
 
     def progress(self):
-        """One's own progress is one's own; the group's is that of all in it."""
-        mine, ours = "The Copper Orchard", "The Copper Harbour"
+        """One's own progress is one's own, and a group's place is the group's; what a group finishes counts for each
+        member (USERS_TAGS.md)."""
+        mine, ours = "The Copper Orchard", "The Copper Ferry"
         self.played(mine, GROWN_UP, 40)
         self.played(ours, "Together", 50)
-        wanted = {GROWN_UP: {mine: True, ours: True}, CHILD: {mine: False, ours: True},
+        wanted = {GROWN_UP: {mine: True, ours: False}, CHILD: {mine: False, ours: False},
                   "Me": {mine: False, ours: False}, "Together": {ours: True}}
+        finished = "The Copper Almanac"
+        self.played(finished, "Together", 117, wait=12)
         for name, films in wanted.items():
             self.watch_as(name)
             kept = {one["name"]: one.get("resume", 0) for one in titles("all").get("films", [])}
+            seen = {one["name"]: watched.state(one) == "watched" for one in titles("all").get("films", [])}
+            self.bench.did(f"whether {name} has seen {finished}")
+            if bool(seen.get(finished)) != (name != "Me"):
+                self.bench.find(f"{name} is watching", f"{finished} counts as {'' if seen.get(finished) else 'not '}"
+                                "watched, and the group of Ada and Tomas has watched it to its end", area="users",
+                                key=f"finished|{name}")
             for film, there in films.items():
                 self.bench.did(f"{name}'s place in {film}")
                 if (kept.get(film, 0) > 0) != there:

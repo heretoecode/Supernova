@@ -15,7 +15,7 @@ from checks import actions
 from remote import ask, press
 
 #: Words of a row that acts at once. Files are never deleted here: that has a warning, not an Undo.
-AT_ONCE = re.compile(r"^(Mark (as|earlier)|Reset watch|Remove(?! the network)|Exclude|Include|Clear(?! viewing)|"
+AT_ONCE = re.compile(r"^(Mark (as|earlier)|Reset watch|Remove(?! the network)|Exclude|Include(?!s)|Clear(?! viewing| filters)|"
                      r"Hide|Delete (row|page|tag)|Copy to this|Turn (on|off)|Add to library|Not this)", re.I)
 #: RULES section 7b: a notice is shown six seconds; the emulator may take three more to draw it away.
 SHOWN = (3, 11)
@@ -126,6 +126,11 @@ def one(bench, ways, name, target, how, row):
     press("ok", pause=3)
     if not bench.alive(where + ", Undo"):
         return
+    for _ in range(4):
+        # The page is made again behind the notice, which the slow machine needs its time for
+        if not lost(before, state(bench)):
+            break
+        time.sleep(3)
     for what in lost(before, state(bench)):
         bench.find(where, "after Undo " + what, area="design", key=f"undo|{name[:24]}", serious="library" in what)
 

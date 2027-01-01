@@ -116,7 +116,8 @@ class Report:
                             serious=True, key=f"report|{what}|{file}")
         for kind, inside in sorted(leaks.inside(data)):
             self.bench.find(where, f"{kind} can be read in it, in {inside}", area="diagnostics", serious=True,
-                            key=f"report|{kind}|{inside}")
+                            key=f"report|{kind}|{inside}",
+                            evidence={"just before it": leaks.around(data, leaks.PLANTED[kind])})
         try:
             hollow = empty(data)
         except zipfile.BadZipFile:

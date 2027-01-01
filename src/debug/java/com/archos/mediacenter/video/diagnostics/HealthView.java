@@ -24,6 +24,8 @@ import android.widget.TextView;
 import androidx.annotation.RequiresApi;
 
 import com.archos.mediacenter.video.R;
+import com.archos.mediacenter.video.leanback.ArtworkEdge;
+import com.archos.mediacenter.video.leanback.SupernovaStyle;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -131,7 +133,7 @@ final class HealthView
         JSONObject told = new JSONObject()
                               .put("in", parent)
                               .put("type", view.getClass().getSimpleName())
-                              .put("box", numbers(place(view, window)));
+                              .put("box", numbers(place(view)));
         if (onScreen)
             told.put("seen", numbers(new RectF(seen)));
         if (alpha < 1)
@@ -155,13 +157,13 @@ final class HealthView
     }
 
     /** Its whole place on the screen, grown or moved as it is drawn, even where something else cuts it off. */
-    private static RectF place(View view, int[] window)
+    private static RectF place(View view)
     {
         Matrix matrix = new Matrix();
         view.transformMatrixToGlobal(matrix);
         RectF box = new RectF(0, 0, view.getWidth(), view.getHeight());
+        // On the whole screen already, the window's own place included
         matrix.mapRect(box);
-        box.offset(window[0], window[1]);
         return box;
     }
 
@@ -240,7 +242,7 @@ final class HealthView
         told.put("ink", colour(view.getCurrentTextColor()));
         told.put("weight", view.getTypeface() == null ? 400 : view.getTypeface().getWeight());
         JSONArray beside = new JSONArray();
-        for (Drawable icon : view.getCompoundDrawablesRelative())
+        for (Drawable icon : beside(view))
             if (icon != null)
                 beside.put(drawable(icon, 0));
         if (beside.length() > 0)
@@ -253,6 +255,15 @@ final class HealthView
         String cut = cut(view, layout);
         if (cut != null)
             told.put("cut", cut);
+    }
+
+    /** The icons beside its words: put there as left and right, or as start and end, which Android keeps apart. */
+    private static Drawable[] beside(TextView view)
+    {
+        for (Drawable icon : view.getCompoundDrawablesRelative())
+            if (icon != null)
+                return view.getCompoundDrawablesRelative();
+        return view.getCompoundDrawables();
     }
 
     private static boolean hidden(TextView view)
@@ -357,6 +368,16 @@ final class HealthView
     {
         if (!drawable.getClass().getName().startsWith("com.archos."))
             return;
+        if (drawable instanceof SupernovaStyle.Box box)
+        {
+            told.put("colour", colour(box.fill())).put("corner", round(box.radius())).put("edge", colour(box.edge()));
+            return;
+        }
+        if (drawable instanceof ArtworkEdge edge)
+        {
+            told.put("ring", edge.focused());
+            return;
+        }
         for (Field field : drawable.getClass().getDeclaredFields())
         {
             if (!Drawable.class.isAssignableFrom(field.getType()))

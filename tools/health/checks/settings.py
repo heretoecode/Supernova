@@ -10,12 +10,15 @@ import time
 
 import bench as benches
 import page as pages
+import places
 import remote
 import settings_list
 from remote import focus, press
 
 ROW = "settings.preference."
 STYLE = "settings.subtitle."
+#: What a row says under its name while it waits for something else.
+WAITS = re.compile(r"Needs|Sign in|first\b|Nothing to|Not signed in", re.I)
 #: Pressed, these talk to an account, clear something or leave the app: they get checks of their own (29, 34, 36, 56).
 #: Here they only have to open what they open, and close again with Back.
 ACTIONS = re.compile(r"trakt_|clear|backup_now|restore|export|diagnostic|screensaver_open|links_test|omdb|folder|"
@@ -24,9 +27,11 @@ ACTIONS = re.compile(r"trakt_|clear|backup_now|restore|export|diagnostic|screens
 CHOSEN = 5
 #: Kept by the app for itself, and no setting's value.
 NOISE = re.compile(r"_last$|_tried$|_at$|time|count|status|progress|position|cache|stamp|version|session", re.I)
+#: Rightly not there on this machine: NOVA's hidden unlock (SETTINGS.md, J53), no surround receiver, not signed in (#296).
+HIDDEN = {"dec_choice", "stream_max_iframe_size", "parser_sync_mode", "audio_interface_choice",
+          "player_spatialization_enabled", "trakt_sync_collection"}
 #: The player's own settings that can get in each other's way.
-PAIRED = ["dec_choice", "stream_buffer_size", "parser_sync_mode", "audio_decoder_choice", "audio_interface_choice",
-          "supernova_pcm_speed_engine", "force_audio_passthrough_multiple"]
+PAIRED = ["stream_buffer_size", "audio_decoder_choice", "supernova_pcm_speed_engine", "force_audio_passthrough_multiple"]
 SWITCHES = ["force_software_decoding", "enable_downmix_androidtv", "player_spatialization_enabled",
             "supernova_match_frame_rate", "enable_dynamic_audio_delay"]
 
@@ -87,6 +92,9 @@ class Rows:
             at = tag or focus()
             still = still + 1 if at == last else 0
             if still > 1:
+                # A section that has just been switched on or off is laid out afresh, which takes the slow machine longer
+                time.sleep(1)
+            if still > 3:
                 break
             if tag and tag not in self.met:
                 self.met.append(tag)
@@ -98,9 +106,34 @@ class Rows:
             last = at
             press("down")
 
+    def left_out(self, keys):
+        """Rows that the way down passed over, each gone to by its name."""
+        for key in keys:
+            tag = ROW + key
+            if tag in self.met or pages.reach(tag, limit=90) is None:
+                continue
+            row = self.here()
+            if row is not None and key_of(row) == tag:
+                self.met.append(tag)
+                title = row.words()[0] if row.words() else tag
+                self.titles.append(title)
+                self.row(tag, f"Settings › {self.name} › {title}", row)
+                self.back_on(tag)
+
+    def asked_by_android(self, where):
+        """Android's own question, such as whether a row may stand on the television's home screen: answered with no."""
+        package, name = remote.front()
+        if package in ("", remote.APP):
+            return False
+        self.bench.did(f"{where}: Android asks ({name})")
+        press("back", pause=1.5)
+        return True
+
     def back_on(self, tag):
         """Whatever the row opened is closed, and the remote is on the row again."""
         for _ in range(4):
+            if self.asked_by_android(f"Settings › {self.name}"):
+                continue
             row = self.here()
             if row and key_of(row) == tag:
                 return True
@@ -115,10 +148,10 @@ class Rows:
 
     def row(self, tag, where, row):
         kind, shown = control(row)
-        if ACTIONS.search(tag):
-            self.opens(tag, where)
-        elif kind == "switch":
+        if kind == "switch":
             self.switch(tag, where, shown)
+        elif ACTIONS.search(tag):
+            self.opens(tag, where)
         elif kind == "steps":
             self.steps(tag, where, shown)
         else:
@@ -137,6 +170,7 @@ class Rows:
         for wanted in ("Off" if shown == "On" else "On", shown):
             before = benches.prefs()
             press("ok", pause=0.8)
+            self.asked_by_android(where)
             row = self.here()
             if row is None or key_of(row) != tag:
                 # It asks first, or shows what it needs; Back must leave it as it was
@@ -163,7 +197,7 @@ class Rows:
             values.append(now)
             self.kept(where, now, before)
         self.bench.measured[where] = values
-        if len(values) < 2:
+        if len(values) < 2 and "Needs" not in self.about(tag):
             self.bench.find(where, f"Left and Right change nothing; it stays “{shown}”", area="settings",
                             key="stuck|" + where)
         if len(set(values)) != len(values) or any(not value for value in values):
@@ -182,6 +216,11 @@ class Rows:
             if self.value(tag) == before:
                 return
 
+    def about(self, tag):
+        """The small line under a row's name, which also says what it waits for."""
+        row = self.here()
+        return " ".join(row.words()) if row and key_of(row) == tag else ""
+
     def value(self, tag):
         row = self.here()
         return control(row)[1] if row and key_of(row) == tag else ""
@@ -199,6 +238,7 @@ class Rows:
             before = benches.prefs()
             was = self.value(tag)
             press("ok", pause=1.0)
+            self.hurry(choices, words)
             if pages.reach(lambda view, words=words: first_words(view) == words, limit=60) is None:
                 self.bench.find(where, f"“{words}” is in the list but could not be reached", area="settings",
                                 key="reach|" + where)
@@ -213,6 +253,17 @@ class Rows:
             elif words != was:
                 self.kept(where, words, before)
 
+    def hurry(self, choices, words):
+        """Most of the way down or up a long list, such as the countries, with the key held."""
+        at = pages.look().focus
+        here = first_words(at) if at is not None else ""
+        if here in choices and words in choices:
+            steps = choices.index(words) - choices.index(here)
+            if abs(steps) > 12:
+                key = "DPAD_DOWN" if steps > 0 else "DPAD_UP"
+                remote.shell("input keyevent" + f" {key}" * (abs(steps) - 3), timeout=120)
+                time.sleep(1.5)
+
     def opened(self, tag, where):
         """OK on a row that opens something: its choices, or an empty list when it is no list."""
         before = remote.front()
@@ -224,11 +275,28 @@ class Rows:
             return []
         row = self.here()
         if row and key_of(row) == tag and not len(page.windows) > 1:
-            if not row.disabled:
-                self.bench.find(where, "OK opened nothing", area="settings", key="nothing|" + where)
+            if not row.disabled and not WAITS.search(self.about(tag)):
+                self.by_arrows(tag, where)
             return []
-        choices = [first_words(view) for view in page.front if view.focusable and first_words(view)]
+        choices = [first_words(view) for view in places.menu_items(page)
+                   if first_words(view) and not first_words(view).startswith("Search ")]
         return list(dict.fromkeys(choices))
+
+    def by_arrows(self, tag, where):
+        """A row on which OK does nothing may be one that Left and Right go through."""
+        shown = self.value(tag)
+        press("right", pause=0.5)
+        moved = self.value(tag) != shown
+        press("left", pause=0.5)
+        if not moved:
+            press("left", pause=0.5)
+            moved = self.value(tag) != shown
+            press("right", pause=0.5)
+        if moved:
+            self.steps(tag, where, shown)
+        else:
+            self.bench.find(where, "OK opened nothing, and Left and Right change nothing", area="settings",
+                            key="nothing|" + where)
 
     def opens(self, tag, where):
         self.opened(tag, where)
@@ -259,7 +327,7 @@ def missing(tab, titles, met, seen):
     for section, key in tab["rows"]:
         title = titles.get(key, ("",))[0]
         named = re.sub(r"\\\{\w+\\\}", r"\\w+", re.escape(key))
-        if key.startswith("(") or any(re.search(rf"\.{named}$", tag) for tag in met) or title and title in seen:
+        if key.startswith("(") or key in HIDDEN or any(re.search(rf"\.{named}$", tag) for tag in met) or title and title in seen:
             continue
         gone.append(f"{section} › {title or key}")
     return gone
@@ -273,21 +341,14 @@ def told(name, value):
     remote.ask("pref", name=name, kind=kind, value=str(value).lower() if kind == "switch" else value)
 
 
-def movies_start(bench):
-    """The first cards of Movies, sorted by name."""
-    bench.walk.place("movies")
-    page = bench.look()
-    return [view.says_all() for view in page.shown() if view.focusable and view.height > 150][:6]
-
-
 def on_screen(pattern):
     return any(re.search(pattern, words) for words in remote.words()[0])
 
 
 def controls_paused(bench):
     bench.film()
-    press("play", pause=6)
-    shown = bool(pages.look().find(lambda view: view.focusable and view.height < 200))
+    press("play", pause=9)
+    shown = on_screen(r"^Ends \d")
     bench.out_of_player()
     return shown
 
@@ -310,14 +371,41 @@ def asked_again(bench):
 def effects(bench):
     """What some settings do, looked at where it shows. Each is (setting, its two values, how to look)."""
     def recent(bench):
+        """A title found and opened, and then the empty Search page again: is what was looked for kept?"""
+        bench.walk.place("search")
+        places.write("orchard")
+        time.sleep(2)
+        press("right", pause=0.6)
+        if pages.reach(places.poster, limit=12) is not None:
+            press("ok", pause=3)
+        opened = remote.front()[1]
+        bench.home()
         bench.walk.place("search")
         time.sleep(1.5)
+        bench.measured.setdefault("a search, where it led and what is kept of it", []).append(
+            [opened, benches.prefs().get("preview_search_recent"), on_screen("Recent")])
         return on_screen("Recent")
+
+    def by_title(bench):
+        """
+        The names that titles are sorted by, which the app makes afresh when the switch itself is pressed: there and
+        back again. Every made-up film begins with The, so their order on the page would tell nothing.
+        """
+        if bench.tab("settings", "settings.tab.3") and pages.reach(ROW + "sort_ignore_articles", limit=90):
+            press("ok", pause=8)
+            press("ok", pause=8)
+        bench.home()
+        bench.walk.place("movies")
+        time.sleep(4)
+        films = remote.from_app("titles", "health-titles.json", whose="all").get("films", [])
+        return sorted(film.get("sort") or "" for film in films)[:6]
 
     looks = [("Hide controls when paused", "hide_controls_on_pause", (True, False), controls_paused),
              ("Remember where you stopped", "supernova_save_resume", (True, False), asked_again),
-             ("Ignore “The” and “A” when sorting", "sort_ignore_articles", (True, False), movies_start),
+             ("Ignore “The” and “A” when sorting", "sort_ignore_articles", (True, False), by_title),
              ("Keep search history", "supernova_keep_search_history", (True, False), recent)]
+    # Movies by title, or "The" in front would show nowhere
+    remote.ask("pref", name="preview_library_1_sort", kind="number", value="1")
     for title, name, values, see in looks:
         before = benches.prefs().get(name)
         came = []
@@ -337,6 +425,37 @@ def effects(bench):
     bench.restart()
 
 
+def plays(bench):
+    bench.restart()
+    started = bench.film()
+    at = remote.playing()[1]
+    time.sleep(6)
+    moved = remote.playing()[1] - at
+    bench.out_of_player()
+    return started and moved >= 1
+
+
+def narrowed(bench, chosen, before):
+    """Which of the settings it takes: each in turn put back to how it was, and left so if the film stands still yet."""
+    if plays(bench):
+        return []
+    guilty = dict(chosen)
+    for name in chosen:
+        set_back(name, before)
+        if plays(bench):
+            told(name, chosen[name])
+        else:
+            del guilty[name]
+    return list(guilty)
+
+
+def set_back(name, before):
+    if before.get(name) is None:
+        remote.ask("pref", name=name, kind="gone", value="")
+    else:
+        told(name, before[name])
+
+
 def together(bench, choices):
     """The player's settings in pairs, a film played with each set."""
     values = {name: [value for value, _ in settings_list.choices_of(name, choices)] for name in PAIRED}
@@ -354,17 +473,16 @@ def together(bench, choices):
         time.sleep(4)
         moved = remote.playing()[1] - at
         bench.did("together: " + ", ".join(f"{name}={value}" for name, value in chosen.items()))
-        if not started or moved < 1:
-            bench.find("The player", f"a plain film {'stands still' if started else 'does not start'} with {chosen}",
-                       area="player", key="pairs")
         bench.alive("The player with " + str(chosen))
         bench.out_of_player()
+        if not started or moved < 1:
+            guilty = narrowed(bench, chosen, before)
+            if guilty:
+                bench.find("The player", f"a plain film {'stands still' if started else 'does not start'} with "
+                           + " and ".join(f"{name} at {chosen[name]}" for name in guilty), area="player",
+                           key="pairs|" + ",".join(guilty), evidence={"all of them": chosen})
     for name in values:
-        old = before.get(name)
-        if old is None:
-            remote.ask("pref", name=name, kind="gone", value="")
-        else:
-            told(name, old)
+        set_back(name, before)
     bench.restart()
 
 
@@ -376,6 +494,7 @@ def run(bench):
             continue
         rows = Rows(bench, tab["name"])
         rows.go()
+        rows.left_out([key for _, key in tab["rows"] if key not in HIDDEN])
         bench.alive(f"Settings › {tab['name']}")
         for row in missing(tab, titles, rows.met, rows.titles):
             bench.find(f"Settings › {tab['name']}", f"“{row}” is in the app's list but was not met on the tab",

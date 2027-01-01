@@ -69,6 +69,16 @@ def unclear(said):
     return ""
 
 
+#: So near to the edge of a list that goes on, words fade away on purpose, in px.
+FADES = 76
+
+
+def fading(view):
+    """Whether it stands where its list fades out, with more of the list beyond. Pure."""
+    return any(one.more_above and view.top < one.top + FADES or one.more_below and view.bottom > one.bottom - FADES
+               for one in view.above())
+
+
 class Access:
     def __init__(self, bench):
         self.bench = bench
@@ -81,7 +91,8 @@ class Access:
         self.told.add((at.tag, at.box))
         said = spoken(at)
         self.bench.did(f"{where}: {said[:40] or at.name()}")
-        wrong = unclear(said)
+        # Of a slider Android itself says how far it is
+        wrong = "" if "Slider" in at.type and not said else unclear(said)
         if wrong:
             self.bench.find(f"{where} › {at.name()}", wrong, area="design",
                             key="reader|" + re.sub(r"\d+", "#", at.tag or at.type or where))
@@ -90,7 +101,8 @@ class Access:
         """Two things in one row that would be read the same."""
         rows = collections.defaultdict(list)
         for view in page.shown():
-            if view.focusable and view.whole():
+            # A frame round other things to press isn't read as one of them
+            if view.focusable and view.whole() and not view.holds_more():
                 rows[view.top].append(view)
         for row in rows.values():
             heard = collections.Counter(spoken(view) for view in row if spoken(view))
@@ -107,14 +119,18 @@ class Access:
         for view in page.shown():
             if not view.text.strip() or not view.whole() or view.told.get("disabled") or not view.told.get("letters"):
                 continue
-            if (view.told.get("alpha") or 1) < 0.95 or any(one.told.get("disabled") for one in view.above()):
+            if fading(view) or (view.told.get("alpha") or 1) < 0.95 or any(one.told.get("disabled") for one in view.above()):
                 continue
             top, foot, _ = view.told["letters"]
             box = (view.left, view.top + top, min(view.right, view.left + int(view.told.get("wide") or view.width)),
                    view.top + foot)
             if box[2] - box[0] < 8 or box[3] - box[1] < 8 or box[2] > picture.width or box[3] > picture.height:
                 continue
-            found, wanted = measured(picture.crop(box)), enough(view)
+            wanted = enough(view)
+            found = measured(picture.crop(box))
+            if found < wanted:
+                # Words in the middle or at the right of their box: then all of it is looked at
+                found = max(found, measured(picture.crop((view.left, box[1], view.right, box[3]))))
             self.bench.did(f"contrast, {where}: {view.text[:40]}")
             if found >= wanted:
                 continue

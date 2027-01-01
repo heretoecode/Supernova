@@ -3,7 +3,8 @@ name: Supernova full health run
 # twenty machines, after every signing. Reports only: it signs, releases and changes nothing, and opens no issues itself.
 on:
   push:
-    branches: [claude/supernova-github-access-yfhe89]
+    # The second is the inspector's own, to try the checks out without coming between the builder and theirs
+    branches: [claude/supernova-github-access-yfhe89, claude/test-expansion]
     paths: [.github/diagnostics/health-checks-request.json]
   workflow_run:
     # A signed APK: the whole run on the commit it was signed from (GitHub reads this file on main for that)
@@ -40,6 +41,8 @@ jobs:
       startup: ${{ steps.deal.outputs.startup }}
       version: ${{ steps.deal.outputs.version }}
       source: ${{ steps.deal.outputs.source }}
+      apk_run: ${{ steps.deal.outputs.apk_run }}
+      make: ${{ steps.deal.outputs.make }}
     steps:
       - name: Checkout the tools
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -74,10 +77,14 @@ jobs:
           print('seed=' + (re.sub(r'[^0-9]', '', os.environ['SEED']) or os.environ['GITHUB_RUN_NUMBER']))
           print('version=' + json.load(open('assets/foundation/release-history.json'))['current']['version'])
           print('source=' + os.environ['SOURCE'])
+          # While a check is being tried out: the app as an earlier run built it
+          earlier = re.sub(r'[^0-9]', '', str(asked.get('apk_run', '')))
+          print('apk_run=' + (earlier or os.environ['GITHUB_RUN_ID']))
+          print('make=' + ('false' if earlier else 'true'))
           PYDEAL
   apk:
     needs: plan
-    if: needs.plan.outputs.android != '[]' || needs.plan.outputs.today != '[]'
+    if: needs.plan.outputs.make == 'true' && (needs.plan.outputs.android != '[]' || needs.plan.outputs.today != '[]')
     uses: ./.github/workflows/supernova-health-apk.yml
     with:
       abi: x86_64
@@ -85,7 +92,7 @@ jobs:
       startup: ${{ needs.plan.outputs.startup == 'true' }}
   apk-arm:
     needs: plan
-    if: needs.plan.outputs.arm != '[]'
+    if: needs.plan.outputs.make == 'true' && needs.plan.outputs.arm != '[]'
     uses: ./.github/workflows/supernova-health-apk.yml
     with:
       abi: arm64-v8a
@@ -93,15 +100,15 @@ jobs:
   today:
     # The checks from before the expansion: walk, cuts, offline, poor, upgrade, big, startup and the soak
     needs: [plan, apk]
-    if: needs.plan.outputs.today != '[]'
+    if: ${{ !failure() && !cancelled() && needs.plan.outputs.today != '[]' }}
     uses: ./.github/workflows/supernova-health.yml
     with:
       checks: ${{ needs.plan.outputs.today }}
-      apk_run: ${{ github.run_id }}
+      apk_run: ${{ needs.plan.outputs.apk_run }}
       source: ${{ needs.plan.outputs.source }}
   emulator:
     needs: [plan, apk]
-    if: needs.plan.outputs.android != '[]'
+    if: ${{ !failure() && !cancelled() && needs.plan.outputs.android != '[]' }}
     runs-on: ubuntu-latest
     timeout-minutes: ${{ matrix.job.limit }}
     strategy:
@@ -130,6 +137,8 @@ jobs:
         with:
           name: supernova-debug-x86_64
           path: apk
+          run-id: ${{ needs.plan.outputs.apk_run }}
+          github-token: ${{ github.token }}
       - name: Make the library
         run: |
           set -euo pipefail
@@ -152,17 +161,25 @@ jobs:
           timeout 60 adb logcat -d -v threadtime > health/logcat.txt || true
           timeout 60 adb logcat -b crash -d -v threadtime | tail -80 | cut -c1-260 || true
           tail -15 emulator.log | cut -c1-240 || true
+      - name: The findings aloud
+        if: always()
+        run: |
+          /usr/bin/python3 -c "import PIL" 2> /dev/null || sudo apt-get install -y -q python3-pil > /dev/null || true
+          /usr/bin/python3 "$(find . -path '*tools/health/aloud.py' | head -1)" --job health || true
       - name: Keep the findings
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: supernova-checks-${{ matrix.job.name }}
-          path: health/**
+          # What the made-up servers hold has names that an artifact may not have
+          path: |
+            health/**
+            !health/**/server/**
           if-no-files-found: warn
           retention-days: 30
   arm:
     needs: [plan, apk-arm]
-    if: needs.plan.outputs.arm != '[]'
+    if: ${{ !failure() && !cancelled() && needs.plan.outputs.arm != '[]' }}
     runs-on: ubuntu-24.04-arm
     timeout-minutes: ${{ matrix.job.limit }}
     strategy:
@@ -184,6 +201,8 @@ jobs:
         with:
           name: supernova-debug-arm64-v8a
           path: apk
+          run-id: ${{ needs.plan.outputs.apk_run }}
+          github-token: ${{ github.token }}
       - name: Make the library
         run: |
           set -euo pipefail
@@ -201,12 +220,20 @@ jobs:
           timeout 60 adb logcat -d -v threadtime > health/logcat.txt || true
           timeout 60 adb logcat -b crash -d -v threadtime | tail -80 | cut -c1-260 || true
           sudo docker logs shield 2>&1 | tail -15 | cut -c1-240 || true
+      - name: The findings aloud
+        if: always()
+        run: |
+          /usr/bin/python3 -c "import PIL" 2> /dev/null || sudo apt-get install -y -q python3-pil > /dev/null || true
+          /usr/bin/python3 "$(find . -path '*tools/health/aloud.py' | head -1)" --job health || true
       - name: Keep the findings
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: supernova-checks-${{ matrix.job.name }}
-          path: health/**
+          # What the made-up servers hold has names that an artifact may not have
+          path: |
+            health/**
+            !health/**/server/**
           if-no-files-found: warn
           retention-days: 30
   build:
@@ -265,12 +292,20 @@ jobs:
           chmod +x nova/Video/gradlew
       - name: The checks
         run: python3 nova/Video/tools/health/check.py --out health --seed "$SEED" ${{ matrix.job.checks }}
+      - name: The findings aloud
+        if: always()
+        run: |
+          /usr/bin/python3 -c "import PIL" 2> /dev/null || sudo apt-get install -y -q python3-pil > /dev/null || true
+          /usr/bin/python3 "$(find . -path '*tools/health/aloud.py' | head -1)" --job health || true
       - name: Keep the findings
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: supernova-checks-${{ matrix.job.name }}
-          path: health/**
+          # What the made-up servers hold has names that an artifact may not have
+          path: |
+            health/**
+            !health/**/server/**
           if-no-files-found: warn
           retention-days: 30
   files:
@@ -295,12 +330,20 @@ jobs:
           persist-credentials: false
       - name: The checks
         run: python3 tools/health/check.py --out health --seed "$SEED" ${{ matrix.job.checks }}
+      - name: The findings aloud
+        if: always()
+        run: |
+          /usr/bin/python3 -c "import PIL" 2> /dev/null || sudo apt-get install -y -q python3-pil > /dev/null || true
+          /usr/bin/python3 "$(find . -path '*tools/health/aloud.py' | head -1)" --job health || true
       - name: Keep the findings
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: supernova-checks-${{ matrix.job.name }}
-          path: health/**
+          # What the made-up servers hold has names that an artifact may not have
+          path: |
+            health/**
+            !health/**/server/**
           if-no-files-found: warn
           retention-days: 30
   summary:
@@ -327,6 +370,7 @@ jobs:
       - name: Put together, and beside the run before
         run: |
           set -euo pipefail
+          mkdir -p last
           python3 tools/health/kept.py || true
           before=$(find last -name summary.json 2> /dev/null | head -1)
           gather() {

@@ -21,6 +21,17 @@ def notes(entry):
     return [plain(line) for line in entry["notes"] if not line.startswith("#")]
 
 
+def split(current):
+    """The version in hand, and the point releases before it whose notes stand in the same entry. Pure."""
+    parts = []
+    for line in current["notes"]:
+        head = re.match(r"## (\d[\d.]*)", line)
+        if head or not parts:
+            parts.append({"version": head.group(1) if head else current["version"], "notes": []})
+        parts[-1]["notes"].append(line)
+    return parts
+
+
 def plain(line):
     return re.sub(r"^[-•·\s]+|\*\*|`", "", line).strip()
 
@@ -44,14 +55,14 @@ def order(versions):
 def read(bench, where):
     """All the words of the right-hand side, scrolled from its top to its foot."""
     said = []
-    for _ in range(400):
+    for _ in range(900):
         page = pages.look()
         texts.judge(bench, where, page)
         said += [view.text for view in page.everything if view.text.strip()]
         if not any(view.told.get("tag") == "about.rightScroll" and view.told.get("more_below")
                    for view in page.shown()):
             break
-        press("down", "down", "down", pause=0.15)
+        press("down", pause=0.3)
     return said
 
 
@@ -67,7 +78,8 @@ def run(bench):
                                                                             installed.group(1).partition("-")[0])):
         bench.find("Settings › About", f"it says {named.says_all()}, and {installed.group(1)} is installed",
                    area="settings")
-    for key, entries in (("whatsnew", [history["current"]]), ("earlier", history["history"])):
+    now, *before = split(history["current"])
+    for key, entries in (("whatsnew", [now]), ("earlier", [*before, *history["history"]])):
         name = {"whatsnew": "What's New", "earlier": "Earlier versions"}[key]
         if pages.reach("about.left." + key, limit=12) is None:
             bench.find("Settings › About", f"{name} can't be reached", area="settings", key="reach|" + key)

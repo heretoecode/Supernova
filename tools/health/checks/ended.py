@@ -22,14 +22,21 @@ def there(place):
             "film": remote.playing() if place.sheet == "PLAYER" else None}
 
 
+def started_anew(place, ending):
+    """Home after the app was ended begins at the top bar, as on any start (HOME.md)."""
+    return ending and place.name.startswith("Home")
+
+
 def differs(name, before, after):
     """What isn't as it was. Pure, for its test."""
     wrong = []
     if after["screen"] != before["screen"]:
         wrong.append(f"{after['screen'] or 'nothing'} is in front instead of {before['screen']}")
-    elif after["page"] != before["page"]:
+    elif after["page"] != before["page"] and before["screen"] == "MainActivityLeanback":
+        # On a screen of its own the app's word is that of the library behind it, which isn't there yet
         wrong.append(f"it is on {after['page']} instead of {before['page']}")
-    elif after["focus"] != before["focus"] and not any(word in name for word in OVER):
+    elif after["focus"] != before["focus"] and not any(word in name for word in OVER) and not before["film"]:
+        # A film's controls go by themselves after a while, and need not be up again with it
         wrong.append(f"the remote is on {after['focus']} instead of {before['focus']}")
     if before["film"] and after["film"] and before["film"][1] > 0:
         if abs(after["film"][1] - before["film"][1]) > 12:
@@ -45,7 +52,8 @@ def away(bench, place, how, ending):
         press("down", "down", pause=0.6)
     before = there(place)
     where = f"{place.name}, {how}"
-    press("home", pause=3)
+    # Up to Android 11 nothing may come to the front within five seconds of the Home button
+    press("home", pause=6)
     if ending:
         shell("am kill " + remote.APP)
         time.sleep(2)
@@ -65,9 +73,16 @@ def away(bench, place, how, ending):
         remote.open_again()
         return
     after = there(place)
-    for what in differs(place.name, before, after):
-        bench.find(where, "after it came back " + what, area="finding the way", key=f"{how}|{place.name}")
-    places.judged(bench, where, pages.look())
+    until = time.time() + 15
+    while time.time() < until and before["page"] and not after["page"]:
+        # A slow machine shows the page before the app has a word for it
+        time.sleep(2)
+        after = there(place)
+    if not started_anew(place, ending):
+        for what in differs(place.name, before, after):
+            bench.find(where, "after it came back " + what, area="finding the way", key=f"{how}|{place.name}")
+        if place.name != places.WATCHING:
+            places.judged(bench, where, pages.look())
     places.leave(bench)
 
 

@@ -2,18 +2,27 @@
 
 If it doesn't, nobody can prove that the APK on the television came from the code on GitHub, and every update looks
 bigger than it is. The files in the two are compared one by one, and what differs is named.
+The minute of the build, which About shows, is the one thing that may differ.
 """
 import hashlib
+import re
 import shutil
 import zipfile
 
 import javatests
 
 
+def timeless(name, data):
+    """A code file without the minute it was built, which build.gradle puts in on purpose, nor its own sums. Pure."""
+    if not name.endswith(".dex"):
+        return data
+    return data[:8] + re.sub(rb"20\d\d-\d\d-\d\d \d\d:\d\d", b"the minute it was", data[32:])
+
+
 def contents(file):
     """{file inside: (its fingerprint, its place in the APK)}."""
     with zipfile.ZipFile(file) as opened:
-        return {one.filename: (hashlib.sha256(opened.read(one.filename)).hexdigest(), at)
+        return {one.filename: (hashlib.sha256(timeless(one.filename, opened.read(one.filename))).hexdigest(), at)
                 for at, one in enumerate(opened.infolist())}
 
 
@@ -43,6 +52,9 @@ def run(report):
     first, second = built(report, 1), built(report, 2)
     inside = contents(first)
     found = differences(inside, contents(second))
+    if found == {"not the same inside": ["assets/dexopt/baseline.prof"]}:
+        # It holds the sums of the code files, so the minute is in it as well
+        found = {}
     report.did(f"{len(inside)} files of two builds")
     same = hashlib.sha256(first.read_bytes()).digest() == hashlib.sha256(second.read_bytes()).digest()
     report.measured["the two APKs are the same"] = same
@@ -50,7 +62,7 @@ def run(report):
         report.find("Two builds of the same code", "; ".join(f"{len(names)} files {what}, such as {names[0]}"
                                                             for what, names in found.items()),
                     area="engine", key="repeatable", evidence={what: names[:60] for what, names in found.items()})
-    elif not same:
+    elif not same and list(inside) != list(contents(second)):
         report.find("Two builds of the same code", "the files inside are the same, but the APK round them isn't",
                     area="engine", key="repeatable|wrapping")
     for file in (first, second):

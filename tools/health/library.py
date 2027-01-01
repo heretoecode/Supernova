@@ -71,7 +71,7 @@ def film(folder, source, title, year, number):
     (home / (name + ".nfo")).write_text(info("movie", [
         ("title", title), ("year", year), ("rating", 5 + number % 5), ("plot", f"The made-up story of {title}. " * 6),
         ("runtime", 95 + number), ("genre", GENRES[number % len(GENRES)]), ("director", PEOPLE[number % 6]),
-        ("studio", "Lantern Pictures"), ("id", 90000000 + number)]))
+        ("studio", "Lantern Pictures"), ("id", 90000000 + number), ("tmdbid", 90000000 + number)]))
 
 
 def show(folder, source, title, year, number, seasons, episodes):
@@ -82,7 +82,7 @@ def show(folder, source, title, year, number, seasons, episodes):
     (home / "tvshow.nfo").write_text(info("tvshow", [
         ("title", title), ("year", year), ("premiered", f"{year}-03-01"), ("rating", 7), ("studio", "Channel Nought"),
         ("plot", f"The made-up series {title}. " * 5), ("genre", GENRES[number % len(GENRES)]),
-        ("id", 91000000 + number)]))
+        ("id", 91000000 + number), ("tmdbid", 91000000 + number)]))
     for season in range(1, seasons + 1):
         place = home / f"Season {season:02d}"
         place.mkdir()
@@ -95,6 +95,11 @@ def show(folder, source, title, year, number, seasons, episodes):
                 ("plot", "What happens next is made up. " * 4)], people=False))
 
 
+def films(count=40):
+    """The names of its films. Not every pair of words is among them: The Winter Harbour, for one, is not."""
+    return [f"The {first} {second}" for second in SECOND for first in FIRST][:count - 1] + [LONG]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--to", type=Path, required=True)
@@ -105,8 +110,7 @@ def main():
     root.mkdir(parents=True)
     source = root / "clip.mkv"
     clip(source, arguments.seconds)
-    titles = [f"The {first} {second}" for second in SECOND for first in FIRST][:arguments.films - 1] + [LONG]
-    for number, title in enumerate(titles):
+    for number, title in enumerate(films(arguments.films)):
         film(root / "Films", source, title, 1985 + number % 40, number)
     show(root / "Series", source, "The Night Ferry Club", 2016, 1, 3, 6)
     show(root / "Series", source, "Allotment Detectives", 2020, 2, 2, 8)

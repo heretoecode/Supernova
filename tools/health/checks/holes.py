@@ -3,7 +3,8 @@
 Every library in the app, as docs/foundation/RUNTIME_SBOM.json lists them (conformance proves it against what Gradle
 really takes), and every C library in the engine by the commit it is built from, asked of the public list of known holes
 (OSV, which gathers CVE, GitHub and OSS-Fuzz). NOVA's own versions of a library are asked for under the name and number
-they come from. Then: each has a licence the app may ship with, and its text is in the app.
+they come from. Holes judged before, such as those put right in our own build of Jetty, stand in judged_holes.json.
+Then: each has a licence the app may ship with, and its text is in the app.
 """
 import json
 import re
@@ -20,6 +21,8 @@ REALLY = {"com.github.nova-video-player.jupnp:org.jupnp": "org.jupnp:org.jupnp",
           "com.github.nova-video-player:jcifs-ng": "eu.agno3.jcifs:jcifs-ng",
           "com.github.nova-video-player:sardine-android": "com.github.thegrizzlylabs:sardine-android",
           "com.github.nova-video-player:smbj": "com.hierynomus:smbj"}
+#: {hole: where it was judged} of those that stay in the list by the library's number, though the app is safe from them.
+JUDGED = json.loads((ROOT / "tools/health/judged_holes.json").read_text())
 #: Licences that let the app carry the work, given its text and a way to the source.
 FINE = {"Apache-1.1", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "CC-BY-4.0", "CDDL-1.0", "CDDL-1.1", "EPL-1.0",
         "FTL",
@@ -120,6 +123,9 @@ def run(report):
         report.did(name)
     for name, holes in found.items():
         for hole in holes:
+            if hole["id"] in JUDGED:
+                report.measured.setdefault("judged before", {})[hole["id"]] = JUDGED[hole["id"]]
+                continue
             fixed = f"; put right in {', '.join(hole['fixed'])}" if hole["fixed"] else "; no version puts it right yet"
             report.find(name, f"{hole['id']}: {hole['summary'][:200]}{fixed}", area="engine",
                         serious=hole["severity"].upper() == "CRITICAL", key=f"hole|{name.split(' ')[0]}|{hole['id']}",

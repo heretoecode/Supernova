@@ -13,7 +13,7 @@ import network
 import remote
 from remote import ask, shell
 
-SMB, SFTP = 1445, 1022
+SMB, SFTP = 1445, 2022
 
 
 def bytes_of(seed, size):
@@ -87,6 +87,19 @@ def on_device(path):
 def copies():
     """The app's list of copies by the name of their file; the last of a name wins."""
     return {one["name"]: one for one in ask("copies").get("copies", [])}
+
+
+def both_sides(machine, name):
+    """A folder on the Windows share as the app gets it, as this machine's own client gets it, and as it is."""
+    heard = remote.job("listing", limit=60, address=machine.address("smb"))
+    own = subprocess.run(["smbclient", "//127.0.0.1/films", "-U", f"{network.USER}%{network.PASSWORD}", "-c", "ls"],
+                         capture_output=True, text=True, timeout=60, check=False)
+    files = heard.get("files", [])
+    return {"the app's listing holds it": [one for one in files if one.get("name") == name],
+            "the app's listing": {"files": len(files), "failed": heard.get("failed"),
+                                  "answered": heard.get("answered"), "last": files[-4:]},
+            "this machine's own client": [line.strip() for line in own.stdout.splitlines() if name in line],
+            "in the folder": sorted(file.name[:60] for file in machine.folder.iterdir())}
 
 
 def until(finished, limit, step=2):

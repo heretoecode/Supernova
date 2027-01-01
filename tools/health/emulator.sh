@@ -30,19 +30,38 @@ INI
 mkdir -p "$HOME/.android"
 [ -f "$HOME/.android/adbkey" ] || adb keygen "$HOME/.android/adbkey"
 "$(dirname "$0")/start.sh"
-adb shell getprop ro.product.cpu.abilist
-adb shell settings put global window_animation_scale 1
+# A new emulator can drop its line once more after it says it has started: every word to it is said up to four times
+device() {
+  for attempt in 1 2 3 4; do
+    timeout 120 adb wait-for-device || true
+    timeout 120 adb shell "$@" && return 0
+    sleep 8
+  done
+  echo "The emulator doesn't answer: $*"
+  tail -40 emulator.log
+  return 1
+}
+device getprop ro.product.cpu.abilist
+# The older images are a phone's: Google's own apps would take both processors for minutes, and no Shield has them so
+if [[ $image == *google_apis* ]]; then
+  for app in com.google.android.gms com.google.android.googlequicksearchbox com.google.android.apps.messaging; do
+    adb shell pm disable-user --user 0 "$app" || true
+  done
+  # A phone explains its full screen once, in front of the first film
+  device settings put secure immersive_mode_confirmations confirmed
+  "$(dirname "$0")/as_tv.sh"
+fi
+device settings put global window_animation_scale 1
 # Room for a whole run of random buttons, so an early crash is still there at the end
-adb logcat -G 16M
-# A new emulator can drop its line once more after it says it has started
+adb logcat -G 16M || true
 for attempt in 1 2 3; do
-  timeout 120 adb wait-for-device
+  timeout 120 adb wait-for-device || true
   timeout 300 adb install -g "$apk" && break
   [ "$attempt" = 3 ] && { echo "The app could not be installed"; tail -40 emulator.log; exit 1; }
   sleep 15
 done
-adb shell appops set app.supernova.player MANAGE_EXTERNAL_STORAGE allow
-adb shell mkdir -p /sdcard/Movies/Supernova
+device appops set app.supernova.player MANAGE_EXTERNAL_STORAGE allow
+device mkdir -p /sdcard/Movies/Supernova
 adb push -q "$library/." /sdcard/Movies/Supernova/ > /dev/null
 # Android indexes new files in its own time; asked to now, as it would have been hours ago on a real box
 adb shell content call --uri content://media --method scan_volume --arg external_primary | cut -c1-200

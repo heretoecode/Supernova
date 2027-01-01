@@ -132,7 +132,7 @@ def now():
 
 
 def run(report):
-    summaries = [summary for _, summary in kept.summaries(report.folder / "kept")] + now()
+    summaries = [summary for _, summary in kept.summaries(kept.aside(report.folder) / "kept")] + now()
     lines = by_build(summaries)
     if not lines:
         report.skip("Trends", "no health run kept has the figures of check 52 yet")

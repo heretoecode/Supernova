@@ -152,7 +152,8 @@ def quiet_film(folder, name, seconds=60, tracks=(), chapters=0, size=(1920, 1080
     file = Path(folder) / name
     inputs, maps, codes = [], [], []
     for number, (track, coder, language, marks) in enumerate(tracks):
-        inputs += ["-i", track]
+        # Blu-ray's pictures don't say how long they stay; this has ffmpeg work it out, for DVD's, which must
+        inputs += (["-fix_sub_duration"] if coder == "dvdsub" else []) + ["-i", track]
         maps += ["-map", f"{number + 2}:s"]
         codes += [f"-c:s:{number}", coder, f"-metadata:s:s:{number}", "language=" + language, *[
             part.replace("#", str(number)) for part in marks]]
@@ -196,7 +197,8 @@ def ass(cues, wide=1920, tall=1080):
 
 def pgs(cues, wide=1920, tall=1080):
     """Blu-ray's picture subtitles, which ffmpeg reads but can't write: a white box for each cue, as (from, to, box)."""
-    out = bytearray()
+    # ffmpeg counts from the file's first word: without an empty one at nought every cue would come that much too soon
+    out = bytearray(segment(0, 0x16, struct.pack(">HHBHBBBB", wide, tall, 0x10, 0, 0x80, 0, 0, 0)) + segment(0, 0x80, b""))
     for number, (start, end, (left, top, across, down)) in enumerate(cues):
         window = struct.pack(">BBHHHH", 1, 0, left, top, across, down)
         shown = struct.pack(">HHBHBBBB", wide, tall, 0x10, number * 2, 0x80, 0, 0, 1) + struct.pack(

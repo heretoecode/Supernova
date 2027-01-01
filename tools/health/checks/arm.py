@@ -7,6 +7,8 @@ whole app, dealt over three machines. What they find here and not on the usual e
 import importlib
 import re
 
+import cinema
+import media
 import plan
 import remote
 from remote import shell
@@ -57,9 +59,32 @@ def engine(bench):
     bench.out_of_player()
 
 
+def plain_and_lively(bench):
+    """Run 10: films with nothing but a dark field never began here. Is it the size, the stillness, or neither?"""
+    try:
+        for plain in (False, True):
+            for size in ((640, 360), (1920, 1080)):
+                name = f"{'Still' if plain else 'Lively'} {size[1]}.mkv"
+                film = bench.folder / name
+                media.ffmpeg("-f", "lavfi", "-i", media.scene(*size, 24, 30, plain=plain), "-f", "lavfi", "-i",
+                             "sine=f=330:r=48000:d=30", "-map", "0:v", "-map", "1:a", *media.H264, "-g", "48", "-c:a",
+                             "aac", film)
+                media.push(film)
+                bench.did(name)
+                plays = cinema.play(name)
+                bench.measured.setdefault("starts", {})[name] = plays
+                if not plays:
+                    bench.find("The player on ARM: " + name, "the film never starts", area="player",
+                               evidence=cinema.why_not())
+                cinema.close(bench)
+    finally:
+        media.clear()
+
+
 def run(bench):
     machine(bench)
     engine(bench)
+    plain_and_lively(bench)
     for number in bench.share(AGAIN):
         check = plan.CHECKS[number]
         if not check.built:

@@ -23,6 +23,27 @@ VIDEOS = 75
 PICTURED = 40
 
 
+def swallowed(log):
+    """[(where in the app's code, what, the log)] of each error of ours that Android's binder caught. Pure.
+
+    Ours by the code it names: the app may have been started again since, as another process.
+    """
+    found, lines = {}, log.splitlines()
+    for at, line in enumerate(lines):
+        if "Caught a RuntimeException from the binder" not in line:
+            continue
+        parts = line.split()
+        if len(parts) < 5:
+            continue
+        mine = [other for other in lines[at:at + 60] if other.split()[2:4] == parts[2:4]]
+        frame = next((re.search(r"at ((?:com\.archos|app\.supernova)[^ ]*)", one)[1] for one in mine
+                      if re.search(r"at (?:com\.archos|app\.supernova)", one)), "")
+        what = re.search(r"([\w.]+(?:Exception|Error))", mine[1] if len(mine) > 1 else "")
+        if frame and frame not in found:
+            found[frame] = (frame, what[1] if what else "An error", "\n".join(mine[:30]))
+    return list(found.values())
+
+
 class Report:
     """What a check covered and found. Needs no emulator, so checks of the files alone use it too."""
 
@@ -93,6 +114,7 @@ class Bench(Report):
         self.walk = walking.Walk(self.folder, False)
         self.walk.problem = self.lost_way
         self.crashes = 0
+        self.someone_else = False
 
     def lost_way(self, where, what):
         """The walk's own complaints become findings of this check."""
@@ -116,6 +138,7 @@ class Bench(Report):
         for permission in ("READ_MEDIA_VIDEO", "READ_MEDIA_IMAGES", "POST_NOTIFICATIONS", "READ_EXTERNAL_STORAGE"):
             shell(f"pm grant {remote.APP} android.permission.{permission} 2>/dev/null")
         shell(f"appops set {remote.APP} MANAGE_EXTERNAL_STORAGE allow")
+        remote.like_a_tv()
         remote.open_app()
         time.sleep(8)
         if library:
@@ -158,6 +181,12 @@ class Bench(Report):
         self.restart()
         return False
 
+    def swallowed(self):
+        """Errors of the app's own that Android caught and only wrote in its log: nothing crashes, something is lost."""
+        for where, what, lines in swallowed(adb("logcat", "-d", "-v", "threadtime", timeout=120)):
+            self.find("Behind the scenes", f"{what} at {where}, which Android swallowed", area="crash",
+                      key="swallowed|" + where, evidence={"log": lines})
+
     def film(self, words="Orchard", wait=9):
         """A title of the made-up library, playing."""
         if not walking.opened(words):
@@ -180,9 +209,18 @@ class Bench(Report):
         remote.open_again()
         return False
 
+    def first_user(self):
+        """The one the library was made for watches again: a guest, chosen by chance, has neither Files nor Settings."""
+        if self.someone_else:
+            ask("person", what="watch_as", who="1")
+            self.someone_else = False
+            time.sleep(6)
+            remote.in_front()
+
     def home(self):
         remote.open_again()
         remote.in_front()
+        self.first_user()
         self.walk.place("home")
         settled()
 
@@ -191,6 +229,7 @@ class Bench(Report):
         # Settings, Files and Search are left for another page first: place() would find their own tab row, not the bar
         remote.open_again()
         remote.in_front()
+        self.first_user()
         if not self.walk.place(place):
             return False
         settled()

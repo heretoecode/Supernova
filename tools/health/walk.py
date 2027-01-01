@@ -475,7 +475,7 @@ def fill(many):
 
 
 def wait_for_library(videos, limit=600):
-    """Until every made-up video is in and matched, or nothing has changed for a minute."""
+    """Until every made-up video is in and matched, or nothing has changed for a while."""
     started = changed = time.time()
     last = {}
     while time.time() - started < limit:
@@ -485,7 +485,9 @@ def wait_for_library(videos, limit=600):
             changed = time.time()
             last = now
             print("library", now, flush=True)
-        if videos and now.get("matched", 0) >= videos - 1 or time.time() - changed > 60:
+        # A slow machine may take minutes over the files before the first one shows
+        patience = 60 if now.get("videos", 0) else 300
+        if videos and now.get("matched", 0) >= videos - 1 or time.time() - changed > patience:
             break
     if last.get("videos", 0) < videos:
         why_empty()

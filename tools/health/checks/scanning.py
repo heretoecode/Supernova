@@ -46,12 +46,15 @@ FILES = {
     "Shows/Gate Street/Season 01/Gate Street 1x03.mkv": (episode("Gate Street", 1, 3), SHOW, 1, 3),
     "Shows/Gate Street/Season 01/Gate Street S01E04E05.mkv": (episode("Gate Street", 1, 4), SHOW, 1, 4),
     "Shows/Gate Street/Specials/Gate Street S00E01.mkv": (episode("Gate Street", 0, 1), SHOW, 0, 1),
-    "Shows/Nightly/2019/Nightly 2019-03-04.mkv": (episode("Nightly", 1, 1), SHOW, 1, 1),
+    # A day in the name is read as season and episode, for shows that are on every day: 4 March is episode 304 of 2019
+    "Shows/Nightly/2019/Nightly 2019-03-04.mkv": (episode("Nightly", 1, 1), SHOW, 2019, 304),
     "Odd/qx7 holiday tape 03.mkv": (None, NEITHER, None, None),
     "Odd/VID_20190304_101112.mkv": (None, NEITHER, None, None),
     "Odd/Été à la plage – nº 5 & co [draft] #2.mkv": (None, ANY, None, None),
     "Odd/雪の夜の船.mkv": (None, ANY, None, None),
     "Odd/" + "a very long name " * 11 + ".mkv": (None, ANY, None, None)}
+#: The shows themselves: an episode's info file counts only beside its show's.
+SHOWS = {"Shows/Gate Street/tvshow.nfo": nfo("show", title="Gate Street", year=2019, plot="Made up.", id=92990001)}
 #: Never a title of their own.
 LEFT_OUT = ["Plain/A Plain Harbour (2001)-trailer.mkv", "Plain/sample.mkv", "Hidden/.nomedia", "Hidden/secret film.mkv",
             "Plain/notes.txt", "Plain/half a copy.mkv.part"]
@@ -108,9 +111,10 @@ def scanned(wanted, limit=300):
         time.sleep(4)
         found = read()
         busy = ask("copies").get("scanning")
-        still = still + 1 if found == last and not busy else 0
+        # Right after a fresh start it may take a while before the first file is there at all
+        still = still + 1 if found == last and found and not busy else 0
         last = found
-        if still >= 2 and (still >= 6 or wanted <= set(found)):
+        if still >= 2 and (still >= 8 or wanted == set(found) - {NUMBERED}):
             break
     return last or {}
 
@@ -120,15 +124,20 @@ class Scanning:
         self.bench = bench
         self.clip = clip
         self.files = dict(FILES)
+        self.taken = set()
 
     def put(self, name, info=None):
         path = f"{ROOT}/{name}"
         folder = path.rpartition("/")[0]
         shell(f"mkdir -p '{folder}' && cp /data/local/tmp/clip.mkv '{path}'")
         if info:
-            base = self.bench.folder / "info.nfo"
-            base.write_text(info)
-            remote.adb("push", str(base), path.rpartition(".")[0] + ".nfo")
+            self.written(name.rpartition(".")[0] + ".nfo", info)
+
+    def written(self, name, info):
+        base = self.bench.folder / "info.nfo"
+        base.write_text(info)
+        shell(f"mkdir -p '{ROOT}/{name.rpartition('/')[0]}'")
+        remote.adb("push", str(base), f"{ROOT}/{name}")
 
     def step(self, called):
         """One scan, and what it left."""
@@ -136,11 +145,17 @@ class Scanning:
         for file in self.files:
             self.bench.did(f"{called}: {file}")
         for file, words in judged(self.files, found, LEFT_OUT):
+            if file in self.taken:
+                # The app keeps the title and lists it under Library Care › Missing files (pages/FILES.md)
+                self.bench.measured.setdefault("still in the library after its file went", []).append(file)
+                continue
             self.bench.find(f"Scanning, {called}: {file[:80]}", words, area="library", key=f"{words[:40]}|{file}")
         self.bench.alive("Scanning, " + called)
         return found
 
     def go(self):
+        for name, info in SHOWS.items():
+            self.written(name, info)
         for name, (info, *_) in FILES.items():
             self.put(name, info)
         for name in LEFT_OUT:
@@ -171,6 +186,7 @@ class Scanning:
         gone = "Dots/The.Dotted.Lane.2003.1080p.BluRay.x264-NOBODY.mkv"
         shell(f"rm -rf '{ROOT}/Dots'")
         del self.files[gone]
+        self.taken.add(gone)
         self.step("a film taken away")
         self.whole_folder()
 

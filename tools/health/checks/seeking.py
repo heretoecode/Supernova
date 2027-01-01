@@ -61,6 +61,7 @@ class Seeking:
             self.bench.find(where, f"it didn't play on in 25 s: {told.get('state')} {told.get('error') or ''}",
                             area="player", key="stuck|" + where, serious=True)
             self.bench.alive(where)
+            cinema.close(self.bench)
             cinema.play(self.film)
             return False
         if not wanted - NEAR <= now <= wanted + NEAR + took:
@@ -85,6 +86,36 @@ class Seeking:
                 press(*[key] * times, pause=0.15)
                 passed = time.time() - asked
                 self.sent(f"{key} pressed {times}×", before + way * steps(times) + passed * (times == 1))
+
+    def unhurried(self):
+        """The same key again and again at a person's pace, with the controls up since the first press."""
+        for key, way in (("right", 1), ("left", -1)):
+            began = self.place(1200)
+            time.sleep(cinema.CONTROLS)
+            went = []
+            for number in range(4):
+                where = f"{key}, press number {number + 1}, a second and a half after the one before"
+                before, asked = at() or began, time.time()
+                under = focus()
+                press(key, pause=1.5)
+                now, _ = playing_on()
+                self.bench.did(where)
+                if now is None:
+                    self.bench.find(where, "the film doesn't play on", area="player", key="unhurried stuck")
+                    self.goes()
+                    break
+                moved = now - before - (time.time() - asked)
+                went.append({"on": under, "moved, s": round(moved)})
+                if not 4 <= moved * way <= 34:
+                    self.bench.find(where, f"the film moves {moved:.0f} s; the rule is 10 s, and 30 s at most by the "
+                                    f"fourth press. The remote was on {under}", area="player", serious=True,
+                                    key="unhurried|" + key, evidence={"each press": went})
+            self.bench.measured[f"{key}, press after press"] = went
+
+    def goes(self):
+        """The film is brought to play if anything left it paused."""
+        if cinema.told().get("state") == "still":
+            press("play", pause=1.5)
 
     def edges(self):
         self.place(5)
@@ -125,7 +156,6 @@ class Seeking:
     def chapters(self):
         """By the strip: Down, along to the third card, OK."""
         self.place(20)
-        press("ok", pause=1)
         press("down", pause=1)
         if not focus().startswith("player.strip"):
             press("down", pause=1)
@@ -142,22 +172,47 @@ class Seeking:
         if remote.front()[1] != "PlayerActivity":
             cinema.play(self.film)
 
+    def afterwards(self, where):
+        """Several jumps were asked for while nothing came: once the line is good, the film plays on from the last."""
+        self.bench.did(where)
+        seen, began = [], time.time()
+        while time.time() - began < 120:
+            now = cinema.told()
+            seen.append({"s": round(time.time() - began), "state": now.get("state"), "at": now.get("at"),
+                         "ring": remote.words()[1] > 0})
+            if now.get("state") == "playing" and len(seen) > 1 and now.get("at", 0) > (seen[-2]["at"] or 0) > 0:
+                break
+            time.sleep(3)
+        took = seen[-1]["s"]
+        self.bench.measured.setdefault("s until it plays on", {})[where] = took
+        if took > 15:
+            self.bench.find(where, f"it plays on after {took} s" if took < 117 else "after two minutes it still waits",
+                            area="player", serious=took >= 117,
+                            evidence={"every few seconds": seen[:45], "log": cinema.player_log(80)})
+        waited = [one for one in seen[1:] if one["state"] != "playing"]
+        if len(waited) > 2 and not any(one["ring"] for one in waited):
+            self.bench.find(where, "it waits and no ring is shown", area="player", key="no ring|" + where)
+
     def over_a_slow_line(self, file):
         """The same while its data is still on the way."""
         machine = servers.Machine(self.bench.folder / "server")
         try:
-            (machine.folder / file.name).write_bytes(file.read_bytes())
-            machine.permit()
             for kind in ("sftp", "smb"):
+                film = f"Seeking by {kind.upper()}"
+                for old in machine.folder.glob("Seeking by*"):
+                    old.unlink()
+                (machine.folder / (film + ".mkv")).write_bytes(file.read_bytes())
+                machine.permit()
                 machine.join(kind)
                 self.bench.home()
-                if not poor.found(file.stem, 180):
+                if not poor.found(film, 180):
                     self.bench.skip(f"seeking over {kind.upper()}", "its film never came into the library")
                     continue
                 time.sleep(4)
                 press("ok", pause=2)
                 if not cinema.started(40):
-                    self.bench.find(f"Seeking over {kind.upper()}", "the film never starts", area="player")
+                    self.bench.find(f"Seeking over {kind.upper()}", "the film never starts", area="player",
+                                    evidence={"on the page": remote.words()[0][:25]})
                     self.bench.out_of_player()
                     continue
                 line = machine.lines[kind]
@@ -167,10 +222,17 @@ class Seeking:
                 press(*["right"] * 3, pause=0.15)
                 time.sleep(4)
                 line.speed = 0
-                self.sent(f"seeking over a slow {kind.upper()} line", 430, 20)
+                self.afterwards(f"Jumps over a slow {kind.upper()} line, which is good again")
                 self.bench.out_of_player()
         finally:
             machine.close()
+
+
+def self_plays(seeking):
+    """Each part starts with the film playing, in front."""
+    if remote.front()[1] != "PlayerActivity":
+        cinema.play(seeking.film)
+    seeking.goes()
 
 
 def run(bench):
@@ -184,7 +246,8 @@ def run(bench):
         if not cinema.play(file.name):
             bench.find("Seeking", "the film never starts", area="player")
             return
-        for part in (seeking.presses, seeking.edges, seeking.chapters, seeking.jumps, seeking.wild):
+        for part in (seeking.unhurried, seeking.presses, seeking.edges, seeking.chapters, seeking.jumps, seeking.wild):
+            self_plays(seeking)
             part()
             if not bench.alive("Seeking") or remote.front()[1] != "PlayerActivity":
                 cinema.play(file.name)

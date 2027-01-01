@@ -33,13 +33,23 @@ def sending(dump, uid):
     return any(f"u/pid:{uid}/" in line and "state:started" in line for line in dump.splitlines())
 
 
+def mixed(dump, pid):
+    """Whether Android's mixer has a track of this process that is on. Pure."""
+    return any(re.search(rf"\byes\s+{pid}\b", line) for line in dump.splitlines())
+
+
 def heard(bench, where, name):
     """The sound arrives at the television's own mixer, and isn't silence."""
     uid = shell(f"dumpsys package {remote.APP} | grep -m1 -oE 'userId=[0-9]+'").strip().rpartition("=")[2]
-    if not sending(shell("dumpsys audio", timeout=40), uid):
-        bench.find(where, "Android has no sound playing from the app", area="player", key="no sound|" + name)
+    pid = (remote.alive() or ["none"])[0]
+    players, mixer = shell("dumpsys audio", timeout=40), shell("dumpsys media.audio_flinger", timeout=40)
+    if not sending(players, uid) and not mixed(mixer, pid):
+        told = [line.strip() for line in (players + "\n" + mixer).splitlines()
+                if f"{uid}/" in line or re.search(rf"\b{pid}\b", line)]
+        bench.find(where, "Android has no sound playing from the app", area="player", key="no sound|" + name,
+                   evidence={"uid, pid": [uid, pid], "what Android says of them": told[-30:]})
         return
-    level = loudness(shell("dumpsys media.audio_flinger", timeout=40))
+    level = loudness(mixer)
     bench.measured[where] = level
     if level is not None and level < -60:
         bench.find(where, f"only silence comes out ({level} dB)", area="player", key="silence|" + name)

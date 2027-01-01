@@ -76,7 +76,7 @@ class Networks:
         time.sleep(6)
         began = time.time()
         self.bench.restart()
-        self.tours.tour("at newer addresses only", "Bakery")
+        self.tours.tour("at newer addresses only", "Silent Almanac")
         asked = len(pretend.asked(since=began))
         self.bench.measured["questions over the newer addresses"] = asked
         if not asked:
@@ -149,5 +149,6 @@ def run(bench):
 def rehearsal(folder):
     import sys
     from unittest import mock
-    return [mock.patch.object(sys.modules[__name__], "unsigned", mock.MagicMock()), *providers.rehearsal(folder), mock.patch.object(servers, "Machine", mock.MagicMock()),
+    return [mock.patch.object(sys.modules[__name__], "unsigned", mock.MagicMock()), *providers.rehearsal(folder),
+            mock.patch.object(servers, "Machine", mock.MagicMock()),
             mock.patch.object(servers, "make", mock.MagicMock())]

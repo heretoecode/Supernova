@@ -16,12 +16,6 @@ MINUTES = 105
 MORE = 30
 
 
-def start():
-    shell("am start -n com.android.systemui/.Somnambulator")
-    time.sleep(6)
-    return panels.wakefulness() == "Dreaming"
-
-
 def small(picture):
     """The screen in 48 by 27 greys, to compare two of them."""
     return list(picture.convert("L").resize((48, 27)).tobytes()) if picture else []
@@ -39,9 +33,10 @@ def run(bench):
     bench.home()
     press("down", pause=1)
     before = pages.look()
-    shell(f"settings put secure screensaver_enabled 1; settings put secure screensaver_components {panels.DREAM}")
     shell("svc power stayon true")
-    if not start():
+    how = panels.dream()
+    bench.measured["started by"] = how
+    if not how:
         bench.skip("the screensaver", f"Android wouldn't start it: {panels.wakefulness()}")
         return
     samples, pictures, began = [], [], time.time()
@@ -53,7 +48,7 @@ def run(bench):
                            key="saver ended")
                 if not bench.alive("The screensaver"):
                     return
-                start()
+                panels.dream()
             continue
         if minute % 3 == 0:
             samples.append((round(time.time() - began), marathon.held()))
@@ -83,8 +78,9 @@ def run(bench):
     elif before.focus and (after.focus is None or after.focus.tag != before.focus.tag):
         bench.find("The screensaver", f"the remote was on {before.focus.name()}, and is on "
                    f"{after.focus.name() if after.focus else 'nothing'}", area="finding the way")
-    for number in range(30):
-        start()
+    # Left alone it takes a minute each time, and five will do
+    for number in range(5 if how == "left alone" else 30):
+        panels.dream()
         press("right", pause=1)
         bench.did(f"started and ended, time {number + 1}")
     bench.alive("The screensaver, started and ended thirty times")
@@ -94,8 +90,6 @@ def run(bench):
 
 
 def rehearsal(folder):
-    import sys
     from unittest import mock
-    here = sys.modules[__name__]
     return [mock.patch.object(panels, "wakefulness", lambda: "Dreaming"),
-            mock.patch.object(here, "start", lambda: True)]
+            mock.patch.object(panels, "dream", lambda: "the dream service")]

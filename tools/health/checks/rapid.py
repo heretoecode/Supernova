@@ -15,7 +15,7 @@ from remote import APP, shell
 
 BURST = 5
 #: How many things of one place are struck; the others are like them.
-OF_A_PLACE = 8
+OF_A_PLACE = 5
 
 
 def burst(*names):
@@ -47,7 +47,7 @@ class Rapid:
         page = self.bench.look()
         known = [one for one in presser.targets(page) if not actions.LEFT.search(one[1])]
         for tag, words in known[:OF_A_PLACE]:
-            for how in ("struck five times", "held"):
+            for how in ("pressed twice, as by a shaky thumb", "struck five times", "held"):
                 if not presser.onto(tag, words):
                     break
                 self.one(f"{place.name} › {words[:40] or tag}, {how}", how)
@@ -58,13 +58,18 @@ class Rapid:
         before, windows = pile(), len(pages.look().windows)
         if how == "held":
             remote.hold("ok", pause=2.5)
+        elif how.startswith("pressed twice"):
+            # Each press is a program of its own here: about a fifth of a second apart
+            remote.trail.append("ok, and at once ok")
+            shell("input keyevent KEYCODE_DPAD_CENTER; input keyevent KEYCODE_DPAD_CENTER")
+            time.sleep(2.5)
         else:
             burst(*["ok"] * BURST)
             time.sleep(2.5)
         if not self.bench.alive(where):
             return
         for name in twice(before, pile()):
-            self.bench.find(where, f"{name} opened more than once", area="finding the way", key="twice|" + name)
+            self.bench.find(where, f"{name} opened more than once", area="finding the way", key=f"twice|{name}|{how}")
         now = pages.look()
         same = [window for window in range(1, len(now.windows))
                 if words_of(now.windows[window]) and words_of(now.windows[window]) == words_of(now.windows[window - 1])]

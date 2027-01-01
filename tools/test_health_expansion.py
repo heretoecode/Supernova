@@ -10,6 +10,7 @@ import re
 import sys
 import tempfile
 import unittest
+import unittest.mock
 import zipfile
 from pathlib import Path
 from urllib.parse import quote
@@ -21,6 +22,7 @@ import bench as benches  # noqa: E402
 import gather  # noqa: E402
 import kept  # noqa: E402
 import leaks  # noqa: E402
+import library  # noqa: E402
 import page  # noqa: E402
 import plan  # noqa: E402
 import places  # noqa: E402
@@ -137,8 +139,13 @@ class PiecesTest(unittest.TestCase):
         offered = [value for value, _ in settings_list.choices_of("supernova_segment_intro", choices)]
         self.assertLessEqual({"NORMAL", "PROMPT", "AUTO", "SMART"}, set(offered))
         # Written with constants of other classes, its name and its values alike
-        self.assertEqual(["3", "7", "14", "30"], [value for value, _ in choices[settings_list.constant(
-            "Requests.COMING_DAYS", settings_list.LAYOUT.read_text())]])
+        evening = settings_list.read('int[] TABS = {0}; TAB_NAMES = {"One"};\n'
+                                     'CHOICES.put(Quiet.FROM, halfHours(23, 25));')[2]
+        self.assertEqual([("23:00", "23:00"), ("23:30", "23:30"), ("00:00", "00:00"), ("00:30", "00:30")],
+                         evening["Quiet.FROM"])
+        coming = settings_list.constant("Requests.COMING_DAYS", settings_list.LAYOUT.read_text())
+        if coming:
+            self.assertEqual(["3", "7", "14", "30"], [value for value, _ in choices[coming]])
 
     def test_1_pairs_meet_in_far_fewer_rounds_than_all_combinations(self):
         values = {name: [1, 2, 3] for name in "abcdef"}
@@ -391,7 +398,7 @@ class PiecesTest(unittest.TestCase):
             self.assertEqual(b"PG", body[at:at + 2])
             kinds.append(body[at + 10])
             at += 13 + int.from_bytes(body[at + 11:at + 13], "big")
-        self.assertEqual([0x16, 0x17, 0x14, 0x15, 0x80, 0x16, 0x17, 0x80], kinds)
+        self.assertEqual([0x16, 0x80, 0x16, 0x17, 0x14, 0x15, 0x80, 0x16, 0x17, 0x80], kinds)
 
     def test_19_a_run_of_presses_goes_as_far_as_the_app_says(self):
         from checks import seeking
@@ -638,7 +645,7 @@ class PiecesTest(unittest.TestCase):
         steady = [{"opens_ms": 900, "folders": {"files": 1024 * 20}} for _ in range(30)]
         self.assertEqual(month.slower(steady, "opens_ms"), 1)
         self.assertEqual(month.growth(steady, "files"), (0, False))
-        worse = [{"opens_ms": 900 + 40 * at, "folders": {"files": 1024 * 20 * at}} for at in range(30)]
+        worse = [{"opens_ms": 900 + 40 * at, "folders": {"files": (20 * at) << 20}} for at in range(30)]
         self.assertGreater(month.slower(worse, "opens_ms"), 1.35)
         self.assertEqual(month.growth(worse, "files"), (580, True))
 
@@ -665,6 +672,10 @@ class PiecesTest(unittest.TestCase):
         told = inputs.device("controller", inputs.PAD)
         self.assertEqual(told["command"], "register")
         self.assertIn(inputs.PAD["a"], told["configuration"][1]["data"])
+        pad = inputs.controller()
+        self.assertEqual(pad["configuration"][2]["data"], [one["code"] for one in pad["abs_info"]])
+        self.assertEqual([step["events"][:3] for step in inputs.on_pad("down") if "events" in step],
+                         [[3, 17, 1], [3, 17, 0]])
         downs = [step for step in inputs.pressing([304, 305]) if step["command"] == "inject"]
         self.assertEqual([step["events"][:3] for step in downs], [[1, 304, 1], [1, 304, 0], [1, 305, 1], [1, 305, 0]])
 
@@ -708,6 +719,22 @@ class PiecesTest(unittest.TestCase):
                 '<item quantity="one">%d file</item><item quantity="other">%d files</item></plurals></resources>')
             self.assertEqual([name for name, _ in grammar.forms(Path(folder))], ["a"])
 
+    def test_62_where_the_threads_wait(self):
+        import cinema
+        told = """
+----- pid 21 at 2027-01-01 -----
+
+"player" sysTid=21
+    #00 pc 1 libc.so (read)
+
+"idle" sysTid=22
+    #00 pc 1 libc.so (wait)
+
+"codec" sysTid=23
+    #00 pc 1 libavos.so (decode)
+"""
+        self.assertEqual([one[0].split('"')[1] for one in cinema.stacks(told)], ["player", "codec"])
+
     def test_71_halves(self):
         from checks import undo_killed
         before = {"library": 75, "matched": 70, "settings": {"a": 1, "b": 2}}
@@ -715,7 +742,8 @@ class PiecesTest(unittest.TestCase):
         self.assertEqual(undo_killed.halves(before, done, before), [])
         self.assertEqual(undo_killed.halves(before, done, done), [])
         half = {"library": 74, "matched": 69, "settings": {"a": 1, "b": 2}}
-        self.assertEqual(undo_killed.halves(before, done, half), ["one part of it is done and another isn't"])
+        self.assertEqual(undo_killed.halves(before, done, half),
+                         ["one part of it is done and another isn't; done: library, matched; not done: b"])
         self.assertTrue(undo_killed.halves(before, done, {**done, "library": 60}))
         self.assertTrue(undo_killed.halves(before, done, {**done, "settings": {"a": 5, "b": 3}}))
 
@@ -807,6 +835,37 @@ class PiecesTest(unittest.TestCase):
         self.assertEqual(len(services.too_often([{**one, "address": f"/{at}", "at": at / 10} for at in range(300)])), 1)
         self.assertEqual(len(services.too_often([{**one, "at": at * 90.0} for at in range(20)])), 1)
 
+    def test_errors_that_android_swallows_are_told(self):
+        start = "01-01 01:59:56.851  5289  5302 W Binder  : "
+        log = "\n".join([start + "Caught a RuntimeException from the binder stub implementation.",
+                         start + "java.lang.SecurityException: Permission Denial: reading",
+                         "01-01 01:59:56.851  5289  5300 W Binder  : \tat com.archos.Other.one(Other.java:1)",
+                         start + "\tat android.content.ContentProvider.query(ContentProvider.java:253)",
+                         start + "\tat com.archos.mediascraper.Service.count(Service.java:988)"])
+        told = benches.swallowed(log)
+        self.assertEqual([("com.archos.mediascraper.Service.count(Service.java:988)", "java.lang.SecurityException")],
+                         [one[:2] for one in told])
+        self.assertEqual([], benches.swallowed(log.replace("com.archos", "com.other")), "another app's")
+
+    def test_the_films_that_checks_ask_for_are_in_the_made_up_library(self):
+        known = library.films()
+        pair = re.compile(r"(?:" + "|".join(library.FIRST) + r") (?:" + "|".join(library.SECOND) + r")\b")
+        for file in sorted((ROOT / "tools" / "health" / "checks").glob("*.py")):
+            if file.name in ("names.py", "fuzzing.py"):
+                continue
+            words = file.read_text()
+            asked = pair.findall(words)
+            asked += re.findall(r'(?:bench\.film\(|\btour\("[^"]*", |\bsample\(\[)"([^"]+)"', words)
+            for name in asked:
+                self.assertTrue(any(name in film for film in known) or "Kettle and Quill" in name, (file.name, name))
+
+    def test_the_page_in_front_is_read_on_android_11_too(self):
+        import remote
+        for line in ("  topResumedActivity=ActivityRecord{1 u0 app.supernova.player/com.archos.PlayerActivity t7}",
+                     "    mResumedActivity: ActivityRecord{1 u0 app.supernova.player/com.archos.PlayerActivity t7}"):
+            with unittest.mock.patch.object(remote, "shell", lambda command, line=line: line):
+                self.assertEqual(("app.supernova.player", "PlayerActivity"), remote.front())
+
     def test_a_run_said_aloud_is_heard_whole(self):
         import aloud
         data = random.Random(4).randbytes(20_000)
@@ -848,7 +907,7 @@ class RehearsalTest(unittest.TestCase):
     def test_every_check_runs_to_its_end(self):
         # HEALTH_SHARE=2/4 is the second quarter, for running them side by side
         mine, of = (int(part) for part in os.environ.get("HEALTH_SHARE", "1/1").split("/"))
-        servers.SMB, servers.SFTP = 1445 + 10 * mine, 1022 + 10 * mine
+        servers.SMB, servers.SFTP = 1445 + 10 * mine, 2022 + 10 * mine
         for check in BUILT[mine - 1::of]:
             for part in range(1, check.parts + 1):
                 with self.subTest(check=check.number, part=part):

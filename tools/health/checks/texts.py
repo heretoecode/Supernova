@@ -20,9 +20,9 @@ WRONG = [(r"(?i)\bnull\b", "the word null"), (r"%(\d+\$)?[sdf]\b", "a place that
          (r"(?<![\d.])-1\b(?! ?(h|s|m|°|px|dB|Dynamic))", "minus one, a program's word for nothing"),
          (r"\b1 (films|movies|shows|episodes|seasons|files|videos|copies|folders|minutes|hours|days)\b", "1 of many"),
          (r"\b(0|[2-9]|\d\d+) (film|movie|show|episode|season|file|video|copy|folder|minute|hour|day)\b(?!-)",
-          "many of one"), (r"\S {2,}\S", "two spaces")]
-#: A path, a file, notes and descriptions may be cut with "…"; pressed or not.
-MAY_BE_CUT = re.compile(r"[/\\]|\.\w{2,4}$|://", re.I)
+          "many of one"), (r"[^\s‹›•] {2,}[^\s‹›]", "two spaces")]
+#: A path, a file, notes, lists of tags and descriptions may be cut with "…" (RULES sections 7 and 10); pressed or not.
+MAY_BE_CUT = re.compile(r"[/\\]|\.\w{2,4}$|://| · |, ", re.I)
 #: These keep file names and folders just as they are on the drive.
 NOT_OURS = re.compile(r"\.(mkv|mp4|avi|srt|zip|nfo|jpg)\b|/|qx7|_")
 
@@ -64,6 +64,7 @@ def letters(view):
 def on_top_of_each_other(page):
     """Pairs of words whose letters stand on one another: only words that begin at their own box's left are sure."""
     texts = [view for view in page.shown() if view.text.strip() and view.told.get("letters") and view.whole()
+             and view.through() == list(view.box)
              and view.told.get("lines", 1) == 1 and (view.told.get("alpha") or 1) > 0.5]
     found = []
     for number, one in enumerate(texts):
