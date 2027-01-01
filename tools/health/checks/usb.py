@@ -138,7 +138,11 @@ class Usb:
             self.bench.find("Files › This Device", "the drive isn't listed: " + said[:200], area="network-files")
 
     def pulled(self, where, before):
-        """Out while something goes on; the app stays up, and with the drive back everything is as it was."""
+        """Out while something goes on; with the drive back everything is as it was.
+
+        That the app ends at rest as well is this way of pulling: Android starts its whole storage anew when a pretend
+        drive is switched, and ends whoever has a file of the device's own open, a log for one (run 22).
+        """
         self.bench.did(where)
         self.on_movies()
         known = read()
@@ -196,7 +200,8 @@ class Usb:
 
     def copies(self, machine):
         """Onto a drive that can't be written, and a file that FAT32 can't hold."""
-        folder = f"file://{self.drive.folder}/Copies"
+        # As the app keeps it: a path, not an address
+        folder = f"{self.drive.folder}/Copies"
         for key in ("movies", "shows"):
             ask("pref", name=f"supernova_copy_folder_{key}", kind="words", value=folder)
         ask("change", id="", what="settings")

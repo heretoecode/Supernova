@@ -112,12 +112,12 @@ class Elsewhere:
             self.bench.find(where, "afterwards it is neither watched nor has a place", area="player")
         self.bench.alive(where)
 
-    def watched_here(self):
-        """What is watched here is told to Trakt, once."""
-        where = "Watched here"
-        number = number_of(self.film("Copper Almanac"))
+    def watched_here(self, name="Copper Almanac", leave=None):
+        """What is watched here is told to Trakt, once; leave: the place in ms at which the film is left, if any."""
+        where = "Watched here" + (", left in its end credits" if leave else "")
+        number = number_of(self.film(name))
         pretend.wish("trakt", sent=[])
-        if not self.bench.film("Copper Almanac"):
+        if not self.bench.film(name):
             self.bench.skip(where, "no film plays")
             return
         self.bench.did(where)
@@ -125,22 +125,30 @@ class Elsewhere:
         cinema.choose("place", 500)
         until = time.time() + 130
         while time.time() < until and cinema.told().get("state") == "playing":
-            time.sleep(2)
+            if leave and (cinema.told().get("at") or 0) >= leave:
+                break
+            time.sleep(1)
+        self.bench.measured[where + ", left at, ms"] = cinema.told().get("at")
         self.bench.out_of_player()
         time.sleep(25)
+        here = self.film(name)
+        self.bench.measured[where + ", and here"] = {what: here.get(what) for what in ("watched", "resume", "of")}
+        if leave and not here.get("watched"):
+            self.bench.skip(where, "the app itself doesn't count it as watched")
+            return
         sent = pretend.wish()["trakt"]["sent"]
-        self.bench.measured["sent to Trakt"] = sent[:12]
+        self.bench.measured[where + ": sent to Trakt"] = sent[:12]
         self.bench.restart()
         time.sleep(45)
         later = pretend.wish()["trakt"]["sent"][len(sent):]
-        self.bench.measured["sent to Trakt after the app was opened anew"] = later[:12]
+        self.bench.measured[where + ": sent after the app was opened anew"] = later[:12]
         early, sent = len(sent), sent + later
         stops = [one for one in sent if ("stop" in one["path"] or one["path"] == "/sync/history")
                  and any(kind == "movie" and told == number for kind, told in map(tuple, one["what"]))]
         if not stops:
             self.bench.find(where, "Trakt hears that it is paused, and never that it was watched", area="player",
                             serious=True, evidence={"sent": sent[:early], "after the app was opened anew": later[:10],
-                                                    "the film here": self.film("Copper Almanac")})
+                                                    "the film here": self.film(name)})
         elif len(stops) > 1:
             self.bench.find(where, "Trakt is told more than once: " + str(stops[:4]), area="player")
         self.bench.alive(where)
@@ -177,6 +185,8 @@ def run(bench):
     check.left_there()
     check.while_playing()
     check.watched_here()
+    # The last twentieth of a film of a minute and a half (run 21's builder: only a whole viewing is ever mended)
+    check.watched_here("Orchard", leave=86_500)
     check.disagree()
 
 

@@ -5,6 +5,8 @@ diary (HealthWatch): every move of the focus, and every time nothing had it for 
 page is read: is something under the remote, is it on the screen, is it painted as the focused thing, and is it the only
 one? The open tab and the open page's name in the bar must show the way back.
 """
+import re
+
 import bench as benches
 import page as pages
 import places
@@ -14,6 +16,8 @@ from remote import press
 KEYS = ["down", "down", "down", "right", "right", "right", "left", "left", "up", "up"]
 STEPS = 45
 WHITE = 0xD0
+#: The player's two round buttons: their white circle is drawn by the app in a way that only the picture shows.
+ROUND = re.compile(r"Playback Settings|Play|Pause")
 
 
 def light(colour):
@@ -67,7 +71,7 @@ def slips(page, key):
         # The player's gear stands on a white circle of its own, a little larger than itself
         inside += [view for view in at.above()
                    if view.width < at.width * 1.7 and light(pages.fill(view.told.get("back")))]
-        if not inside:
+        if not inside and not ROUND.fullmatch(at.says_all().strip()):
             found.append(("plain", f"{at.name()} has the remote but no white box"))
     return found
 

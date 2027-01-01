@@ -134,7 +134,13 @@ class Servers:
         time.sleep(3)
         where = f"Files › Connections, a wrong password by {kind.upper()}"
         if connections.row(self.bench, name) and connections.button("Test"):
-            self.says(where, ("password", "log in", "sign in", "sign-in", "login"))
+            self.bench.did(where)
+            told = self.row(name, "before Test was pressed", 20)
+            self.bench.measured[where + ", its row second by second"] = told[:12]
+            # The line at the top asks for a login too, for the other connection: only the row's own words count
+            if "connected" in told[-1][1].lower():
+                self.bench.find(where, f"Test says “{told[-1][1]}”", area="files", serious=True,
+                                evidence={"its row second by second": told[:12], "log": self.log()})
         # Both have one address: the right login comes back
         self.machine.join(kind)
         time.sleep(3)
@@ -144,6 +150,7 @@ class Servers:
         line = self.machine.lines[kind]
         before = ask("library").get("videos")
         for how in ("doesn't answer", "is switched off"):
+            remote.adb("logcat", "-c")
             if how == "doesn't answer":
                 line.state = line.HANGING
                 line.drop()
@@ -169,21 +176,33 @@ class Servers:
     def tested(self, where, kind, stood):
         """What Test answers in the connection's own row: an answer from before counts for nothing (run 20)."""
         self.bench.did(where)
-        told, began = [["before Test", stood]], time.time()
-        while time.time() - began < PATIENCE:
-            now = connections.answer(f"The {kind.upper()} machine")
-            if told[-1][1] != now:
-                told.append([round(time.time() - began, 1), now])
-            # Fifteen seconds is what the app gives a folder; the same words as before may be the new answer
-            if time.time() - began > 25 and "Testing…" not in now:
-                break
-            time.sleep(0.4)
+        told = self.row(f"The {kind.upper()} machine", stood, 25)
         self.bench.measured[where + ", its row second by second"] = told[:12]
         now = told[-1][1]
         if not any(word in now.lower() for word in ("can't reach", "couldn't", "no answer", "switched on")):
             self.bench.find(where, f"Test says “{now}”", area="files", key="unsaid|" + where,
-                            evidence={"its row second by second": told[:12]})
+                            evidence={"its row second by second": told[:12], "log": self.log(),
+                                      "the app's lines": remote.shell("cat /proc/net/tcp /proc/net/tcp6 | grep -i "
+                                                                      "'0202000A:05A5'").splitlines()[:12]})
         self.bench.alive(where)
+
+    def row(self, name, stood, least):
+        """A connection's own line after Test, each change with its second; at least so long, as it may say the same."""
+        told, began = [["before Test", stood]], time.time()
+        while time.time() - began < PATIENCE:
+            now = connections.answer(name)
+            if told[-1][1] != now:
+                told.append([round(time.time() - began, 1), now])
+            if time.time() - began > least and "Testing…" not in now:
+                break
+            time.sleep(0.4)
+        return told
+
+    def log(self):
+        """What the app and its file library wrote of servers lately."""
+        lines = remote.adb("logcat", "-d", "-v", "time", timeout=90).splitlines()
+        return [line[:230] for line in lines if re.search(r"smbj|sshj|jcifs|RawLister|FileUtils|Connection", line)
+                and "CompositionEngine" not in line][-40:]
 
     def opened_again(self, kind, how):
         """A connection looked into before, and out of reach now: Open says so there, and never turns to another tab."""
