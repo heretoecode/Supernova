@@ -1803,13 +1803,14 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                     {
                         final Context journeyContext = getApplicationContext();
                         final VideoDbInfo journeyInfo = mVideoInfo;
-                        final boolean journeyCompleted = mPlaybackSession.completed;
+                        final boolean journeyCompleted = finished;
                         final long journeyViewed = mPlaybackSession.viewedMs;
                         // R66: held until playback ends.
                         PlaybackWriteHold.write("journey:" + journeyInfo.id, () -> PreviewSeriesJourney.record(
                             journeyContext, journeyInfo, journeyCompleted, journeyViewed));
                     }
-                    ViewingHistory.record(this, mVideoInfo, mPlaybackSession.completed);
+                    // #409: stopped in the credits counts here too, so a group's members have watched it.
+                    ViewingHistory.record(this, mVideoInfo, finished);
                     log.info("saveVideoStateIfReady: save bookmark at {} for videoId {}", mVideoInfo.lastTimePlayed,
                              mVideoInfo.id);
                     mIndexHelper.writeVideoInfo(mVideoInfo, !periodic && mNetworkBookmarksEnabled);

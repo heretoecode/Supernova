@@ -60,6 +60,8 @@
       "An evening mode that warms the pages, never the film",
       "### Names",
       "Years in square brackets, full stops, commas, apostrophes and titles in capitals are read properly",
+      "### Users and tags",
+      "A film a group leaves in the end credits counts as watched for everyone in it",
       "### Under the bonnet",
       "Two security fixes in the library that keeps connections private"
     ]

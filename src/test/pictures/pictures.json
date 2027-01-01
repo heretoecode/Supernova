@@ -32,23 +32,23 @@
    {
     "state": "Top bar: Settings focused",
     "picture": "0158-top-05-settings-focused",
-    "sha256": "35f6a4937e03530452c65ecb22350fe2bb9bb76b0a19802e72ed848aede7a7f2",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "1befbe3033dc81ce5224b0600b38b3c6a16d6db2be1682d0fc4500e175f52837",
+    "approved": "1 Jan 2027",
+    "why": "#370 and #371: marks on posters, Surprise me, your own pages"
    },
    {
     "state": "Customise Home",
     "picture": "0158-home-05-customise-home",
-    "sha256": "c113514b86449848df16ec3c85ad3d3e3c3ed7c835cc07a4671c08bdeaa8912b",
+    "sha256": "004d63bf08398dfef69928fca480a2119b5c2f4d408d51875b5c5cbf34e1a62a",
     "approved": "1 Jan 2027",
-    "why": "#378: second lines in the brighter colour"
+    "why": "#371: three new rows"
    },
    {
     "state": "Customise Home: moving a row",
     "picture": "0158-home-05b-customise-home-moving",
-    "sha256": "4dfbc580117e68612c3ddf042ef7b20dfd97b4136d7964c85d982a96fad88a77",
+    "sha256": "02bf3652bed1d0de59f5633b2cd05528620fe5fd797064fe22514a74b43f3d3c",
     "approved": "1 Jan 2027",
-    "why": "#378: second lines in the brighter colour"
+    "why": "#371: three new rows"
    },
    {
     "state": "Add a row",
@@ -76,44 +76,44 @@
    {
     "state": "Movies: the grid",
     "picture": "0158-lib-01-movies-grid",
-    "sha256": "69719fd665d8400192c318da008d94f70b641c9fdb2a34b4129e8dcdc825ac9e",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "efe1c95a58ef4192184598aca8188939d8f388675397ee251f76fb993be6e9a9",
+    "approved": "1 Jan 2027",
+    "why": "#370 and #371: marks on posters, Surprise me, your own pages"
    },
    {
     "state": "The toolbar focused",
     "picture": "0158-lib-02-toolbar-focus",
-    "sha256": "11ad607f4153ffe1badf5a64cc161e0b86d578f1e37dc240aaaeac5c6125fd90",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "5888918fa1d7c9bcc6d1eb3b2f2bcec9cb24943640f5cfd32ea40d4b9f79a2bb",
+    "approved": "1 Jan 2027",
+    "why": "#370 and #371: marks on posters, Surprise me, your own pages"
    },
    {
     "state": "A poster focused",
     "picture": "0158-lib-03-poster-focused",
-    "sha256": "b1189551db45edc036e1cf2046ecde182fc3a3a1e8944d08a2eb7cbda8554873",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "a3b013a9e8d90aec88cb194eeeb69877b1741c80eb417b6ce709dc016b9546e5",
+    "approved": "1 Jan 2027",
+    "why": "#370 and #371: marks on posters, Surprise me, your own pages"
    },
    {
     "state": "Filters",
     "picture": "0158-lib-04-filters-menu",
-    "sha256": "d4fff39b8b5cb13c473f1c03ceb3fe4241362f3899be9025892510da117f6930",
-    "approved": "23 Dec 2026",
-    "why": "0.161, #105 users and tags: Filters shows each value at the right"
+    "sha256": "cb21434b2098930e70d36f802789e0a256b3ee29485fda6349ab889a1c23ba06",
+    "approved": "1 Jan 2027",
+    "why": "#370 and #371: marks on posters, Surprise me, your own pages"
    },
    {
     "state": "Filters: Watched",
     "picture": "0158-lib-05-filters-watched",
-    "sha256": "159fe4a24949b8723f1989439a5f60e8f537fb6acdf9577549b5633ede6ffb65",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "d757ace4b304b4c1b3c13c9e97d92e0d67a6e976aaf558d13bc12c695742c642",
+    "approved": "1 Jan 2027",
+    "why": "#370 and #371: marks on posters, Surprise me, your own pages"
    },
    {
     "state": "Filters: Genres",
     "picture": "0158-lib-06-filters-genres",
-    "sha256": "e61d0c9128464bd719e0ef7fdfd05e44daa2e0c1d373c880c723bd172d528977",
-    "approved": "25 Dec 2026",
-    "why": "0.161.2, #279: headings beside their own rows"
+    "sha256": "33089541c6af7166de92e31b3a107d17dcb6f605c71230a96053a6a15f49e2a0",
+    "approved": "1 Jan 2027",
+    "why": "#370 and #371: marks on posters, Surprise me, your own pages"
    },
    {
     "state": "Filters: Year",
@@ -129,65 +129,65 @@
       "why": "\"Last 5 years\" counts back from this year"
      }
     ],
-    "sha256": "0b2245b1ab9eb7d029c14f680195c70251760fac9d6b99837b2224d10c2392f3",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: a focused row's second line in full ink (#322)"
+    "sha256": "556f2d594b85d3dfdf0ca80b5069dc61ea72c0f35c12c3276fd2a66e556c89f3",
+    "approved": "1 Jan 2027",
+    "why": "#370 and #371: marks on posters, Surprise me, your own pages"
    },
    {
     "state": "Sort",
     "picture": "0158-lib-08-sort-menu",
-    "sha256": "79977af8df6b4c3715873a77b24edd8279e4c631787bf513e8971b1a8a2c5dc0",
-    "approved": "25 Dec 2026",
-    "why": "0.161.2, #279: headings beside their own rows"
+    "sha256": "74716851a527c7f77b6a6afc26e45c94911a53be3d9b5fb4735a836924708df4",
+    "approved": "1 Jan 2027",
+    "why": "#370 and #371: marks on posters, Surprise me, your own pages"
    },
    {
     "state": "Sorted by size",
     "picture": "0158-lib-09-sorted-by-size",
-    "sha256": "5e4b55bcb14720eef2c195ada279b209d7e0efe14153bcd4c7ef0474a787b92a",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "c07227c79d21c3bca8a2b40c687706f8f85995218eae41f57ed1f1bc0fd12d0d",
+    "approved": "1 Jan 2027",
+    "why": "#370 and #371: marks on posters, Surprise me, your own pages"
    },
    {
     "state": "List view",
     "picture": "0158-lib-10-list-view",
-    "sha256": "2b71d91b1ac253f694d6b92ce490ac148fe66074f00ddd7ba2dbb70c5024c571",
-    "approved": "23 Dec 2026",
-    "why": "0.161, #105 users and tags: Select on the toolbar"
+    "sha256": "5c969636ec8d881a693ca11183cb48fa3ea39004f24b6e9e8027c1d041383199",
+    "approved": "1 Jan 2027",
+    "why": "#370 and #371: marks on posters, Surprise me, your own pages"
    },
    {
     "state": "Columns",
     "picture": "0158-lib-11-columns-menu",
-    "sha256": "d8ce74965bc193eb2cb41b002604d169a5833aa75322cc2c1484f586c11e0c32",
-    "approved": "25 Dec 2026",
-    "why": "0.161.2, #279: headings beside their own rows"
+    "sha256": "7471a1a15a558e713027eb49915e1b350c072c1fa09d85b750ff33d309380134",
+    "approved": "1 Jan 2027",
+    "why": "#370 and #371: marks on posters, Surprise me, your own pages"
    },
    {
     "state": "Columns: moving one",
     "picture": "0158-lib-12-columns-moving",
-    "sha256": "ce4cecd4fabadb8104934160922f21eb081064e2b1a4ec60a8c89b508602347e",
-    "approved": "25 Dec 2026",
-    "why": "0.161.2, #279: headings beside their own rows"
+    "sha256": "26d8b9c59a92787865e2c474538cec40f18cb1d5795040c3034abc2894a24293",
+    "approved": "1 Jan 2027",
+    "why": "#370 and #371: marks on posters, Surprise me, your own pages"
    },
    {
     "state": "A film's long-press menu",
     "picture": "0158-lib-14-movie-long-press",
-    "sha256": "167c28156dc06287a843abbc6d92802ba7a9832cffbe4b587ebc8011c06268d9",
-    "approved": "25 Dec 2026",
-    "why": "0.161.2, #278 and #279: Tags on one line, headings beside their own rows"
+    "sha256": "86272ba43d4874dcf71b6a8ede620ddac6a8ab6e77b25e448211fadee478d376",
+    "approved": "1 Jan 2027",
+    "why": "#370 and #371: marks on posters, Surprise me, your own pages"
    },
    {
     "state": "TV Shows",
     "picture": "0158-lib-20-tv-shows",
-    "sha256": "1d083f7e7b6ee3c93e84bce009d9ef37ab2609c06a281d4ef8ced3ab23925bc0",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "6adcf045ac6d606e42729dd46b5bf3318a794f8574a1563a45d0e99a8dd46363",
+    "approved": "1 Jan 2027",
+    "why": "#370 and #371: marks on posters, Surprise me, your own pages"
    },
    {
     "state": "A show's long-press menu",
     "picture": "0158-lib-21-tv-long-press",
-    "sha256": "2e03e1e0715e37cb588e5b6ab56d1f1526fef78b97f54347ed09421d58e169a9",
-    "approved": "25 Dec 2026",
-    "why": "0.161.2, #278 and #279: Tags on one line, headings beside their own rows"
+    "sha256": "c67488649f9d2b0c60d31f8a2afe481bcef23c58f668fda3366be2b04a517707",
+    "approved": "1 Jan 2027",
+    "why": "#370 and #371: marks on posters, Surprise me, your own pages"
    },
    {
     "state": "Movies with nothing in it",
@@ -227,23 +227,23 @@
    {
     "state": "Your own page",
     "picture": "custom-populated-after-refresh-api30",
-    "sha256": "c14202d4f5c138802d9b2c5754b27e919da6c2ed93184ee5fb111cd5b63019fb",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "b29cffc7bc06cd1efe09a2bcc85e201e3b669a796e2a6c8dedfb805620d086ef",
+    "approved": "1 Jan 2027",
+    "why": "#370 and #371: marks on posters, Surprise me, your own pages"
    },
    {
     "state": "Customise page",
     "picture": "r262-customise-page-under-its-button",
-    "sha256": "b2d308e44abbc4717d5b2fb2ec19174048ffef5b1502f276079864b17d658f6c",
-    "approved": "25 Dec 2026",
-    "why": "0.161.2, #279: headings beside their own rows"
+    "sha256": "d43acd9bb580f7eac4b17339c9669a6cb6aeccfae1f89df0686576bdc4ceb773",
+    "approved": "1 Jan 2027",
+    "why": "#370 and #371: marks on posters, Surprise me, your own pages"
    },
    {
     "state": "Customise page: Delete this page",
     "picture": "r255-delete-this-page",
-    "sha256": "10546695101630f70770646805bc6b2879af6aa1ca9bfb229af80737b3390098",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: a focused row's second line in full ink (#322)"
+    "sha256": "005f976232cd3f986e71bb421553580e87483e58bc09bf232e867fe079127815",
+    "approved": "1 Jan 2027",
+    "why": "#370 and #371: marks on posters, Surprise me, your own pages"
    }
   ],
   "DETAILS": [
@@ -355,23 +355,23 @@
    {
     "state": "Fix match: a film",
     "picture": "r104-fix-match-movie",
-    "sha256": "12396cf5e087d5a1e8f80bfa1d95dc33c2c3a89a2fe49def2c49e65d1487b010",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: the open tab in a grey box (#321), Details' sections and copies (#331)"
+    "sha256": "dce60cb44aa77f18c6faaed44b226e55796576b54679a1fea8a457cfe1160fdd",
+    "approved": "1 Jan 2027",
+    "why": "#382: the tab row at Files' height"
    },
    {
     "state": "Fix match: one episode",
     "picture": "r105-fix-match-one-episode",
-    "sha256": "23924563a2a8dd2c6aadcb6dccc6f9e966aae408f72f236a2e70cf64dbe4cb87",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: the open tab in a grey box (#321), Details' sections and copies (#331)"
+    "sha256": "5c5d3530ce168128000eed8d5c8fefa46fd1b7d073bd513ca32edc09f53e77e2",
+    "approved": "1 Jan 2027",
+    "why": "#382: the tab row at Files' height"
    },
    {
     "state": "Fix match: a whole show",
     "picture": "r108-fix-match-whole-show",
-    "sha256": "8f1070f9d2ea21cd39f8796c431cb90aebdd94588d9f7bd65775e7fb2e4dc036",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: the open tab in a grey box (#321), Details' sections and copies (#331)"
+    "sha256": "231788588f26bc09d53a9407bad2b779f3464bb01f0e420b657ec1b3620206e3",
+    "approved": "1 Jan 2027",
+    "why": "#382: the tab row at Files' height"
    },
    {
     "state": "More on a show with an episode part watched",
@@ -478,72 +478,72 @@
    {
     "state": "This Device: the tab",
     "picture": "01572-files-01-this-device-tab",
-    "sha256": "9a711b1eb2935c7ec82b5cdcbb3508e6e74677663859a2fcbbb5cf0a39aa7389",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
+    "sha256": "1dcaae42216dd65a68b4ac978f2545811e087687bd0e83e22064f4a00bd1c2b2",
+    "approved": "1 Jan 2027",
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "This Device: a drive",
     "picture": "01572-files-02-this-device-rows",
-    "sha256": "d2b80dc6d77e0b5beb735eed44f59e7410699bb1b8f538bb6de993aaf7c733ff",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
+    "sha256": "407d6851422594a5c0d13b3c6619b149c72802a60bd7dfec749413701e2fea22",
+    "approved": "1 Jan 2027",
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "A drive as a list",
     "picture": "01572-files-04-drive-list",
-    "sha256": "b58a9718c3b02c448ac88ad57d71bbf5a6f9886f840f6df7220b5ef355df2723",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
+    "sha256": "4a4ed6df6eceaf0566e1a05ad030b664bb1f0b0d2f3b1bfc25457e3fb1f3c6cd",
+    "approved": "1 Jan 2027",
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "A folder as a list",
     "picture": "01572-files-05-folder-list",
-    "sha256": "a5dc788ab2d1dc99afd4b7da1501079c4c554a8ed0de5f100852654e3104c1c8",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
+    "sha256": "4bb84755bdd1b429f7dd47a668ba1a1889d426b3f85d4ed9372d07c512fa54bd",
+    "approved": "1 Jan 2027",
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "A file's menu",
     "picture": "01572-files-06-file-menu",
-    "sha256": "78d65ba252b7a13af184da9a224bd8abb13179dfbde6c7893a09d42a2b2d0302",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
+    "sha256": "f4242a27b8d46670e7492d9f3f05f55e8b3343bbfced6869686a5391404bd1ec",
+    "approved": "1 Jan 2027",
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "A folder's menu",
     "picture": "01572-files-08-folder-menu",
-    "sha256": "59d5fc3dec616fb1a621df07de85b8ed8b28421cd3785a8d38f2d468d2e15022",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
+    "sha256": "dd122c624a03de16a787b9268cda35a458ccd6abf65bcd396ba2cd5b3e6da462",
+    "approved": "1 Jan 2027",
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "An empty folder",
     "picture": "01572-files-09-empty-folder",
-    "sha256": "dde6f46ac9419d1fe25b4bac653febf1fa4249e5df94accae55aa94aa257a2a3",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
+    "sha256": "fdf50c444d1b16053dd480a7fbf0e95ff52131c4c6194ba00566d013cee5420d",
+    "approved": "1 Jan 2027",
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "A drive as a grid",
     "picture": "01572-files-10-drive-grid",
-    "sha256": "d782100bad67f6f06850adfb2672c88edd066aebeefd1351c5b5006acff202f1",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
+    "sha256": "584963674a054987476454ca9fc513618907398be9719c974324c0b6ccc977da",
+    "approved": "1 Jan 2027",
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "A folder as a grid",
     "picture": "01572-files-11-folder-grid",
-    "sha256": "6c788e01f4fabc7d5ef481a45813ec0bcf142430da678ab9a215e0ed5768080b",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
+    "sha256": "5bc79e3bf2b4f63d477754e0d7de4e922aef390381635a031fcdca74a9e8ca95",
+    "approved": "1 Jan 2027",
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "Sort",
     "picture": "01572-files-12-sort-menu",
-    "sha256": "4875249fd2711af59e5b3be4b9c69abdfd6ea51dcc039232c0bfa23071669902",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
+    "sha256": "afc5abe8ab3e9048b574a31da2ef238b38941e2d89f6ba41c66966670a562021",
+    "approved": "1 Jan 2027",
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "A backup among the files",
@@ -559,9 +559,9 @@
       "why": "the backup's date, and what follows it"
      }
     ],
-    "sha256": "63ba60efc98b4d02b7ff92c6d8850e7d4158c7d32cdb0c3133e55c34dce54420",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
+    "sha256": "394324b4c6a34ab90d2e270330b971763ff71090195bf1f9f72d9b80c08a0e56",
+    "approved": "1 Jan 2027",
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "A folder row's buttons",
@@ -577,121 +577,121 @@
       "why": "the backup's date, and what follows it"
      }
     ],
-    "sha256": "49ec95fa53affebc4401f6c023ee16662a7b4f634fb933ef5876031d5e1f6354",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
+    "sha256": "5574ec4568aecaf2da9e0add1ffedeed20f14e76b7ae3a16547bc406138a439e",
+    "approved": "1 Jan 2027",
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "A drive row's buttons",
     "picture": "r156-drive-row-buttons",
-    "sha256": "504679d01bddd5f6bdf1f0b052eeb60e05ea4dfe30815e6b9238d13617a16f2f",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
+    "sha256": "3ca07976684fcf8dda1bc7e126130318fd8bacd4e09ee85480f77b4fcb6b8a70",
+    "approved": "1 Jan 2027",
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "Top Folders",
     "picture": "p94-top-folders",
-    "sha256": "80f374c91894056aae52c0f3951328e4286ac003392c184ef8ae93cce4228fcd",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
+    "sha256": "c86bb6a7950406a2c4cf65f423f7e8525fe2810631fa720496b23bc5982fb165",
+    "approved": "1 Jan 2027",
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "A folder left out",
     "picture": "p94-folder-excluded",
-    "sha256": "79320338e82834864d9763cb17efe2c62dc0d9de18546c53d5b9b3a15d115371",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
+    "sha256": "d3a38908bd0a6591ae139a055a00a0c36591e995a6df486f5c20728659b63eaa",
+    "approved": "1 Jan 2027",
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "Connections: the tab",
     "picture": "01572-files-13-connections-tab",
-    "sha256": "d7e575afc0f2ef398658400582ef387c755cc23f3c9b0a28667b1d55417f341b",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
+    "sha256": "37762a70c264d43da3849820700e168a8beec06c2203c705d3372d613de9dfde",
+    "approved": "1 Jan 2027",
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "Connections: a connection",
     "picture": "01572-files-14-connections-rows",
-    "sha256": "8a61fc0877de7fbdd273bd2f78878c88379dc3dcbfff0430f49b9217addef049",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
+    "sha256": "ab3bec29429cc41625b2bd097d1e2c05ef212e882ed11637ec33be433d59b53e",
+    "approved": "1 Jan 2027",
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "Found on your network",
     "picture": "p114-found-on-your-network",
-    "sha256": "1993e7ae650384e670d054b079b2ade95642b186569a6330e1c7e116552739dc",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
+    "sha256": "01859a883ce0f48227045e9659f37606f00deb60163d6f78bfc2b86b12ad2b46",
+    "approved": "1 Jan 2027",
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "New connection",
     "picture": "01572-files-14c-connection-form",
-    "sha256": "96715af76271bdc15b49e23fb83ac531d5af44a4b3623f2e53628710a114ebbe",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
+    "sha256": "d856a9f065be589c9d7918a3f51b34f36263f9515d4a90acd2014b4921e42c8b",
+    "approved": "1 Jan 2027",
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "New connection: Type",
     "picture": "01572-files-14c2-connection-type-menu",
-    "sha256": "b005f8507e2d1e0b79fccd978006b837f19aebebea8bd8edac7f4d24f39349c4",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
+    "sha256": "2a944f42d33d87e249c289c446a9bddced4a7b8abeeb85492cc893013ebaafc5",
+    "approved": "1 Jan 2027",
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "New connection: SFTP",
     "picture": "01572-files-14d-connection-form-sftp",
-    "sha256": "8a9f9bbc273b430aabcd854355679505247c8c78bbb2ebf032d4adf79e9a5239",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
+    "sha256": "31bada084d498aa2ce31e1804b00dd6ebb5535d609274eda57cd099dc9a56aa0",
+    "approved": "1 Jan 2027",
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "New connection: typing",
     "picture": "01572-files-14e-connection-form-keyboard",
-    "sha256": "2f25524bb1949b0df9b1b8f7d12132e5159a270d1b034038796694e55dbbc17e",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
+    "sha256": "a1bb3f9149937193bcede3a309a11ff5e9e4fc58845bb403640346c5a7635dcb",
+    "approved": "1 Jan 2027",
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "Edit a connection",
     "picture": "01572-files-14f-connection-edit",
-    "sha256": "1c75f0efa546e16628b2b2d6afd1184f5a406b8e3cb0847b235c560b80c4555e",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
+    "sha256": "75f8db7503a296fa77704fc98018439b2b00cc759ee89169335eb1d2ed8036cb",
+    "approved": "1 Jan 2027",
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "A connection's own scan times",
     "picture": "scan-rules-04-connection-look-for-videos",
-    "sha256": "893f299ee7635f25e558a43f104f785312b35a1e5d7f55dec8b3f1053ab88257",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
+    "sha256": "4e8deab2e3859ab1c9de5a5205baf9f37129821264537cb5e4aed25513618ab3",
+    "approved": "1 Jan 2027",
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "Library Care",
     "picture": "01572-files-16-library-care",
-    "sha256": "358f57084e7c6868a4a00e50cca05e873d93a61d0d08baf9aaea95e0a505201b",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
+    "sha256": "ac0e20eaf92e2e3d3183fb9c95fd3657a2729a054f9600eff61402888c341380",
+    "approved": "1 Jan 2027",
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "Library Care: Check matches",
     "picture": "01572-files-16b-check-matches-focused",
-    "sha256": "4fd7645b4b0a9114067780c0df6aeffc68278e08969caf541e3868ece70b00db",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
+    "sha256": "062ba7f5365c242a4e3f255993ee71b6e34f12f2c86f3900ce9d487af2eb3d80",
+    "approved": "1 Jan 2027",
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "Library Care: scan one source",
     "picture": "01572-files-16c-scan-one-source",
-    "sha256": "7f2dfb1a63135da7de01a17aca5b515b82b782f20ef6af83b3336ac8a9e0f051",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
+    "sha256": "0d33ac00b6f89800de1aa79a8bd29267250afc01782771237c1569ae1b2e443c",
+    "approved": "1 Jan 2027",
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "Library Care: Not matched",
     "picture": "01572-files-16d-not-matched-focused",
-    "sha256": "49eb37d13e84fa8021650cdf3ce8cd4652b10ee42b43b12089fd87ff84f85408",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
+    "sha256": "b0df5b05dfa75541148f6d06272b5b6835777daf2e1596a48dcd7cc82bde844f",
+    "approved": "1 Jan 2027",
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "Your Library",
@@ -707,9 +707,9 @@
       "why": "\"Since\" and a date"
      }
     ],
-    "sha256": "592faa70b282b62f725eca54efea356175baf3c49ec1897726e348779ad91a16",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
+    "sha256": "5ce270b9fbcedfa922d6666b6227435b9b7aec75eac06d460d14ebc6f3003c27",
+    "approved": "1 Jan 2027",
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "Your Library: further down",
@@ -725,37 +725,37 @@
       "why": "\"Since\" and a date"
      }
     ],
-    "sha256": "b661c6295083daa03889118f88db08b6ee7401187c25be514ca68a3b3831cfa9",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
+    "sha256": "e864dd16a7249841708cfd0822ffe25771cfe51077002a402e66a81cae957f10",
+    "approved": "1 Jan 2027",
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "How Your Connections Did",
     "picture": "network-01-how-your-connections-did",
-    "sha256": "1bedc28f80fdbda5643fbae190c209e815e1c78cf352e68bd1ec95c954a51b67",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
+    "sha256": "0493bb1a5316e3e689b2152f6d8bae52ca4137de3fc7cb99cc7c4497ebda19da",
+    "approved": "1 Jan 2027",
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "By Source, by your own names",
     "picture": "network-02-by-source",
-    "sha256": "91fea99d85855b83ef51c414d689b4e546433febf3af949993b7a0907e1bf5ce",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
+    "sha256": "0ad0f93f17e8cad1860309face323688e31bb923f19762e15963a5c810231ca8",
+    "approved": "1 Jan 2027",
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "Nothing measured yet",
     "picture": "network-03-nothing-measured",
-    "sha256": "7c985df6504be316d893617ee3328ae2190ab830259d295f67a8a9376bab334e",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
+    "sha256": "a42540df334ae94896550e0292c5af499d979c458208cfdbd3361d5a2eb2e10d",
+    "approved": "1 Jan 2027",
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "How Your Connections Did, further down",
     "picture": "network-04-scrolled",
-    "sha256": "671eb654ce2bd56e4949b1a744f00ebb1aa25650373323f2dcbb101ade7b9d5c",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Files with grey-box tabs (#321), one button column and a row for each connection folder"
+    "sha256": "e0423b2c6c8fda49ba4db77e890b19d8b65a47ac93177271dcb55563dc307dcf",
+    "approved": "1 Jan 2027",
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    }
   ],
   "PLAYER": [
@@ -769,9 +769,9 @@
    {
     "state": "The Episodes strip",
     "picture": "p64-controls-episodes-open",
-    "sha256": "970774b60f63726858e9b8af2ec2e977832088fadb73745feed2c3e0552b004a",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: the player's strip, panels and lists as the walkthrough asked"
+    "sha256": "aa3c1fc6719522686a6935ba775ac4ce0421003b82610eade19702689ce97acd",
+    "approved": "1 Jan 2027",
+    "why": "#387: no blue words"
    },
    {
     "state": "Pause focused",
@@ -832,9 +832,9 @@
    {
     "state": "Playback Settings: Audio",
     "picture": "playback-audio-tab",
-    "sha256": "48f4c3b860ee4f95694d172f8f3f9f6fd6795d2445a9a162266fa801438b82c6",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: the player's strip, panels and lists as the walkthrough asked"
+    "sha256": "8c7e8e9217ba9469ca64d44ddc6b754efceac8c63df15002e80651fa645f92e1",
+    "approved": "1 Jan 2027",
+    "why": "#369 and #371: For Quiet Evenings, and Playing at its best?"
    },
    {
     "state": "Playback Settings: Subtitles",
@@ -846,9 +846,9 @@
    {
     "state": "Playback Settings: Playback",
     "picture": "playback-playback-tab",
-    "sha256": "be2562748411e35b5f2c6668ca406bf477ce02dd2682121def1c924341b354c0",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: the player's strip, panels and lists as the walkthrough asked"
+    "sha256": "16b9d30b391978053c17262e889232ab3868d6ae13285c5dbe760b431ef9ead4",
+    "approved": "1 Jan 2027",
+    "why": "#369 and #371: For Quiet Evenings, and Playing at its best?"
    },
    {
     "state": "The subtitle track list",
@@ -877,57 +877,64 @@
     "sha256": "d70163216f761062fcbebdb3fdae837a501f1a8e1c5b1649c181c1889d6e8617",
     "approved": "30 Dec 2026",
     "why": "0.162.1: the smaller Skip button"
+   },
+   {
+    "state": "The clock over a bright picture",
+    "picture": "r474-player-clock",
+    "sha256": "3eecd09e93cea34d94f18591a38b7943709acfc45b60adf8180d17e0aaf4de29",
+    "approved": "1 Jan 2027",
+    "why": "#403: the shade behind it"
    }
   ],
   "SETTINGS": [
    {
     "state": "Playback",
     "picture": "tab-0",
-    "sha256": "3c19182ed76084f3285ab30e28458131a79361e087fb84760df3b378c7437318",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Settings with grey-box tabs (#321) and headings nearer their rows; settings this TV can't use hidden"
+    "sha256": "7a251ee32e259abeb8686ce0d80f880b546bc2f0e6ea0e57abcd0ee257185479",
+    "approved": "1 Jan 2027",
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "Audio",
     "picture": "tab-1",
-    "sha256": "4667de6ffd5c7d0fc2aa8a4b6b852bd6147fcb0451144babeb972a85a1fd2728",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Settings with grey-box tabs (#321) and headings nearer their rows; settings this TV can't use hidden"
+    "sha256": "f6099e42ca263d1e9ead755a1f3fcde92beb89392af74f2ac3bb5885509b4ce1",
+    "approved": "1 Jan 2027",
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "Subtitles",
     "picture": "tab-2",
-    "sha256": "6d849b58baca3728ccd9723594ab73ca6bc185687240a300d7ee177cca46efa3",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Settings with grey-box tabs (#321) and headings nearer their rows; settings this TV can't use hidden"
+    "sha256": "73b4f0862a34f3542a8b177c5826b7f98fcdaa05314e3d621c9d8ab9aad1cd6f",
+    "approved": "1 Jan 2027",
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "Library",
     "picture": "tab-3",
-    "sha256": "55d5a6d56b5915756382c4bd57a03c3396313c515ee871703e8cabfc6aff7516",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Settings with grey-box tabs (#321) and headings nearer their rows; settings this TV can't use hidden"
+    "sha256": "912c07d8085da28ee4abbd869d68e7649f6b021a92c383d973d2d0c69c0e95ef",
+    "approved": "1 Jan 2027",
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "Services",
     "picture": "tab-4",
-    "sha256": "787c49d575281f6468494663f945534acaf025f1b487396f760e6acd93eacfa9",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Settings with grey-box tabs (#321) and headings nearer their rows; settings this TV can't use hidden"
+    "sha256": "27114d1b0c896d1613cad83f0710928352d0a0d1f2a971af4b391e82a48dad78",
+    "approved": "1 Jan 2027",
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "Services: Where to watch on",
     "picture": "r135-where-to-watch",
-    "sha256": "2af1597cbaa2ede129f5c7ce1c89d43683d9e03f39a32a2cd0384e6ce488b1bd",
+    "sha256": "dcdd8b1a83402c6d31382b3b6b878e412c0c56367828c94c00d185c06ae4b927",
     "approved": "1 Jan 2027",
-    "why": "#378: second lines in the brighter colour"
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "System",
     "picture": "tab-5",
-    "sha256": "fe00028375cbec310fe497e2623fa6ad0f0b1244fe0ee2d49531508f3b8e7592",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Settings with grey-box tabs (#321) and headings nearer their rows; settings this TV can't use hidden"
+    "sha256": "d15cc67576efb7b6758de07128160b2c6f3a6bae3d532fd4bf9d50299ad19588",
+    "approved": "1 Jan 2027",
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "About",
@@ -979,23 +986,23 @@
       "why": "What's New, which is new every version"
      }
     ],
-    "sha256": "e28ad8e48c5997e3ebc2e19585036e1e7cb94d6deb9e5997365cb1c5d10c22db",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Settings with grey-box tabs (#321) and headings nearer their rows; settings this TV can't use hidden"
+    "sha256": "16d2225ed9a1ea119233571cc124fa9c3c08e65647ebe44a2cbb166e7c5ffe42",
+    "approved": "1 Jan 2027",
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "The tabs",
     "picture": "r127-settings-tabs",
-    "sha256": "da16dcf668f65781e3f434769a04ebccdd9699c1b5dcae5be70c418a0337f202",
+    "sha256": "a0169e9d1346044474dfcea5e8fa76a7cbe691803fa3a2c3b244d60577a64e11",
     "approved": "1 Jan 2027",
-    "why": "#378: second lines in the brighter colour"
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "Trakt, signed in",
     "picture": "s5-trakt-signed-in",
-    "sha256": "01ce84b20fd26cfbb45e61f51a1353b9b6012a3b8c69de4393bc75a1b844b511",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Settings with grey-box tabs (#321) and headings nearer their rows; settings this TV can't use hidden"
+    "sha256": "ebad1c6f3f7824cdf3965d85cb31878ce2ed33ec74ac4129812eaacad922a93c",
+    "approved": "1 Jan 2027",
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "Clear viewing history",
@@ -1151,9 +1158,9 @@
       "why": "its size and the version"
      }
     ],
-    "sha256": "2094d5a2022f748c7dc1ba19c4997ec0974df1a238b7f10176825b28df73b7ae",
+    "sha256": "57cde76d86679690a11b52627a7235b651e3154a6751c43561851ac92960b31f",
     "approved": "1 Jan 2027",
-    "why": "#364: Home has one more row, Coming to Your Library"
+    "why": "#378: second lines in the brighter colour"
    },
    {
     "state": "Restored",
@@ -1188,9 +1195,9 @@
    {
     "state": "Customise Home: Add a Trakt list",
     "picture": "trakt-01-customise-home",
-    "sha256": "dc73ac71f215d27ea67d66a854369741383ece51195174a6ae9a8d044337ecb8",
+    "sha256": "7b549146aef046fc33107fa97d0ff430703f0f93c21bcadb7b977b87b3dd2306",
     "approved": "1 Jan 2027",
-    "why": "#378: second lines in the brighter colour"
+    "why": "#371: three new rows"
    },
    {
     "state": "Add a Trakt list",
@@ -1275,23 +1282,23 @@
       "why": "when the copy finished"
      }
     ],
-    "sha256": "fa15f105faf91639c68a023a07f93221bbb1c509b08e12406de51e9899071455",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Transfers rows with More (#331), one button column and grey-box tabs (#321)"
+    "sha256": "6c0e2b154211ea21817c6a75f5474201e6f39daa1cf9e9733770b2ed80955d56",
+    "approved": "1 Jan 2027",
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "Needs your OK",
     "picture": "transfers-04-needs-your-ok",
-    "sha256": "19b03c36f5f25f106ae19370cf690f15485d491bd00560ab50e0a416b2757605",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Transfers rows with More (#331), one button column and grey-box tabs (#321)"
+    "sha256": "097020a10fa05b11e003658823ae7934a65c39930c5b8ce7ae1ebcf9b126c6df",
+    "approved": "1 Jan 2027",
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "Boosted",
     "picture": "transfers-05-boosted",
-    "sha256": "fe93d31af91ddfb0f31cab2aea9d9c0ce4cd92b7e856cc4f878bf8271af10661",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: Transfers rows with More (#331), one button column and grey-box tabs (#321)"
+    "sha256": "7f1a345802f1e03584e93ae4c8329e8d81260a028a627a7f39f19113d19f7650",
+    "approved": "1 Jan 2027",
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "Play during a boost",
@@ -1312,44 +1319,44 @@
    {
     "state": "The user menu",
     "picture": "people-01-user-switcher",
-    "sha256": "d0c73feed83c4627a1f7a8d10626017f2c5acbcaa4b71688ae3ca8d711532c77",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: a focused row's second line in full ink (#322)"
+    "sha256": "30fb8457a1911f7a85a271b0b52dbbdad84a573159ef0b7eb3737dee40c17b18",
+    "approved": "1 Jan 2027",
+    "why": "#378: second lines in the brighter colour"
    },
    {
     "state": "The default user",
     "picture": "people-02-default-user",
-    "sha256": "c06571888bdb625a1500b99b89b5eb122be290f5fc23b9242dc84e76888fd475",
-    "approved": "25 Dec 2026",
-    "why": "0.161.2, #279: headings beside their own rows"
+    "sha256": "cd2c5b9d2bdda8d5e8ff35ea7cb877dcdf8d4ff90e89216c74f0e4f36f2fa600",
+    "approved": "1 Jan 2027",
+    "why": "#378: second lines in the brighter colour"
    },
    {
     "state": "Edit a user",
     "picture": "people-03-edit-a-user",
-    "sha256": "d74385a4cb09548ac96b1c5be6288ce907cbe7c28c641ef7059864b035e147b4",
-    "approved": "25 Dec 2026",
-    "why": "0.161.2, #279: headings beside their own rows"
+    "sha256": "7c4979b19fd6901d0351d2adca48f924f1b561874ced9c02bc05f207269bdc79",
+    "approved": "1 Jan 2027",
+    "why": "#378: second lines in the brighter colour"
    },
    {
     "state": "Guest cleared",
     "picture": "people-03g-guest-cleared",
-    "sha256": "557bfb177af87a990cbcf41d42e05a31278981dc806af50e6b6a13583c44d1cc",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: a focused row's second line in full ink (#322)"
+    "sha256": "19d6d86a201ce77fd1669d4255af1172fd58f9277d6bb1dc90bf13050c19656b",
+    "approved": "1 Jan 2027",
+    "why": "#378: second lines in the brighter colour"
    },
    {
     "state": "Delete a user",
     "picture": "people-04-delete-a-user",
-    "sha256": "c26ff015980a94eabae91e22757c2565b0ce63ca657a30e04b7acfc9aa11bd01",
-    "approved": "25 Dec 2026",
-    "why": "0.161.2, #279: headings beside their own rows"
+    "sha256": "7fbc6493725c6254879a3e27873501b839c957c10c8925edb687d686dbe97f94",
+    "approved": "1 Jan 2027",
+    "why": "#378: second lines in the brighter colour"
    },
    {
     "state": "Tags on a long press",
     "picture": "people-05-long-press",
-    "sha256": "ec84b644c7a7bf6494eb3640004e81d5c25248844987d269002677d0ae2aa2f0",
-    "approved": "25 Dec 2026",
-    "why": "0.161.2, #278 and #279: Tags on one line, headings beside their own rows"
+    "sha256": "070b5423a50a35a5b0eb4d1699c0992130339bdf51b3933889533d17fcc3596a",
+    "approved": "1 Jan 2027",
+    "why": "#370 and #371: marks on posters, Surprise me, your own pages"
    },
    {
     "state": "The Tags list",
@@ -1368,23 +1375,23 @@
    {
     "state": "Filters",
     "picture": "people-09-filters",
-    "sha256": "a01214e593020896dd768875d3a2c6db65981684371e119a75c6cd404d198e46",
-    "approved": "25 Dec 2026",
-    "why": "0.161.2, #279: headings beside their own rows"
+    "sha256": "e6bbfb938f192557c8871d367a11dea9c6ec1f1147bb9feeeab5fc691985bbde",
+    "approved": "1 Jan 2027",
+    "why": "#370 and #371: marks on posters, Surprise me, your own pages"
    },
    {
     "state": "Everything hidden",
     "picture": "people-09-everything-hidden",
-    "sha256": "6439377ccaed37970a0f054d5804b28b2564894431b215f88d3ca2a0c93af945",
-    "approved": "23 Dec 2026",
-    "why": "#105 users and tags, beside its mock-up"
+    "sha256": "b098f61e67ca3edd8cba950e5a1d1cc0acf84b75be4d564047c84126d34ac4d7",
+    "approved": "1 Jan 2027",
+    "why": "#370 and #371: marks on posters, Surprise me, your own pages"
    },
    {
     "state": "Library Care: Tags",
     "picture": "people-10-library-care",
-    "sha256": "91676b272e54d26859e7bfe4fd456d0365f1f07ba91c6b66596b87d63668de24",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: users and tags with grey-box tabs (#321) and focused rows in full ink (#322)"
+    "sha256": "43249f58592a6857ae96cee43665cfd0d69e85fbc18f3ce08fbeb7649e93d305",
+    "approved": "1 Jan 2027",
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "Select mode",
@@ -1417,9 +1424,9 @@
    {
     "state": "Edit a tag",
     "picture": "people-15-edit-a-tag",
-    "sha256": "3d2cb9897150ab1fd0a4746c90591eba04893c738f4bb5adb89861fee418ea60",
-    "approved": "25 Dec 2026",
-    "why": "0.161.2, #279: headings beside their own rows"
+    "sha256": "aca5aff72c225e046070d3e9c6003f49837f81703ac92dd3e37a03696233df36",
+    "approved": "1 Jan 2027",
+    "why": "#378: second lines in the brighter colour"
    },
    {
     "state": "A tag's row on Home",
@@ -1431,9 +1438,9 @@
    {
     "state": "A new tag suggested",
     "picture": "people-16b-new-tag",
-    "sha256": "29bfe016f2a78c5810104e9b2b3e11861367c148e3262a137004868ed8b803c5",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: users and tags with grey-box tabs (#321) and focused rows in full ink (#322)"
+    "sha256": "8ac23468feac23c74e2b78b521ef35f9e752d905c603796f842d0b84502ebc04",
+    "approved": "1 Jan 2027",
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "The icon picker",
@@ -1445,16 +1452,16 @@
    {
     "state": "Edit users and tags",
     "picture": "people-23-edit-users-and-tags",
-    "sha256": "0b2f83f046ebde5a98f6d7da244c4e5ccad6a9beedb95e13f093e8156146fa13",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: users and tags with grey-box tabs (#321) and focused rows in full ink (#322)"
+    "sha256": "022d30ba057abf66840ef987ad2080b997bce123ffdd17531603175b15a0dba5",
+    "approved": "1 Jan 2027",
+    "why": "#378: second lines in the brighter colour"
    },
    {
     "state": "Edit a group",
     "picture": "people-24-edit-a-group",
-    "sha256": "07a77d9ab6998b43662a6842b28dca217bcead77785947f107ea2c3a97a1f186",
-    "approved": "23 Dec 2026",
-    "why": "#105 users and tags, beside its mock-up"
+    "sha256": "1d3471aaaa57ce1cf6873be5aadfecc03739cfda20610e179bb01ccce26f34c2",
+    "approved": "1 Jan 2027",
+    "why": "#378: second lines in the brighter colour"
    },
    {
     "state": "Add a user",
@@ -1466,16 +1473,16 @@
    {
     "state": "Suggested tags, shown first",
     "picture": "people-26-preview",
-    "sha256": "7bc56ec60e2ae025fee0f744b4ac49bf75d889ab736a2f8a082612153d97fcca",
+    "sha256": "f04b45a4f71e3842c371f9e2dbd483f19088fbd344c9dd6529ce33927454c1d7",
     "approved": "1 Jan 2027",
-    "why": "#378: second lines in the brighter colour"
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "Suggested tags",
     "picture": "people-27-suggested-tags",
-    "sha256": "416b77cea28bc88bd9cf16decce8f443f5da5287f23e4fa3ed83dd9561c67a6c",
-    "approved": "30 Dec 2026",
-    "why": "0.162.1: users and tags with grey-box tabs (#321) and focused rows in full ink (#322)"
+    "sha256": "c1aebfa776adfbac0dfa4ed854174186c7902a49d56d5833a96c8691bfc72715",
+    "approved": "1 Jan 2027",
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "Tags with suggestions",
@@ -1489,37 +1496,37 @@
    {
     "state": "Shield Home Screen",
     "picture": "home-screen-01-settings",
-    "sha256": "11330a083a8ae0c5c75c3ff4336395ac6cdb72c7c2e6f5389ce3ba37ae95c82c",
+    "sha256": "f0d81e075c59ae495bbe6a4367e118921e4c85514ffb85a3ff229c37b9d88efc",
     "approved": "1 Jan 2027",
-    "why": "#378: second lines in the brighter colour"
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "The rows",
     "picture": "home-screen-02-rows",
-    "sha256": "52942aba62b986d57650d6fb33c3457d48d25ddc17a88e3064a3cb472670f0bc",
+    "sha256": "940c9e08645225ef819e9ba3e2671353f529a4ebb600b4354e2ebee6ed4472d1",
     "approved": "1 Jan 2027",
-    "why": "#378: second lines in the brighter colour"
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "A row allowed",
     "picture": "home-screen-03-row-on",
-    "sha256": "f0c0a55339801d6e6d010ff117b30028191d351ceb60cf38cdf5569689f43900",
+    "sha256": "2f6d2203cb99d7930e988de2d2166e7f7294cc79d4ea62bb2bcef3b7963fa662",
     "approved": "1 Jan 2027",
-    "why": "#378: second lines in the brighter colour"
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "Android said no",
     "picture": "home-screen-04-android-said-no",
-    "sha256": "8d6206865dd8950bbfb4c8e0f1382f60d897567b3cd510dd51ef9ba63199edcf",
+    "sha256": "48f858bef71fc003924d2e18cec976a8c336077bc34ca52fdcee404e28b72171",
     "approved": "1 Jan 2027",
-    "why": "#378: second lines in the brighter colour"
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "Switched off",
     "picture": "home-screen-05-off",
-    "sha256": "d0bb040545de44eb2dc2784a9819b0da2f58881f9bf7876d5b120eca0147125c",
+    "sha256": "7e57c3e4f40079f06014e3aa2bf25c2dd0b63b0653534a49e33ac333b0c6741e",
     "approved": "1 Jan 2027",
-    "why": "#378: second lines in the brighter colour"
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "The cards",
@@ -1611,9 +1618,9 @@
    {
     "state": "Files, Your Requests",
     "picture": "requests-files",
-    "sha256": "7684a3ca143f5ef18701d32630ba3785977e47ca88a4abb860320a7fc1a8faf2",
+    "sha256": "b54ae3e1052a7a38d1c49599dc2f37d1b30b560adf04f97aa9b0a807149d0fed",
     "approved": "1 Jan 2027",
-    "why": "#364: built from the sheet",
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows",
     "left_out": [
      {
       "box": [
@@ -1667,23 +1674,23 @@
    {
     "state": "Removing a title",
     "picture": "space-i05-remove-question",
-    "sha256": "4b59110749aa7c5000fe6e35932428ce7da45691decd8a0593802947fc0f0a59",
+    "sha256": "3c70bee0b4389e18f43c2545910411273e7e8609e3ece5425a1843faca3713a2",
     "approved": "1 Jan 2027",
-    "why": "#365, #368: built from the sheet"
+    "why": "#370 and #371: marks on posters, Surprise me, your own pages"
    },
    {
     "state": "Removed, with Undo",
     "picture": "space-i05-undo",
-    "sha256": "c9b8dd036fcc12951579e98cfd09929f35c4ae74a44ba7536577ebaa49b99a2b",
+    "sha256": "3e6c796d07edfed8e9fb5ae13edb2ba9b16362bfb57ff66d8c8ce7c5e78f4e9d",
     "approved": "1 Jan 2027",
-    "why": "#365, #368: built from the sheet"
+    "why": "#370 and #371: marks on posters, Surprise me, your own pages"
    },
    {
     "state": "Space Saver",
     "picture": "space-i01-page",
-    "sha256": "479c82347fc235f7d7c36bbc518c2f351789ed0fd3ea5439836419af4dbcf977",
+    "sha256": "18cd2d8dc479a2a8ba72e417de0b7c3b404257cf42f5385d0e93bcb38635fea9",
     "approved": "1 Jan 2027",
-    "why": "#365, #368: built from the sheet",
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows",
     "left_out": [
      {
       "box": [
@@ -1715,9 +1722,9 @@
    {
     "state": "Settings, Sonarr and Radarr",
     "picture": "requests-settings-sonarr-radarr",
-    "sha256": "20a4771c25084c826b24a708752af8a4dfff732abb6e0fe29621078b078a11c3",
+    "sha256": "95530d004c8111a970f46debc7e3ee86f7705d22017c2ead8a9b559547cb078f",
     "approved": "1 Jan 2027",
-    "why": "#363: built from the sheet"
+    "why": "#382: the tab row at 116 px; 0.163.1's new rows"
    },
    {
     "state": "When a film ends, rated",
@@ -1726,12 +1733,130 @@
     "approved": "1 Jan 2027",
     "why": "#368: built from the sheet"
    }
+  ],
+  "AI_PICKS": [
+   {
+    "state": "Surprise me: what are you in the mood for",
+    "picture": "ai-picks-01-surprise-me",
+    "sha256": "e4c3a83785ad6958d227c7ec2c5faf63e1036a2f0fe335c619597b1d45b0a7b5",
+    "approved": "1 Jan 2027",
+    "why": "#371: as mocked up"
+   },
+   {
+    "state": "Surprise me: the pick",
+    "picture": "ai-picks-02-the-pick",
+    "sha256": "feb970b49cceb4191fc7ec6c7743979fd029725db86d0a24e0900cffead44aaf",
+    "approved": "1 Jan 2027",
+    "why": "#371: as mocked up"
+   },
+   {
+    "state": "Surprise me in the toolbar",
+    "picture": "ai-picks-toolbar",
+    "sha256": "0720c63ee15dd6b0313ee46e77037207049ca42a50df9d4844dd7be2675949ed",
+    "approved": "1 Jan 2027",
+    "why": "#371: as mocked up"
+   },
+   {
+    "state": "Home: the three rows",
+    "picture": "ai-picks-03-home-rows",
+    "sha256": "f9e49f766599270a4285c40f6a2df52763f868737d465e2fe2f430af2ba2ce9c",
+    "approved": "1 Jan 2027",
+    "why": "#371: as mocked up"
+   },
+   {
+    "state": "What did they say?",
+    "picture": "ai-picks-04-what-did-they-say",
+    "sha256": "bc18ac1f01a86a8a64ca5f21746fb3057801d49fab512da30b2616add1d0c10a",
+    "approved": "1 Jan 2027",
+    "why": "#371: as mocked up"
+   },
+   {
+    "state": "Playing at its best?: all good",
+    "picture": "ai-picks-07-all-good",
+    "sha256": "5e5922265aa38f29591369651fda82ccd8b3812a11a5d2ebb464bf19b3a55e21",
+    "approved": "1 Jan 2027",
+    "why": "#371: as mocked up"
+   },
+   {
+    "state": "Playing at its best?: one thing to fix",
+    "picture": "ai-picks-08-one-thing-to-fix",
+    "sha256": "46ec3c3ecebde6c5880dfbc97e765e2826a93ddd10b85881dd688576332b76f0",
+    "approved": "1 Jan 2027",
+    "why": "#371: as mocked up"
+   },
+   {
+    "state": "Worth a Better Copy",
+    "picture": "better-copy-05",
+    "sha256": "6fb194886aad24d520545632101cd06f16a698538e386303d1a30deaeb9c0c8f",
+    "approved": "1 Jan 2027",
+    "why": "#366: as mocked up"
+   },
+   {
+    "state": "Worth a Better Copy: one on its way",
+    "picture": "better-copy-06",
+    "sha256": "b7b5bb188f635dd17f3a614f6791fce968d0f54b0be0e5d6433fe4326d73e2ed",
+    "approved": "1 Jan 2027",
+    "why": "#366: as mocked up"
+   }
+  ],
+  "FINER_SETTINGS": [
+   {
+    "state": "Playback",
+    "picture": "finer-playback",
+    "sha256": "b88bfa65a56ab950514d1e97750f0f08f9a244cbc1d9939f371befdbb987b563",
+    "approved": "1 Jan 2027",
+    "why": "#367: as mocked up"
+   },
+   {
+    "state": "Audio",
+    "picture": "finer-audio",
+    "sha256": "8ecbff72d75743a8e46c28dfdc9555b6f74d9a7a9314cf725b8189dae00afc2d",
+    "approved": "1 Jan 2027",
+    "why": "#367: as mocked up"
+   },
+   {
+    "state": "Subtitles",
+    "picture": "finer-subtitles",
+    "sha256": "0742b4386903e94751e3ffae8eafe517d144ea7cc16b0795e73e4d0ae9844b98",
+    "approved": "1 Jan 2027",
+    "why": "#367: as mocked up"
+   },
+   {
+    "state": "Subtitles: the preview",
+    "picture": "finer-subtitle-preview",
+    "sha256": "1c8b7b725a792b953c76eecf81904e106ed55a2add784326b554be0002129b8e",
+    "approved": "1 Jan 2027",
+    "why": "#367: as mocked up"
+   },
+   {
+    "state": "Library",
+    "picture": "finer-library",
+    "sha256": "2e7e4e77a7c7158ef3c6aea03fa3aaff5df62c20afc1825b422b65fe201810aa",
+    "approved": "1 Jan 2027",
+    "why": "#367: as mocked up"
+   },
+   {
+    "state": "Marks on posters",
+    "picture": "finer-marks-panel",
+    "sha256": "cc39e2c382abcbbea83304c6429d0b3e5c1ec9efbe972b474636b45a114044e7",
+    "approved": "1 Jan 2027",
+    "why": "#367: as mocked up"
+   },
+   {
+    "state": "The marks on posters",
+    "picture": "finer-posters",
+    "sha256": "30b23560c0ff48fde47eb05aa7da90cbae32710a7a6cdf0c76ad5a97fc43db55",
+    "approved": "1 Jan 2027",
+    "why": "#367: as mocked up"
+   },
+   {
+    "state": "For Quiet Evenings, in the player",
+    "picture": "player-quiet-evenings",
+    "sha256": "7bc24a3255fa72e3e2efa570628956a9769a31cf434d4e48b364fc700ac75607",
+    "approved": "1 Jan 2027",
+    "why": "#369: as mocked up"
+   }
   ]
  },
- "not_built": [
-  "AI_PICKS",
-  "ARR_SPACE_NIGHT",
-  "DISCOVER_REQUEST",
-  "FINER_SETTINGS"
- ]
+ "not_built": []
 }

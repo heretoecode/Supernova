@@ -167,3 +167,5 @@ Things decided without asking, each with its reason, so they can be changed late
 - **#407** a copy that fails while the drive has no room for the rest of it stops with "full", whatever failed first. With
   room left it is still the server that is asked again.
 - **#408** from one page, each kind of page opens once until you are back there, or eight seconds have gone by.
+- **#409** an episode left in its credits is also finished for Continue Watching, so the next one is up. It went by the
+  file's own mark until now, which said the same.

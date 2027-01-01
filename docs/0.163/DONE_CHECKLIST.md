@@ -49,6 +49,7 @@ that found it run again on a test copy, is under "Health checks" below.
 | #406 a newer Samba's own changes to a folder were never noticed | in the library itself: `FoldersAreAskedAfreshTest.noFolderIsBorrowed`; health checks 32 and 49 | — | fixed (no picture) |
 | #407 a copy to a full television blamed the server | `TransfersTest.aFullDriveIsNotTheServersDoing`, `TransfersTest.withRoomLeftItIsTheServerThatIsAskedAgain`; health check 31 | — | fixed (no picture) |
 | #408 OK pressed twice quickly opened a title's Details twice | `R479OnePressTest.fiveQuickPressesOpenItOnce`, `R479OnePressTest.backHereTheNextPressCountsAgain`, `R479OnePressTest.anotherPageOrAnotherAppIsNoSecondPress`; health check 14 | — | fixed (no picture) |
+| #409 a film a group left in its credits counted for none of its members | `R480GroupStopsInCreditsTest.leftInTheCreditsItCountsForEveryMember`, `R480GroupStopsInCreditsTest.leftHalfWayItCountsForNobody`; health check 29 | — | fixed (no picture) |
 
 ## Features
 

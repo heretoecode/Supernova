@@ -73,6 +73,7 @@ page, in `WALKTHROUGH_0163_1.md`.
 - Films that a newer Samba server adds or removes by itself are noticed at once (#406)
 - A copy to a full television says it is full, not that the server can't be reached (#407)
 - OK pressed twice quickly opens a title once (#408)
+- A film or episode that a group leaves in the end credits counts as watched for everyone in the group (#409)
 - Search's genre cards are all one size (#404), and the tab row on Files and Settings stands where the rule says (#382)
 - Interface language is gone: nearly everything was English whichever you picked (#396)
 - Two security fixes in OpenSSL (#380), and leftovers nothing used (#379, #381)

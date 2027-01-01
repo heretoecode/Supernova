@@ -1,7 +1,7 @@
 # Supernova — project status
 
 **1 January 2027: 0.163.1 (code 1631) in progress, the builder** (`docs/0.163/BRIEF_0163_1.md`). All nine approved features
-(#363 to #371) are built; the inspector's faults #372 to #408 are fixed, bar the rest of
+(#363 to #371) are built; the inspector's faults #372 to #409 are fixed, bar the rest of
 #388 (tests only, next build). Left: a green conformance run on the final source, the health
 checks again, signing. Proof `docs/0.163/DONE_CHECKLIST.md`, judgement calls `docs/0.163/JUDGEMENT_CALLS.md`.
 
