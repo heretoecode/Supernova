@@ -81,7 +81,8 @@ def show(*keys):
         if not bench.walk.place("tv"):
             return False
         settled()
-        if pages.reach(lambda view: view.focusable and view.height > 150) is None:
+        press("down", pause=0.6)
+        if pages.reach(poster) is None:
             return False
         press("ok", pause=3)
         press(*keys, pause=0.7)
@@ -144,7 +145,8 @@ def write(words):
 
 
 def poster(view):
-    return view.focusable and view.height > 150
+    """A card or poster; not the list that holds them, which Android lets have the focus as well."""
+    return view.focusable and 150 < view.height < 700 and 90 < view.width < 700
 
 
 CUSTOMISE = re.compile(r"Customise (Home|page).*")
@@ -162,9 +164,10 @@ def all_places():
         Place("Movies › Filters", "LIBRARY", after(movies, r"Filters?.*")),
         Place("Movies › Sort", "LIBRARY", after(movies, r"Sort.*")),
         Place("Movies › a poster's menu", "LIBRARY", after(bar("movies", "down", "down"), "hold")),
-        Place("Movies › Customise page", "LIBRARY", after(movies, CUSTOMISE.pattern)),
         Place("TV Shows", "LIBRARY", bar("tv", "down")),
         Place("Your own page", "LIBRARY", bar("custom", "down")),
+        # On your own pages only (LIBRARY.md, owner 19 Nov)
+        Place("Your own page › Customise page", "LIBRARY", after(bar("custom", "down"), CUSTOMISE.pattern)),
         Place("Search", "SEARCH", bar("search")),
         Place("Search › results", "SEARCH", typed("the")),
         Place("Film Details", "DETAILS", details("Lighthouse")),

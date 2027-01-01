@@ -150,8 +150,10 @@ class Page:
         if exact:
             return exact
         pattern = re.compile(wanted)
-        return [view for view in views
-                if any(pattern.search(tag) for tag in view.tags) or view.text and pattern.fullmatch(view.text.strip())]
+        written = [view for view in views if any(pattern.search(tag) for tag in view.tags)
+                   or view.text and pattern.fullmatch(view.text.strip())]
+        # A button of only an icon, such as the player's cog, has no more than the name it is read out by
+        return written or [view for view in views if view.says and pattern.fullmatch(view.says)]
 
     def texts(self):
         return [view.text for view in self.shown() if view.text.strip()]

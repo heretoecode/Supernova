@@ -16,6 +16,10 @@ PANEL = "#16181C"
 SLACK = 2
 
 
+#: A service named in its own colour is its mark, not a value.
+SERVICES = ("TMDB", "TVDB", "Trakt")
+
+
 def rgb(colour):
     """'#AARRGGBB' as (opacity, red, green, blue), or None."""
     if not colour:
@@ -135,7 +139,8 @@ def headings(page):
 def inks(page):
     """No blue values anywhere (rule 6). A service's own logo is a picture, not words."""
     return [("no blue words", f"{view.told['ink']} on “{view.text[:40]}”", "white", False)
-            for view in page.shown() if view.text.strip() and blue(view.told.get("ink"))]
+            for view in page.shown() if view.text.strip() and blue(view.told.get("ink"))
+            and view.text.strip() not in SERVICES]
 
 
 def panel(page):
@@ -159,8 +164,9 @@ def panel(page):
 
 def hero(page):
     """Rule 14d: the hero is 1816 x 820 at 52, 112."""
+    # The one in the middle: its neighbours in the carousel stand just off the screen, a sliver in sight
     found = [view for view in page.shown() if view.width > 1700 and 700 < view.height < 900 and view.top > 60
-             and pages.corner(view.told.get("back")) not in (None, 0)]
+             and view.left < 960 < view.right and pages.corner(view.told.get("back")) not in (None, 0)]
     if not found:
         return []
     view = found[0]
