@@ -141,7 +141,7 @@ class Elsewhere:
             self.bench.find(where, "Trakt hears that it is paused, and never that it was watched", area="player",
                             serious=True, evidence={"sent": sent[:early], "after the app was opened anew": later[:10],
                                                     "the film here": self.film("Copper Almanac")})
-        elif len([one for one in stops if "history" in one["path"]]) > 1:
+        elif len(stops) > 1:
             self.bench.find(where, "Trakt is told more than once: " + str(stops[:4]), area="player")
         self.bench.alive(where)
 

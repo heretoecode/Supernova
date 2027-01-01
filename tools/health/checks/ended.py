@@ -39,7 +39,8 @@ def differs(name, before, after):
         # A film's controls go by themselves after a while, and need not be up again with it
         wrong.append(f"the remote is on {after['focus']} instead of {before['focus']}")
     if before["film"] and after["film"] and before["film"][1] > 0:
-        if abs(after["film"][1] - before["film"][1]) > 12:
+        # It may have played on while nobody looked; it may not fall back
+        if not -12 <= after["film"][1] - before["film"][1] <= 40:
             wrong.append(f"the film stands at {after['film'][1]} s instead of {before['film'][1]} s")
     return wrong
 

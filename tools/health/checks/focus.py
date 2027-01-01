@@ -64,6 +64,9 @@ def slips(page, key):
     ringed = any((one.told.get(part) or {}).get("ring") for one in at.inside() for part in ("front", "back"))
     if boxes == [] and not artwork(at) and at.seen and not at.typing and not ringed and "Slider" not in at.type:
         inside = [view for view in at.inside() if light(pages.fill(view.told.get("back")))]
+        # The player's gear stands on a white circle of its own, a little larger than itself
+        inside += [view for view in at.above()
+                   if view.width < at.width * 1.7 and light(pages.fill(view.told.get("back")))]
         if not inside:
             found.append(("plain", f"{at.name()} has the remote but no white box"))
     return found

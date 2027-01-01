@@ -354,6 +354,9 @@ class Door(http.server.BaseHTTPRequestHandler):
         with self.world.lock:
             status, kind, told = answer(self.world, service, self.command, address.path, asked,
                                         body if isinstance(body, dict) else {}, self.headers)
+        if mode == "missing" and "/search/" in address.path:
+            # The real one never says so to a search: one that finds nothing is a full answer with nothing in it
+            mode = "fine"
         whole = spoiled(mode, status, kind, told)
         if whole is None:
             self.close_connection = True
