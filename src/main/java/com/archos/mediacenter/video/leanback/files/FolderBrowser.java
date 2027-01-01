@@ -38,6 +38,7 @@ import com.archos.mediacenter.video.leanback.PreviewIcon;
 import com.archos.mediacenter.video.leanback.SupernovaStyle;
 import com.archos.mediacenter.video.leanback.people.TagsList;
 import com.archos.mediacenter.video.people.Titles;
+import com.archos.mediacenter.video.player.LoginCheck;
 import com.archos.mediacenter.video.transfers.NewCopy;
 import com.archos.mediacenter.video.transfers.Transfer;
 import com.archos.mediaprovider.ArchosMediaFile;
@@ -54,6 +55,7 @@ import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Consumer;
 
 /**
  * Browsing a drive, folder or connection inside Files (page sheet docs/design/pages/FILES.md, "Browsing"): the
@@ -123,6 +125,8 @@ public final class FolderBrowser extends LinearLayout
         {
         }
     };
+    /** Opens the login of the connection this folder is on (#392). */
+    private Consumer<Uri> login = folder -> { };
     private List<MetaFile2> listed = new ArrayList<>();
     private boolean grid;
     private int sort;
@@ -225,6 +229,11 @@ public final class FolderBrowser extends LinearLayout
         {
             actions = latest;
         }
+    }
+
+    void setLogin(Consumer<Uri> opensIt)
+    {
+        login = opensIt;
     }
 
     void setDrives(Map<String, String> drives)
@@ -402,8 +411,10 @@ public final class FolderBrowser extends LinearLayout
             // the real cards take their place as the folder arrives.
             placeholders();
         }
+        boolean top = path.size() == 1;
         LIST.submit(() -> {
             List<MetaFile2> files;
+            boolean signIn = false;
             try
             {
                 files = new ArrayList<>(RawListerFactoryWithUpnp.getRawListerForUrl(folder).getFileList());
@@ -411,8 +422,10 @@ public final class FolderBrowser extends LinearLayout
             catch (Exception failed)
             {
                 files = null;
+                signIn = LoginCheck.wanted(getContext(), folder, top, failed);
             }
             List<MetaFile2> result = files;
+            boolean asksLogin = signIn;
             main.post(() -> {
                 if (asked != generation)
                 {
@@ -422,8 +435,7 @@ public final class FolderBrowser extends LinearLayout
                 boolean holding = parked || holder.isFocused();
                 if (result == null)
                 {
-                    items.removeAllViews();
-                    items.addView(text("This folder can't be opened right now", 15, SupernovaStyle.TEXT_SECONDARY));
+                    unopened(asksLogin);
                     unpark(holding);
                     return;
                 }
@@ -441,6 +453,31 @@ public final class FolderBrowser extends LinearLayout
                 unpark(holding);
             });
         });
+    }
+
+    /** Says why there is nothing here, with the way in when only the login is missing (#392). */
+    private void unopened(boolean asksLogin)
+    {
+        items.removeAllViews();
+        String name = names.peekLast();
+        if (asksLogin && name.startsWith("/"))
+        {
+            // One of a connection's several folders: the login is the connection's.
+            name = PlaceName.within(getContext(), path.peekLast());
+        }
+        String why = asksLogin ? LoginCheck.words(name) : "This folder can't be opened right now";
+        items.addView(text(why, 15, SupernovaStyle.TEXT_SECONDARY));
+        if (!asksLogin)
+        {
+            return;
+        }
+        Uri root = path.peekLast();
+        TextView button = button("people", "Log in", () -> login.accept(root));
+        button.setTag("files.folder.log-in");
+        LayoutParams below = gap();
+        below.leftMargin = 0;
+        below.topMargin = dp(12);
+        items.addView(button, below);
     }
 
     /** R159: the last folders listed, kept so a return or a re-entry shows them at once. */

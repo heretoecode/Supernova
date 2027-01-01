@@ -1307,10 +1307,10 @@ public class PlayerActivity extends AppCompatActivity
         PlayerService.sPlayerService.setUiContext(this);
         Player.sPlayer = mPlayer;
         PlayerService.sPlayerService.setPlayer();
-        if (mPermissionChecker.hasExternalPermission(this))
+        if (mPermissionChecker.mayPlay(this, getIntent().getData()))
         {
             if (log.isDebugEnabled())
-                log.debug("postOnPlayerServiceBind: hasExternalPermission");
+                log.debug("postOnPlayerServiceBind: may play");
             PlayerService.sPlayerService.onStart(intent);
             mUserPausedVideo = !PlayerService.sPlayerService.isPlayOnResume();
             PlayerService.sPlayerService.setIndexHelper(mIndexHelper);
@@ -1397,7 +1397,7 @@ public class PlayerActivity extends AppCompatActivity
 
         if (!mWasInPictureInPicture)
         {
-            mPermissionChecker.checkAndRequestPermission(this);
+            mPermissionChecker.checkToPlay(this, getIntent().getData());
             if (!isFinishing() && !isDestroyed())
             {
                 if (mHasAskedFloatingPermission && Settings.canDrawOverlays(this))

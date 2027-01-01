@@ -16,24 +16,21 @@ package com.archos.mediacenter.video.browser;
 
 import android.Manifest;
 import android.app.Activity;
-import android.content.ActivityNotFoundException;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
-import android.os.Process;
 import android.provider.Settings;
 
-import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
 import com.archos.environment.ArchosUtils;
 import com.archos.mediacenter.video.CustomApplication;
-import com.archos.mediacenter.video.R;
+import com.archos.mediacenter.video.leanback.files.AccessBox;
+import com.archos.mediacenter.video.leanback.onboarding.FileAccess;
+import com.archos.mediacenter.video.player.PlaybackSourceKind;
 import com.archos.mediaprovider.ArchosMediaIntent;
 import com.archos.mediaprovider.video.VideoStoreImportService;
 
@@ -104,6 +101,13 @@ public class PermissionChecker {
 
     public void checkAndRequestPermission(Activity activity) {
         mActivity= activity;
+        if (FileAccess.allowedSince(activity)) {
+            launchScan();
+            return;
+        }
+        // A No stays a No until somebody asks: Files' This Device says what is missing (R464).
+        if (FileAccess.refused(activity))
+            return;
 
         if (log.isDebugEnabled()) log.debug("checkAndRequestPermission: hasManageExternalStoragePermission={}, isDialogDisplayed={}", hasManageExternalStoragePermission, isDialogDisplayed);
 
@@ -242,144 +246,60 @@ public class PermissionChecker {
         }
     }
 
-    public boolean hasExternalPermission(AppCompatActivity activity){
+    /** A film on this device needs Android's leave; one from a server or the web doesn't (#393). */
+    public boolean mayPlay(Activity activity, Uri video)
+    {
+        return FileAccess.canSeeVideos(activity) || video != null && !PlaybackSourceKind.isLocal(activity, video);
+    }
+
+    /** The player asks only for a film it can't play without, and closes when the answer stays No. */
+    public void checkToPlay(Activity activity, Uri video)
+    {
         mActivity = activity;
-        boolean result = false;
-        if (Build.VERSION.SDK_INT >= 30 && hasManageExternalStoragePermission && activityToRequestManageStorageExists) { // this is already the case
-            result = Environment.isExternalStorageManager();
-            if (log.isDebugEnabled()) log.debug("hasExternalPermission: API>=30 and hasManagedExternalStoragePermission -> {}", result);
-            return result;
-        } else {
-            // Good reading https://stackoverflow.com/questions/64221188/write-external-storage-when-targeting-android-10
-            if (Build.VERSION.SDK_INT >= 33) { // API>=33
-                result = ContextCompat.checkSelfPermission(mActivity, Manifest.permission.READ_MEDIA_VIDEO) == PackageManager.PERMISSION_GRANTED;
-                if (log.isDebugEnabled()) log.debug("hasExternalPermission: API>=33 READ_MEDIA_VIDEO -> {}", result);
-                return result;
-            } else {
-                if (Build.VERSION.SDK_INT <= 29) { // 23<=API<=29
-                    result = ContextCompat.checkSelfPermission(mActivity, android.Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
-                    if (log.isDebugEnabled()) log.debug("hasExternalPermission: 23<=API<=29 WRITE_EXTERNAL_STORAGE -> {}", result);
-                    return result;
-                } else { // API 30<=API<=32
-                    result = ContextCompat.checkSelfPermission(mActivity, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
-                    if (log.isDebugEnabled()) log.debug("hasExternalPermission: 30<=API<=32 READ_EXTERNAL_STORAGE -> {}", result);
-                    return result;
-                }
-            }
+        if (FileAccess.allowedSince(activity))
+        {
+            launchScan();
+            return;
+        }
+        if (isDialogDisplayed || mayPlay(activity, video))
+        {
+            return;
+        }
+        if (FileAccess.refused(activity))
+        {
+            askInABox(activity);
+        }
+        else
+        {
+            checkAndRequestPermission(activity);
         }
     }
 
-    static String permissionToRequest = "";
-    static int errorMessage = 0;
-    static String action = "";
-
-    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults, Activity activity) {
-        // grantResults 0 for granted -1 for denied
-        if (log.isDebugEnabled()) log.debug("onRequestPermissionsResult: requestCode {}, permissions {}, grantResults {}", requestCode, Arrays.toString(permissions), Arrays.toString(grantResults));
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults, Activity activity)
+    {
+        if (log.isDebugEnabled())
+            log.debug("onRequestPermissionsResult: requestCode {}, permissions {}, grantResults {}", requestCode,
+                      Arrays.toString(permissions), Arrays.toString(grantResults));
+        if (requestCode != PERM_REQ_RW && requestCode != PERM_REQ_MANAGE)
+            return;
         mActivity = activity;
-        boolean isGranted = false;
-        if (grantResults != null) {
-            isGranted = true;
-        }
-        for (int i = 0; i < permissions.length; i++) {
-            // RECORD_AUDIO is optional
-            isGranted = isGranted && (grantResults[i] == PackageManager.PERMISSION_GRANTED || permissions[i].equals(Manifest.permission.RECORD_AUDIO));
-            if (grantResults[i] == PackageManager.PERMISSION_DENIED)
-                log.warn("onRequestPermissionsResult: permission {} not granted", permissions[i]);
-            if (grantResults[i] == PackageManager.PERMISSION_GRANTED)
-                if (log.isDebugEnabled()) log.debug("onRequestPermissionsResult: permission {} granted", permissions[i]);
-        }
-        if (log.isDebugEnabled()) log.debug("onRequestPermissionsResult: isGranted {}", isGranted);
-        errorMessage = R.string.error; // be sure it is initialized
-        switch (requestCode) {
-            case PERM_REQ_RW:
-                if (Build.VERSION.SDK_INT >= 33) { // API>=33
-                    if (log.isDebugEnabled()) log.debug("onRequestPermissionsResult: PERM_REQ_RW API>=33 request READ_MEDIA_VIDEO");
-                    permissionToRequest = Manifest.permission.READ_MEDIA_VIDEO;
-                    action = "android.intent.action.MANAGE_APP_PERMISSIONS";
-                    errorMessage = R.string.error_permission_storage;
-                } else {
-                    if (Build.VERSION.SDK_INT <= 29) { // API<=29
-                        // between 23<=API<=29 WRITE_EXTERNAL_STORAGE grants READ_EXTERNAL_STORAGE
-                        if (log.isDebugEnabled()) log.debug("onRequestPermissionsResult: PERM_REQ_RW 23<=API<30 request WRITE_EXTERNAL_STORAGE");
-                        permissionToRequest = android.Manifest.permission.WRITE_EXTERNAL_STORAGE;
-                        action = "android.intent.action.MANAGE_APP_PERMISSIONS";
-                        errorMessage = R.string.error_permission_storage;
-                    } else { // 30<=API<=32
-                        // between 30<=API<=32 only READ_EXTERNAL_STORAGE is possible
-                        if (log.isDebugEnabled()) log.debug("onRequestPermissionsResult: PERM_REQ_RW 30<=API<33 request READ_EXTERNAL_STORAGE");
-                        permissionToRequest = android.Manifest.permission.READ_EXTERNAL_STORAGE;
-                        action = "android.intent.action.MANAGE_APP_PERMISSIONS";
-                        errorMessage = R.string.error_permission_storage;
-                    }
-                }
-                break;
-            case PERM_REQ_MANAGE:
-                if (log.isDebugEnabled()) log.debug("configuring PERM_REQ_MANAGE");
-                if(Build.VERSION.SDK_INT>=30 && hasManageExternalStoragePermission && activityToRequestManageStorageExists) { // no need to request MANAGE_EXTERNAL_STORAGE on API=30 it is auto-granted when declared in AndroidManifest but do it for consistency
-                    permissionToRequest = android.Manifest.permission.MANAGE_EXTERNAL_STORAGE;
-                    action = Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION;
-                    errorMessage = R.string.error_permission_all_file_access;
-                }
-                break;
-        }
-        if (! isGranted) {
-            // launch activity dialog to request
-            new AlertDialog.Builder(mActivity).setTitle(R.string.error).setMessage(errorMessage).setPositiveButton(R.string.allow, new DialogInterface.OnClickListener() {
-                        @Override
-                        public void onClick(DialogInterface dialogInterface, int i) {
-                            // finish();
-                            isDialogDisplayed = false;
-                            if (log.isDebugEnabled()) log.debug("onRequestPermissionsResult: requesting permission {} with intent action {}", permissionToRequest, action);
-                            if (!ActivityCompat.shouldShowRequestPermissionRationale(mActivity, permissionToRequest)) {
-                                if (log.isDebugEnabled()) log.debug("onRequestPermissionsResult: packageName={}", mActivity.getPackageName());
-                                // try/catch dance: android dev documentation says these intents/activities are there since dawn of age but
-                                // "In some cases, a matching Activity may not exist, so ensure you safeguard against this."
-                                try {
-                                    Intent intent = new Intent(action, Uri.parse("package:" + mActivity.getPackageName()));
-                                    if (intent.resolveActivity(mActivity.getPackageManager()) == null)
-                                        log.warn("onRequestPermissionsResult: intent not callable for action={}", action);
-                                    mActivity.startActivity(intent);
-                                } catch (SecurityException | ActivityNotFoundException e) {
-                                    if (log.isDebugEnabled()) log.warn("onRequestPermissionsResult: caught exception trying ACTION_APPLICATION_DETAILS_SETTINGS", e);
-                                    try {
-                                        // start new activity to display extended information
-                                        mActivity.startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + mActivity.getPackageName()))); // since API9
-                                    } catch (ActivityNotFoundException eanf) {
-                                        // ACTION_APPLICATION_DETAILS_SETTINGS does not exist on Android 6 TCL/SMART_TV or Android 7 MiTV4A and other obscure RK
-                                        // cf. https://sentry.io/organizations/nova-video-player/issues/3697512720
-                                        log.warn("onRequestPermissionsResult: caught exception, no Activity found to handle intent ACTION_APPLICATION_DETAILS_SETTINGS trying ACTION_MANAGE_APPLICATIONS_SETTINGS", eanf);
-                                        try {
-                                            mActivity.startActivity(new Intent(Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS)); // since API3
-                                        } catch (ActivityNotFoundException eanf2) {
-                                            log.warn("onRequestPermissionsResult: caught exception, no Activity found to handle intent ACTION_MANAGE_APPLICATIONS_SETTINGS trying ACTION_MANAGE_ALL_APPLICATIONS_SETTINGS", eanf2);
-                                            try {
-                                                mActivity.startActivity(new Intent(Settings.ACTION_MANAGE_ALL_APPLICATIONS_SETTINGS)); // since API9
-                                            } catch (ActivityNotFoundException eanf3) {
-                                                log.warn("onRequestPermissionsResult: caught exception, no Activity found to handle intent ACTION_MANAGE_ALL_APPLICATIONS_SETTINGS trying ACTION_APPLICATION_SETTINGS", eanf3);
-                                                try {
-                                                    mActivity.startActivity(new Intent(Settings.ACTION_APPLICATION_SETTINGS)); // since API1
-                                                } catch (ActivityNotFoundException eanf4) {
-                                                    log.warn("onRequestPermissionsResult: caught exception, no Activity found to handle intent ACTION_APPLICATION_SETTINGS: we are out of option...", eanf4);
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                                } else checkAndRequestPermission(mActivity);
-                        }
-                    }
-            ).setNegativeButton(R.string.exit, new DialogInterface.OnClickListener() {
-                        @Override
-                        public void onClick(DialogInterface dialogInterface, int i) {
-                            Process.killProcess(Process.myPid());
-                        }
-                    }
-            ).setCancelable(false).show();
-        } else {
-            if (log.isDebugEnabled()) log.debug("onRequestPermissionsResult: permission granted, launch scan");
+        // Only the videos matter here: a No to notifications or the microphone is no reason for a box.
+        FileAccess.answered(activity);
+        if (FileAccess.canSeeVideos(activity))
             launchScan();
-        }
+        else
+            askInABox(activity);
+    }
+
+    private void askInABox(Activity activity)
+    {
+        isDialogDisplayed = true;
+        AccessBox.show(activity, allowing -> {
+            isDialogDisplayed = false;
+            // The player has nothing to show without it; anywhere else the page stays.
+            if (!allowing && mListener != null)
+                activity.finish();
+        });
     }
 
     public void launchScan() {

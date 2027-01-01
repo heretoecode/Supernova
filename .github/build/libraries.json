@@ -6,7 +6,7 @@
       "name": "MediaLib",
       "repository": "https://github.com/heretoecode/aos-MediaLib",
       "branch": "library/medialib",
-      "commit": "db808b96a268dd002985918eda7f7fe0051ead13",
+      "commit": "0ca0893548ef302affa60b8d8e6b9e78b1428ed0",
       "nova": "https://github.com/nova-video-player/aos-MediaLib",
       "started_from": "5d982a254ac953e49d3c542ab9d948677850b64e"
     },
@@ -14,7 +14,7 @@
       "name": "FileCoreLibrary",
       "repository": "https://github.com/heretoecode/Supernova",
       "branch": "library/filecore",
-      "commit": "d72515d021ec6b9266a5f775ffe7a1940ea653e5",
+      "commit": "b9166eb0f00e1a64b4426c7d01ec07b19b02fdcf",
       "engine_commit": "08d5f8e9133fc1a26dab2c682d7f90ab3e2fff08",
       "engine_source": ["jni"],
       "nova": "https://github.com/nova-video-player/aos-FileCoreLibrary",

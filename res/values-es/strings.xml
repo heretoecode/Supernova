@@ -206,10 +206,7 @@
     because the right part of the quote is
     not visible otherwise -->
     <string name="quotation_format">&#x201C;%s&#x201D;&#x2003;</string>
-    <string name="error_permission_storage">Supernova necesita permiso de almacenamiento para leer vídeos locales. Por favor, conceda este permiso.</string>
-    <string name="error_permission_all_file_access">Supernova necesita todos los permisos de gestión de almacenamiento externo para administrar correctamente los archivos locales de videos/NFO, por favor, conceda este permiso.</string>
     <string name="allow">Permitir</string>
-    <string name="exit">Salir</string>
     <!-- torrent -->
     <string name="error">Se ha producido un error</string>
     <!-- Shortcuts -->

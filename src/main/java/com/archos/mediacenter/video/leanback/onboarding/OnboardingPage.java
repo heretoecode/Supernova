@@ -332,6 +332,7 @@ public final class OnboardingPage extends FrameLayout
     private void accessAnswered()
     {
         Diagnostics.event("onboarding_access", "allowed", FileAccess.allowed(getContext()));
+        FileAccess.answered(getContext());
         if (steps().screen() == Onboarding.Screen.ACCESS)
         {
             wanted = null;

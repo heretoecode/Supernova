@@ -18,6 +18,7 @@ import android.widget.TextView;
 
 import com.archos.mediacenter.video.leanback.PageTabs;
 import com.archos.mediacenter.video.leanback.SupernovaStyle;
+import com.archos.mediacenter.video.leanback.onboarding.FileAccess;
 import com.archos.mediacenter.video.leanback.UndoNotice;
 import com.archos.mediacenter.video.leanback.files.FileRows.Action;
 import com.archos.mediacenter.video.scanning.LibraryScanController;
@@ -311,7 +312,9 @@ public final class FilesPage extends LinearLayout
         {
             return true;
         }
-        return super.onRequestFocusInDescendants(direction, previouslyFocusedRect);
+        // A page of figures has no row to stand on; the first tab, which Android would pick, opens as it is landed on.
+        return tabs.tab(tabs.openTab()).requestFocus()
+            || super.onRequestFocusInDescendants(direction, previouslyFocusedRect);
     }
 
     public static boolean isInside(View parent, View child)
@@ -462,6 +465,7 @@ public final class FilesPage extends LinearLayout
     }
 
     public static final int THIS_DEVICE = 0;
+    private boolean accessMissing;
     private final List<Device> devices = new java.util.ArrayList<>();
     private java.util.function.Consumer<Device> openDevice = device -> { };
 
@@ -469,14 +473,14 @@ public final class FilesPage extends LinearLayout
     {
         devices.clear();
         devices.addAll(latest);
-        openDevice = open;
+        openDevice = device -> AccessBox.before(getContext(), () -> open.accept(device));
         show(tabs.openTab());
     }
 
     /** R274: the drives' new reading: drawn only when This Device is open and something in it changed. */
     public void refreshDevices(List<Device> latest)
     {
-        boolean same = DeviceLine.same(latest, devices);
+        boolean same = DeviceLine.same(latest, devices) && accessMissing == FileAccess.refused(getContext());
         devices.clear();
         devices.addAll(latest);
         if (!same && tabs.openTab() == THIS_DEVICE && browsers.get(THIS_DEVICE) == null)
@@ -792,7 +796,7 @@ public final class FilesPage extends LinearLayout
         }
         else if (tab == TRANSFERS)
         {
-            transfers = new TransfersTab(getContext(), transferOpens);
+            transfers = new TransfersTab(getContext(), transferOpens, () -> leftAt);
             column.addView(transfers);
         }
         unpark(parked, key, stood);
@@ -864,6 +868,11 @@ public final class FilesPage extends LinearLayout
         browser.setActions(actions);
         browser.setLibrary(media);
         browser.setDrives(DeviceLine.removable(devices));
+        browser.setLogin(folder -> {
+            browsers.remove(CONNECTIONS);
+            openLogin(FilesLogin.loginConnection(connections, folder), FilesLogin.serverRoot(folder));
+            form.signIn(folder);
+        });
         body.removeAllViews();
         body.addView(browser, new FrameLayout.LayoutParams(-1, -1));
         browser.start(root, name);
@@ -2095,6 +2104,7 @@ public final class FilesPage extends LinearLayout
             column.addView(rows.text("Looking for storage…", 13.5f, SECOND_LINE));
             return;
         }
+        accessMissing = AccessBox.row(column, rows);
         for (Device device : devices)
         {
             if (device.path == null)
@@ -2555,17 +2565,14 @@ public final class FilesPage extends LinearLayout
     private void showForm()
     {
         show(CONNECTIONS);
-        View first = form.findViewWithTag("files.form.field:Name");
-        if (first != null)
-        {
-            first.requestFocus();
-        }
+        form.focusFirst();
     }
 
     /** Save and browse: the connection joins Your connections and opens (a found device leaves that list). */
     private void connectionSaved(android.net.Uri uri, String name)
     {
         Connection edited = form == null ? null : form.edited();
+        android.net.Uri asked = form == null ? null : form.signingInTo();
         form = null;
         if (edited != null)
         {
@@ -2575,6 +2582,7 @@ public final class FilesPage extends LinearLayout
             topFolders = null;
             show(CONNECTIONS);
             focusContent();
+            openConnection(asked, name);
             return;
         }
         Connection added = new Connection(name, uri, null, 0, 0);

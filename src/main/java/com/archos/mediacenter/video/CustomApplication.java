@@ -66,6 +66,7 @@ import com.archos.mediacenter.video.browser.BootupRecommandationService;
 import com.archos.mediacenter.video.data.BackgroundWork;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.foundation.FoundationVersion;
+import com.archos.mediacenter.video.leanback.LibraryMadeAnew;
 import com.archos.mediacenter.video.leanback.PreviewAutoScanPolicy;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader;
 import com.archos.mediacenter.video.leanback.PreviewLibraryScan;
@@ -1076,6 +1077,8 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
         PreviewAutoScanPolicy.initialise(this);
         NetworkAutoRefresh.init(this);
         PreviewLibraryScan.install(this);
+        if (Diagnostics.mainProcess(this))
+            LibraryMadeAnew.install(this);
         PreferenceManager.getDefaultSharedPreferences(this).registerOnSharedPreferenceChangeListener(
             previewScanPreferences);
 

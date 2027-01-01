@@ -56,6 +56,14 @@ page, in `WALKTHROUGH_0163_1.md`.
 - Rewind, fast forward and a place picked on your phone work in the player (#386)
 - A copy that stops the moment it begins no longer takes the app with it (#390)
 - A video filmed upright on a phone stands upright, and so do its preview pictures (#391)
+- A connection whose password isn't kept says so and asks for it, instead of saying the folder can't be opened (#392)
+- Saying No to Android's question about your videos no longer ends in a box with Exit in it; Files says what is missing and
+  leads to where it is allowed, and films on a server play without it (#393)
+- After a short outage a film over SMB carries on by itself, as one over SFTP does (#394)
+- A film or show looked up while TMDB stumbles is asked about again later, not put down as not found (#395)
+- Old Theora films (.ogv) play (#397)
+- A damaged library is read again at once, and you are told (#398)
+- Files, its Transfers and Settings › About come back where you left them, also when Android ended the app (#399)
 - A line cut short in Customise Home, and blue words in the player (#387)
 - Two security fixes in OpenSSL (#380), and leftovers nothing used (#379, #381)
 

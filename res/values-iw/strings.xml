@@ -190,10 +190,7 @@
     because the right part of the quote is
     not visible otherwise -->
     <string name="quotation_format">“%s” </string>
-    <string name="error_permission_storage">Supernova צריך את הרשאת האחסון כדי לקרוא קבצי וידאו מקומיים, אנא הענק הרשאה זו.</string>
-    <string name="error_permission_all_file_access">Supernova צריך את הרשאת הניהול של כל האחסון החיצוני, כדי לנהל קבצי וידאו/NFO מקומיים בצורה נכונה, אנא הענק הרשאה זו.</string>
     <string name="allow">אפשר</string>
-    <string name="exit">יציאה</string>
     <!-- torrent -->
     <string name="error">אירעה שגיאה</string>
     <!-- Shortcuts -->

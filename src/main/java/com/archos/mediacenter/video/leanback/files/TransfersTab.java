@@ -2,9 +2,11 @@ package com.archos.mediacenter.video.leanback.files;
 
 import android.content.Context;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 
+import com.archos.mediacenter.video.R;
 import com.archos.mediacenter.video.data.BackgroundWork;
 import com.archos.mediacenter.video.leanback.PlayQuestion;
 import com.archos.mediacenter.video.leanback.SupernovaStyle;
@@ -24,13 +26,14 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /**
  * Files › Transfers (TRANSFERS.md, `transfers-v6/tv/03`–`05`): what needs your OK, what is copying, what waits, the
  * series whose new episodes come, what is done, and how copies run and where they go. A copy moving on changes words
  * in place; the page is drawn anew only when a row comes, goes or moves, and focus stays with its row.
  */
-final class TransfersTab extends FrameLayout
+final class TransfersTab extends FrameLayout implements ListedRows
 {
     /** What the Files page round it gives it: where a finished copy opens, and the drives there are. */
     interface Opens
@@ -55,6 +58,8 @@ final class TransfersTab extends FrameLayout
     private final Transfers queue;
     private final TransferSettings settings;
     private final Opens opens;
+    /** Where the remote stood when Supernova was left, until a key is pressed (#399); the copies come a moment later. */
+    private final Supplier<RowPlace> left;
     private final Map<String, TransferRow> rows = new LinkedHashMap<>();
     private final Runnable refresh = this::refresh;
     /** Told of every step of every copy, on any thread: one look round on the page's own answers them all. */
@@ -69,10 +74,11 @@ final class TransfersTab extends FrameLayout
     private long movieDrive;
     private long showDrive;
 
-    TransfersTab(Context context, Opens opens)
+    TransfersTab(Context context, Opens opens, Supplier<RowPlace> left)
     {
         super(context);
         this.opens = opens;
+        this.left = left;
         queue = Transfers.of(context);
         settings = queue.settings();
         setClipChildren(false);
@@ -225,6 +231,10 @@ final class TransfersTab extends FrameLayout
         {
             refocus(held, button, place);
         }
+        if (place >= 0 && left.get() != null)
+        {
+            left.get().focus((ViewGroup) getParent());
+        }
         if (old != null)
         {
             removeView(old);
@@ -332,6 +342,7 @@ final class TransfersTab extends FrameLayout
     private void add(TransferRow row)
     {
         new FileRows(getContext()).divider(page);
+        row.setTag(R.id.files_row, row.key());
         row.setTag(rows.isEmpty() ? "files.row.first" : FileRows.ROW);
         page.addView(row, new LinearLayout.LayoutParams(-1, SupernovaStyle.dp(getContext(), TransferRow.HEIGHT_DP)));
         rows.put(row.key(), row);
@@ -614,6 +625,35 @@ final class TransfersTab extends FrameLayout
         {
             say.accept(row);
         }
+    }
+
+    @Override public int total()
+    {
+        return rows.size();
+    }
+
+    @Override public View row(int index)
+    {
+        List<View> all = rows();
+        return index < all.size() ? all.get(index) : null;
+    }
+
+    @Override public List<View> rows()
+    {
+        return new ArrayList<>(rows.values());
+    }
+
+    @Override public int with(View inside)
+    {
+        List<View> all = rows();
+        for (int n = 0; n < all.size(); n++)
+        {
+            if (FilesPage.isInside(all.get(n), inside))
+            {
+                return n;
+            }
+        }
+        return -1;
     }
 
     /** For tests: a row by its key. */

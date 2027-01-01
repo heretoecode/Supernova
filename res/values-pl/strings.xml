@@ -210,10 +210,7 @@
     because the right part of the quote is
     not visible otherwise -->
     <string name="quotation_format">&#x201C;%s&#x201D;&#x2003;</string>
-    <string name="error_permission_storage">Supernova wymaga uprawnień do odczytu z pamięci lokalnej plików wideo, proszę udzielić tego uprawnienia.</string>
-    <string name="error_permission_all_file_access">Supernova potrzebuje wszystkich uprawnień do zarządzania zewnętrznym magazynem. Aby prawidłowo zarządzać lokalnymi plikami wideo/NFO prosimy o przyznanie tych uprawnień.</string>
     <string name="allow">Zezwól</string>
-    <string name="exit">Zakończ</string>
     <!-- torrent -->
     <string name="error">Wystąpił błąd</string>
     <!-- Shortcuts -->

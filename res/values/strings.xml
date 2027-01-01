@@ -246,10 +246,7 @@
     not visible otherwise -->
     <string name="quotation_format">&#x201C;%s&#x201D;&#x2003;</string>
 
-    <string name="error_permission_storage">Supernova needs storage permission to read local videos, please, grant this permission.</string>
-    <string name="error_permission_all_file_access">Supernova needs all external storage management permission to properly manage local videos/NFO files, please, grant this permission.</string>
     <string name="allow">Allow</string>
-    <string name="exit">Exit</string>
     <!-- torrent -->
     <string name="error">An error occurred</string>
 

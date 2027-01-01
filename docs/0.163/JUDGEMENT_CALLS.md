@@ -144,3 +144,12 @@ Things decided without asking, each with its reason, so they can be changed late
 - **#390** a copy's job that is told to stop before Android has started it waits for that start, then ends by itself.
 - **#391** the TV's own decoder turns the picture. A turned video that only the built-in software decoder can play (none
   known from a phone) still lies down. A mirrored selfie stands upright, still mirrored.
+- **#392** a server that says no at the connection's own top folder asks for the login; further down, a No is that folder's own.
+- **#393** a No to Android's question is remembered: nobody asks again unasked, and the first row of This Device says what is
+  missing. Films on a server play without it. In the player, for a film on this device, Not now closes the player.
+- **#394** a small question to a Windows share may take 20 seconds, a piece of a film 30 (both were 60, as long as the player
+  waits altogether). A lost line is hung up without a goodbye; the server tidies up by itself.
+- **#395** an answer that never came isn't kept, so the next scan asks again. No extra rounds within one scan.
+- **#398** it is told once, on the page in front or the next one, for twelve seconds. Viewing history is a file of its own and
+  stays; matches made by hand do not.
+- **#399** the place is kept until the first key is pressed, because copies and connections are listed a moment later.

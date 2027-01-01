@@ -178,9 +178,7 @@
     because the right part of the quote is
     not visible otherwise -->
     <string name="quotation_format">“%s” </string>
-    <string name="error_permission_storage">Supernova ha bisogno dell\'autorizzazione sull\'archiviazione per leggere i video locali. Concedi questa autorizzazione</string>
     <string name="allow">Concedi</string>
-    <string name="exit">Esci</string>
     <!-- torrent -->
     <string name="error">Si è verificato un errore</string>
     <!-- Shortcuts -->

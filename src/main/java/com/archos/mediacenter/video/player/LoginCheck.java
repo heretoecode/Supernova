@@ -54,6 +54,16 @@ public final class LoginCheck
     }
 
     /**
+     * Whether a folder that couldn't be listed wants its login typed again (#392): none is kept, or the connection's
+     * own top folder is refused. Further down a refusal is that folder's own. Off the main thread.
+     */
+    public static boolean wanted(Context context, Uri folder, boolean top, Exception failure)
+    {
+        return missingNow(context, folder)
+               || top && asksLogin(folder) && ServerAnswer.of(failure) == ServerAnswer.REFUSED;
+    }
+
+    /**
      * Whether the login for this address is missing, read from the saved logins. Off the main thread: the saved
      * logins may still be loading. False when they can't be read (the old message then stands).
      */

@@ -1757,7 +1757,7 @@
     {
       "id": "module:MediaLib",
       "name": "MediaLib",
-      "version": "db808b96a268dd002985918eda7f7fe0051ead13",
+      "version": "0ca0893548ef302affa60b8d8e6b9e78b1428ed0",
       "licence": "Apache-2.0",
       "url": "https://github.com/heretoecode/aos-MediaLib/tree/library/medialib",
       "role": "Library, scraper and media database.",
@@ -1769,7 +1769,7 @@
     {
       "id": "module:FileCoreLibrary",
       "name": "FileCoreLibrary",
-      "version": "d72515d021ec6b9266a5f775ffe7a1940ea653e5",
+      "version": "b9166eb0f00e1a64b4426c7d01ec07b19b02fdcf",
       "licence": "Apache-2.0",
       "url": "https://github.com/heretoecode/Supernova/tree/library/filecore",
       "role": "File access and network transports.",

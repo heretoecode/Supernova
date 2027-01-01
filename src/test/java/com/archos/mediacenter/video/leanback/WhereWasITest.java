@@ -200,6 +200,18 @@ public final class WhereWasITest
         assertTrue("the remote is on the page: " + page.focused(), files.hasFocus());
     }
 
+    /** #399: a tab of figures alone, where the remote can only stand on its word, opened This Device. */
+    @Test
+    public void filesReopensOnYourLibrary() throws Exception
+    {
+        ReopenMemory.save(app, new ReopenMemory.Place(3, "files", null, 0, FilesPage.YOUR_LIBRARY));
+        left(10);
+        start();
+        FilesPage files = files(page.activity().getWindow().getDecorView());
+        assertEquals(FilesPage.YOUR_LIBRARY, files.openTab());
+        assertTrue("the remote is on the page: " + page.focused(), files.hasFocus());
+    }
+
     /** The remote on a film a few rows down: on that film again, whatever the page shows first. */
     @Test
     public void moviesReopensOnItsFilm() throws Exception

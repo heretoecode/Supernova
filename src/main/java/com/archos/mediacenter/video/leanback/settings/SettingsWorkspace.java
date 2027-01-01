@@ -139,7 +139,10 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
         open(requested, requestedSection);
         postDelayed(this::makeNextRow, 10 * BETWEEN_ROWS_MS);
         if (saved != null && saved.getBoolean("on_a_row"))
-            post(this::enter);
+            post(() -> {
+                if (aboutPage == null || !aboutPage.standOn(saved.getString("about")))
+                    enter();
+            });
     }
 
     @Override
@@ -1402,6 +1405,7 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
         state.putInt("category", category);
         state.putString("section", section);
         state.putBoolean("on_a_row", category >= 0 && right.hasFocus());
+        state.putString("about", aboutPage == null ? null : aboutPage.place());
         state.putString("row", anchors.get(category + ":" + section));
         for (Map.Entry<Integer, String> e : sections.entrySet())
             state.putString("section_" + e.getKey(), e.getValue());

@@ -14,7 +14,7 @@ import java.util.List;
  * once and held the screen for seconds. More are made as the remote comes near either end of what there is; empty
  * space stands in for the rows above that aren't made yet, so the page stands where it would with all of them.
  */
-final class LongColumn extends LinearLayout
+final class LongColumn extends LinearLayout implements ListedRows
 {
     /** Adds what one row of the list is made of: the row, and any line before it. */
     interface Maker
@@ -67,19 +67,19 @@ final class LongColumn extends LinearLayout
     }
 
     /** All the rows of the list, made or not. */
-    int total()
+    @Override public int total()
     {
         return total;
     }
 
     /** One row of the list, or null while it isn't made. */
-    View row(int index)
+    @Override public View row(int index)
     {
         return made.get(index);
     }
 
     /** The rows there are, from the top. */
-    List<View> rows()
+    @Override public List<View> rows()
     {
         List<View> found = new ArrayList<>();
         for (int n = 0; n < made.size(); n++)
@@ -90,7 +90,7 @@ final class LongColumn extends LinearLayout
     }
 
     /** Which row of the list this view is in, or -1. */
-    int with(View inside)
+    @Override public int with(View inside)
     {
         for (int n = 0; n < made.size(); n++)
         {

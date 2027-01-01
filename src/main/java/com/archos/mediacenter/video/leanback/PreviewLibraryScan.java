@@ -197,18 +197,24 @@ public final class PreviewLibraryScan
         MediaScannerConnection.scanFile(app, folders.toArray(new String[0]), null, (path, uri) -> {
             if (left.decrementAndGet() > 0)
                 return;
-            Intent read = new Intent(app, VideoStoreImportService.class);
-            read.setAction(ArchosMediaIntent.ACTION_VIDEO_SCANNER_STORAGE_PERMISSION_GRANTED);
-            try
-            {
-                app.startService(read);
-            }
-            catch (IllegalStateException closed)
-            {
-                // The app left the screen meanwhile; the next start goes through every folder anyway.
-                Diagnostics.event("local_import_waits", "reason", "the app left the screen");
-            }
+            readDevice(app);
         });
+    }
+
+    /** The importer goes through every video Android knows of on this device. */
+    private static void readDevice(Context app)
+    {
+        Intent read = new Intent(app, VideoStoreImportService.class);
+        read.setAction(ArchosMediaIntent.ACTION_VIDEO_SCANNER_STORAGE_PERMISSION_GRANTED);
+        try
+        {
+            app.startService(read);
+        }
+        catch (IllegalStateException closed)
+        {
+            // The app left the screen meanwhile; the next start goes through every folder anyway.
+            Diagnostics.event("local_import_waits", "reason", "the app left the screen");
+        }
     }
 
     public static synchronized void requestNetwork(Context context)
@@ -307,6 +313,14 @@ public final class PreviewLibraryScan
                 }
             }
         }, 500);
+    }
+
+    /** #398: nothing of the library is left, so this device is read too, whichever folders were chosen on it. */
+    static synchronized void requestWhole(Context context)
+    {
+        Context app = context.getApplicationContext();
+        readDevice(app);
+        requestAfterChanges(app);
     }
 
     public static synchronized void cancelPendingSelectionScan()

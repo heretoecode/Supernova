@@ -170,9 +170,7 @@
     because the right part of the quote is
     not visible otherwise -->
     <string name="quotation_format">&#x201C;%s&#x201D;&#x2003;</string>
-    <string name="error_permission_storage">Supernova grotuvui reikalingas priėjimo prie saugyklos leidimas.</string>
     <string name="allow">Leisti</string>
-    <string name="exit">Išeiti</string>
     <!-- torrent -->
     <string name="error">Įvyko klaida</string>
     <!-- Shortcuts -->

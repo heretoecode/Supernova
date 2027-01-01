@@ -295,6 +295,19 @@ final class SettingsAboutPage extends LinearLayout
         return first != null && first.requestFocus();
     }
 
+    /** The left row the remote is on, or came from. */
+    String place()
+    {
+        return lastLeft;
+    }
+
+    /** #399: on the left row Supernova was left on; false when there is none such. */
+    boolean standOn(String place)
+    {
+        LinearLayout row = place == null ? null : leftRows.get(place);
+        return row != null && row.requestFocus();
+    }
+
     /** Right or OK on a left row: into the right column, on its first focusable item. */
     boolean enterRight()
     {

@@ -82,7 +82,6 @@
     <!-- Add a space after the right quote
     because the right part of the quote is
     not visible otherwise -->
-    <string name="exit">Shıǵıw</string>
     <!-- torrent -->
     <!-- Shortcuts -->
     <string name="ssh_password">Parol</string>

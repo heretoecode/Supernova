@@ -21,7 +21,8 @@ and backup-nas.local found on the network; empty folders; long file and title na
   centred on the word: the scan ring while a scan runs, else a white dot while Library Care has anything waiting, else
   nothing. The slot never shifts anything (RULES §2). (`tv/01`, `tv/21`)
 - Opens on **This Device** every time (F2). Re-choosing the open tab returns it to its start (F12). Reopening Supernova
-  within 30 minutes (RULES §16) comes back to the tab you left, the remote on the same row (R362, 0.161.1).
+  within 30 minutes (RULES §16) comes back to the tab you left, the remote on the same row (R362, 0.161.1); on Your
+  Library, which has no rows, on its word (#399).
 - **Drawn once as it opens (0.162.1):** the page is given all its figures and then drawn; Your Library is added up in the
   background until its tab is opened.
 - **Tab row:** This Device · Connections · Library Care (count badge) · Transfers (0.161, TRANSFERS.md) · Your Library. Focused tab = the white box; the
@@ -52,6 +53,10 @@ and backup-nas.local found on the network; empty folders; long file and title na
 - **Menus** reserve the tick column on every row; the current choice is ticked; each item has its own icon.
 
 ## This Device (`tv/01`)
+- **Without Android's leave (#393, 0.163.1):** the first row reads "No access to this device's videos",
+  "Press OK to allow it in Android's settings"; opening a drive shows a box, "Supernova isn't allowed to see the videos on
+  this device", with **Allow access · Not
+  now**. It goes once access is given.
 - Rows: **Internal storage** and each USB drive: name, "USB drive · 1,203 videos · 1.1 TB free of 2 TB", and the
   storage bar on every row; the status pill (In library / Not added / Excluded) in the pill column after the name;
   focused: **Open · Add to library** or **Exclude** (Include on an excluded drive) inline on the right (R156,
@@ -118,6 +123,7 @@ and backup-nas.local found on the network; empty folders; long file and title na
 | Action | Leads to |
 | --- | --- |
 | Open (or OK) on a connection | Browses it like a drive (breadcrumb from its name) |
+| Open on a connection whose password isn't kept, or is refused at its top folder (#392, 0.163.1) | "Log in again to <name>" in place of the files, with **Log in** under it; that opens the connection's form on Username, and Sign in and browse goes on into the folder. A server that is off still says the folder can't be opened right now |
 | Open on a connection with several folders (P94, `versions-and-folders/tv/04`, approved 6 Dec) | Its **Top Folders** page: each folder with its count and Included / Excluded; focused row **Open · Exclude · Remove** (Include on an excluded one; Remove added by the owner 11 Dec, P118); **Add a folder** opens the connection's form; the note "Each top folder is looked in on its own…". Back returns to Connections |
 | Exclude on a top folder (`tv/05`) | The folder stays listed, marked Excluded ("Excluded · not looked in"); notice "<folder> excluded: it was empty, so nothing leaves your library" (or "its videos leave your library, their history kept") with Undo |
 | Remove on a top folder (P118, owner 11 Dec) | Exactly as Remove on a folder in the connection's form (P61): the row goes at once; notice "<folder> removed from <connection> · It was empty, so nothing leaves your library. Nothing is deleted on the server." (or "<n> titles leave your library") with Understood · Undo. With one folder left, Back returns to Connections, and from then on Open on the connection browses that folder straight away (no Top Folders page with a single folder) |

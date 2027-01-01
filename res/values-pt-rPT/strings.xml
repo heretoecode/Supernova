@@ -107,7 +107,6 @@
     because the right part of the quote is
     not visible otherwise -->
     <string name="allow">Permitir</string>
-    <string name="exit">Sair</string>
     <!-- torrent -->
     <string name="error">Ocorreu um erro</string>
     <!-- Shortcuts -->

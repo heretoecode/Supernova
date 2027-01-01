@@ -37,6 +37,7 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
+import org.robolectric.util.ReflectionHelpers;
 import org.robolectric.shadows.ShadowDialog;
 
 import java.util.ArrayList;
@@ -175,6 +176,41 @@ public class TransfersTabTest
         assertEquals("Put.io · 1.4 of 2.1 GB · 67% · slowed while you watch", five.get(1));
         assertEquals("OK does the first; the rest are to its right",
                      Arrays.asList("Boost this", "Pause", "More"), five.subList(2, five.size()));
+    }
+
+    /** #399: after Android had ended the app the remote was on the first row, and the copies come a moment later. */
+    @Test public void itComesBackOnTheRowItWasLeftOn() throws Exception
+    {
+        show();
+        tab().rowOf("tidelands").requestFocus();
+        settle(1080);
+        int left = page.openRow();
+        assertEquals("tidelands", tab().keys().get(left));
+
+        TransferScenes.none();
+        queue = TransferScenes.empty(RuntimeEnvironment.getApplication(), folder.newFolder());
+        activity = Robolectric.buildActivity(Activity.class).setup().visible().get();
+        page = new FilesPage(activity);
+        activity.setContentView(page);
+        page.reopen(FilesPage.TRANSFERS, left);
+        page.requestFocus();
+        settle(1080);
+        Transfers read = TransferScenes.frame(RuntimeEnvironment.getApplication(), folder.newFolder(),
+                                              System.currentTimeMillis());
+        List<Transfer> copies = ReflectionHelpers.getField(queue, "queue");
+        copies.addAll(ReflectionHelpers.<List<Transfer>>getField(read, "queue"));
+        List<Object> followed = ReflectionHelpers.getField(queue, "followed");
+        followed.addAll(ReflectionHelpers.<List<Object>>getField(read, "followed"));
+        TransferScenes.tell(queue);
+        settle(1080);
+        assertTrue("on the same copy again", tab().rowOf("tidelands").hasFocus());
+
+        page.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_UP));
+        tab().rowOf("movies").requestFocus();
+        TransferScenes.remove(queue, "salt");
+        TransferScenes.tell(queue);
+        settle(1080);
+        assertTrue("and free to go from there", tab().rowOf("movies").hasFocus());
     }
 
     @Test public void aCopyThatNeedsAnOkShortensItsWordsForItsButtons() throws Exception

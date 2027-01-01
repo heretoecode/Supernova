@@ -193,10 +193,7 @@
     because the right part of the quote is
     not visible otherwise -->
     <string name="quotation_format">&#x201C;%s&#x201D;&#x2003;</string>
-    <string name="error_permission_storage">Supernova\'ın yerel videoları okumak için depolama iznine ihtiyacı var; lütfen bu izni verin.</string>
-    <string name="error_permission_all_file_access">Supernova\'ın yerel videoları ve NFO dosyalarını düzgün bir şekilde yönetebilmesi için tüm harici depolama yönetimi izinlerine ihtiyacı vardır; lütfen bu izni verin.</string>
     <string name="allow">İzin ver</string>
-    <string name="exit">Çık</string>
     <!-- torrent -->
     <string name="error">Bir hata oluştu</string>
     <!-- Shortcuts -->

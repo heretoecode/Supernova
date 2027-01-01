@@ -188,10 +188,7 @@
     because the right part of the quote is
     not visible otherwise -->
     <string name="quotation_format">&#x201C;%s&#x201D;&#x2003;</string>
-    <string name="error_permission_storage">Supernova cần có quyền lưu trữ để đọc băng hình cục bộ, vui lòng cấp quyền này.</string>
-    <string name="error_permission_all_file_access">Supernova cần tất cả quyền quản lý bộ nhớ ngoài để quản lý đúng cách các tệp băng hình/NFO cục bộ, vui lòng cấp quyền này.</string>
     <string name="allow">Cho phép</string>
-    <string name="exit">Thoát</string>
     <!-- torrent -->
     <string name="error">Đã xảy ra lỗi</string>
     <!-- Shortcuts -->

@@ -206,10 +206,7 @@
     because the right part of the quote is
     not visible otherwise -->
     <string name="quotation_format">&#x00AB;%s&#x00BB;&#x2003;</string>
-    <string name="error_permission_storage">Supernova requiert la permission \"Stockage\" pour accéder aux vidéos de votre appareil.</string>
-    <string name="error_permission_all_file_access">Supernova a besoin de la permission de gestion des stockages externes afin de gérer correctement les fichiers vidéos/NFO locaux, veuillez accorder cette autorisation.</string>
     <string name="allow">Autoriser</string>
-    <string name="exit">Quitter</string>
     <!-- torrent -->
     <string name="error">Une erreur est survenue</string>
     <!-- Shortcuts -->

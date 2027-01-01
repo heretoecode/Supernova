@@ -163,9 +163,7 @@
     because the right part of the quote is
     not visible otherwise -->
     <string name="quotation_format">&#x201C;%s&#x201D;&#x2003;</string>
-    <string name="error_permission_storage">Supernova heeft opslagtoestemming nodig om lokale video\'s te lezen, verleen deze toestemming.</string>
     <string name="allow">Toestaan</string>
-    <string name="exit">Sluiten</string>
     <!-- torrent -->
     <string name="error">Er is een fout opgetreden</string>
     <!-- Shortcuts -->

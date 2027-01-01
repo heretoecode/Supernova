@@ -78,6 +78,8 @@ public final class ConnectionFormPage extends LinearLayout
     /** The saved connection being edited and its folders' rows; null for a new one, whose one folder is typed. */
     private FilesPage.Connection connection;
     private ConnectionFolders folders;
+    /** The folder that wanted the login (#392): it is browsed once the login is saved; null otherwise. */
+    private Uri signingInTo;
 
     private static final int GAP_DP = 24;
 
@@ -205,6 +207,32 @@ public final class ConnectionFormPage extends LinearLayout
         startEdit(saved.root, saved.name);
     }
 
+    /** A folder asked for its login (#392): only that is missing, so the remote starts there. */
+    void signIn(Uri folder)
+    {
+        signingInTo = folder;
+        title.setText(crumb(com.archos.mediacenter.video.player.LoginCheck.words(values[NAME])));
+        build();
+        focusFirst();
+    }
+
+    /** The folder to browse once the login is saved, or null when nobody asked for one. */
+    Uri signingInTo()
+    {
+        return signingInTo;
+    }
+
+    /** The remote on the first thing to fill in. */
+    void focusFirst()
+    {
+        int first = signingInTo == null ? NAME : values[USER].isEmpty() ? USER : PASSWORD;
+        View field = findViewWithTag("files.form.field:" + LABELS[first]);
+        if (field != null)
+        {
+            field.requestFocus();
+        }
+    }
+
     /** Add a folder, from Top Folders: straight to choosing it. */
     void addFolder()
     {
@@ -289,7 +317,7 @@ public final class ConnectionFormPage extends LinearLayout
                 NetworkCredentialsDatabase.getInstance().getCredential(uri.toString());
             values[USER] = credential == null ? "" : credential.getUsername();
             values[PASSWORD] = credential == null ? "" : credential.getPassword();
-            remember = credential == null || !credential.isTemporary();
+            remember = credential == null ? remembersLogin(uri) : !credential.isTemporary();
         }
         catch (RuntimeException unavailable)
         {
@@ -428,8 +456,8 @@ public final class ConnectionFormPage extends LinearLayout
         buttons.addView(button("Test connection", "health", this::testConnection));
         LayoutParams gap = new LayoutParams(-2, -2);
         gap.leftMargin = dp(12);
-        buttons.addView(folders == null ? button("Save and browse", "right", this::save)
-                                        : button("Save", "check", this::save), gap);
+        String save = signingInTo != null ? "Sign in and browse" : folders == null ? "Save and browse" : "Save";
+        buttons.addView(button(save, "Save".equals(save) ? "check" : "right", this::save), gap);
         LayoutParams buttonsSize = new LayoutParams(-1, -2);
         buttonsSize.topMargin = dp(10);
         fields.addView(buttons, buttonsSize);
@@ -993,6 +1021,10 @@ public final class ConnectionFormPage extends LinearLayout
             rules.putString(lookForKey(uri), com.archos.mediaprovider.video.ScanRules.CONNECTION_VALUES[lookFor]);
         }
         rules.apply();
+        if (signingInTo != null && !wanted.contains(signingInTo))
+        {
+            signingInTo = wanted.get(0);
+        }
         String name = values[NAME].trim().isEmpty() ? suggestedName(values[ADDRESS].trim()) : values[NAME].trim();
         FilesPageData.rename(getContext(), wanted.get(0), name);
         values[PASSWORD] = "";
@@ -1048,6 +1080,7 @@ public final class ConnectionFormPage extends LinearLayout
         boolean anonymous = web && values[USER].isEmpty() && values[PASSWORD].isEmpty();
         NetworkCredentialsDatabase.Credential credential = new NetworkCredentialsDatabase.Credential(
             anonymous ? "anonymous" : values[USER], values[PASSWORD], uri.toString(), "", !remember);
+        logins().edit().putBoolean(loginKey(uri), remember).apply();
         if (remember)
         {
             database.saveCredential(credential);
@@ -1056,6 +1089,23 @@ public final class ConnectionFormPage extends LinearLayout
         {
             database.useWithoutSaving(credential);
         }
+    }
+
+    /** Whether the last login typed for this folder was to be kept, so that asking again doesn't quietly keep it. */
+    private boolean remembersLogin(Uri uri)
+    {
+        return logins().getBoolean(loginKey(uri), true);
+    }
+
+    private android.content.SharedPreferences logins()
+    {
+        return getContext().getSharedPreferences("supernova_logins", Context.MODE_PRIVATE);
+    }
+
+    /** Never the address itself. */
+    private static String loginKey(Uri uri)
+    {
+        return "remember_" + Integer.toHexString(ConnectionIdentity.key(uri).hashCode());
     }
 
     private TextView button(String label, String icon, Runnable action)

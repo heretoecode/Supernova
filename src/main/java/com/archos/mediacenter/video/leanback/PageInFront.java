@@ -22,6 +22,7 @@ public final class PageInFront
     {
         last = new WeakReference<>(page);
         UndoNotice.arrived(page);
+        LibraryMadeAnew.arrived(page);
     }
 
     /** Null while a film plays, and while another app has the screen. */

@@ -54,12 +54,12 @@ final class RowPlace
             View child = column.getChildAt(n);
             if (FilesPage.isInside(child, focus))
             {
-                if (!(child instanceof LongColumn))
+                if (!(child instanceof ListedRows))
                 {
                     return child.isFocusable() ? new RowPlace(child, before, focus) : null;
                 }
-                int row = ((LongColumn) child).with(focus);
-                return row < 0 ? null : new RowPlace(((LongColumn) child).row(row), before + row, focus);
+                int row = ((ListedRows) child).with(focus);
+                return row < 0 ? null : new RowPlace(((ListedRows) child).row(row), before + row, focus);
             }
             before += rows(child);
         }
@@ -68,7 +68,7 @@ final class RowPlace
 
     private static int rows(View child)
     {
-        return child instanceof LongColumn ? ((LongColumn) child).total() : child.isFocusable() ? 1 : 0;
+        return child instanceof ListedRows ? ((ListedRows) child).total() : child.isFocusable() ? 1 : 0;
     }
 
     private static List<View> buttons(View row)
@@ -106,10 +106,10 @@ final class RowPlace
         {
             View child = column.getChildAt(n);
             int inside = place - before;
-            if (child instanceof LongColumn)
+            if (child instanceof ListedRows)
             {
-                made.addAll(((LongColumn) child).rows());
-                there = there == null && inside >= 0 ? ((LongColumn) child).row(inside) : there;
+                made.addAll(((ListedRows) child).rows());
+                there = there == null && inside >= 0 ? ((ListedRows) child).row(inside) : there;
             }
             else if (child.isFocusable())
             {

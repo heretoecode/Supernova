@@ -387,6 +387,26 @@ public class SettingsWorkspaceTest {
         com.archos.mediacenter.video.leanback.PreviewPagesTest.capture(root, "s5-about");
     }
 
+    /** #399: Android ended the app with the remote on Earlier versions; it came back on What's New. */
+    @Test
+    public void aboutComesBackOnTheRowItWasLeftOn() {
+        workspace.open(7, null);
+        layout();
+        workspace.enter();
+        layout();
+        key(KeyEvent.KEYCODE_DPAD_DOWN);
+        assertTrue(tagged("about.left.earlier").hasFocus());
+        android.os.Bundle kept = new android.os.Bundle();
+        workspace.save(kept);
+        SettingsWorkspace again = new SettingsWorkspace(fragment, kept);
+        host.get().setContentView(again);
+        root = again;
+        layout();
+        assertTrue(tagged("about.left.earlier").hasFocus());
+        SettingsAboutPage page = (SettingsAboutPage)tagged("about.columns").getParent();
+        assertEquals(SettingsAboutPage.EARLIER, page.shown());
+    }
+
     /** P120: QR codes in About are 128 px at 1080p; a service with no single-colour mark gets a monogram. */
     @Test
     public void p120AboutCodesAre128pxAndLogosAreWhite() throws Exception {

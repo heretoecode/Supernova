@@ -199,10 +199,7 @@
     because the right part of the quote is
     not visible otherwise -->
     <string name="quotation_format">&#x201C;%s&#x201D;&#x2003;</string>
-    <string name="error_permission_storage">A Supernova-nek fájl hozzáféréshez van szüksége a helyi videók olvasásához. Kérjük, ezt engedélyezze.</string>
-    <string name="error_permission_all_file_access">A Supernova-nek hozzáférésre van szüksége minden fájlhoz ahhoz, hogy kezelni tudja a helyi video/NFO fájlokat. Kéjük, ezt engedélyezze.</string>
     <string name="allow">Engedélyezés</string>
-    <string name="exit">Kilépés</string>
     <!-- torrent -->
     <string name="error">Hiba történt</string>
     <!-- Shortcuts -->

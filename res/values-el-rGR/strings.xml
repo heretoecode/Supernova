@@ -172,10 +172,7 @@
     because the right part of the quote is
     not visible otherwise -->
     <string name="quotation_format">&#x201C;%s&#x201D;&#x2003;</string>
-    <string name="error_permission_storage">Το Supernova χρειάζεται άδεια προσβασης στον αποθηκευτικό χώρο για να διαβάσει τοπικά βίντεο, παρακαλώ, παραχωρήστε αυτό το δικαίωμα.</string>
-    <string name="error_permission_all_file_access">Το Supernova χρειάζεται όλα τα δικαιώματα διαχείρισης εξωτερικού χώρου αποθήκευσης για τη σωστή διαχείριση τοπικών βίντεο/αρχείων NFO, παρακαλώ, παραχωρήστε αυτό το δικαίωμα.</string>
     <string name="allow">Να επιτρέπεται</string>
-    <string name="exit">Έξοδος</string>
     <!-- torrent -->
     <string name="error">Παρουσιάστηκε ένα σφάλμα</string>
     <!-- Shortcuts -->

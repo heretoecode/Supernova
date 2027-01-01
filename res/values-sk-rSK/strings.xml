@@ -210,10 +210,7 @@
     because the right part of the quote is
     not visible otherwise -->
     <string name="quotation_format">&#x201C;%s&#x201D;&#x2003;</string>
-    <string name="error_permission_storage">Prehrávač Supernova potrebuje povolenie k úložisku na čítanie miestnych videí, prosím, udeľte toto povolenie.</string>
-    <string name="error_permission_all_file_access">Prehrávač Supernova potrebuje všetky povolenia na správu externého úložiska, aby mohol správne spravovať lokálne videá/NFO súbory, prosím, udeľte toto povolenie.</string>
     <string name="allow">Povoliť</string>
-    <string name="exit">Ukončiť</string>
     <!-- torrent -->
     <string name="error">Vyskytla sa chyba</string>
     <!-- Shortcuts -->
