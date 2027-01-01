@@ -6,6 +6,7 @@ import static org.junit.Assert.assertNull;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Application;
+import android.app.Dialog;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Looper;
@@ -122,5 +123,40 @@ public class R479OnePressTest
         page.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_CENTER));
         shadowOf(Looper.getMainLooper()).idle();
         assertEquals("closed again, it opens again", 2, opened[0]);
+    }
+
+    /** Filters › Watched, struck five times: its list stood there twice. */
+    @Test
+    public void norDoesAPanelOpenAnotherTwice()
+    {
+        Page page = Robolectric.buildActivity(Page.class).setup().visible().get();
+        Dialog filters = PreviewDialog.create(page);
+        Button watched = new Button(page);
+        watched.setFocusableInTouchMode(true);
+        int[] opened = {0};
+        watched.setOnClickListener(pressed ->
+        {
+            opened[0]++;
+            PreviewDialog.create(page).show();
+        });
+        filters.setContentView(watched);
+        filters.show();
+        shadowOf(Looper.getMainLooper()).idle();
+        watched.requestFocus();
+        for (int i = 0; i < 5; i++)
+        {
+            ok(filters);
+        }
+        assertEquals(1, opened[0]);
+        PreviewDialog.top(page).dismiss();
+        ok(filters);
+        assertEquals("closed again, it opens again", 2, opened[0]);
+    }
+
+    private static void ok(Dialog panel)
+    {
+        panel.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_CENTER));
+        panel.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_CENTER));
+        shadowOf(Looper.getMainLooper()).idle();
     }
 }

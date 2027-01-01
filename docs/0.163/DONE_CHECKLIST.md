@@ -53,7 +53,7 @@ that found it run again on a test copy, is under "Health checks" below.
 | #405 a backup couldn't be put back with a film on the device itself | `BackupOperationModelTest.aFilmOnTheDeviceItselfDoesNotStopTheRestore`; health check 36 | — | fixed (no picture) |
 | #406 a newer Samba's own changes to a folder were never noticed | in the library itself: `FoldersAreAskedAfreshTest.noFolderIsBorrowed`; health checks 32 and 49 | — | fixed (no picture) |
 | #407 a copy to a full television blamed the server | `TransfersTest.aFullDriveIsNotTheServersDoing`, `TransfersTest.aDriveFilledAtTheVeryEndIsNotTheServersDoingEither`, `TransfersTest.withRoomLeftItIsTheServerThatIsAskedAgain`; health check 31 | — | fixed (no picture) |
-| #408 OK pressed twice quickly opened a title's Details twice | `R479OnePressTest.fiveQuickPressesOpenItOnce`, `R479OnePressTest.backHereTheNextPressCountsAgain`, `R479OnePressTest.anotherPageOrAnotherAppIsNoSecondPress`; health check 14 | — | fixed (no picture) |
+| #408 OK pressed twice quickly opened a title's Details twice | `R479OnePressTest.fiveQuickPressesOpenItOnce`, `R479OnePressTest.backHereTheNextPressCountsAgain`, `R479OnePressTest.anotherPageOrAnotherAppIsNoSecondPress`, `R479OnePressTest.fiveQuickPressesOpenOnePanel`, `R479OnePressTest.norDoesAPanelOpenAnotherTwice`; health check 14 | — | fixed (no picture) |
 | #409 a film a group left in its credits counted for none of its members | `R480GroupStopsInCreditsTest.leftInTheCreditsItCountsForEveryMember`, `R480GroupStopsInCreditsTest.leftHalfWayItCountsForNobody`; health check 29 | — | fixed (no picture) |
 | #410 the app crashed when a Details page further back got its pictures of people back, also as the player closed | `R481PortraitsComeBackTest.aPortraitThatHadItsSizeIsLoadedAgainAndAgain`; health checks 56, 67 | — | fixed (no picture) |
 | #411 titles that start with an accented letter stood after Z, and 10 before 2 | `R482TitleOrderTest.anAccentedLetterStandsBesideThePlainOne`, `R482TitleOrderTest.figuresCountAsNumbers`, `R482TitleOrderTest.theLibraryPageSortsThisWay`; health check 27 | — | fixed (no picture) |
@@ -119,11 +119,12 @@ that found it run again on a test copy, is under "Health checks" below.
 
 The checks that found the faults, run again on commit 539b11cd7 (run 53189487532), and what was fixed after it:
 
-- **Nothing found:** 14 (held and rapid presses), 22 (slow or dropping connection), 26 (providers offline), 38 (storage
+- **Nothing found:** 22 (slow or dropping connection), 26 (providers offline), 38 (storage
   permission), 67 (changes from elsewhere), 11 (focus; one of its two parts looked while a page was still sliding).
 - **Found, and fixed since; proven by the tests above, not yet by the check again:** 29 (the app closed, #423), 36 (the
   empty automatic backup and Restart now, #425), 31 (a full drive at the very end of a copy, #407), 35 (a server's name
-  given a second time in one line of the log), 1 (Left on a subtitle preset, #419), 76 (a slow pattern in `LogWords`).
+  given a second time in one line of the log), 1 (Left on a subtitle preset, #419), 14 (five
+  OKs in one breath in a panel opened the list behind a row twice, #408; pages and single panels were right), 76 (a slow pattern in `LogWords`).
 - **Found once, and left:** 17 (a forced track chosen and jumped in the same instant; its own issue, engine).
 - **Found, and not the app's doing:** 19 and 62 (the film plays on while a slow machine works through the presses; the
   check's own server lost its files), 15 (the emulator is too slow for these films), 1 (the check loses its way in the

@@ -193,6 +193,8 @@ Things decided without asking, each with its reason, so they can be changed late
 - **#334** Settings makes its other tabs' rows ahead only while the remote is still, and what Home and the library pages look
   up online waits while you are in Settings or any other page. Details still looks up its own title at once.
 - **#408, again:** a page doesn't hear OK while a panel of its own is open. It was pressed before the panel had the remote.
+  The health replay then found the same one step further in: five OKs in one breath on Filters › Watched opened its list
+  twice. A panel now doesn't hear OK either while another stands on top of it. The final test run was begun again for it.
 - **#395, again:** TMDB answers a search for a film nobody made with an empty list. A "no such page" therefore comes from
   something in its place, and says nothing about the film. An answer that can't be read isn't kept for the next time.
 - **#416** a jump counts as under way until its picture is there, or for a minute after the engine has given it up. A line

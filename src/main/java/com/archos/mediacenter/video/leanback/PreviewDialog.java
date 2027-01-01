@@ -66,6 +66,10 @@ public final class PreviewDialog {
                 super.show();
             }
             @Override
+            public boolean dispatchKeyEvent(KeyEvent event) {
+                return OnePress.underAPanel(owner, this, event) || super.dispatchKeyEvent(event);
+            }
+            @Override
             protected void onStart() {
                 super.onStart();
                 List<WeakReference<Dialog>> windows =
