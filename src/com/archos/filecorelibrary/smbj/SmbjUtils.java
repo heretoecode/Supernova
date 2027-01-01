@@ -115,6 +115,9 @@ public class SmbjUtils {
                 .withSocketFactory(new LineSocketFactory())
                 .withTransactTimeout(ANSWER_SECONDS, TimeUnit.SECONDS)
                 .withReadTimeout(READ_SECONDS, TimeUnit.SECONDS)
+                // heretoecode/Supernova#406: with a directory lease a folder's listing is kept until the server rings,
+                // and Samba doesn't ring for files that the server itself adds or removes. Ask afresh every time.
+                .withDirectoryLeasingEnabled(false)
                 .build();
     }
 
