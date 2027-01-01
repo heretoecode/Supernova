@@ -51,6 +51,7 @@ final class CreditsWatched
     static final long LAST_MAX_MS = 3L * 60 * 1000;
 
     /**
+     * The end is on the screen, for the cards that come with it. What counts as watched is {@link #counted}.
      * R67 + R68 (owner, 11 Dec: "Watched means watched"): why a stop at {@code positionMs} counts as watched, or null
      * when it doesn't. A stop inside the end credits (IntroDB, TheIntroDB, ChaptersDB or the file's credits chapter)
      * counts, however it got there (a chapter jump included); without credits data, a stop in the last 5 % (at most
@@ -61,14 +62,36 @@ final class CreditsWatched
     {
         if (positionMs <= 0 || durationMs <= 0)
             return null;
-        long credits = creditsStart(segments, durationMs);
-        long chapter = creditsChapterStart(chapters, durationMs);
-        if (chapter > 0 && (credits < 0 || chapter < credits))
-            credits = chapter;
+        long credits = start(segments, chapters, durationMs);
         if (credits > 0)
             return positionMs >= credits ? "in_credits" : null;
         long window = Math.min(LAST_MAX_MS, (long) (durationMs * LAST_SHARE));
         return positionMs >= durationMs - window ? "near_end" : null;
+    }
+
+    /** The first of the two that is known: the looked-up credits, the file's own chapter. -1 for neither. */
+    static long start(IntroSegments segments, java.util.List<PlaybackChapters.Chapter> chapters, long durationMs)
+    {
+        long credits = creditsStart(segments, durationMs);
+        long chapter = creditsChapterStart(chapters, durationMs);
+        return chapter > 0 && (credits < 0 || chapter < credits) ? chapter : credits;
+    }
+
+    /** #367, F2 (owner, approved 1 Jan 2027): with no credits known, nine tenths of a video is all of it. */
+    static final int SHARE_WITHOUT_CREDITS = 90;
+
+    /**
+     * Settings › Playback › Counts as watched at: why a stop at {@code positionMs} counts, or null when it doesn't.
+     * {@code share}: the chosen share in per cent, or 0 for "When the credits start".
+     */
+    static String counted(long positionMs, long creditsStart, long durationMs, int share)
+    {
+        if (positionMs <= 0 || durationMs <= 0)
+            return null;
+        if (share == 0 && creditsStart > 0)
+            return positionMs >= creditsStart ? "in_credits" : null;
+        int enough = share == 0 ? SHARE_WITHOUT_CREDITS : share;
+        return positionMs * 100 >= durationMs * enough ? "near_end" : null;
     }
 
     /** Where the file's credits chapter starts ("Credits", "End credits", "Outro"…), or -1. */

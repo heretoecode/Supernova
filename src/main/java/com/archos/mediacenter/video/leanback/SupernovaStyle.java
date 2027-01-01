@@ -669,6 +669,11 @@ public final class SupernovaStyle {
         return new Box(GLASS, PANEL_EDGE, panelEdgeWidth(c), dp(c, radiusDp), dp(c, PANEL_SHADOW_DP));
     }
 
+    /** The same glass without a shadow, for a small notice over a film: round corners with nothing dark beside them. */
+    public static Drawable pill(Context c, float radiusDp) {
+        return new Box(GLASS, PANEL_EDGE, panelEdgeWidth(c), dp(c, radiusDp), 0);
+    }
+
     /**
      * R82 (owner, 11 Dec, app-wide): the darkening of a panel behind another is drawn inside the panel's own rounded
      * shape, never as a rectangle (dark square corners showed outside the white outline). The one piece for every

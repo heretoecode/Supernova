@@ -17,9 +17,9 @@ import android.net.Uri;
 import android.os.Looper;
 import android.view.KeyEvent;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.TextView;
+import androidx.preference.PreferenceManager;
 import com.archos.mediacenter.utils.introdb.IntroSegments;
 import com.archos.mediacenter.utils.videodb.VideoDbInfo;
 import com.archos.mediacenter.video.browser.adapters.object.Episode;
@@ -74,6 +74,7 @@ public class UpNextCountdownTest
         when(service.previewAdjacentEpisode(1)).thenReturn(next);
         when(service.previewAutoNextEnabled()).thenReturn(true);
         when(service.segmentSkippingEnabled()).thenReturn(true);
+        when(service.creditsStartMs()).thenReturn(-1L);
         when(player.getDuration()).thenReturn(LENGTH);
         when(player.isPlaying()).thenReturn(true);
         ReflectionHelpers.setStaticField(PlayerService.class, "sPlayerService", service);
@@ -89,82 +90,109 @@ public class UpNextCountdownTest
         host.pause().stop().destroy();
     }
 
-    @Test public void theNextEpisodeStartsWhenTheCountdownEnds()
+    @Test public void theCardComesBeforeTheEndAndSaysHowLongIsLeft()
     {
         at(LENGTH - 60_000);
-        assertNull("nothing before the last five seconds", panel());
-        at(LENGTH - 5_000);
+        assertNull("nothing before the last thirty seconds", panel());
+        at(LENGTH - 30_000);
         assertNotNull(panel());
-        assertTrue(words().contains("S1 E3 · The Third One"));
-        assertTrue(words().contains("Starting in 5s"));
-        assertTrue("the picture keeps the remote", controls.hasFocus());
-        wait(4_000);
+        assertEquals("S1 E3 · The Third One", word("playback.up_next.title"));
+        assertEquals("Up Next · in 30 s", word("playback.up_next.heading"));
+        assertTrue("Play now has the remote", panel().findViewWithTag("playback.up_next.Play now").isFocused());
+        at(LENGTH - 12_000);
+        assertEquals("Up Next · in 12 s", word("playback.up_next.heading"));
+        at(LENGTH);
         verify(service, never()).previewNavigateEpisode(anyInt());
-        wait(1_500);
-        verify(service).previewNavigateEpisode(1);
+    }
+
+    @Test public void itComesAsTheCreditsStartWhereTheyAreKnown()
+    {
+        when(service.creditsStartMs()).thenReturn(LENGTH - 150_000L);
+        at(LENGTH - 151_000);
         assertNull(panel());
+        at(LENGTH - 150_000);
+        assertEquals("Up Next · in 3 min", word("playback.up_next.heading"));
     }
 
-    @Test public void pausingHoldsTheCountdown()
+    @Test public void itIsAskedForThatMuchEarlier()
     {
-        at(LENGTH - 5_000);
-        wait(1_500);
-        String before = words();
-        when(player.isPlaying()).thenReturn(false);
-        wait(60_000);
-        assertEquals(before, words());
-        verify(service, never()).previewNavigateEpisode(anyInt());
-        when(player.isPlaying()).thenReturn(true);
-        wait(5_000);
-        verify(service).previewNavigateEpisode(1);
+        choose(PlayerChoices.NEXT_BEFORE, "60");
+        at(LENGTH - 59_000);
+        assertNotNull(panel());
     }
 
-    @Test public void playNowIsOneUpAndOneOk()
+    @Test public void playNowIsOneOk()
     {
-        at(LENGTH - 5_000);
-        press(KeyEvent.KEYCODE_DPAD_UP);
-        assertTrue("Up goes into the card", panel().hasFocus());
+        at(LENGTH - 20_000);
         press(KeyEvent.KEYCODE_DPAD_CENTER);
         verify(service).previewNavigateEpisode(1);
         assertNull(panel());
         assertTrue("and the remote is back where it was", controls.hasFocus());
     }
 
-    @Test public void backKeepsThisEpisodeAndDoesNotAskAgain()
+    @Test public void backKeepsWatchingAndDoesNotAskAgain()
     {
-        at(LENGTH - 5_000);
-        press(KeyEvent.KEYCODE_DPAD_UP);
+        at(LENGTH - 20_000);
         press(KeyEvent.KEYCODE_BACK);
-        verify(service).previewCancelAutoNext();
         assertNull(panel());
         wait(10_000);
+        assertNull(panel());
+        verify(service, never()).previewNavigateEpisode(anyInt());
+        verify(service, never()).previewCancelAutoNext();
+    }
+
+    @Test public void keepWatchingIsBesidePlayNow()
+    {
+        at(LENGTH - 20_000);
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
         assertNull(panel());
         verify(service, never()).previewNavigateEpisode(anyInt());
     }
 
     @Test public void downLeavesTheCardForTheControls()
     {
-        at(LENGTH - 5_000);
-        press(KeyEvent.KEYCODE_DPAD_UP);
+        at(LENGTH - 20_000);
         press(KeyEvent.KEYCODE_DPAD_DOWN);
         assertTrue(controls.hasFocus());
         assertEquals(1, hudShown);
         assertNotNull("the card stays", panel());
+        press(KeyEvent.KEYCODE_DPAD_UP);
+        assertTrue("and Up goes back into it", panel().hasFocus());
     }
 
     @Test public void rewindingTakesTheCardAway()
     {
-        at(LENGTH - 5_000);
+        at(LENGTH - 20_000);
         assertNotNull(panel());
         at(LENGTH - 120_000);
         assertNull(panel());
     }
 
-    @Test public void withAutoNextOffNothingAppears()
+    @Test public void whenNothingPlaysByItselfTheCardWaitsToBeAsked()
     {
         when(service.previewAutoNextEnabled()).thenReturn(false);
+        at(LENGTH - 20_000);
+        assertEquals("Up Next", word("playback.up_next.heading"));
+    }
+
+    @Test public void withTheCardOffNothingAppears()
+    {
+        PreferenceManager.getDefaultSharedPreferences(host.get()).edit()
+            .putBoolean(PlayerChoices.NEXT_CARD, false).commit();
         at(LENGTH - 2_000);
         assertNull(panel());
+    }
+
+    @Test public void theCardWaitsForWhatIsUp()
+    {
+        prompt.stop();
+        prompt = new PreviewUpNext(host.get(), () -> null, () -> hudShown == 0);
+        at(LENGTH - 20_000);
+        assertNull(panel());
+        hudShown = 1;
+        at(LENGTH - 18_000);
+        assertNotNull(panel());
     }
 
     @Test public void theLastEpisodeHasNoCard()
@@ -172,6 +200,53 @@ public class UpNextCountdownTest
         when(service.previewAdjacentEpisode(1)).thenReturn(null);
         at(LENGTH - 2_000);
         assertNull(panel());
+    }
+
+    /** #367, F6: "Skip intro · 3", then it skips by itself. */
+    @Test public void theButtonCountsDownAndSkips()
+    {
+        counting();
+        at(12_000);
+        assertEquals("Skip intro · 5", skip().getText().toString());
+        assertEquals("Back keeps the intro", word("playback.segment.note"));
+        wait(2_000);
+        assertEquals("Skip intro · 3", skip().getText().toString());
+        verify(player, never()).seekTo(anyInt());
+        wait(3_000);
+        verify(player).seekTo(90_000);
+        assertNull(skip());
+        assertNull(page("playback.segment.note"));
+    }
+
+    @Test public void backKeepsTheIntroOfAButtonThatCounts()
+    {
+        counting();
+        at(12_000);
+        press(KeyEvent.KEYCODE_BACK);
+        wait(20_000);
+        verify(player, never()).seekTo(anyInt());
+        assertNull(skip());
+    }
+
+    @Test public void pausingHoldsTheCount()
+    {
+        counting();
+        at(12_000);
+        when(player.isPlaying()).thenReturn(false);
+        wait(30_000);
+        verify(player, never()).seekTo(anyInt());
+        assertTrue(skip().getText().toString().startsWith("Skip intro · "));
+        when(player.isPlaying()).thenReturn(true);
+        wait(5_500);
+        verify(player).seekTo(90_000);
+    }
+
+    @Test public void oneOkSkipsWithoutWaitingForTheCount()
+    {
+        counting();
+        at(12_000);
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        verify(player).seekTo(90_000);
     }
 
     @Test public void oneOkSkipsTheIntro()
@@ -223,9 +298,31 @@ public class UpNextCountdownTest
 
     private void intro()
     {
-        PlayerService.SegmentPrompt intro =
-            new PlayerService.SegmentPrompt(IntroSegments.Type.INTRO, 10_000, 90_000);
+        SegmentPrompt intro =
+            new SegmentPrompt(IntroSegments.Type.INTRO, 10_000, 90_000);
         when(service.segmentPrompt()).thenReturn(intro);
+    }
+
+    private void counting()
+    {
+        SegmentPrompt intro =
+            new SegmentPrompt(IntroSegments.Type.INTRO, 10_000, 90_000, true);
+        when(service.segmentPrompt()).thenReturn(intro);
+    }
+
+    private void choose(String key, String value)
+    {
+        PreferenceManager.getDefaultSharedPreferences(host.get()).edit().putString(key, value).commit();
+    }
+
+    private View page(String tag)
+    {
+        return host.get().findViewById(android.R.id.content).findViewWithTag(tag);
+    }
+
+    private String word(String tag)
+    {
+        return ((TextView) page(tag)).getText().toString();
     }
 
     private void at(int position)
@@ -251,22 +348,8 @@ public class UpNextCountdownTest
         return ReflectionHelpers.getField(prompt, "panel");
     }
 
-    private View skip()
+    private TextView skip()
     {
-        return host.get().findViewById(android.R.id.content).findViewWithTag("playback.segment.skip");
-    }
-
-    private String words()
-    {
-        StringBuilder found = new StringBuilder();
-        ViewGroup card = (ViewGroup) panel();
-        for (int i = 0; i < card.getChildCount(); i++)
-        {
-            if (card.getChildAt(i) instanceof TextView)
-            {
-                found.append(((TextView) card.getChildAt(i)).getText()).append('\n');
-            }
-        }
-        return found.toString();
+        return (TextView) page("playback.segment.skip");
     }
 }

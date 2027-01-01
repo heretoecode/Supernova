@@ -4,6 +4,7 @@ import android.content.Context;
 
 import com.archos.mediacenter.video.leanback.PickerIcons;
 import com.archos.mediacenter.video.leanback.PreviewHomeRows;
+import com.archos.mediacenter.video.leanback.TonightRows;
 import com.archos.mediacenter.video.people.People;
 import com.archos.mediacenter.video.people.Tag;
 
@@ -24,7 +25,10 @@ final class HomeScreenRows
         "trending", new String[] {"Trending on Trakt", "Only titles in your library"},
         "popular", new String[] {"Popular on Trakt", "Only titles in your library"},
         "watched", new String[] {"Recently Watched", "What you finished last"},
-        "similar", new String[] {"Because You Watched", "Similar titles in your library"});
+        "similar", new String[] {"Because You Watched", "Similar titles in your library"},
+        TonightRows.TONIGHT, new String[] {"Something for Tonight", "Unwatched and highly rated"},
+        TonightRows.SHORT, new String[] {"Under 90 Minutes", "Unwatched films"},
+        TonightRows.GEMS, new String[] {"Hidden Gems", "Highly rated, never opened"});
 
     /** One switch of the panel. */
     static final class Choice
@@ -75,6 +79,11 @@ final class HomeScreenRows
             else if (row.custom())
             {
                 choices.add(new Choice(row.id, row.name, "Your own row", PreviewHomeRows.iconName(row), row, null));
+            }
+            else if (row.page())
+            {
+                choices.add(new Choice(row.id, row.name, "Your own library page", PreviewHomeRows.iconName(row), row,
+                                       null));
             }
         }
         return choices;

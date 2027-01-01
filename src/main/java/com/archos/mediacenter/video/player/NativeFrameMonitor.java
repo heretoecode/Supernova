@@ -9,6 +9,10 @@ public final class NativeFrameMonitor
     private final BiConsumer<String, Object[]> sink;
     private final LongConsumer dropped;
     private long previousDropped = -1, emittedAt = -1;
+    /** All of this play's dropped frames, and how long it has been watched for them (#371). */
+    private long allDropped;
+    private long playedMs;
+    private long sampledAt = -1;
 
     public NativeFrameMonitor(BiConsumer<String, Object[]> sink, LongConsumer dropped)
     {
@@ -23,6 +27,20 @@ public final class NativeFrameMonitor
         return told ? values[8] : 0;
     }
 
+    /** Time counts only while the film moves; called before each {@link #sample}. */
+    void playing(boolean playing, long now)
+    {
+        if (playing && sampledAt >= 0)
+            playedMs += Math.max(0, now - sampledAt);
+        sampledAt = now;
+    }
+
+    /** {frames dropped, in how many ms of film}; the frames are -1 when this device doesn't say. */
+    long[] droppedSoFar()
+    {
+        return new long[] {previousDropped < 0 ? -1 : allDropped, playedMs};
+    }
+
     public void sample(long[] values, String decoder, long now)
     {
         boolean available = values != null && values.length == 9 && values[0] == 1;
@@ -32,7 +50,10 @@ public final class NativeFrameMonitor
         {
             long count = values[3] + values[5];
             if (previousDropped >= 0 && count >= previousDropped)
+            {
                 dropped.accept(count - previousDropped);
+                allDropped += count - previousDropped;
+            }
             previousDropped = count;
         }
         else

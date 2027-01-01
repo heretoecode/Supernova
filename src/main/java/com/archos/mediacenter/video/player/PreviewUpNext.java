@@ -20,11 +20,9 @@ final class PreviewUpNext {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private TextView skipPill;
     private View skipOrigin;
-    private LinearLayout panel;
-    private TextView countdown;
-    private long episodeId = -1, deadline;
+    private UpNextCard panel;
+    private long episodeId = -1;
     private boolean dismissed;
-    private long lastTick;
     private View previousFocus;
     private int consumeKeyUp = -1;
 
@@ -48,19 +46,19 @@ final class PreviewUpNext {
     }
 
     private final java.util.function.Supplier<ControlsLine> controls;
+    private final java.util.function.BooleanSupplier busy;
 
     PreviewUpNext(Activity activity) {
-        this(activity, () -> null);
+        this(activity, () -> null, () -> false);
     }
 
-    PreviewUpNext(Activity activity, java.util.function.Supplier<ControlsLine> controls) {
+    /** {@code busy}: a panel or another card is up, and the Up Next card waits for it. */
+    PreviewUpNext(Activity activity, java.util.function.Supplier<ControlsLine> controls,
+                  java.util.function.BooleanSupplier busy) {
         this.activity = activity;
         this.controls = controls;
+        this.busy = busy;
         handler.post(tick);
-    }
-
-    static long trigger(long duration, IntroSegments segments) {
-        return Math.max(0, duration - 5000);
     }
 
     private final Runnable tick = new Runnable() {
@@ -68,97 +66,80 @@ final class PreviewUpNext {
         public void run() {
             PlayerService service = PlayerService.sPlayerService;
             Player player = Player.sPlayer;
-            long now = SystemClock.elapsedRealtime();
+            if (service != null && player != null && service.getVideoInfo() != null)
+                card(service, player);
             segmentPill(service);
-            if (service != null && player != null && service.getVideoInfo() != null) {
-                long current = service.getVideoInfo().id;
-                if (current != episodeId) {
-                    remove();
-                    episodeId = current;
-                    dismissed = false;
-                }
-                Episode next = service.previewAdjacentEpisode(1);
-                long duration = player.getDuration(), position = player.getCurrentPosition();
-                if (!dismissed && next != null && service.previewAutoNextEnabled() && duration > 0 &&
-                    position >= trigger(duration, service.getIntroSegments())) {
-                    if (panel == null)
-                        show(next, service);
-                    if (!player.isPlaying() && lastTick > 0)
-                        deadline += now - lastTick;
-                    long seconds = Math.max(0, (deadline - now + 999) / 1000);
-                    countdown.setText("UP NEXT  ·  Starting in " + seconds + "s");
-                    if (seconds == 0) {
-                        dismissed = true;
-                        remove();
-                        service.previewNavigateEpisode(1);
-                    }
-                } else if (panel != null) {
-                    remove();
-                }
-            }
-            lastTick = now;
             handler.postDelayed(this, 500);
         }
     };
 
+    /**
+     * #367, F5 (`finer-settings-v1/tv/09`): the card comes as the credits start, or, when nobody knows where they
+     * do, the chosen time before the end. It says how long is left; the episode's own end starts the next one.
+     */
+    private void card(PlayerService service, Player player) {
+        long current = service.getVideoInfo().id;
+        if (current != episodeId) {
+            remove();
+            episodeId = current;
+            dismissed = false;
+        }
+        long duration = player.getDuration();
+        long position = player.getCurrentPosition();
+        boolean due = duration > 0 && position >= from(service.creditsStartMs(), duration,
+                                                       PlayerChoices.nextBeforeMs(activity));
+        Episode next = due && !dismissed && PlayerChoices.nextCard(activity) ? service.previewAdjacentEpisode(1)
+                                                                             : null;
+        if (next == null) {
+            remove();
+            return;
+        }
+        if (panel == null && !busy.getAsBoolean())
+            show(next, service);
+        if (panel != null)
+            panel.comesIn(service.previewAutoNextEnabled() ? Math.max(0, duration - position) : -1);
+    }
+
+    /** Where the card comes: at the credits, or that much before the end. */
+    static long from(long creditsStart, long duration, long before) {
+        return creditsStart > 0 ? creditsStart : Math.max(0, duration - before);
+    }
+
     private void show(Episode next, PlayerService service) {
-        deadline = SystemClock.elapsedRealtime() + 5000;
-        panel = new LinearLayout(activity);
-        panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setPadding(dp(16), dp(12), dp(16), dp(12));
-        GradientDrawable surface = PreviewDialog.surface(activity, false);
-        surface.setColor(0xec08121b);
-        surface.setCornerRadius(dp(10));
-        panel.setBackground(surface);
-        panel.setElevation(dp(8));
-        countdown = text("Up Next", 15);
-        countdown.setTextColor(PreviewAccent.color(activity));
-        panel.addView(countdown);
-        if (next.getPictureUri() != null) {
-            ImageView still = new ImageView(activity);
-            still.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            LinearLayout.LayoutParams frame = new LinearLayout.LayoutParams(-1, dp(90));
-            frame.topMargin = dp(8);
-            panel.addView(still, frame);
-            HideSpoilers
-                .guard(Picasso.get().load(next.getPictureUri()).resize(dp(283), dp(90)).centerCrop(),
-                       HideSpoilers.hides(activity, next))
-                .networkPolicy(NetworkPolicy.OFFLINE)
-                .noFade()
-                .into(still);
-        }
-        TextView name =
-            text("S" + next.getSeasonNumber() + " E" + next.getEpisodeNumber() + " · " + next.getEpisodeName(), 14);
-        name.setMaxLines(2);
-        name.setPadding(0, dp(8), 0, dp(8));
-        panel.addView(name);
-        LinearLayout actions = new LinearLayout(activity);
-        for (String label : new String[] {"Play Now"}) {
-            TextView button = text(label, 14);
-            button.setFocusable(true);
-            button.setBackground(PreviewDialog.focus(activity));
-            button.setPadding(dp(12), dp(8), dp(12), dp(8));
-            button.setOnClickListener(v -> {
-                dismissed = true;
-                remove();
-                if (label.equals("Play Now"))
-                    service.previewNavigateEpisode(1);
-                else
-                    service.previewCancelAutoNext();
-            });
-            actions.addView(button);
-        }
-        panel.addView(actions);
+        removeSkip();
+        panel = new UpNextCard(activity, next, () -> {
+            dismissed = true;
+            remove();
+            service.previewNavigateEpisode(1);
+        }, this::keepWatching);
         FrameLayout root = activity.findViewById(android.R.id.content);
-        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(dp(315), -2, Gravity.BOTTOM | Gravity.END);
-        params.setMargins(dp(26), dp(20), dp(26), dp(24));
+        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
+            ProgressBadge.px(activity, UpNextCard.WIDTH_PX), -2, Gravity.TOP | Gravity.END);
+        params.topMargin = ProgressBadge.px(activity, UpNextCard.TOP_PX);
+        params.rightMargin = ProgressBadge.px(activity, UpNextCard.RIGHT_PX);
         root.addView(panel, params);
+        // With the controls up the remote is theirs; Up goes to the card.
+        if (!PlayerController.isControlBarShowing()) {
+            previousFocus = activity.getCurrentFocus();
+            panel.take();
+        }
+    }
+
+    /** The card goes and the credits roll on; the episode's end still starts the next one where that is chosen. */
+    private void keepWatching() {
+        dismissed = true;
+        remove();
     }
 
     static final long SKIP_SHOWN_MS = 10_000;
-    private PlayerService.SegmentPrompt skipPart;
+    private SegmentPrompt skipPart;
     private long skipShownAt;
     private boolean skipDismissed, skipWithControls;
+    /** #367, F6 (`10`): how long the button counts down before it skips by itself. */
+    static final long SKIP_COUNTS_MS = 5_000;
+    private boolean skipCounting;
+    private long skipLooked;
+    private TextView skipNote;
     private android.animation.ValueAnimator skipDrain;
 
     /**
@@ -168,24 +149,33 @@ final class PreviewUpNext {
      * controls until the part ends, as the last stop on their line.
      */
     private void segmentPill(PlayerService service) {
-        PlayerService.SegmentPrompt live = service == null ? null : service.segmentPrompt();
+        SegmentPrompt live = service == null ? null : service.segmentPrompt();
         long now = SystemClock.elapsedRealtime();
         if (live != null && (skipPart == null || live.target != skipPart.target)) {
             skipPart = live;
             skipShownAt = now;
             skipDismissed = false;
+            skipCounting = live.counts;
         }
         Player player = Player.sPlayer;
         int position = player == null ? -1 : player.getCurrentPosition();
         // Inside the part only: rewinding to before it (or passing its end) takes the button away.
         boolean partRunning = skipPart != null && service != null && player != null &&
             service.segmentSkippingEnabled() && position >= skipPart.start && position < skipPart.target;
-        if (!partRunning) {
-            skipPart = null;
+        // While the next episode is offered, skipping the credits is offered no more.
+        if (!partRunning || panel != null) {
+            skipPart = partRunning ? skipPart : null;
             removeSkip();
             return;
         }
-        long left = SKIP_SHOWN_MS - (now - skipShownAt);
+        if (skipCounting && !player.isPlaying())
+            skipShownAt += now - skipLooked;
+        skipLooked = now;
+        long left = (skipPart.counts ? SKIP_COUNTS_MS : SKIP_SHOWN_MS) - (now - skipShownAt);
+        if (skipCounting && left <= 0) {
+            skip(skipPart);
+            return;
+        }
         boolean fresh = left > 0 && !skipDismissed;
         boolean controls = PlayerController.isControlBarShowing();
         if (!fresh && !controls) {
@@ -199,6 +189,45 @@ final class PreviewUpNext {
             placeSkip();
             takeRemote();
         }
+        count(left, player.isPlaying());
+    }
+
+    private String skipWords(SegmentPrompt part) {
+        return PlayerService.introLabels(activity).get(part.type).toLowerCase(java.util.Locale.UK);
+    }
+
+    /** "Skip intro · 3", its bar standing still while the film does, and "Back keeps the intro" under it. */
+    private void count(long left, boolean playing) {
+        if (skipPill == null || !skipPart.counts)
+            return;
+        String words = "Skip " + skipWords(skipPart);
+        skipPill.setText(skipCounting ? words + " · " + (left + 999) / 1000 : words);
+        if (skipDrain != null && skipCounting != !skipDrain.isPaused() || skipDrain != null && !playing) {
+            if (skipCounting && playing)
+                skipDrain.resume();
+            else
+                skipDrain.pause();
+        }
+        if (skipNote != null)
+            skipNote.setVisibility(skipCounting && !PlayerController.isControlBarShowing() ? View.VISIBLE
+                                                                                         : View.GONE);
+    }
+
+    /** The remote has gone elsewhere: the button waits to be pressed, like any other. */
+    private void stopCounting() {
+        if (!skipCounting)
+            return;
+        skipCounting = false;
+        if (skipDrain != null)
+            skipDrain.cancel();
+        if (skipPill != null && skipPill.getBackground() instanceof SkipCountdown) {
+            SkipCountdown drain = (SkipCountdown)skipPill.getBackground();
+            drain.fraction = 0f;
+            drain.invalidateSelf();
+            skipPill.setText("Skip " + skipWords(skipPart));
+        }
+        if (skipNote != null)
+            skipNote.setVisibility(View.GONE);
     }
 
     /** The remote goes to the button as it appears, and as the controls come or go, but never in mid-seek. */
@@ -210,10 +239,10 @@ final class PreviewUpNext {
 
     private void showSkip(PlayerService service, long left) {
         removeSkip();
-        PlayerService.SegmentPrompt part = skipPart;
+        SegmentPrompt part = skipPart;
         skipPill = new TextView(activity);
         skipPill.setTag("playback.segment.skip");
-        skipPill.setText("Skip " + PlayerService.introLabels(activity).get(part.type).toLowerCase(java.util.Locale.UK));
+        skipPill.setText("Skip " + skipWords(part));
         skipPill.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, dp(13));
         skipPill.setIncludeFontPadding(false);
         skipPill.setGravity(Gravity.CENTER);
@@ -224,7 +253,7 @@ final class PreviewUpNext {
         skipPill.setCompoundDrawables(icon, null, null, null);
         skipPill.setCompoundDrawablePadding(dp(6));
         SkipCountdown drain = new SkipCountdown(dp(10), dp(2));
-        drain.fraction = left > 0 ? (float)left / SKIP_SHOWN_MS : 0f;
+        drain.fraction = left > 0 ? (float)left / (part.counts ? SKIP_COUNTS_MS : SKIP_SHOWN_MS) : 0f;
         skipPill.setBackground(drain);
         skipPill.setOnFocusChangeListener((v, focused) -> inkSkip((TextView) v, icon, focused));
         inkSkip(skipPill, icon, false);
@@ -244,6 +273,13 @@ final class PreviewUpNext {
         FrameLayout root = activity.findViewById(android.R.id.content);
         skipWithControls = PlayerController.isControlBarShowing();
         root.addView(skipPill, new FrameLayout.LayoutParams(-2, dp(30), Gravity.END | Gravity.TOP));
+        if (part.counts) {
+            skipNote = text("Back keeps the " + skipWords(part), 11);
+            skipNote.setTextColor(SupernovaStyle.TEXT_SECONDARY);
+            skipNote.setTag("playback.segment.note");
+            skipNote.setVisibility(View.GONE);
+            root.addView(skipNote, new FrameLayout.LayoutParams(-2, -2, Gravity.END | Gravity.TOP));
+        }
         placeSkip();
         // It rides with the controls when they rise for the Chapters and Episodes cards.
         root.getViewTreeObserver().addOnPreDrawListener(follow);
@@ -282,6 +318,13 @@ final class PreviewUpNext {
             skipPill.setLayoutParams(frame);
         }
         skipPill.setTranslationY(top);
+        if (skipNote != null) {
+            FrameLayout.LayoutParams under = (FrameLayout.LayoutParams)skipNote.getLayoutParams();
+            under.rightMargin = right;
+            under.topMargin = height + dp(12);
+            skipNote.setLayoutParams(under);
+            skipNote.setTranslationY(top);
+        }
         if (line != null) {
             if (skipPill.getWidth() == 0)
                 skipPill.measure(0, 0);
@@ -289,11 +332,11 @@ final class PreviewUpNext {
         }
     }
 
-    private void skip(PlayerService.SegmentPrompt part) {
+    private void skip(SegmentPrompt part) {
         Player player = Player.sPlayer;
         if (part != null && player != null && PlayerService.isSafeAutoSkipTarget(part.target, player.getDuration())) {
-            Diagnostics.event("introdb_skip_used", "mode", "button", "segment", part.type.name(), "target_ms",
-                              part.target);
+            Diagnostics.event("introdb_skip_used", "mode", skipCounting ? "button_or_count" : "button", "segment",
+                              part.type.name(), "target_ms", part.target);
             player.seekTo((int)part.target);
         }
         skipPart = null;
@@ -376,6 +419,9 @@ final class PreviewUpNext {
             if (skipPill.getParent() instanceof ViewGroup)
                 ((ViewGroup)skipPill.getParent()).removeView(skipPill);
             skipPill = null;
+            if (skipNote != null && skipNote.getParent() instanceof ViewGroup)
+                ((ViewGroup)skipNote.getParent()).removeView(skipNote);
+            skipNote = null;
             if (restore && line != null && PlayerController.isControlBarShowing() && line.bar() != null)
                 line.bar().requestFocus();
             else if (restore && skipOrigin != null)
@@ -387,10 +433,7 @@ final class PreviewUpNext {
     boolean cancelFocused() {
         if (panel == null || !panel.hasFocus())
             return false;
-        dismissed = true;
-        remove();
-        if (PlayerService.sPlayerService != null)
-            PlayerService.sPlayerService.previewCancelAutoNext();
+        keepWatching();
         return true;
     }
 
@@ -427,6 +470,7 @@ final class PreviewUpNext {
                     key == KeyEvent.KEYCODE_DPAD_LEFT || key == KeyEvent.KEYCODE_DPAD_RIGHT) {
                     // Dismiss: the part plays; it comes back only with the controls.
                     skipDismissed = true;
+                    stopCounting();
                     removeSkip();
                     consumeKeyUp = key;
                     return true;
@@ -441,25 +485,22 @@ final class PreviewUpNext {
         }
         if (panel == null)
             return false;
-        LinearLayout actions = (LinearLayout)panel.getChildAt(panel.getChildCount() - 1);
         if (!panel.hasFocus()) {
             if (key != KeyEvent.KEYCODE_DPAD_UP)
                 return false;
             previousFocus = activity.getCurrentFocus();
-            actions.getChildAt(0).requestFocus();
+            panel.take();
             consumeKeyUp = key;
             return true;
         }
         if (key == KeyEvent.KEYCODE_DPAD_LEFT || key == KeyEvent.KEYCODE_DPAD_RIGHT) {
-            int current = actions.indexOfChild(actions.findFocus());
-            actions
-                .getChildAt(Math.max(
-                    0, Math.min(actions.getChildCount() - 1, current + (key == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 1))))
-                .requestFocus();
+            panel.beside(key == KeyEvent.KEYCODE_DPAD_RIGHT);
         } else if (key == KeyEvent.KEYCODE_DPAD_CENTER || key == KeyEvent.KEYCODE_ENTER) {
-            if (event.getRepeatCount() == 0 && actions.findFocus() != null)
-                actions.findFocus().performClick();
+            View on = panel.findFocus();
+            if (event.getRepeatCount() == 0 && on != null)
+                on.performClick();
         } else if (key == KeyEvent.KEYCODE_DPAD_DOWN) {
+            panel.clearFocus();
             if (previousFocus != null)
                 previousFocus.requestFocus();
             showHud.run();
@@ -478,6 +519,7 @@ final class PreviewUpNext {
             key != KeyEvent.KEYCODE_DPAD_UP && key != KeyEvent.KEYCODE_DPAD_DOWN)
             return false;
         line.inUse();
+        stopCounting();
         if (key == KeyEvent.KEYCODE_DPAD_LEFT && line.settings() != null)
             line.settings().requestFocus();
         if (key == KeyEvent.KEYCODE_DPAD_DOWN && line.bar() != null)

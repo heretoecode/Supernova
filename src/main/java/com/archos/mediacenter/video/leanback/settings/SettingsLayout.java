@@ -1,9 +1,18 @@
 package com.archos.mediacenter.video.leanback.settings;
 
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
+import com.archos.mediacenter.video.leanback.EveningMode;
 import com.archos.mediacenter.video.leanback.HideSpoilers;
+import com.archos.mediacenter.video.leanback.LibraryChoices;
+import com.archos.mediacenter.video.leanback.PosterMarks;
+import com.archos.mediacenter.video.leanback.PlayWhichCopy;
 import com.archos.mediacenter.video.leanback.homescreen.HomeScreen;
 import com.archos.mediacenter.video.leanback.screensaver.Screensaver;
+import com.archos.mediacenter.video.leanback.details.ThemeTune;
+import com.archos.mediacenter.video.player.MainAudio;
+import com.archos.mediacenter.video.player.PlayerChoices;
+import com.archos.mediacenter.video.player.SegmentSkippingPolicy;
+import com.archos.mediacenter.video.player.SubtitleManager;
 import com.archos.mediacenter.video.requests.Requests;
 
 import java.util.Arrays;
@@ -53,6 +62,16 @@ final class SettingsLayout {
         PAGES.put(category, sections);
     }
 
+    /** "17:00", "17:30" … up to, but not with, the last hour; each its own value and name. */
+    private static String[] halfHours(int from, int to) {
+        String[] times = new String[(to - from) * 4];
+        for (int i = 0; i < times.length; i++) {
+            int half = from * 2 + i / 2;
+            times[i] = String.format(java.util.Locale.ROOT, "%02d:%02d", half / 2 % 24, half % 2 * 30);
+        }
+        return times;
+    }
+
     private static void copy(String key, String title, String description) {
         COPY.put(key, new String[] {title, description});
     }
@@ -68,21 +87,30 @@ final class SettingsLayout {
 
     static {
         page(0,
-             "General", new String[] {"hide_controls_on_pause", "seek_preview_mode", "allow_3rd_party_player"},
+             "General", new String[] {"hide_controls_on_pause", "seek_preview_mode", PlayerChoices.END_TIME,
+                                      PlayerChoices.JUMP_BACK, PlayerChoices.JUMP_FORWARD, PlayWhichCopy.WHICH,
+                                      "allow_3rd_party_player"},
              // "display_resume_box" is NOVA's resume button on its old main screen, which Supernova's Home doesn't
              // have, so it is not shown; "When a video was started" is Supernova's own Ask · Resume · Start over.
              "Resume", new String[] {"supernova_resume_choice", "supernova_save_resume",
-                                     com.archos.mediacenter.video.player.StartEarlier.KEY},
+                                     com.archos.mediacenter.video.player.StartEarlier.KEY,
+                                     PlayerChoices.WATCHED_AT},
+             "Up Next", new String[] {PlayerChoices.NEXT_BY_ITSELF, PlayerChoices.NEXT_CARD,
+                                      PlayerChoices.NEXT_BEFORE},
              "Skipping", new String[] {"supernova_segment_enabled", "supernova_segment_intro",
                                        "supernova_segment_recap", "supernova_segment_preview",
-                                       "supernova_segment_outro", "supernova_segment_credits"},
+                                       "supernova_segment_outro", "supernova_segment_credits",
+                                       SegmentSkippingPolicy.FILMS, "supernova_segment_film_intro",
+                                       "supernova_segment_film_recap", "supernova_segment_film_preview",
+                                       "supernova_segment_film_outro", "supernova_segment_film_credits"},
              // No Advanced section (owner, 2 Dec): its rows move to the tab they belong to.
-             "Picture", new String[] {"supernova_match_frame_rate", "dolby_vision_mode",
-                                      "player_projector_mode_key", "force_software_decoding", "dec_choice",
-                                      "stream_max_iframe_size"},
+             "Picture", new String[] {"supernova_match_frame_rate", PlayerChoices.RATE_PAUSE,
+                                      PlayerChoices.PICTURE_FORMAT, "dolby_vision_mode", "player_projector_mode_key",
+                                      "force_software_decoding", "dec_choice", "stream_max_iframe_size"},
              "Streaming", new String[] {"stream_buffer_size", "parser_sync_mode"});
         page(1,
-             "Language", new String[] {"favAudioLang", "prefer_original_audio_track"},
+             "Language", new String[] {"favAudioLang", "prefer_original_audio_track", MainAudio.KEY},
+             "TV Show Pages", new String[] {ThemeTune.KEY},
              "Sound", new String[] {"force_audio_passthrough_multiple", "player_spatialization_enabled",
                                     "audio_decoder_choice", "audio_interface_choice",
                                     "supernova_pcm_speed_engine", "enable_downmix_androidtv",
@@ -96,9 +124,16 @@ final class SettingsLayout {
              "Downloading", new String[] {InlineOpenSubtitles.KEY, "supernova_subtitle_discovery",
                                           "supernova_subtitle_season_prefetch"},
              "Default Appearance", new String[] {"subtitle_default_font", "subtitle_fonts_folder_uri",
-                                                 "subtitle_use_margins", "codepage"});
+                                                 "subtitle_use_margins", SubtitleManager.KEY_RISE,
+                                                 SubtitleManager.KEY_GENTLE, SubtitleManager.KEY_MY_STYLE, "codepage"});
         page(3,
-             "Your Library", new String[] {"sort_ignore_articles", "pref_create_remote_thumbs", HideSpoilers.KEY},
+             "Library Pages", LibraryPagesRows.keys(),
+             "Your Library", new String[] {"sort_ignore_articles", "pref_create_remote_thumbs", HideSpoilers.KEY,
+                                          LibraryChoices.HIDE_RATINGS, LibraryChoices.AGE_RATINGS, PosterMarks.ROW},
+             "Home Rows", new String[] {LibraryChoices.CONTINUE_OPENS, LibraryChoices.CONTINUE_PICTURE,
+                                        LibraryChoices.CONTINUE_DROP, LibraryChoices.RECENT_UNWATCHED},
+             "Evening Mode", new String[] {EveningMode.KEY, EveningMode.FROM, EveningMode.UNTIL,
+                                           EveningMode.STRENGTH},
              // Scanning rules (owner, approved 4 Dec; `scanning-rules/tv/01`): Look for new videos moves here.
              "Finding Videos", new String[] {com.archos.mediacenter.video.scanning.LookForNewVideos.KEY,
                                              com.archos.mediaprovider.video.ScanRules.WATCH_DEVICE,
@@ -164,7 +199,37 @@ final class SettingsLayout {
              "Passthrough sends it to your amplifier as it is");
         copy("player_spatialization_enabled", "Virtual surround",
              "Surround on stereo speakers or headphones");
-        copy("preview_subtitles_by_default", "Show subtitles", "Turn on when a video starts");
+        copy("preview_subtitles_by_default", "Show subtitles", "Forced only: signs and lines in another language");
+        choices("preview_subtitles_by_default", "off", "Off", "forced", "Forced only", "always", "Always");
+        copy(LibraryChoices.HIDE_RATINGS, "Hide ratings until watched", "");
+        copy(LibraryChoices.AGE_RATINGS, "Age ratings", "The badge on cards and pages");
+        copy(PosterMarks.ROW, "Marks on posters", "");
+        copy(LibraryPagesRows.ADD, "Add a page", "Up to four of your own, each with its own folders, tags or genres");
+        copy(LibraryChoices.CONTINUE_OPENS, "OK on Continue Watching", "");
+        choices(LibraryChoices.CONTINUE_OPENS, LibraryChoices.PLAYS, "Plays", LibraryChoices.DETAILS, "Opens Details");
+        copy(LibraryChoices.CONTINUE_PICTURE, "Continue Watching picture", "");
+        choices(LibraryChoices.CONTINUE_PICTURE, LibraryChoices.STILL, "Episode still",
+                LibraryChoices.SHOW, "Show artwork");
+        copy(LibraryChoices.CONTINUE_DROP, "Drop titles untouched for",
+             "From Continue Watching only; nothing is deleted");
+        choices(LibraryChoices.CONTINUE_DROP, "0", "Never", "3", "3 months", "6", "6 months", "12", "12 months");
+        copy(LibraryChoices.RECENT_UNWATCHED, "Hide watched titles in Recently Added", "");
+        copy(EveningMode.KEY, "Evening mode", "Warmer, dimmer pages in the evening; films stay as they are");
+        copy(EveningMode.FROM, "From", "");
+        CHOICES.put(EveningMode.FROM, halfHours(17, 26));
+        copy(EveningMode.UNTIL, "Until", "");
+        CHOICES.put(EveningMode.UNTIL, halfHours(4, 11));
+        copy(EveningMode.STRENGTH, "Strength", "");
+        choices(EveningMode.STRENGTH, EveningMode.GENTLE, "Gentle", EveningMode.MEDIUM, "Medium",
+                EveningMode.STRONG, "Strong");
+        copy(MainAudio.KEY, "Never pick commentary or audio description", "You can still choose them in the player");
+        copy(ThemeTune.KEY, "Theme music", "The theme.mp3 in the show’s folder, softly, while its page is open");
+        choices(ThemeTune.KEY, ThemeTune.OFF, "Off", ThemeTune.QUIET, "Quiet", ThemeTune.NORMAL, "Normal");
+        copy(SubtitleManager.KEY_RISE, "Move up out of the controls’ way", "Rise while the player’s controls show");
+        copy(SubtitleManager.KEY_GENTLE, "Gentler in HDR",
+             "About 70% bright with a soft shadow during HDR and Dolby Vision");
+        copy(SubtitleManager.KEY_MY_STYLE, "Use my style for styled subtitles",
+             "Ignore ASS/SSA fonts, colours and positions");
         copy("favSubLang", "Preferred subtitle language", "Chosen first when a file has several");
         copy("languages_list", "Languages to search online", "Asked for when you download");
         copy("supernova_subtitle_season_prefetch", "Prepare subtitles for the next episodes",
@@ -257,8 +322,8 @@ final class SettingsLayout {
         copy(com.archos.mediaprovider.video.ScanRules.SKIP_SMALL, "Skip small files", "Keeps samples and trailers out");
         copy(com.archos.mediaprovider.video.ScanRules.SKIP_FOLDERS, "Skip folders named",
              "On every drive and connection");
-        copy(com.archos.mediacenter.video.player.StartEarlier.KEY, "Start a little earlier",
-             "Goes back a few seconds when you resume");
+        copy(com.archos.mediacenter.video.player.StartEarlier.KEY, "Go back a little",
+             "Videos resume a little earlier");
         copy(InlineOpenSubtitles.KEY, "OpenSubtitles", "Where subtitles are downloaded from");
         copy("trakt_signin", "Trakt", "Your watched history and lists");
         copy("trakt_force_push", "Send everything to Trakt again", "Fixes Trakt when it has missed something");
@@ -318,9 +383,43 @@ final class SettingsLayout {
         copy(Requests.REMOVE_WATCHED, "Remove watched titles by themselves",
              "Only titles every user has finished");
 
+        // #367 (owner, approved 1 Jan 2027; `finer-settings-v1/tv/01`).
+        copy(PlayerChoices.END_TIME, "Show end time", "“Ends 22:41” beside the time in the player");
+        copy(PlayerChoices.JUMP_BACK, "Jump back", "Left in the player");
+        copy(PlayerChoices.JUMP_FORWARD, "Jump forward", "Right in the player");
+        copy(PlayWhichCopy.WHICH, "Which version plays", "For a title with more than one version");
+        copy(PlayerChoices.WATCHED_AT, "Counts as watched at", "Then it leaves Continue Watching");
+        copy(PlayerChoices.NEXT_BY_ITSELF, "Play the next episode", "By itself when one ends");
+        copy(PlayerChoices.NEXT_CARD, "Up Next card", "The next episode, offered as the credits roll");
+        copy(PlayerChoices.NEXT_BEFORE, "Show it before the end", "When the credits aren’t known");
+        copy(SegmentSkippingPolicy.FILMS, "Separate rules for films", "Films get their own Intro … Credits choices");
+        copy("supernova_segment_film_intro", "Films · Intro", "Opening titles");
+        copy("supernova_segment_film_recap", "Films · Recap", "The story so far");
+        copy("supernova_segment_film_preview", "Films · Preview", "Scenes from the next film");
+        copy("supernova_segment_film_outro", "Films · Outro", "Closing scene after the story ends");
+        copy("supernova_segment_film_credits", "Films · Credits",
+             "End credits. Safe skip never cuts a scene after them");
+        copy(PlayerChoices.RATE_PAUSE, "Pause while the TV switches",
+             "So the first seconds aren’t lost while the TV re-syncs");
+        copy(PlayerChoices.PICTURE_FORMAT, "Picture format",
+             "A change in the player is remembered for that film or show");
+
         // Choice names from the page sheet, value → name, in the sheet's order (values kept, names only).
-        choices("supernova_segment_{type}", "NORMAL", "Off", "PROMPT", "Show button", "AUTO", "Skip", "SMART",
-                "Skip when binge-watching");
+        choices("supernova_segment_{type}", "NORMAL", "Off", "PROMPT", "Show button", "COUNT",
+                "Skip after 5 seconds", "AUTO", "Skip", "SMART", "Skip when binge-watching");
+        choices("supernova_segment_film_{type}", "NORMAL", "Off", "PROMPT", "Show button", "COUNT",
+                "Skip after 5 seconds", "AUTO", "Skip");
+        for (String jump : new String[] {PlayerChoices.JUMP_BACK, PlayerChoices.JUMP_FORWARD})
+            choices(jump, "10", "10 seconds", "15", "15 seconds", "30", "30 seconds", "60", "60 seconds");
+        choices(PlayWhichCopy.WHICH, PlayWhichCopy.ASK, "Ask every time", PlayWhichCopy.BEST, "Best for this TV",
+                PlayWhichCopy.PER_SHOW, "Remember per show");
+        choices(PlayerChoices.WATCHED_AT, "85", "85%", "90", "90%", "95", "95%", PlayerChoices.AT_THE_CREDITS,
+                "When the credits start");
+        choices(PlayerChoices.NEXT_BEFORE, "10", "10 seconds", "20", "20 seconds", "30", "30 seconds", "60",
+                "60 seconds");
+        choices(PlayerChoices.RATE_PAUSE, "0", "Off", "1", "1 second", "2", "2 seconds", "3", "3 seconds");
+        choices(PlayerChoices.PICTURE_FORMAT, PlayerChoices.NORMAL, "Normal", PlayerChoices.ZOOM, "Zoom",
+                PlayerChoices.STRETCH, "Stretch");
         choices("dolby_vision_mode", "auto", "Automatic", "force", "Always", "off", "Off");
         choices("audio_decoder_choice", "0", "Automatic", "2", "Hardware", "1", "Software");
         choices("dec_choice", "0", "Automatic", "4", "Hardware", "1", "Software", "-1", "Android");
@@ -383,6 +482,23 @@ final class SettingsLayout {
         ICONS.put("subtitle_fonts_folder_uri", "folder");
         ICONS.put("subtitle_use_margins", "size");
         ICONS.put("codepage", "spelling");
+        ICONS.put(LibraryChoices.HIDE_RATINGS, "star");
+        ICONS.put(LibraryChoices.AGE_RATINGS, "shield");
+        ICONS.put(PosterMarks.ROW, "done");
+        ICONS.put(LibraryPagesRows.ADD, "plus");
+        ICONS.put(LibraryChoices.CONTINUE_OPENS, "play");
+        ICONS.put(LibraryChoices.CONTINUE_PICTURE, "picture");
+        ICONS.put(LibraryChoices.CONTINUE_DROP, "stopwatch");
+        ICONS.put(LibraryChoices.RECENT_UNWATCHED, "date");
+        ICONS.put(EveningMode.KEY, "moon");
+        ICONS.put(EveningMode.FROM, "clock");
+        ICONS.put(EveningMode.UNTIL, "sun");
+        ICONS.put(EveningMode.STRENGTH, "gauge");
+        ICONS.put(MainAudio.KEY, "speaker");
+        ICONS.put(ThemeTune.KEY, "audio");
+        ICONS.put(SubtitleManager.KEY_RISE, "trending");
+        ICONS.put(SubtitleManager.KEY_GENTLE, "sparkle");
+        ICONS.put(SubtitleManager.KEY_MY_STYLE, "edit");
         ICONS.put("sort_ignore_articles", "spelling");
         ICONS.put("pref_create_remote_thumbs", "film");
         ICONS.put(com.archos.mediacenter.video.scanning.LookForNewVideos.KEY, "scan");
@@ -432,6 +548,22 @@ final class SettingsLayout {
         ICONS.put(Requests.TELL, "delete");
         ICONS.put(Requests.SPACE_SAVER, "hard drive");
         ICONS.put(Requests.REMOVE_WATCHED, "clock");
+        ICONS.put(PlayerChoices.END_TIME, "clock");
+        ICONS.put(PlayerChoices.JUMP_BACK, "restart");
+        ICONS.put(PlayerChoices.JUMP_FORWARD, "skip");
+        ICONS.put(PlayWhichCopy.WHICH, "layers");
+        ICONS.put(PlayerChoices.WATCHED_AT, "done");
+        ICONS.put(PlayerChoices.NEXT_BY_ITSELF, "play");
+        ICONS.put(PlayerChoices.NEXT_CARD, "tv");
+        ICONS.put(PlayerChoices.NEXT_BEFORE, "stopwatch");
+        ICONS.put(SegmentSkippingPolicy.FILMS, "film");
+        ICONS.put("supernova_segment_film_intro", "play");
+        ICONS.put("supernova_segment_film_recap", "history");
+        ICONS.put("supernova_segment_film_preview", "eye");
+        ICONS.put("supernova_segment_film_outro", "next");
+        ICONS.put("supernova_segment_film_credits", "formatting");
+        ICONS.put(PlayerChoices.RATE_PAUSE, "pause");
+        ICONS.put(PlayerChoices.PICTURE_FORMAT, "picture");
         ICONS.put("omdb_api_key", "trophy");
         ICONS.put("ui_lang", "language");
         ICONS.put(Screensaver.OPEN, "picture");
@@ -466,8 +598,10 @@ final class SettingsLayout {
      * (supernova_segment_intro …) share one set.
      */
     static String[][] choices(String key) {
-        String[] pairs = CHOICES.get(key != null && key.startsWith("supernova_segment_")
-                                     && !key.equals("supernova_segment_enabled") ? "supernova_segment_{type}" : key);
+        String[] pairs = CHOICES.get(key == null ? null : key.startsWith("supernova_segment_film_")
+                                     ? "supernova_segment_film_{type}"
+                                     : key.startsWith("supernova_segment_")
+                                       && !key.equals("supernova_segment_enabled") ? "supernova_segment_{type}" : key);
         if (pairs == null)
             return null;
         String[] values = new String[pairs.length / 2];
@@ -543,6 +677,12 @@ final class SettingsLayout {
             return "Not used while Surround sound is on";
         if (key.equals("force_audio_passthrough_multiple"))
             return "Needs an amplifier or TV that takes surround sound";
+        if (key.equals(PlayerChoices.RATE_PAUSE))
+            return "Used with Match the video’s frame rate";
+        if (key.equals(EveningMode.FROM) || key.equals(EveningMode.UNTIL) || key.equals(EveningMode.STRENGTH))
+            return "Used while Evening mode is on";
+        if (key.equals(PlayerChoices.NEXT_BEFORE))
+            return "Used with the Up Next card";
         return "Not available on this TV";
     }
 

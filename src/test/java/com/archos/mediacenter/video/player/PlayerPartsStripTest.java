@@ -183,6 +183,9 @@ public class PlayerPartsStripTest
             assertEquals(600000, host.lit[0]);
             assertEquals(1200000, host.lit[1]);
             assertTrue(PlayerPartsStripTestText.of(playing).contains("Playing · from 10:00"));
+            // #387 (RULES §6): no blue for text; the word and the line under the card say it is playing.
+            assertEquals(com.archos.mediacenter.video.leanback.SupernovaStyle.TEXT,
+                         PlayerPartsStripTestText.colour(playing, "Playing"));
             assertTrue(PlayerPartsStripTestText.of(host.strip.cardViews().get(2)).contains("From 20:00"));
             playing.performClick();
             assertEquals(600000, fixture.seekedTo);

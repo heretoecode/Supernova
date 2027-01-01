@@ -129,7 +129,8 @@ public final class OnlineSubtitles {
             return new Found(new ArrayList<>(), why, title);
         }
         String hearing = com.archos.mediacenter.video.player.HearingSubtitles.choice(context);
-        return new Found(com.archos.mediacenter.video.player.HearingSubtitles.order(hearing, results), null, title);
+        return new Found(
+            wholeFirst(com.archos.mediacenter.video.player.HearingSubtitles.order(hearing, results)), null, title);
     }
 
     /** "No English subtitles found online" (R213): the one quiet line when a search finds nothing. */
@@ -275,7 +276,32 @@ public final class OnlineSubtitles {
 
     /** What the saved file says after the video's name: "en", or "en.sdh" for one with sounds and speakers (#302). */
     static String subtitleLanguage(OpenSubtitlesSearchResult result) {
+        if (result.isForeignPartsOnly())
+            return "forced." + result.getLanguage();
         return result.getLanguage() + (Boolean.TRUE.equals(result.getHearingImpaired()) ? ".sdh" : "");
+    }
+
+    /**
+     * #191: with Also translate other languages on, the best of the {@code found} that hold only the lines spoken in
+     * another language, for a subtitle just downloaded; null when there is none, or it was one itself.
+     */
+    public static OpenSubtitlesSearchResult foreignParts(Context context, List<OpenSubtitlesSearchResult> found,
+                                                         OpenSubtitlesSearchResult downloaded) {
+        boolean wanted = PreferenceManager.getDefaultSharedPreferences(context).getBoolean(
+            com.archos.mediacenter.video.player.ForeignPartsOverlay.KEY, true);
+        if (!wanted || downloaded.isForeignPartsOnly())
+            return null;
+        for (OpenSubtitlesSearchResult other : found)
+            if (other.isForeignPartsOnly() && java.util.Objects.equals(other.getLanguage(), downloaded.getLanguage()))
+                return other;
+        return null;
+    }
+
+    /** Those with only the lines in another language after the others: they are no subtitle for the whole video. */
+    static List<OpenSubtitlesSearchResult> wholeFirst(List<OpenSubtitlesSearchResult> results) {
+        List<OpenSubtitlesSearchResult> ordered = new ArrayList<>(results);
+        ordered.sort((a, b) -> Boolean.compare(a.isForeignPartsOnly(), b.isForeignPartsOnly()));
+        return ordered;
     }
 
     private static String save(Activity host, String link, String fileUrl, String name, String language,

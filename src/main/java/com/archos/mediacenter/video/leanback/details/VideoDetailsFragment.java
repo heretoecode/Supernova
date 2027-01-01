@@ -165,6 +165,11 @@ public class VideoDetailsFragment extends Fragment
     private void playVersionMenu(View anchor) {
         PreviewVariants.initialize(requireContext());
         List<Video> copies = new ArrayList<>(mVideoList);
+        Video settled = PlayWhichCopy.settled(requireContext(), copies);
+        if (settled != null) {
+            playCopy(settled);
+            return;
+        }
         Video picked = PreviewVariants.pickedByHand(requireContext(), copies);
         if (PlayWhichCopy.always(requireContext()) && picked != null) {
             if (PreviewVariants.reachable(requireContext(), picked)) {
@@ -181,6 +186,7 @@ public class VideoDetailsFragment extends Fragment
                 PlaceName places = new PlaceName(requireContext());
                 PreviewNotice.show(requireContext(), PlayWhichCopy.fellBackNotice(
                     places.within(other.getFileUri()), places.within(picked.getFileUri())), false);
+                PreviewVariants.remember(requireActivity(), other);
                 playCopy(other);
                 return;
             }
@@ -205,13 +211,14 @@ public class VideoDetailsFragment extends Fragment
                 anchor.post(() -> playVersionMenu(anchor));
                 return;
             }
+            PreviewVariants.remember(requireActivity(), variants.get(n - 1));
+            PlayWhichCopy.picked(requireActivity(), variants.get(n - 1));
             playCopy(variants.get(n - 1));
         });
     }
 
-    /** Plays one copy, remembering it as the chosen one and carrying the title's place across copies. */
+    /** Plays one copy, carrying the title's place across copies. */
     private void playCopy(Video chosen) {
-        PreviewVariants.remember(requireActivity(), chosen);
         if (mVideo != null && chosen.getId() != mVideo.getId()) {
             chosen.setAutomaticResumeMs(mVideo.getResumeMs());
             chosen.setRemoteResumeMs(mVideo.getRemoteResumeMs());

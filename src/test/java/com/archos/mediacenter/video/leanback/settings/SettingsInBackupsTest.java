@@ -10,11 +10,13 @@ import android.content.SharedPreferences;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.HideSpoilers;
 import com.archos.mediacenter.video.leanback.PlayWhichCopy;
+import com.archos.mediacenter.video.leanback.PosterMarks;
 import com.archos.mediacenter.video.leanback.homescreen.HomeScreen;
 import com.archos.mediacenter.video.leanback.screensaver.Screensaver;
 import com.archos.mediacenter.video.player.ForeignPartsOverlay;
 import com.archos.mediacenter.video.player.HearingSubtitles;
 import com.archos.mediacenter.video.player.PlaybackLimits;
+import com.archos.mediacenter.video.player.PlayerChoices;
 import com.archos.mediacenter.video.player.SeekThumbnailPreferences;
 import com.archos.mediacenter.video.player.StartEarlier;
 import com.archos.mediacenter.video.player.SubtitleManager;
@@ -48,9 +50,13 @@ public class SettingsInBackupsTest
         "export_manual_prefkey", "supernova_clear_history", "supernova_clear_search_history", "(JustWatch)",
         "trakt_getfull", "trakt_force_push", "trakt_force_pull", "trakt_wipe", "supernova_backup_what",
         "supernova_backup_now", "supernova_restore", "export_diagnostic_report", "supernova_diagnostic_clear",
-        "supernova_streaming_links_test", Screensaver.OPEN);
+        "supernova_streaming_links_test", Screensaver.OPEN, PosterMarks.ROW,
+        // #370: your pages are kept in a backup as a whole, not as these rows.
+        "supernova_library_page_1", "supernova_library_page_2", "supernova_library_page_3",
+        "supernova_library_page_4", "supernova_library_page_add");
     /** The switch shown is the other way round of {@code subtitles_hide_default}, which is the one kept. */
-    private static final Set<String> SHOWN_THE_OTHER_WAY = Set.of("preview_subtitles_by_default");
+    private static final Set<String> SHOWN_THE_OTHER_WAY = Set.of("preview_subtitles_by_default",
+                                                                         PlayerChoices.NEXT_BY_ITSELF);
     /** Sign-ins and keys: never in the settings part of a backup. */
     private static final Set<String> SIGN_INS = Set.of("trakt_signin", InlineOpenSubtitles.KEY, "omdb_api_key",
                                                        Requests.SEERR, Requests.SONARR, Requests.RADARR);
@@ -92,6 +98,24 @@ public class SettingsInBackupsTest
         }
         assertEquals("Settings no backup would hold", List.of(), missing);
         assertNotNull(PortableSettingsRegistry.rule("subtitles_hide_default"));
+        for (String mark : PosterMarks.KEYS)
+        {
+            assertNotNull(mark, PortableSettingsRegistry.rule(mark));
+        }
+    }
+
+    /** #367, #369: clock times have a colon, which a backup's words may not: they were left out without a word. */
+    @Test
+    public void clockTimesAreInABackup() throws Exception
+    {
+        android.content.SharedPreferences prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(
+            org.robolectric.RuntimeEnvironment.getApplication());
+        prefs.edit().putString("supernova_evening_from", "21:30").putString("supernova_evening_until", "06:30")
+            .putString("supernova_night_mode_from", "22:00").commit();
+        String library = PortableSettingsRegistry.export(prefs, PortableSettingsRegistry.Category.LIBRARY).toString();
+        assertTrue(library, library.contains("21:30") && library.contains("06:30"));
+        String audio = PortableSettingsRegistry.export(prefs, PortableSettingsRegistry.Category.AUDIO).toString();
+        assertTrue(audio, audio.contains("22:00"));
     }
 
     /** R297: a row the page lists but its map doesn't know is silently left out: two were, for a week and more. */

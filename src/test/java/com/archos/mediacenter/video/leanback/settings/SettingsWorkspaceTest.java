@@ -267,7 +267,7 @@ public class SettingsWorkspaceTest {
     /** R30 (owner, 10 Dec): Start a little earlier reads "5 seconds", not "5 s". */
     @Test
     public void r30StepsReadInFullWords() {
-        assertArrayEquals(new String[] {"Off", "5 seconds", "10 seconds", "30 seconds"},
+        assertArrayEquals(new String[] {"Off", "5 seconds", "10 seconds", "30 seconds", "60 seconds"},
                           com.archos.mediacenter.video.player.StartEarlier.LABELS);
     }
 
@@ -280,7 +280,7 @@ public class SettingsWorkspaceTest {
         java.util.Map<String, String[]> copy = ReflectionHelpers.getStaticField(SettingsLayout.class, "COPY");
         for (java.util.Map.Entry<String, String[]> row : copy.entrySet())
             assertFalse(row.getKey() + ": " + row.getValue()[1], row.getValue()[1].endsWith("."));
-        assertEquals("Goes back a few seconds when you resume",
+        assertEquals("Videos resume a little earlier",
                      SettingsLayout.copy(com.archos.mediacenter.video.player.StartEarlier.KEY)[1]);
         TextView name = (TextView)tagged("settings.row.name");
         assertNotEquals(com.archos.mediacenter.video.leanback.SupernovaStyle.LABEL, name.getTypeface());
@@ -833,16 +833,23 @@ public class SettingsWorkspaceTest {
     public void positiveSubtitleProxyImmediatelyUpdatesNativeLanguageDependency() {
         workspace.open(2, null);
         layout();
-        TwoStatePreference positive = fragment.findPreference("preview_subtitles_by_default");
-        positive.setChecked(true);
+        ListPreference shown = fragment.findPreference("preview_subtitles_by_default");
+        assertEquals("always", shown.getValue());
         View row = tagged("settings.preference.preview_subtitles_by_default");
-        row.performClick();
-        layout();
+        // #367: Off · Forced only · Always, with Left and Right; Off leaves the forced ones out too.
+        press(row, KeyEvent.KEYCODE_DPAD_LEFT);
+        press(row, KeyEvent.KEYCODE_DPAD_LEFT);
+        assertEquals("off", shown.getValue());
+        assertTrue(PreferenceManager.getDefaultSharedPreferences(host.get())
+                       .getBoolean("supernova_hide_forced_subtitles", false));
+        press(row, KeyEvent.KEYCODE_DPAD_RIGHT);
+        assertEquals("forced", shown.getValue());
+        assertFalse(PreferenceManager.getDefaultSharedPreferences(host.get())
+                       .getBoolean("supernova_hide_forced_subtitles", true));
         assertTrue(((TwoStatePreference)fragment.findPreference("subtitles_hide_default")).isChecked());
         assertFalse(fragment.findPreference("favSubLang").isEnabled());
         assertFalse(fragment.findPreference("subtitles_show_full_for_local_audio").isEnabled());
-        row.performClick();
-        layout();
+        press(row, KeyEvent.KEYCODE_DPAD_RIGHT);
         assertTrue(fragment.findPreference("favSubLang").isEnabled());
         assertTrue(fragment.findPreference("subtitles_show_full_for_local_audio").isEnabled());
         // 0.158: the fonts rows sit in Subtitles › Default Appearance, after the live sample and style controls.
@@ -856,7 +863,7 @@ public class SettingsWorkspaceTest {
     @Test
     public void mapAccountsForBaselineAndNativeSubtitleExtensionWithoutResurrectingHiddenState() {
         SettingsRegistry registry = new SettingsRegistry(host.get());
-        assertEquals(215, registry.entries.size());
+        assertEquals(252, registry.entries.size());
         assertEquals(22, registry.entries.stream().filter(e -> e.id.startsWith("N158")).count());
         assertEquals(1, registry.entries.stream().filter(e -> e.id.startsWith("N151") && !e.nested()).count());
         assertEquals(165, registry.entries.stream().filter(e -> e.id.startsWith("S")).count());
@@ -884,10 +891,11 @@ public class SettingsWorkspaceTest {
         assertNotNull(intro);
         View row = tagged("settings.preference.supernova_segment_intro");
         assertNotNull(row);
-        assertEquals(java.util.Arrays.asList("Off", "Show button", "Skip", "Skip when binge-watching"),
+        assertEquals(java.util.Arrays.asList("Off", "Show button", "Skip after 5 seconds", "Skip",
+                                             "Skip when binge-watching"),
                      java.util.Arrays.asList(java.util.Arrays.stream(intro.getEntries())
                                                  .map(CharSequence::toString).toArray(String[]::new)));
-        assertEquals(java.util.Arrays.asList("NORMAL", "PROMPT", "AUTO", "SMART"),
+        assertEquals(java.util.Arrays.asList("NORMAL", "PROMPT", "COUNT", "AUTO", "SMART"),
                      java.util.Arrays.asList(java.util.Arrays.stream(intro.getEntryValues())
                                                  .map(CharSequence::toString).toArray(String[]::new)));
         assertTrue(SettingsWorkspace.inline(intro));
@@ -903,6 +911,12 @@ public class SettingsWorkspaceTest {
         assertTrue("row is shown", row.isShown());
         assertTrue("row is reachable with the remote", row.isFocusable());
         assertTrue("row is titled for the owner", containsText(row, "OMDb ratings key"));
+    }
+
+    private void press(View row, int key) {
+        row.requestFocus();
+        row.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, key));
+        layout();
     }
 
     private static boolean containsText(View view, String text) {
@@ -1051,7 +1065,7 @@ public class SettingsWorkspaceTest {
         assertEquals(0, called[0]);
         workspace.open(2, null);
         layout();
-        assertFalse(((TwoStatePreference)fragment.findPreference("preview_subtitles_by_default")).isChecked());
+        assertEquals("forced", ((ListPreference)fragment.findPreference("preview_subtitles_by_default")).getValue());
         assertFalse(fragment.findPreference("favSubLang").isEnabled());
     }
 

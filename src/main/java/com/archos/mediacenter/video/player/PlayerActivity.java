@@ -240,12 +240,9 @@ public class PlayerActivity extends AppCompatActivity
     // never used, regardless of this setting -- see SurfaceController.updateSurface().
     public static final String KEY_SUBTITLE_USE_MARGINS = "subtitle_use_margins";
 
-    private static final String KEY_PLAYER_FORMAT = "player_pref_format_key";
-    private static final String KEY_PLAYER_AUTO_FORMAT = "player_pref_auto_format_key";
     private static final String KEY_PLAYER_PROJECTOR_MODE = "player_projector_mode_key";
     private static final String KEY_AUDIO_FILT =
         "pref_audio_filt_int_key"; // used to be "pref_audio_filt_key", containing a string
-    private static final String KEY_AUDIO_FILT_NIGHT = "pref_audio_filt_night_int_key";
     private static final String KEY_SPATIALIZATION_ENABLED = "player_spatialization_enabled";
     private static final String KEY_NOTIFICATIONS_MODE = "notifications_mode";
     private static final String KEY_LOCK_ROTATION = "pref_lock_rotation";
@@ -354,20 +351,20 @@ public class PlayerActivity extends AppCompatActivity
 
     private Context mContext;
 
-    private View mRootView;
+    View mRootView;
     private PlaybackAgeOverlay ageOverlay;
-    private PlayerController mPlayerController;
-    private View mPlayerControllerPlaceholder;
-    private Player mPlayer;
+    PlayerController mPlayerController;
+    View mPlayerControllerPlaceholder;
+    Player mPlayer;
     private SurfaceController mSurfaceController;
     private SubtitleManager mSubtitleManager = null;
     private View mProgressView;
     private PlaybackLoadingRing loadingRing;
     private TextView mBufferView;
-    private Uri mUri;
+    Uri mUri;
     /** Subtitles › Also translate other languages (Experimental): the foreign-parts file shown with the chosen one. */
-    private ForeignPartsOverlay mForeignParts;
-    private int mForeignPartsAsked;
+    final ForeignPartsShown foreignParts = new ForeignPartsShown(this);
+    final PlayingFilm nowPlaying = new PlayingFilm(this);
     private Uri mStreamingUri;
     private String mTitle;
     Map<String, String> mExtraMap = null;
@@ -390,7 +387,7 @@ public class PlayerActivity extends AppCompatActivity
     private boolean mPaused;
     private boolean mUserPausedVideo = false; // Track if user explicitly paused
     private Resources mResources;
-    private SharedPreferences mPreferences;
+    SharedPreferences mPreferences;
     private TrackInfoController mAudioInfoController;
     private TrackInfoController mSubtitleInfoController;
 
@@ -464,7 +461,7 @@ public class PlayerActivity extends AppCompatActivity
                                              mVideoInfo.scraperSeasonNr, mVideoInfo.scraperEpisodeNr, duration);
     }
 
-    private VideoDbInfo mVideoInfo;
+    VideoDbInfo mVideoInfo;
     private IndexHelper mIndexHelper = null;
 
     private boolean mNetworkStateListenerAdded = false;
@@ -1089,17 +1086,23 @@ public class PlayerActivity extends AppCompatActivity
     private PlayerFirstPlayTip firstPlayTip;
     private PlayerStillWatching stillWatching;
     private FilmEnds filmEnds;
+    private WhatDidTheySay whatDidTheySay;
+    private final HeldOk heldOk = new HeldOk();
 
     @Override protected void onStart()
     {
         super.onStart();
         if (isTVMode && previewUpNext == null)
             previewUpNext = new PreviewUpNext(
-                this, () -> mPlayerController == null ? null : mPlayerController.controlsLine());
+                this, () -> mPlayerController == null ? null : mPlayerController.controlsLine(),
+                () -> stillWatching != null && stillWatching.showing()
+                          || mPlayerController != null && mPlayerController.panelOpen());
         if (isTVMode && firstPlayTip == null)
             firstPlayTip = new PlayerFirstPlayTip(this);
         if (isTVMode && stillWatching == null)
             stillWatching = new PlayerStillWatching(this, PlayerStillWatching.fromPlayer(this));
+        if (isTVMode && whatDidTheySay == null)
+            whatDidTheySay = new WhatDidTheySay(this, nowPlaying);
         if (isTVMode && filmEnds == null)
             filmEnds = new FilmEnds(
                 this, new EndOfFilm(this, () -> stillWatching != null && stillWatching.showing()
@@ -1121,8 +1124,7 @@ public class PlayerActivity extends AppCompatActivity
         if (log.isDebugEnabled())
             log.debug("onStart: setLockRotation {}", mLockRotation);
         setLockRotation(mLockRotation);
-        mSurfaceController.setVideoFormat(Integer.parseInt(mPreferences.getString(KEY_PLAYER_FORMAT, "-1")),
-                                          Integer.parseInt(mPreferences.getString(KEY_PLAYER_AUTO_FORMAT, "-1")));
+        applyPictureFormat();
 
         //Set up projector mode if we need it, otherwise dont even call.
         mSurfaceController.setProjectorMode(mPreferences.getBoolean(KEY_PLAYER_PROJECTOR_MODE, false));
@@ -1523,6 +1525,11 @@ public class PlayerActivity extends AppCompatActivity
         {
             previewUpNext.stop();
             previewUpNext = null;
+        }
+        if (whatDidTheySay != null)
+        {
+            whatDidTheySay.stop();
+            whatDidTheySay = null;
         }
         if (filmEnds != null)
         {
@@ -2012,6 +2019,8 @@ public class PlayerActivity extends AppCompatActivity
                 if (mPlayerController != null)
                     mPlayerController.showControlBar();
             }))
+            return true;
+        if (whatDidTheySay != null && heldOk.handle(event, nowPlaying::nothingWaitsForOk, whatDidTheySay::ask))
             return true;
         boolean handled = super.dispatchKeyEvent(event);
         if (!handled && event.getAction() == KeyEvent.ACTION_DOWN)
@@ -4347,36 +4356,6 @@ public class PlayerActivity extends AppCompatActivity
         }
     }
 
-    private void restartForeignParts()
-    {
-        stopForeignParts();
-        String chosen = null;
-        try
-        {
-            SubtitleTrack track = mPlayer.getVideoMetadata().getSubtitleTrack(mVideoInfo.subtitleTrack);
-            if (track != null && track.isExternal)
-                chosen = track.path;
-        }
-        catch (RuntimeException noTrack)
-        {
-            chosen = null;
-        }
-        int asked = mForeignPartsAsked;
-        ForeignPartsOverlay.start((ViewGroup)mRootView, mUri, chosen,
-                                  () -> mPlayer == null ? 0 : mPlayer.getCurrentPosition(),
-                                  () -> asked == mForeignPartsAsked, overlay -> mForeignParts = overlay);
-    }
-
-    private void stopForeignParts()
-    {
-        mForeignPartsAsked++;
-        if (mForeignParts != null)
-        {
-            mForeignParts.stop();
-            mForeignParts = null;
-        }
-    }
-
     private void stop()
     {
         if (log.isDebugEnabled())
@@ -4390,7 +4369,9 @@ public class PlayerActivity extends AppCompatActivity
         mSubtitleInfoController.clear();
         mAudioInfoController.clear();
         mSubtitleManager.stop();
-        stopForeignParts();
+        if (whatDidTheySay != null)
+            whatDidTheySay.stop();
+        foreignParts.stop();
         mPlayerController.stop();
         Intent intent = new Intent(STOPPED_VIDEO_INTENT);
         intent.setPackage(ArchosUtils.getGlobalContext().getPackageName());
@@ -4962,14 +4943,25 @@ public class PlayerActivity extends AppCompatActivity
         }
     }
 
+    /**
+     * #367, F7: the title's own picture format (a show's from its save row, else the one last chosen for it), else
+     * the one in Settings › Playback.
+     */
+    private void applyPictureFormat()
+    {
+        String series = mVideoInfo != null && mVideoInfo.isShow ? mVideoInfo.scraperShowId : null;
+        int saved = new SeriesPlaybackChoices(this).format(series);
+        int format = saved >= 0 ? saved
+                                : PictureFormats.of(this, mVideoInfo, PlayerChoices.pictureFormat(mPreferences));
+        mSurfaceController.setVideoFormat(format, format);
+    }
+
     /** The series' remembered picture format and skipping, when its save row is on (player v11). */
     private void applySeriesPlayback()
     {
         String series = mVideoInfo != null && mVideoInfo.isShow ? mVideoInfo.scraperShowId : null;
         SeriesPlaybackChoices choices = new SeriesPlaybackChoices(this);
-        int format = choices.format(series);
-        if (format >= 0)
-            mSurfaceController.setVideoFormat(format);
+        applyPictureFormat();
         SeriesPlaybackChoices.useSkipping(choices.skip(series));
     }
 
@@ -5071,7 +5063,7 @@ public class PlayerActivity extends AppCompatActivity
                 if (ret)
                 {
                     mVideoInfo.subtitleTrack = positionToSubtitleTrack(position, mVideoInfo.nbSubtitles);
-                    restartForeignParts();
+                    foreignParts.restart();
                     if (log.isDebugEnabled())
                         log.debug("onTrackSelected: -> mVideoInfo.subtitleTrack={}", mVideoInfo.subtitleTrack);
                     // Extract and save the subtitle language for track validation on re-enumeration
@@ -5752,13 +5744,15 @@ public class PlayerActivity extends AppCompatActivity
             }
             mSubtitleInfoController.addSettings(getText(R.string.get_subtitles_online), R.drawable.ic_menu_subtitles,
                                                 SUBTITLE_MENU_DOWNLOAD);
-            restartForeignParts();
+            foreignParts.restart();
             if (nbTrack != 0)
             {
                 mSubtitleManager.start();
 
                 SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(PlayerActivity.this);
                 mSubtitleManager.restoreStyle(preferences);
+                VideoMetadata.VideoTrack picture = vMetadata.getVideoTrack();
+                mSubtitleManager.setOverHdr(preferences, picture != null && !picture.dynamicRange().isEmpty());
                 setSubtitleVpos(preferences.getInt(KEY_SUBTITLE_VPOS, mSubtitleDefaults.vpos),
                                 "onSubtitleMetadataUpdated");
 
@@ -5997,10 +5991,7 @@ public class PlayerActivity extends AppCompatActivity
         {
             if (log.isDebugEnabled())
                 log.debug("CONFIG onSwitchVideoFormat: fmt={}, autoFmt={}", fmt, autoFmt);
-            SharedPreferences.Editor editor = mPreferences.edit();
-            editor.putString(KEY_PLAYER_FORMAT, String.valueOf(fmt));
-            editor.putString(KEY_PLAYER_AUTO_FORMAT, String.valueOf(autoFmt));
-            editor.apply(); // commit is blocking .. avoid
+            PictureFormats.keep(PlayerActivity.this, mVideoInfo, mSurfaceController.getCurrentFormat());
             // Update the subtitle layout when the video format changes
             mSubtitleManager.updateSubtitleLayout();
         }

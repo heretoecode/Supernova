@@ -23,8 +23,11 @@ final class HomeCustomisePanel
 {
     /** Built-in rows in the sheet's order, with their soft second line. */
     static final String[][] BUILT_IN = {
-        {"continue", "Continue Watching", "Unfinished movies and next episodes", "history"},
+        {"continue", "Continue Watching", "Part-watched and next episodes", "history"},
         {PreviewHomeRows.COMING, "Coming to Your Library", "Requests and upcoming episodes", "date"},
+        {TonightRows.TONIGHT, "Something for Tonight", "Unwatched and highly rated", "sparkle"},
+        {TonightRows.SHORT, "Under 90 Minutes", "Unwatched films", "stopwatch"},
+        {TonightRows.GEMS, "Hidden Gems", "Highly rated, never opened", "gem"},
         {"recent", "Recently Added", "Newest in your library", "date added"},
         {"watchnext", "Watch Next", "Titles you saved for later", "bookmark"},
         {"trending", "Trending on Trakt", "In your library", "trending"},
@@ -166,7 +169,7 @@ final class HomeCustomisePanel
     {
         // Nothing can come while no server is connected.
         return (!row.id.equals(PreviewHomeRows.COMING) || ComingRail.News.wanted(context)) && (yours(row)
-            || builtIn(row.id) != null);
+            || row.page() || builtIn(row.id) != null);
     }
 
     /** A row you made: from your library, or from a Trakt list. */
@@ -301,7 +304,8 @@ final class HomeCustomisePanel
     private static String second(Row row)
     {
         String[] builtIn = builtIn(row.id);
-        return builtIn != null && !yours(row) ? builtIn[2] : row.trakt() ? "Your Trakt list" : summary(row);
+        return builtIn != null && !yours(row) ? builtIn[2]
+            : row.page() ? "Your own library page" : row.trakt() ? "Your Trakt list" : summary(row);
     }
 
     /** After hiding a row, focus goes to the next shown row (or the one before, or Add a row). */

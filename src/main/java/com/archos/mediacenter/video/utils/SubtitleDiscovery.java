@@ -298,6 +298,7 @@ public final class SubtitleDiscovery {
                             .put("movie", result.getMovieName())
                             .put("parent", result.getParentTitle())
                             .put("sdh", result.getHearingImpaired())
+                            .put("foreign", result.isForeignPartsOnly())
                             .put("hash", Boolean.TRUE.equals(result.getMoviehashMatch()))
                             .put("season", result.getSeasonNumber())
                             .put("episode", result.getEpisodeNumber())
@@ -346,6 +347,7 @@ public final class SubtitleDiscovery {
                 result.setParentTitle(value.optString("parent"));
                 if (value.has("sdh"))
                     result.setHearingImpaired(value.optBoolean("sdh"));
+                result.setForeignPartsOnly(value.optBoolean("foreign"));
                 result.setMoviehashMatch(value.optBoolean("hash"));
                 result.setSeasonNumber(value.optInt("season"));
                 result.setEpisodeNumber(value.optInt("episode"));

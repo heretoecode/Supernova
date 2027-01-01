@@ -138,7 +138,7 @@ public class CustomLibraryPageTest {
         assertEquals("Films", CustomLibraryPage.load(c).name);
         assertTrue(page.save(c));
         assertEquals("My Films", CustomLibraryPage.load(c).name);
-        assertTrue(CustomLibraryPage.delete(c));
+        assertTrue(CustomLibraryPage.delete(c, "1"));
         assertNull(CustomLibraryPage.load(c));
     }
 

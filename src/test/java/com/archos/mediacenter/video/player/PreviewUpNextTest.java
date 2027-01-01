@@ -4,7 +4,6 @@ import android.app.Application;
 import android.view.KeyEvent;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import com.archos.mediacenter.utils.introdb.IntroSegments;
 import org.junit.Test;
 import static org.junit.Assert.*;
 import org.junit.runner.RunWith;
@@ -50,58 +49,19 @@ public class PreviewUpNextTest {
         }
     }
 
+    /** #367, F5: at the credits when they are known, else the chosen time before the end. */
     @Test
-    public void creditsAndUnknownMarkersCannotAdvancePastUnseenPostCredits() {
-        IntroSegments segments = new IntroSegments();
-        segments.add(IntroSegments.Type.CREDITS, new IntroSegments.Segment(1700000L, 1800000L, 0, 0, "fixture"));
-        assertEquals(1795000, PreviewUpNext.trigger(1800000, segments));
-        assertEquals(1795000, PreviewUpNext.trigger(1800000, null));
+    public void theCardComesAtTheCreditsOrThatMuchBeforeTheEnd() {
+        assertEquals(1_700_000, PreviewUpNext.from(1_700_000, 1_800_000, 30_000));
+        assertEquals(1_770_000, PreviewUpNext.from(-1, 1_800_000, 30_000));
+        assertEquals(0, PreviewUpNext.from(-1, 20_000, 30_000));
     }
 
     @Test
-    public void remoteSelectionConsumesReleaseWithoutPausingPlayback() {
-        ActivityController<Activity> host =
-            Robolectric.buildActivity(Activity.class).setup();
-        PreviewUpNext prompt = new PreviewUpNext(host.get());
-        try {
-            LinearLayout root = new LinearLayout(host.get());
-            root.setOrientation(LinearLayout.VERTICAL);
-            TextView video = new TextView(host.get());
-            video.setFocusableInTouchMode(true);
-            root.addView(video);
-            LinearLayout panel = new LinearLayout(host.get()),
-                                        actions = new LinearLayout(host.get());
-            panel.addView(actions);
-            root.addView(panel);
-            host.get().setContentView(root);
-            int[] chosen = {
-                0
-            };
-            for (int i = 0; i < 2; i++) {
-                TextView b = new TextView(host.get());
-                b.setFocusableInTouchMode(true);
-                b.setOnClickListener(v -> {
-                    chosen[0]++;
-                    ReflectionHelpers.setField(prompt, "panel", null);
-                });
-                actions.addView(b);
-            }
-            video.requestFocus();
-            ReflectionHelpers.setField(prompt, "panel", panel);
-            for (int key : new int[] {
-                KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_RIGHT,
-                     KeyEvent.KEYCODE_DPAD_CENTER
-            }) {
-                assertTrue(
-                    prompt.handleKey(new KeyEvent(KeyEvent.ACTION_DOWN, key), () -> {
-                    }));
-                assertTrue(prompt.handleKey(new KeyEvent(KeyEvent.ACTION_UP, key), () -> {
-                }));
-            }
-            assertEquals(1, chosen[0]);
-        } finally {
-            prompt.stop();
-            host.pause().stop().destroy();
-        }
+    public void theCardSaysHowLongIsLeft() {
+        assertEquals("Up Next · in 30 s", UpNextCard.heading(30_000));
+        assertEquals("Up Next · in 1 s", UpNextCard.heading(0));
+        assertEquals("Up Next · in 3 min", UpNextCard.heading(125_000));
+        assertEquals("Up Next", UpNextCard.heading(-1));
     }
 }

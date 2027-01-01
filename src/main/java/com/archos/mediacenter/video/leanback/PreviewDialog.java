@@ -76,6 +76,7 @@ public final class PreviewDialog {
                 // Not "showing" yet while it starts, so it is named as the top window.
                 stackLook(windows, this);
                 clipToPanel(this);
+                EveningMode.dress(owner, getWindow());
             }
             @Override
             public void dismiss() {
@@ -240,6 +241,17 @@ public final class PreviewDialog {
             context = base;
         }
         return context;
+    }
+
+    /** Every dialog this page has open. */
+    static List<Dialog> open(Context context) {
+        List<Dialog> open = new ArrayList<>();
+        List<WeakReference<Dialog>> windows = WINDOWS.get(owner(context));
+        if (windows != null)
+            for (WeakReference<Dialog> window : windows)
+                if (window.get() != null && window.get().isShowing())
+                    open.add(window.get());
+        return open;
     }
 
     public static Dialog top(Context context) {

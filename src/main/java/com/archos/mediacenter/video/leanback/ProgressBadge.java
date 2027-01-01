@@ -89,24 +89,44 @@ public final class ProgressBadge extends Drawable
 
     private static View corner(FrameLayout frame, int sizePx1080)
     {
+        return corner(frame, sizePx1080, sizePx1080, sizePx1080 == SIZE_PX_1080 ? INSET_PX_1080 : 5);
+    }
+
+    private static View corner(FrameLayout frame, int widthPx1080, int heightPx1080, int insetPx1080)
+    {
         View badge = frame.findViewWithTag(TAG);
         Context context = frame.getContext();
+        int width = px(context, widthPx1080);
+        int height = px(context, heightPx1080);
+        int inset = insetPx1080 == 0 ? 0 : px(context, insetPx1080);
         if (badge == null)
         {
             badge = new View(context);
             badge.setTag(TAG);
             badge.setFocusable(false);
-            int size = px(context, sizePx1080);
-            int inset = px(context, sizePx1080 == SIZE_PX_1080 ? INSET_PX_1080 : 5);
             int corner = android.view.Gravity.TOP | android.view.Gravity.END;
-            FrameLayout.LayoutParams where = new FrameLayout.LayoutParams(size, size, corner);
+            frame.addView(badge, new FrameLayout.LayoutParams(width, height, corner));
+        }
+        FrameLayout.LayoutParams where = (FrameLayout.LayoutParams) badge.getLayoutParams();
+        if (where.width != width || where.height != height || where.topMargin != inset || where.rightMargin != inset)
+        {
+            where.width = width;
+            where.height = height;
             where.topMargin = inset;
             where.rightMargin = inset;
-            frame.addView(badge, where);
+            badge.setLayoutParams(where);
         }
         badge.setVisibility(View.VISIBLE);
         badge.setElevation(px(context, 4));
         return badge;
+    }
+
+    /** One of a poster's own marks in the badge's place ({@link PosterMarks}); {@code insetPx1080} 0: on the edge. */
+    static void mark(FrameLayout frame, Drawable mark, int widthPx1080, int heightPx1080, int insetPx1080, String says)
+    {
+        View badge = corner(frame, widthPx1080, heightPx1080, insetPx1080);
+        badge.setBackground(mark);
+        badge.setContentDescription(says);
     }
 
     /** Select mode: the same corner says whether the title is ticked (USERS_TAGS.md, `users-tags-v8/tv/11`). */

@@ -708,83 +708,11 @@ public final class PreviewPages extends FrameLayout {
         heroPictures.ahead(getContext(), featuredCandidates(), featuredIndex, direction);
     }
 
-    private final Map<String, String> featuredReasons = new HashMap<>();
-    private Snapshot heroPoolSnapshot;
-    private PreviewDiscovery heroPoolDiscovery;
-    private String heroPoolPreferences = "";
-    private long heroPoolGeneration = -1;
-    private List<Entry> heroPool = Collections.emptyList();
-
-    private boolean eligibleFeatured(Entry entry, BegunTitles begun) {
-        if (!(entry.media instanceof Movie || entry.media instanceof Tvshow) || entry.heroSequential ||
-            !entry.heroEligible || HeroPlaybackEligibility.consumed(entry) || begun.has(entry) ||
-            HeroExclusions.excluded(getContext(), entry) || !Departures.here(entry, snapshot))
-            return false;
-        if (entry.media instanceof Video) {
-            Video video = (Video)entry.media;
-            if (LibraryHealth.state(getContext(), video) != LibraryHealth.State.AVAILABLE ||
-                PreviewLibraryLoader.watched(video) || video.getResumeMs() > 0)
-                return false;
-        }
-        return true;
-    }
-
-    private List<HeroRotationPolicy.Candidate<Entry>> heroSource(List<Entry> entries) {
-        List<HeroRotationPolicy.Candidate<Entry>> result = new ArrayList<>();
-        for (Entry entry : entries)
-            if (entry.media instanceof Movie || entry.media instanceof Tvshow)
-                result.add(new HeroRotationPolicy.Candidate<>(HeroPlaybackEligibility.identity(entry),
-                                                              entry.media instanceof Tvshow, entry));
-        return result;
-    }
+    private final SurpriseButton surprise = new SurpriseButton(getContext(), this::play, this::open);
+    private final FeaturedTitles featuredTitles = new FeaturedTitles(getContext());
 
     private List<Entry> featuredCandidates() {
-        if (!SupernovaLibraryPolicy.configured(getContext()))
-            return Collections.emptyList();
-        String choices = (preferences == null || preferences.getBoolean("preview_featured_because", true)) + ":" +
-                         (preferences == null || preferences.getBoolean("preview_featured_recent", true)) + ":" +
-                         (preferences != null && preferences.getBoolean("preview_featured_trending", true)) + ":" +
-                         (preferences != null && preferences.getBoolean("preview_featured_popular", true));
-        long generation = HeroPlaybackEligibility.generation();
-        if (heroPoolSnapshot == snapshot && heroPoolDiscovery == discovery && choices.equals(heroPoolPreferences) &&
-            generation == heroPoolGeneration)
-            return heroPool;
-        heroPoolSnapshot = snapshot;
-        heroPoolDiscovery = discovery;
-        heroPoolPreferences = choices;
-        heroPoolGeneration = generation;
-        featuredReasons.clear();
-        List<Entry> recent = new ArrayList<>(snapshot.movies);
-        recent.addAll(snapshot.shows);
-        recent.sort(Comparator.comparingLong((Entry entry) -> entry.added)
-                        .reversed()
-                        .thenComparing(HeroPlaybackEligibility::identity));
-        Entry seed = snapshot.played.isEmpty() ? null : snapshot.played.get(0);
-        List<List<HeroRotationPolicy.Candidate<Entry>>> sources = Arrays.asList(
-            heroSource(preferences == null || preferences.getBoolean("preview_featured_recent", true)
-                           ? recent
-                           : Collections.emptyList()),
-            heroSource(preferences != null && preferences.getBoolean("preview_featured_trending", true)
-                           ? discovery.matches(snapshot, true)
-                           : Collections.emptyList()),
-            heroSource(preferences != null && preferences.getBoolean("preview_featured_popular", true)
-                           ? discovery.matches(snapshot, false)
-                           : Collections.emptyList()),
-            heroSource(seed == null || preferences != null && !preferences.getBoolean("preview_featured_because", true)
-                           ? Collections.emptyList()
-                           : PreviewDiscovery.similar(seed, snapshot)));
-        List<Entry> result = new ArrayList<>();
-        String[] reasons = {"Recently Added", "TRENDING ON TRAKT · IN YOUR LIBRARY",
-                            "POPULAR ON TRAKT · IN YOUR LIBRARY", "Because You Watched", "Recently Added"};
-        BegunTitles begun = new BegunTitles(snapshot);
-        for (HeroRotationPolicy.Selection<Entry> chosen : HeroRotationPolicy.select(
-                 sources, heroSource(recent), candidate -> eligibleFeatured(candidate.value, begun))) {
-            Entry entry = chosen.candidate.value;
-            result.add(entry);
-            featuredReasons.put(entry.key(), reasons[chosen.source]);
-        }
-        heroPool = Collections.unmodifiableList(result);
-        return heroPool;
+        return featuredTitles.of(snapshot, discovery);
     }
 
     private final PreviewLibraryColumns[] columns = new PreviewLibraryColumns[3];
@@ -1869,10 +1797,10 @@ public final class PreviewPages extends FrameLayout {
             customLibrary.descending = !ascending[tab];
             customLibrary.save(getContext());
             preferences.edit()
-                .putString("preview_custom_genres", genres[tab])
-                .putString("preview_custom_years", selectedYears[tab])
-                .putString("preview_custom_providers", providers[tab])
-                .putString("preview_custom_people", people[tab].encode())
+                .putString("preview_" + customLibrary.scope() + "_genres", genres[tab])
+                .putString("preview_" + customLibrary.scope() + "_years", selectedYears[tab])
+                .putString("preview_" + customLibrary.scope() + "_providers", providers[tab])
+                .putString("preview_" + customLibrary.scope() + "_people", people[tab].encode())
                 .apply();
             return;
         }
@@ -2252,7 +2180,7 @@ public final class PreviewPages extends FrameLayout {
             boolean tagged = false;
             for (PreviewHomeRows.Row row : home.rows) {
                 if (!tagged && !row.id.equals("continue") && !row.id.equals("watchnext") &&
-                    !row.id.equals(PreviewHomeRows.COMING)) {
+                    !row.id.equals(PreviewHomeRows.COMING) && !TonightRows.is(row.id)) {
                     tagRows();
                     tagged = true;
                 }
@@ -2275,6 +2203,7 @@ public final class PreviewPages extends FrameLayout {
                     cells.get(cells.size() - 1).homeRowId = row.id;
                     cells.get(before).homeRowId = row.id;
                     cells.get(before).headingIcon = PreviewHomeRows.iconName(row);
+                    cells.get(before).headingNote = TonightRows.note(row.id);
                 }
             }
             boolean recentPresent = false;
@@ -2472,12 +2401,13 @@ public final class PreviewPages extends FrameLayout {
         listMode[1] = "list".equals(page.view);
         sorts[1] = "title".equals(page.sort) ? 1 : "year".equals(page.sort) ? 2 : 0;
         ascending[1] = !page.descending;
-        columns[1] = new PreviewLibraryColumns(getContext(), true, "custom_");
+        columns[1] = new PreviewLibraryColumns(getContext(), true, page.scope() + "_");
         SharedPreferences saved = preferences;
-        genres[1] = saved.getString("preview_custom_genres", "");
-        selectedYears[1] = saved.getString("preview_custom_years", "");
-        providers[1] = saved.getString("preview_custom_providers", "");
-        people[1] = new PeopleFilter(getContext(), saved.getString("preview_custom_people", ""));
+        genres[1] = saved.getString("preview_" + page.scope() + "_genres", "");
+        selectedYears[1] = saved.getString("preview_" + page.scope() + "_years", "");
+        providers[1] = saved.getString("preview_" + page.scope() + "_providers", "");
+        people[1] =
+            new PeopleFilter(getContext(), saved.getString("preview_" + page.scope() + "_people", ""));
         render();
     }
 
@@ -2674,7 +2604,8 @@ public final class PreviewPages extends FrameLayout {
         boolean up = sortAscending();
         List<TextView> buttons = new ArrayList<>();
         buttons.add(toolbarButton("Filters", "filter", this::filter));
-        buttons.add(toolbarButton("Sort: " + sortLabel(key), "sort", this::sort));
+        buttons.add(toolbarButton("Sort: " + sortLabel(key), "sort",
+                                  b -> LibrarySortMenu.show(b, sortItems(), key, this::applySort)));
         buttons.add(toolbarButton(LibraryPageModel.orderLabel(key, up), LibraryPageModel.orderIcon(up),
                                   b -> setOrder(!sortAscending())));
         buttons.add(toolbarButton(listMode[tab] ? "Grid view" : "List view", listMode[tab] ? "grid" : "list",
@@ -2684,14 +2615,21 @@ public final class PreviewPages extends FrameLayout {
         if (listMode[tab])
             buttons.add(toolbarButton("Select", PickerIcons.MARK + "Select",
                                       b -> GuestNotice.guard(getContext(), () -> selection.start(null)).run()));
-        String[] controlIds = {"filters", "sort", "order", "view", "columns", "select"};
+        buttons.add(toolbarButton("Surprise me", "sparkle", 
+                                  b -> surprise.open(customLibrary, tab, snapshot, b)));
+        List<String> controlIds = new ArrayList<>(Arrays.asList("filters", "sort", "order", "view"));
+        if (listMode[tab])
+            controlIds.addAll(Arrays.asList("columns", "select"));
+        controlIds.add("surprise");
         for (int i = 0; i < buttons.size(); i++) {
             TextView control = buttons.get(i);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
             // R180 (owner, 14 Dec): boxes 16 px apart, as on every tab row (was 8).
             lp.leftMargin = i == 0 ? 0 : PageTabs.boxGap(getContext());
-            control.setTag(customLibrary == null ? "control:" + i : "custom.control." + controlIds[i]);
-            Diagnostics.semantic(control, "library.toolbar." + controlIds[i]);
+            String id = controlIds.get(i);
+            control.setTag(customLibrary != null ? "custom.control." + id
+                                                 : "control:" + ("surprise".equals(id) ? id : String.valueOf(i)));
+            Diagnostics.semantic(control, "library.toolbar." + id);
             controls.addView(control, lp);
             keepOwnLook(control);
         }
@@ -2725,37 +2663,6 @@ public final class PreviewPages extends FrameLayout {
 
     /** R199: only the first hero after the page is made is re-checked (the cold start); later changes cross-fade. */
     private boolean heroSettledOnce;
-
-    /** The grouped Sort menu under its button (`library-pages/25`): no search row, a tick on the current choice. */
-    private void sort(View anchor) {
-        List<LibraryPageModel.SortItem> items = sortItems();
-        List<String> labels = new ArrayList<>();
-        List<String> icons = new ArrayList<>();
-        List<String> keys = new ArrayList<>();
-        String group = "";
-        String current = sortKey();
-        int tick = -1;
-        for (LibraryPageModel.SortItem item : items) {
-            if (!item.group.equals(group)) {
-                group = item.group;
-                labels.add("— " + group);
-                icons.add(null);
-                keys.add(null);
-            }
-            if (item.key.equals(current))
-                tick = labels.size();
-            labels.add(item.label);
-            icons.add(item.icon);
-            keys.add(item.key);
-        }
-        PreviewDialog.menuBelow(getContext(), anchor, "Sort", labels.toArray(new String[0]),
-                                icons.toArray(new String[0]),
-                                tick < 0 ? Collections.emptySet() : Collections.singleton(tick), Math.max(1, tick),
-                                true, n -> {
-                                    if (keys.get(n) != null)
-                                        applySort(keys.get(n));
-                                });
-    }
 
     private String watchedSummary() {
         return LibraryFilters.WATCHED_LABELS[Math.max(0, Math.min(3, watchedFilter[tab]))];
@@ -2882,6 +2789,12 @@ public final class PreviewPages extends FrameLayout {
 
     /** What the Customise page panel changes on this page. {@code changed}/{@code delete} serve your own page. */
     LibraryCustomisePanel.Host libraryHost(Runnable changed, Runnable delete) {
+        return libraryHost(changed, delete, null, null);
+    }
+
+    LibraryCustomisePanel.Host libraryHost(Runnable changed, Runnable delete, Runnable leave,
+                                           java.util.function.Consumer<java.util.function.Consumer<LibraryPageRows>>
+                                               again) {
         return new LibraryCustomisePanel.Host() {
             public CustomLibraryPage page() {
                 return customLibrary;
@@ -2933,6 +2846,16 @@ public final class PreviewPages extends FrameLayout {
             public void deletePage() {
                 if (delete != null)
                     delete.run();
+            }
+
+            public void leavePanel() {
+                if (leave != null)
+                    leave.run();
+            }
+
+            public void panelAgain(java.util.function.Consumer<LibraryPageRows> then) {
+                if (again != null)
+                    again.accept(then);
             }
         };
     }
@@ -3076,12 +2999,12 @@ public final class PreviewPages extends FrameLayout {
     /** Exclude from hero: the title leaves the carousel at once, with an Undo notice (owner, 21 Nov). */
     private void excludeFromHero(Entry e) {
         HeroExclusions.exclude(getContext(), e);
-        heroPoolSnapshot = null;
+        featuredTitles.again();
         render("hero_exclusion");
         UndoNotice.started(getContext(), noticeIcon(e), displayName(e) + " excluded from hero",
                            "Manage in Files › Library Care › Excluded from hero.", () -> {
             HeroExclusions.include(getContext(), e);
-            heroPoolSnapshot = null;
+            featuredTitles.again();
             render("hero_exclusion_undone");
         });
     }
@@ -3122,7 +3045,7 @@ public final class PreviewPages extends FrameLayout {
 
     /** A title was removed or deleted, here or on the page on top of this one: it goes at once, and Undo is as quick. */
     private final Runnable departed = () -> {
-        heroPoolSnapshot = null;
+        featuredTitles.again();
         render("title_departed");
     };
 
@@ -3376,9 +3299,10 @@ public final class PreviewPages extends FrameLayout {
                     PreviewCardPresenter.bindLibraryCaption(
                         h.card, LibraryPageModel.secondLine(e, next),
                         LibraryPageModel.thirdLine(getContext(), columns[tab], sortKey(), e),
-                        e.media instanceof Tvshow ? Math.round(100 * LibraryPageModel.badge(e))
-                                                  : LibraryPageModel.progress(e, next),
                         LibraryPageModel.watched(e));
+                    PosterMarks.bind(PreviewCardPresenter.artwork(h.card), e,
+                                     e.media instanceof Tvshow ? Math.round(100 * LibraryPageModel.badge(e))
+                                                               : LibraryPageModel.progress(e, next));
                     placeInRow(h.itemView, p);
                     loadAhead(p);
                     h.itemView.setOnClickListener(v -> openOrTick(e, v));
@@ -3578,7 +3502,8 @@ public final class PreviewPages extends FrameLayout {
                 rail.setAdapter(c.type == COMING_RAIL ? new ComingRail(coming(c))
                                 : c.type == STREAM_RAIL
                                     ? new TraktStreamRail(streams(c), () -> editTraktRow(c.homeRowId))
-                                    : new RailAdapter((List<Entry>)c.value, "Continue Watching".equals(c.title)));
+                                    : new RailAdapter((List<Entry>)c.value, "Continue Watching".equals(c.title),
+                                                      c.homeRowId));
                 Diagnostics.uiRebuild(rail, "home.rail", "row_bound", 0,
                                                                                rail.getAdapter().getItemCount(), true);
                 rail.addOnScrollListener(new RecyclerView.OnScrollListener() {
@@ -3815,10 +3740,12 @@ public final class PreviewPages extends FrameLayout {
         final List<Entry> entries;
         final PreviewCardPresenter pr = new PreviewCardPresenter(PreviewCardPresenter.Style.ROW);
         final boolean resume;
+        final String row;
 
-        RailAdapter(List<Entry> e, boolean resume) {
+        RailAdapter(List<Entry> e, boolean resume, String row) {
             entries = new ArrayList<>(e);
             this.resume = resume;
+            this.row = row;
             setHasStableIds(true);
         }
 
@@ -3862,6 +3789,11 @@ public final class PreviewPages extends FrameLayout {
             return h;
         }
 
+        /** F20: Continue Watching with the show's picture. */
+        private boolean ofShow() {
+            return resume && LibraryChoices.showArtwork(getContext());
+        }
+
         /** R72: cards already asked for ahead of their turn, so each is fetched once per row. */
         private final java.util.Set<String> aheadAsked = new java.util.HashSet<>();
 
@@ -3870,7 +3802,7 @@ public final class PreviewPages extends FrameLayout {
             for (int p : HomeLoadAhead.along(position, entries.size())) {
                 Entry next = entries.get(p);
                 if (aheadAsked.add(next.key()))
-                    PreviewCardPresenter.loadRowAhead(getContext(), next);
+                    PreviewCardPresenter.loadRowAhead(getContext(), next, ofShow());
             }
         }
 
@@ -3878,12 +3810,14 @@ public final class PreviewPages extends FrameLayout {
             Entry e = entries.get(p);
             aheadAsked.add(e.key());
             loadAlong(p);
-            pr.bindEntry(h.card, e);
-            PreviewCardPresenter.bindRowCaption(h.card, LibraryPageModel.rowLine(e), LibraryPageModel.badge(e),
+            pr.bindEntry(h.card, e, ofShow());
+            String line =
+                TonightRows.is(row) ? TonightRows.line(getContext(), row, e) : LibraryPageModel.rowLine(e);
+            PreviewCardPresenter.bindRowCaption(h.card, line, LibraryPageModel.badge(e),
                                                 LibraryPageModel.watched(e));
             h.itemView.setTag(e.key());
             h.itemView.setOnClickListener(v -> {
-                if (resume)
+                if (resume && LibraryChoices.continuePlays(getContext()))
                     play(e, v);
                 else
                     open(e, v);

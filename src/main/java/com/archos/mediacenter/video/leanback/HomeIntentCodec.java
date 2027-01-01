@@ -53,7 +53,8 @@ public final class HomeIntentCodec {
     }
 
     private static boolean known(String id) {
-        return Arrays.asList(PreviewHomeRows.SYSTEM).contains(id) || id.matches("(?:custom|trakt):[a-zA-Z0-9-]{1,80}");
+        return Arrays.asList(PreviewHomeRows.SYSTEM).contains(id) || id.matches("(?:custom|trakt):[a-zA-Z0-9-]{1,80}")
+            || id.matches("page:[1-4]");
     }
 
     private static JSONArray refs(Set<String> keys, PortableTitleReferences identities) throws JSONException {

@@ -44,6 +44,16 @@ final class LibraryCustomisePanel
         void pageChanged();
 
         void deletePage();
+
+        /** The panel makes way for the folder picker (your own page only) … */
+        default void leavePanel()
+        {
+        }
+
+        /** … and is there again after it, with what comes next. */
+        default void panelAgain(java.util.function.Consumer<LibraryPageRows> then)
+        {
+        }
     }
 
     static final String[] SHOW = {"All", "Unwatched", "In progress", "Watched"};
@@ -54,6 +64,7 @@ final class LibraryCustomisePanel
     private final Host host;
     private final FloatingPanel panel;
     private FloatingPanel.ChipRow order;
+    private LibraryPageRows rows;
 
     private LibraryCustomisePanel(Context context, Host host)
     {
@@ -65,10 +76,19 @@ final class LibraryCustomisePanel
     /** {@code button} opened the panel, which keeps clear of it (R262); null when there is none. */
     static Dialog show(Context context, Host host, View button)
     {
+        return show(context, host, button, null);
+    }
+
+    static Dialog show(Context context, Host host, View button, java.util.function.Consumer<LibraryPageRows> then)
+    {
         LibraryCustomisePanel built = new LibraryCustomisePanel(context, host);
         built.build();
         built.panel.clearOf(FloatingPanel.onScreen(button));
         built.panel.show(null);
+        if (then != null)
+        {
+            built.panel.body.post(() -> then.accept(built.rows));
+        }
         return built.panel.dialog;
     }
 
@@ -104,6 +124,7 @@ final class LibraryCustomisePanel
         panel.chips("customise.show", "eye", "Show", SHOW, host.show(), host::setShow);
         if (page != null)
         {
+            rows.where();
             panel.line();
             // R255: one line, the note on the right only while focused; OK deletes, with the Undo notice.
             panel.delete("customise.delete", "Delete this page", "Your videos stay in your library.",
@@ -135,22 +156,9 @@ final class LibraryCustomisePanel
     private void whatToShow(CustomLibraryPage page)
     {
         panel.heading("What to show");
-        TextView[] name = {null};
-        name[0] = panel.opener("customise.name", "letter-t", "Page name", page.name, () -> {
-            // R90: the one keyboard over this panel, just below the Page name row, the panel's width (RULES §15).
-            View nameRow = (View) name[0].getParent();
-            PreviewTextInput.showLiveOver(context, "Page name", page.name, nameRow, typed -> {
-                // R248: the name appears in the row as it is typed.
-                name[0].setText(typed);
-                String value = typed.trim();
-                if (value.isEmpty() || value.length() > 40)
-                {
-                    return;
-                }
-                page.name = value;
-                host.pageChanged();
-            }).setOnDismissListener(closed -> name[0].setText(page.name));
-        });
+        rows = new LibraryPageRows(context, panel, page, host::pageChanged, host::leavePanel, host::panelAgain);
+        rows.name("Page name");
+        rows.icon();
         String[] types = {"both", "movies", "tv"};
         panel.chips("customise.includes", "layers", "Includes",
                     new String[] {"Movies and TV shows", "Movies", "TV shows"},
@@ -158,6 +166,8 @@ final class LibraryCustomisePanel
                         page.type = types[n];
                         host.pageChanged();
                     });
+        rows.folders();
+        rows.tags();
         TextView[] genres = {null};
         genres[0] = panel.opener("customise.genres", "genre", "Genres", genreSummary(page), () -> chooseGenres(
             page, genres[0]));

@@ -340,6 +340,10 @@ final class DetailsBlueprintPanel extends LinearLayout {
 
     /** Reception row index for TMDb (rows 0-3 are the OMDb sources and awards). */
     static final int TMDB_ROW = 4;
+    private static final int AWARDS_ROW = 3;
+    /** #367, F23: in a score's place while the title is unwatched; as a fact's name, it says so to the panel. */
+    static final String HIDDEN = "Hidden until watched";
+    private boolean hidden;
     private String tmdbScore = "", tmdbVotes = "";
 
     /** R119 (owner, 12 Dec): a missing score reads this, in the quieter colour. */
@@ -351,6 +355,7 @@ final class DetailsBlueprintPanel extends LinearLayout {
      * first and last line up with Key information's and Technical information's.
      */
     private void reception(LinearLayout reception, Map<String, String> existing, OmdbSupplement.Ratings supplied) {
+        hidden = existing.containsKey(HIDDEN);
         boolean suppliedData = false;
         for (int slot = 0; slot < 4; slot++)
             suppliedData |= supplied.hasData(slot);
@@ -428,6 +433,12 @@ final class DetailsBlueprintPanel extends LinearLayout {
         LinearLayout box = new LinearLayout(getContext());
         box.setGravity(Gravity.CENTER_VERTICAL);
         String supplied = row == TMDB_ROW ? tmdbScore : ratings.value(row);
+        if (hidden && row != AWARDS_ROW && supplied != null && !supplied.trim().isEmpty()) {
+            TextView later = text(HIDDEN, 15, UNKNOWN, false);
+            later.setTag("details.reception.score." + row);
+            box.addView(later, new LayoutParams(-2, -2));
+            return box;
+        }
         if (supplied == null || supplied.trim().isEmpty()) {
             TextView missing = text(UNAVAILABLE, 15, UNKNOWN, false);
             missing.setTag("details.reception.score." + row);
@@ -446,7 +457,7 @@ final class DetailsBlueprintPanel extends LinearLayout {
             }
             return box;
         }
-        if (row == 3) {
+        if (row == AWARDS_ROW) {
             box.setOrientation(VERTICAL);
             box.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
             int stop = supplied.indexOf(". ");

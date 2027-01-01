@@ -33,6 +33,7 @@ import com.archos.mediacenter.video.leanback.people.UserSwitcher;
 import com.archos.mediacenter.video.leanback.search.VideoSearchActivity;
 import com.archos.mediacenter.video.leanback.settings.SettingsActivity;
 import com.archos.mediacenter.video.people.Viewer;
+import java.util.List;
 import java.util.function.IntConsumer;
 import java.util.function.BooleanSupplier;
 
@@ -45,7 +46,9 @@ public final class TopNavigation extends LinearLayout {
     private final TextClock clock;
     private int navigationInset;
     private final PreviewFocusRail group;
-    private static final int[] VISUAL_ORDER = {0, 1, 2, 6, 3, 5, 4};
+    private static final int[] VISUAL_ORDER = {0, 1, 2, 6, 7, 8, 9, 3, 5, 4};
+    /** Your own pages' places in the bar: this one and the ones after it (#370). */
+    public static final int OWN = 6;
     private final View content;
     private final FrameLayout stage;
     private boolean scrollingContent;
@@ -55,7 +58,7 @@ public final class TopNavigation extends LinearLayout {
     private final BooleanSupplier firstRow;
     private TextView selected;
     private int selectedIndex;
-    private final TextView[] tabs = new TextView[7];
+    private final TextView[] tabs = new TextView[OWN + CustomLibraryPage.MOST];
     private final UserSwitcher user;
     private final Paint fadePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
@@ -98,7 +101,7 @@ public final class TopNavigation extends LinearLayout {
         LayoutParams first = new LayoutParams(-2, dp(Math.round(SupernovaStyle.SMALL_BOX_HEIGHT_DP)));
         first.rightMargin = dp(3);
         group.addView(user, first);
-        String[] labels = {"Home", "Movies", "TV Shows", "Files", "Settings", "Search", customLabel(c)};
+        String[] labels = {"Home", "Movies", "TV Shows", "Files", "Settings", "Search", "+", "", "", ""};
         for (int i = 0; i < labels.length; i++) {
             final int index = i;
             TextView tab = new BarWord(c);
@@ -106,14 +109,15 @@ public final class TopNavigation extends LinearLayout {
             tab.setText(labels[i]);
             tab.setContentDescription(labels[i]);
             tab.setTag("semantic:topnav." +
-                       new String[] {"home", "movies", "tv", "network", "settings", "search", "custom"}[index]);
+                       new String[] {"home", "movies", "tv", "network", "settings", "search", "custom", "custom2",
+                                     "custom3", "custom4"}[index]);
             tab.setTextColor(Color.WHITE);
             tab.setTextSize(19 * TvLayout.scale(c));
             tab.setGravity(Gravity.CENTER);
             // One font, weight and size for every word and the clock (owner, 18 Nov 2026; RULES §2).
             tab.setTypeface(barTypeface());
             tab.setIncludeFontPadding(false);
-            if (index == 6) {
+            if (index >= OWN) {
                 tab.setMaxWidth(dp(140));
                 tab.setEllipsize(TextUtils.TruncateAt.END);
             }
@@ -127,20 +131,16 @@ public final class TopNavigation extends LinearLayout {
             tab.setPadding(dp(horizontal), dp(3), dp(horizontal), dp(3));
             styleTab(tab);
             tab.setOnClickListener(v -> {
-                if (index == 6 && getContext() instanceof CustomLibraryActivity)
+                if (here(index))
                     return;
                 if ((index == 3 || index == 4) && GuestNotice.refuses(getContext()))
                     return;
-                if (index == 6 && CustomLibraryPage.load(getContext()) == null && GuestNotice.locks(getContext()))
+                if (index >= OWN && page(index) == null && GuestNotice.locks(getContext()))
                     return;
                 requestBrowserExit(content, () -> {
-                    if (index == 6) {
-                        if (getContext() instanceof CustomLibraryActivity)
-                            return;
-                        Runnable open = ()
-                            -> getContext().startActivity(
-                                new Intent(getContext(), CustomLibraryActivity.class));
-                        open.run();
+                    if (index >= OWN) {
+                        if (!here(index))
+                            openOwn(page(index));
                         return;
                     }
                     selectTab(index);
@@ -160,7 +160,11 @@ public final class TopNavigation extends LinearLayout {
                         for (int position = 0; position < VISUAL_ORDER.length; position++) {
                             if (VISUAL_ORDER[position] != index)
                                 continue;
-                            int target = position + (key == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 1);
+                            int step = key == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 1;
+                            int target = position + step;
+                            while (target >= 0 && target < VISUAL_ORDER.length
+                                   && tabs[VISUAL_ORDER[target]].getVisibility() != VISIBLE)
+                                target += step;
                             if (target < 0 && user.getVisibility() == VISIBLE)
                                 user.requestFocus();
                             if (target >= 0 && target < VISUAL_ORDER.length)
@@ -185,8 +189,11 @@ public final class TopNavigation extends LinearLayout {
             }
             group.addView(tab, new LayoutParams(-2, dp(Math.round(SupernovaStyle.SMALL_BOX_HEIGHT_DP))));
         }
-        group.removeView(tabs[6]);
-        group.addView(tabs[6], group.indexOfChild(tabs[2]) + 1, new LayoutParams(-2, dp(Math.round(SupernovaStyle.SMALL_BOX_HEIGHT_DP))));
+        for (int own = tabs.length - 1; own >= OWN; own--) {
+            group.removeView(tabs[own]);
+            group.addView(tabs[own], group.indexOfChild(tabs[2]) + 1,
+                          new LayoutParams(-2, dp(Math.round(SupernovaStyle.SMALL_BOX_HEIGHT_DP))));
+        }
         group.removeView(tabs[5]);
         group.addView(tabs[5], group.indexOfChild(tabs[4]), new LayoutParams(-2, dp(Math.round(SupernovaStyle.SMALL_BOX_HEIGHT_DP))));
         status = new FrameLayout(c);
@@ -449,7 +456,7 @@ public final class TopNavigation extends LinearLayout {
             // not after the new page has loaded; a tool (Files, Search, Settings) needs OK, so the page keeps it.
             boolean open = tab == selected && !focused && pendingOpen < 0;
             tab.setTextColor(focused ? SupernovaStyle.FOCUS_TEXT : open ? PageTabs.OPEN_INK : Color.WHITE);
-            if (tab != tabs[6] || tab.getAlpha() > .99f)
+            if (tabIndex(tab) < OWN || tab.getAlpha() > .99f)
                 tab.setAlpha(1f);
             for (Drawable icon : tab.getCompoundDrawables())
                 if (icon != null)
@@ -462,7 +469,7 @@ public final class TopNavigation extends LinearLayout {
 
     /** True for the pages that open as focus lands on them: Home, Movies, TV Shows and your own page. */
     static boolean opensOnFocus(int index) {
-        return index <= 2 || index == 6;
+        return index <= 2 || index >= OWN;
     }
 
     /** Who is watching sits before Home: Right goes to it, Down to the page. */
@@ -500,7 +507,7 @@ public final class TopNavigation extends LinearLayout {
             refreshPath();
             return;
         }
-        if (index == 6 && getContext() instanceof CustomLibraryActivity)
+        if (here(index))
             return;
         tabs[index].performClick();
     };
@@ -592,7 +599,7 @@ public final class TopNavigation extends LinearLayout {
     private int scrimAlpha;
 
     public void setScrolled(boolean value) {
-        value = value && (selectedIndex >= 0 && selectedIndex <= 2 || selectedIndex == 6);
+        value = value && (selectedIndex >= 0 && selectedIndex <= 2 || selectedIndex >= OWN);
         if (value && selectedIndex >= 3 && selectedIndex <= 5)
             value = false;
         if (scrolled == value)
@@ -671,7 +678,7 @@ public final class TopNavigation extends LinearLayout {
     /** How far the page has scrolled, in pixels: the fade follows it (0 at the top, full after ~60dp). */
     public void setScrollOffset(int pixels) {
         // A page opened from another has the fade whichever place the bar marks (#364: a person's page from Search).
-        boolean allowed = selectedIndex >= 0 && selectedIndex <= 2 || selectedIndex == 6 || followsOrigin;
+        boolean allowed = selectedIndex >= 0 && selectedIndex <= 2 || selectedIndex >= OWN || followsOrigin;
         int alpha = allowed ? Math.max(0, Math.min(255, Math.round(255f * pixels / dp(FADE_IN_DP)))) : 0;
         if (scrimAnimation != null)
             scrimAnimation.cancel();
@@ -700,7 +707,7 @@ public final class TopNavigation extends LinearLayout {
     private static int openPage = 0;
     private boolean followsOrigin;
 
-    /** The page in the bar the user was last on (0 Home … 6 own page). */
+    /** The page in the bar the user was last on (0 Home … 6 and up, your own pages). */
     public static int origin() {
         return openPage;
     }
@@ -746,16 +753,17 @@ public final class TopNavigation extends LinearLayout {
     }
 
     public void selectTab(int index) {
-        if (index < 0 || index >= 7)
+        if (index < 0 || index >= tabs.length)
             return;
         if (!followsOrigin)
             openPage = index;
         boolean moveNavigationFocus = bar.hasFocus() && selectedIndex != index;
         // D18: leaving Home or a library page for Files or Settings releases the artwork held in memory.
-        boolean artworkPage = selectedIndex <= 2 || selectedIndex == 6;
+        boolean artworkPage = selectedIndex <= 2 || selectedIndex >= OWN;
         if (artworkPage && selectedIndex != index && (index == 3 || index == 5))
             com.archos.mediacenter.video.CustomApplication.releaseArtwork();
         selectedIndex = index;
+        updateCustomPage();
         // Plain charcoal on every page (F27): Home and the library pages match Files, Settings and Search exactly.
         setBackground(new PreviewUtilityBackground(getContext()));
         for (TextView t : tabs)
@@ -799,20 +807,49 @@ public final class TopNavigation extends LinearLayout {
         return TvLayout.dimension(getContext(), n);
     }
 
-    private static String customLabel(Context c) {
-        CustomLibraryPage page = CustomLibraryPage.load(c);
-        return page == null ? "+" : page.name;
+    /** Your own page at this place in the bar; null where there is none (yet). */
+    private CustomLibraryPage page(int index) {
+        List<CustomLibraryPage> pages = CustomLibraryPage.all(getContext());
+        return index < OWN || index - OWN >= pages.size() ? null : pages.get(index - OWN);
     }
 
+    /** Your own page that is open now. */
+    private boolean here(int index) {
+        return index >= OWN && index == selectedIndex && getContext() instanceof CustomLibraryActivity;
+    }
+
+    /** One of your own pages over Home, in place of another that was open; null makes a new one. */
+    private void openOwn(CustomLibraryPage page) {
+        Context c = getContext();
+        c.startActivity(CustomLibraryActivity.of(c, page));
+        if (c instanceof CustomLibraryActivity)
+            ((Activity) c).finish();
+    }
+
+    /**
+     * Your own pages after TV Shows, each that asks to be there, and the one that is open whether it does or not; a +
+     * while there are none, or while a new one is being made.
+     */
     public void updateCustomPage() {
-        tabs[6].setAlpha(1f);
-        CustomLibraryPage page = CustomLibraryPage.load(getContext());
-        PreviewIcon.apply(tabs[6], page == null ? "plus" : "", 22);
-        if (page != null)
-            tabs[6].setCompoundDrawables(null, null, null, null);
-        tabs[6].setText(page == null ? "" : page.name);
-        tabs[6].setContentDescription(CustomLibraryPage.load(getContext()) == null ? "Create a New Page"
-                                                                                   : customLabel(getContext()));
+        List<CustomLibraryPage> pages = CustomLibraryPage.all(getContext());
+        for (int index = OWN; index < tabs.length; index++) {
+            TextView tab = tabs[index];
+            int place = index - OWN;
+            boolean open = index == selectedIndex;
+            tab.setAlpha(1f);
+            if (place < pages.size()) {
+                CustomLibraryPage page = pages.get(place);
+                tab.setCompoundDrawables(null, null, null, null);
+                tab.setText(page.name);
+                tab.setContentDescription(page.name);
+                tab.setVisibility(page.topBar || open ? VISIBLE : GONE);
+            } else {
+                PreviewIcon.apply(tab, "plus", 22);
+                tab.setText("");
+                tab.setContentDescription("Create a New Page");
+                tab.setVisibility(place == pages.size() && (place == 0 || open) ? VISIBLE : GONE);
+            }
+        }
     }
 
     private static PageExitGuard editor(View view) {

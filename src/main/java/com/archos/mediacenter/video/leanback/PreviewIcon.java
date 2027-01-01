@@ -62,6 +62,11 @@ public final class PreviewIcon extends Drawable {
             // Onboarding's Start fresh: a four-pointed star and a small one.
             line(c, 12, 3, 13.8f, 8.2f, 19, 10, 13.8f, 11.8f, 12, 17, 10.2f, 11.8f, 5, 10, 10.2f, 8.2f, 12, 3);
             line(c, 19, 16, 19.8f, 18.2f, 22, 19, 19.8f, 19.8f, 19, 22, 18.2f, 19.8f, 16, 19, 18.2f, 18.2f, 19, 16);
+        } else if (kind.equals("gem")) {
+            // #371: Hidden Gems, a cut stone with its facets.
+            line(c, 7, 4, 17, 4, 21.5f, 9.5f, 12, 20.5f, 2.5f, 9.5f, 7, 4);
+            line(c, 2.5f, 9.5f, 21.5f, 9.5f);
+            line(c, 9, 9.5f, 12, 4, 15, 9.5f, 12, 20.5f, 9, 9.5f);
         } else if (kind.equals("shield")) {
             line(c, 12, 3, 20, 6, 20, 12, 17.5f, 17.5f, 12, 21, 6.5f, 17.5f, 4, 12, 4, 6, 12, 3);
         } else if (kind.equals("skip")) {
@@ -655,6 +660,13 @@ public final class PreviewIcon extends Drawable {
             line(c, 3, 15, 3, 18);
             line(c, 21, 15, 21, 18);
             line(c, 12, 17.5f, 16.5f, 10);
+        } else if (kind.equals("sun")) {
+            c.drawCircle(12, 12, 4, p);
+            for (int ray = 0; ray < 8; ray++) {
+                double turn = Math.PI * ray / 4;
+                float across = (float) Math.cos(turn), down = (float) Math.sin(turn);
+                line(c, 12 + across * 7, 12 + down * 7, 12 + across * 9, 12 + down * 9);
+            }
         } else if (kind.equals("moon")) {
             android.graphics.Path moon = new android.graphics.Path();
             moon.moveTo(20.5f, 14.5f);

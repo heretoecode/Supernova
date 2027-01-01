@@ -442,6 +442,7 @@ public final class PreviewSettings {
         BackupRows.install(fragment, categories.get("Advanced"));
         ScreensaverRows.install(fragment.requireContext(), categories.get("Advanced"));
         ServerRows.install(fragment.requireContext(), categories.get("Advanced"));
+        FinerRows.install(fragment.requireContext(), categories.get("Advanced"));
         androidx.preference.SwitchPreferenceCompat translate =
             new androidx.preference.SwitchPreferenceCompat(fragment.requireContext());
         translate.setKey(com.archos.mediacenter.video.player.ForeignPartsOverlay.KEY);
@@ -640,10 +641,10 @@ public final class PreviewSettings {
                 policy.setTitle(type.name().substring(0, 1) + type.name().substring(1).toLowerCase(java.util.Locale.ROOT));
                 // Settings page sheet (SETTINGS.md › Playback › Skipping; owner, 19 Nov 2026).
                 policy.setEntries(new String[] {
-                    "Off", "Show button", "Skip", "Skip when binge-watching"
+                    "Off", "Show button", "Skip after 5 seconds", "Skip", "Skip when binge-watching"
                 });
                 policy.setEntryValues(new String[] {
-                    "NORMAL", "PROMPT", "AUTO", "SMART"
+                    "NORMAL", "PROMPT", "COUNT", "AUTO", "SMART"
                 });
                 policy.setDefaultValue(SegmentSkippingPolicy.defaultMode(type).name());
                 policy.setSummaryProvider(ListPreference.SimpleSummaryProvider.getInstance());
@@ -654,19 +655,7 @@ public final class PreviewSettings {
             if (hidden instanceof TwoStatePreference) {
                 TwoStatePreference original = (TwoStatePreference) hidden;
                 original.setVisible(false);
-                SwitchPreferenceCompat positive = new SwitchPreferenceCompat(fragment.requireContext());
-                positive.setKey("preview_subtitles_by_default");
-                positive.setTitle("Subtitles by Default");
-                positive.setPersistent(false);
-                positive.setChecked(!original.isChecked());
-                positive.setOnPreferenceChangeListener((p, value) -> {
-                    boolean inverse = !(Boolean) value;
-                    if (!original.callChangeListener(inverse))
-                        return false;
-                    original.setChecked(inverse);
-                    return true;
-                });
-                categories.get("Subtitles").addPreference(positive);
+                FinerRows.showSubtitles(fragment.requireContext(), categories.get("Subtitles"), original);
             }
             // Source scheduling has one home, backed by NetworkAutoRefresh, in Network & Files.
             for (String key : new String[] {

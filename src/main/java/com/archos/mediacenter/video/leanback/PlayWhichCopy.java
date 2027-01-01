@@ -1,9 +1,14 @@
 package com.archos.mediacenter.video.leanback;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 
 import androidx.preference.PreferenceManager;
 
+import com.archos.mediacenter.video.browser.adapters.object.Episode;
+import com.archos.mediacenter.video.browser.adapters.object.Video;
+
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -17,8 +22,75 @@ public final class PlayWhichCopy
     public static final String ALWAYS = "supernova_play_chosen_copy";
     static final String ALWAYS_LABEL = "Always play the one I choose";
 
+    /** #367, F8, Settings › Playback › Which version plays: ask each time, the best one, or as the show's last. */
+    public static final String WHICH = "supernova_which_version";
+    public static final String ASK = "ask";
+    public static final String BEST = "best";
+    public static final String PER_SHOW = "show";
+    /** The kind of copy chosen for a show ("4K · Dolby Vision"), by the show's id. */
+    public static final String SHOWS = "supernova_show_versions";
+
     private PlayWhichCopy()
     {
+    }
+
+    private static boolean chosen(Context context, String which)
+    {
+        return which.equals(PreferenceManager.getDefaultSharedPreferences(context).getString(WHICH, ASK));
+    }
+
+    /** "Best for this TV": what was once picked by hand doesn't count. */
+    static boolean best(Context context)
+    {
+        return chosen(context, BEST);
+    }
+
+    private static SharedPreferences shows(Context context)
+    {
+        return context.getApplicationContext().getSharedPreferences(SHOWS, Context.MODE_PRIVATE);
+    }
+
+    private static String show(Video video)
+    {
+        long show = video instanceof Episode ? ((Episode) video).getOnlineId() : 0;
+        return show > 0 ? String.valueOf(show) : null;
+    }
+
+    /** With "Remember per show": this is the kind of copy the show's episodes play in from now on. */
+    public static void picked(Context context, Video video)
+    {
+        String show = show(video);
+        if (show != null && chosen(context, PER_SHOW))
+        {
+            shows(context).edit().putString(show, PreviewVariants.fileBadge(context, video)).apply();
+        }
+    }
+
+    /** The show has a kind of its own and this copy is of it. */
+    static boolean asTheShows(Context context, Video video)
+    {
+        String show = show(video);
+        String kind = show == null || !chosen(context, PER_SHOW) ? null : shows(context).getString(show, null);
+        return kind != null && kind.equals(PreviewVariants.fileBadge(context, video));
+    }
+
+    /** The copy that plays without a question, or null where it is to be asked. */
+    public static <T extends Video> T settled(Context context, List<T> copies)
+    {
+        PreviewVariants.initialize(context);
+        T best = copies.stream().min(PreviewVariants.BEST_FIRST).orElse(null);
+        if (best == null || best(context))
+        {
+            return best;
+        }
+        String show = show(best);
+        if (show == null || !chosen(context, PER_SHOW) || !shows(context).contains(show))
+        {
+            return null;
+        }
+        return copies.stream()
+            .filter(copy -> asTheShows(context, copy) && PreviewVariants.reachable(context, copy))
+            .min(PreviewVariants.BEST_FIRST).orElse(best);
     }
 
     public static String alwaysLabel()
@@ -36,7 +108,7 @@ public final class PlayWhichCopy
         PreferenceManager.getDefaultSharedPreferences(context).edit().putBoolean(ALWAYS, on).apply();
     }
 
-    static String rangeName(String range)
+    public static String rangeName(String range)
     {
         if (range == null || range.isEmpty() || range.equalsIgnoreCase("SDR"))
             return "";

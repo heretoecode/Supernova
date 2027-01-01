@@ -14,11 +14,14 @@ import org.json.*;
 /** Home presentation and explicit row membership. Never changes playback or watched state. */
 public final class PreviewHomeRows {
     public static final String[] SYSTEM = {
-        "continue", "coming", "watchnext", "recent", "trending", "popular", "watched", "similar"
+        "continue", "coming", TonightRows.TONIGHT, TonightRows.SHORT, TonightRows.GEMS, "watchnext", "recent",
+        "trending", "popular", "watched", "similar"
     };
     static final String COMING = "coming";
+    static final String PAGE = "page:";
     private static final String[] LABELS = {
-        "Continue Watching", "Coming to Your Library", "Watch Next", "Recently Added",
+        "Continue Watching", "Coming to Your Library", "Something for Tonight", "Under 90 Minutes", "Hidden Gems",
+        "Watch Next", "Recently Added",
         "Trending on Trakt · In Your Library", "Popular on Trakt · In Your Library", "Recently Watched",
         "Because You Watched"
     };
@@ -53,10 +56,15 @@ public final class PreviewHomeRows {
         public boolean custom() {
             return id.startsWith("custom:");
         }
+
+        /** One of your own library pages (#370): its name, its icon and its titles are the page's. */
+        public boolean page() {
+            return id.startsWith(PAGE);
+        }
     }
 
     private final Context context;
-    private final SharedPreferences prefs;
+    final SharedPreferences prefs;
     public final List<Row> rows = new ArrayList<>();
     private boolean reading;
 
@@ -102,7 +110,9 @@ public final class PreviewHomeRows {
         for (int i = 0; i < SYSTEM.length; i++) {
             final String id = SYSTEM[i];
             if (rows.stream().noneMatch(r -> r.id.equals(id)))
-                rows.add(id.equals(COMING) ? placeOfComing() : rows.size(), new Row(id, LABELS[i]));
+                rows.add(id.equals(COMING) ? placeAfter("continue") : TonightRows.is(id) ? placeAfter(SYSTEM[i - 1])
+                                                                                     : rows.size(),
+                         new Row(id, LABELS[i]));
         }
         // One switch, in Customise Home and in Settings › Services alike.
         for (Row row : rows)
@@ -112,12 +122,29 @@ public final class PreviewHomeRows {
             for (int i = 0; i < SYSTEM.length; i++)
                 if (row.id.equals(SYSTEM[i]))
                     row.name = LABELS[i];
+        pages();
     }
 
-    /** #364: a Home arranged before the row was made gets it where it belongs, right after Continue Watching. */
-    private int placeOfComing() {
+    /** #370: every page of yours can be a row; whether it is, the page knows, in Settings as here. */
+    private void pages() {
+        List<CustomLibraryPage> pages = CustomLibraryPage.all(context);
+        rows.removeIf(row -> row.page() && pages.stream().noneMatch(page -> row.id.equals(PAGE + page.id)));
+        for (CustomLibraryPage page : pages) {
+            Row row = rows.stream().filter(one -> one.id.equals(PAGE + page.id)).findFirst().orElse(null);
+            if (row == null) {
+                row = new Row(PAGE + page.id, page.name);
+                rows.add(row);
+            }
+            row.name = page.name;
+            row.icon = page.icon;
+            row.visible = page.home;
+        }
+    }
+
+    /** #364, #371: a Home arranged before a row was made gets it where it belongs, right after the one it follows. */
+    private int placeAfter(String before) {
         for (int i = 0; i < rows.size(); i++)
-            if (rows.get(i).id.equals("continue"))
+            if (rows.get(i).id.equals(before))
                 return i + 1;
         return 0;
     }
@@ -170,9 +197,21 @@ public final class PreviewHomeRows {
         } catch (JSONException error) {
             throw new IllegalStateException(error);
         }
+        for (Row row : rows) {
+            CustomLibraryPage page = row.page() ? CustomLibraryPage.load(context, row.id.substring(PAGE.length()))
+                                                : null;
+            if (page != null && page.home != row.visible) {
+                page.home = row.visible;
+                page.save(context);
+            }
+        }
     }
 
     public List<Entry> members(Row row, Snapshot snapshot) {
+        if (row.page()) {
+            CustomLibraryPage page = CustomLibraryPage.load(context, row.id.substring(PAGE.length()));
+            return page == null ? new ArrayList<>() : page.entries(snapshot);
+        }
         Map<String, Entry> available = new LinkedHashMap<>();
         for (Entry entry : snapshot.movies)
             available.put(entry.key(), entry);
@@ -381,6 +420,8 @@ public final class PreviewHomeRows {
     }
 
     public static String iconName(Row row) {
+        if (row.page())
+            return PickerIcons.known(row.icon) ? PickerIcons.mark(row.icon) : "library";
         if (row.trakt())
             return PickerIcons.known(row.icon) ? PickerIcons.mark(row.icon) : "list";
         if (row.custom()) {
@@ -394,6 +435,12 @@ public final class PreviewHomeRows {
                 return "history";
             case COMING:
                 return "date";
+            case TonightRows.TONIGHT:
+                return "sparkle";
+            case TonightRows.SHORT:
+                return "stopwatch";
+            case TonightRows.GEMS:
+                return "gem";
             case "watchnext":
                 return "list";
             case "recent":

@@ -71,15 +71,24 @@ public final class OnlineSubtitlesList {
 
     private static Engine engine(Activity host, String fileUrl, String name) {
         return new Engine() {
+            private volatile List<OpenSubtitlesSearchResult> found = new java.util.ArrayList<>();
+
             @Override
             public OnlineSubtitles.Found search(String language) {
-                return OnlineSubtitles.search(host, fileUrl, name, language);
+                OnlineSubtitles.Found results = OnlineSubtitles.search(host, fileUrl, name, language);
+                found = results.results;
+                return results;
             }
 
             @Override
             public OnlineSubtitles.Saved download(OpenSubtitlesSearchResult result,
                                                   java.util.function.BooleanSupplier stop) {
-                return OnlineSubtitles.download(host, fileUrl, result, stop);
+                OnlineSubtitles.Saved saved = OnlineSubtitles.download(host, fileUrl, result, stop);
+                OpenSubtitlesSearchResult foreign =
+                    saved.path == null ? null : OnlineSubtitles.foreignParts(host, found, result);
+                if (foreign != null && !stop.getAsBoolean())
+                    OnlineSubtitles.download(host, fileUrl, foreign, stop);
+                return saved;
             }
         };
     }
@@ -123,7 +132,7 @@ public final class OnlineSubtitlesList {
             OnlineSubtitles.Found found = engine.search(code);
             if (found.problem != null)
                 return new OnlineSubtitles.Saved(null, found.problem);
-            if (found.results != null && !found.results.isEmpty())
+            if (found.results != null && !found.results.isEmpty() && !found.results.get(0).isForeignPartsOnly())
                 return engine.download(found.results.get(0), stop);
         }
         String none = codes.size() == 1 ? OnlineSubtitles.noneFound(OnlineSubtitles.languageName(codes.get(0)))

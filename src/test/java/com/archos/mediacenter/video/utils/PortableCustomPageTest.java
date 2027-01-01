@@ -67,6 +67,35 @@ public class PortableCustomPageTest {
         assertEquals("Comedy", targetPrefs.getString("preview_library_1_genre", ""));
     }
 
+    /** #370: up to four pages, each with where it shows, what narrows it and its place among the others. */
+    @Test
+    public void everyPageComesBackInItsPlace() throws Exception {
+        Context source = scope("source"), target = scope("target");
+        CustomLibraryPage first = new CustomLibraryPage();
+        first.name = "Little Ones";
+        first.folders.add(new CustomLibraryPage.Folder("smb://attic/Cartoons/", "Cartoons", "attic"));
+        first.folders.add(new CustomLibraryPage.Folder("smb://person:CANARY@attic/Hidden/", "Hidden", "attic"));
+        assertTrue(first.save(source));
+        CustomLibraryPage second = new CustomLibraryPage();
+        second.id = "2";
+        second.name = "Documentaries";
+        second.topBar = false;
+        second.home = true;
+        second.genres.add("Documentary");
+        assertTrue(second.save(source));
+        JSONObject payload = PortableCustomPage.export(source);
+        assertFalse(payload.toString().contains("CANARY"));
+        assertTrue(PortableCustomPage.replace(target, payload).commit());
+        List<CustomLibraryPage> back = CustomLibraryPage.all(target);
+        assertEquals(2, back.size());
+        assertEquals("Little Ones", back.get(0).name);
+        assertEquals(1, back.get(0).folders.size());
+        assertEquals(second.id, back.get(1).id);
+        assertFalse(back.get(1).topBar);
+        assertTrue(back.get(1).home);
+        assertEquals(Set.of("Documentary"), back.get(1).genres);
+    }
+
     /** R337: a page called "The Secret: ..." stopped every backup, the daily one too. */
     @Test
     public void aPagesNameNeverStopsTheBackup() throws Exception {

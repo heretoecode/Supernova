@@ -939,7 +939,7 @@ public final class FilesPage extends LinearLayout
             rows.statRow(column, page == s.shows ? "tv" : "film", page.name, places(page), size(page.bytes()), under,
                     false);
         }
-        ownPage(column);
+        ownPages(column);
         SourceRows.draw(rows, column, devices, connections);
         ConnectionWeek.draw(rows, column, ConnectionWeek.lines(connections, devices));
         biggestMovies(column);
@@ -967,14 +967,21 @@ public final class FilesPage extends LinearLayout
         }
     }
 
-    /** FL7 (owner, 18 Nov 2026): your own library page under By Library Page too, after Movies and TV Shows. */
-    private void ownPage(LinearLayout column)
+    /** FL7 (owner, 18 Nov 2026): your own library pages under By Library Page too, after Movies and TV Shows. */
+    private void ownPages(LinearLayout column)
     {
-        com.archos.mediacenter.video.leanback.CustomLibraryPage page =
-            com.archos.mediacenter.video.leanback.CustomLibraryPage.load(getContext());
+        for (com.archos.mediacenter.video.leanback.CustomLibraryPage page :
+             com.archos.mediacenter.video.leanback.CustomLibraryPage.all(getContext()))
+        {
+            ownPage(column, page);
+        }
+    }
+
+    private void ownPage(LinearLayout column, com.archos.mediacenter.video.leanback.CustomLibraryPage page)
+    {
         com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Snapshot snapshot =
             com.archos.mediacenter.video.leanback.PreviewLibraryLoader.memoryCache();
-        if (page == null || snapshot == null)
+        if (snapshot == null)
         {
             return;
         }
@@ -1344,11 +1351,6 @@ public final class FilesPage extends LinearLayout
      */
     static final java.util.regex.Pattern SEASON_FOLDER =
         java.util.regex.Pattern.compile("(?i)(season|series|specials)[ ._-]*\\d*");
-    private static final java.util.regex.Pattern EXTENSION = java.util.regex.Pattern.compile("\\.[A-Za-z0-9]{2,4}$");
-    private static final java.util.regex.Pattern EPISODE =
-        java.util.regex.Pattern.compile("(?i)[ ._-]s(\\d{1,2})[ ._-]?e(\\d{1,3})");
-    private static final java.util.regex.Pattern YEAR = java.util.regex.Pattern.compile("[ ._(\\[-](19|20)\\d\\d");
-    private static final java.util.regex.Pattern SEPARATORS = java.util.regex.Pattern.compile("[._]+");
 
     /** The folder that names the title: the parent, or the grandparent when the parent is "Season 01". */
     static String showFolder(android.net.Uri uri)
@@ -1625,7 +1627,8 @@ public final class FilesPage extends LinearLayout
                 show(LIBRARY_CARE);
             }));
             String name = video.getName() == null ? video.getFilenameNonCryptic() : video.getName();
-            rows.actionRow(list, "film", name, bestGuess(video.getFilenameNonCryptic(), where(video)), null, actions,
+            String guess = FileNameGuess.of(video.getFilenameNonCryptic(), where(video));
+            rows.actionRow(list, "film", name, guess, null, actions,
                       false);
         });
         pendingLine(column);
@@ -1651,37 +1654,6 @@ public final class FilesPage extends LinearLayout
         android.net.Uri uri = video.getFileUri();
         android.net.Uri folder = uri == null ? null : parent(uri);
         return folder == null || folder.getLastPathSegment() == null ? "" : folder.getLastPathSegment();
-    }
-
-    /**
-     * The best guess from the file name (FILES.md, tv/20b): "Looks like Blue Planet III · S1 E2 · from the file
-     * name", or "No guess yet · <where>".
-     */
-    static String bestGuess(String fileName, String where)
-    {
-        String name = fileName == null ? "" : EXTENSION.matcher(fileName).replaceAll("");
-        java.util.regex.Matcher episode = EPISODE.matcher(name);
-        String title = name;
-        String tail = "";
-        if (episode.find())
-        {
-            title = name.substring(0, episode.start());
-            tail = " · S" + Integer.parseInt(episode.group(1)) + " E" + Integer.parseInt(episode.group(2));
-        }
-        else
-        {
-            java.util.regex.Matcher year = YEAR.matcher(name);
-            if (year.find())
-            {
-                title = name.substring(0, year.start());
-            }
-        }
-        title = SEPARATORS.matcher(title).replaceAll(" ").trim();
-        if (title.isEmpty() || title.length() < 2)
-        {
-            return "No guess yet" + (where == null || where.isEmpty() ? "" : " · " + where);
-        }
-        return "Looks like " + title + tail + " · from the file name";
     }
 
     /** An item answered "this is fine": it leaves its list and its count. */
@@ -2908,7 +2880,7 @@ public final class FilesPage extends LinearLayout
             String[] names = writtenNames(video);
             String matched = names[2] == null ? "" : names[2];
             rows.actionRow(list, "film", matched + " · looks wrong",
-                      bestGuess(video.getFilenameNonCryptic(), where(video)), null, actions, false);
+                      FileNameGuess.of(video.getFilenameNonCryptic(), where(video)), null, actions, false);
         });
     }
 

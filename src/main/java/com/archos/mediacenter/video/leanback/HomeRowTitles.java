@@ -44,6 +44,8 @@ public final class HomeRowTitles
             continuingKeys.add(entry.key());
         }
         continuing.removeIf(home::dismissed);
+        long before = LibraryChoices.droppedBefore(home.prefs, System.currentTimeMillis());
+        continuing.removeIf(entry -> entry.playedAt > 0 && LibraryChoices.millis(entry.playedAt) < before);
         home.supersedeWatchNext(continuingKeys);
         seed = library.played.isEmpty() ? null : library.played.get(0);
     }
@@ -69,6 +71,10 @@ public final class HomeRowTitles
                 return discovery.matches(library, false);
             case "watched":
                 return new ArrayList<>(library.watched);
+            case TonightRows.TONIGHT:
+            case TonightRows.SHORT:
+            case TonightRows.GEMS:
+                return TonightRows.of(row.id, library, System.currentTimeMillis());
             case "similar":
                 return seed == null ? new ArrayList<>() : PreviewDiscovery.similar(seed, library);
             default:
@@ -81,7 +87,8 @@ public final class HomeRowTitles
         List<Entry> recent = new ArrayList<>();
         for (Entry entry : library.recent)
         {
-            if (!entry.started && !continuingKeys.contains(entry.key()) && recent.size() < RECENT)
+            if ((!entry.started || !LibraryChoices.recentUnwatchedOnly(home.prefs)) &&
+                !continuingKeys.contains(entry.key()) && recent.size() < RECENT)
             {
                 recent.add(entry);
             }

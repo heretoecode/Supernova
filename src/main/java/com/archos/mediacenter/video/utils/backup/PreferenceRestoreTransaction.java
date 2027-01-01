@@ -684,14 +684,11 @@ public final class PreferenceRestoreTransaction
             }
             else if (category == BackupCategory.CUSTOM_PAGES)
             {
-                PortableCustomPage.validate(item.getValue());
+                String pages = PortableCustomPage.value(item.getValue());
                 keys.add(CustomLibraryPage.KEY);
-                if (!item.getValue().isNull("page"))
+                if (pages != null)
                 {
-                    JSONObject page = new JSONObject(item.getValue().getJSONObject("page").toString());
-                    page.put("collection", page.getString("franchise"));
-                    page.remove("franchise");
-                    after.put(CustomLibraryPage.KEY, page.toString());
+                    after.put(CustomLibraryPage.KEY, pages);
                 }
             }
             else if (category == BackupCategory.WATCH_NEXT || category == BackupCategory.CONTINUE_CHOICES)

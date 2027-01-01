@@ -472,6 +472,7 @@ public class OpenSubtitlesApiHelper {
                             if (subtitleInfo.has("attributes")) {
                                 JSONObject subtitleAttribute = subtitleInfo.getJSONObject("attributes");
                                 subtitleResult.setLanguage(subtitleAttribute.optString("language", ""));
+                                subtitleResult.setForeignPartsOnly(subtitleAttribute.optBoolean("foreign_parts_only"));
                                 if (subtitleAttribute.has("hearing_impaired"))
                                     subtitleResult.setHearingImpaired(subtitleAttribute.optBoolean("hearing_impaired"));
                                 subtitleResult.setMoviehashMatch(

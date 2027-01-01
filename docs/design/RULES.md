@@ -505,6 +505,9 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
   card; the badge top right. Replaces "caption box under the 16:9 picture" (13 Nov).
 - **Library posters** (`rows-captions/01-poster-captions.png`, `03`): the caption under the poster keeps exactly
   three lines (title, size or "S1 E4 · 5 of 8 left", the sort line), no bar, no empty strip; the badge top right.
+- **Marks on posters (0.163.1, F22):** three switches in Settings › Library: an unwatched corner, the watched tick and
+  the episodes left as a number. On library posters only; a film part-way keeps its clock.
+- **No picture, but a poster (0.163.1, #385):** a hero whose backdrop is missing shows the poster, whole, in its place.
 - Not affected: the player's own seek bar, and progress of a task in a row (scans, backups, downloads).
 
 ## 14b. Details pages (all four kinds)
@@ -628,6 +631,10 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
   Files scan) whenever playback waits (after a seek, slow network), from half a second on, so a quick one never
   blinks (R352, 23 Dec). The time box only ever shows the time over the chapter name; the seek preview picture uses
   exactly that layout inside it (owner, 12 Nov; replaces §14 A).
+- **OK held (0.163.1, #371):** on the film or its bar it is "What did they say?": back 10 s with subtitles until that
+  moment. A short press is as it was; holding Left or Right still seeks.
+- **Finer settings (0.163.1, #367; `pages/FINER_SETTINGS.md`):** jump steps, skip by itself, the Up Next card, subtitles
+  that rise above the controls, gentler in HDR. Each starts as the app was before it.
 - **Seek preview (owner, 21 Nov):** a setting Off · Chapter pictures · Video frames; Off shows no picture; never a grey
   box: a picture not ready in time leaves the time box alone.
 

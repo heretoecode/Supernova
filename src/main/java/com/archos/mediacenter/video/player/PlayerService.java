@@ -313,7 +313,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
     // video is playing on instead of the default one. Null when no UI frontend is attached.
     private Context mUiContext;
     private Handler mHandler;
-    private Player mPlayer;
+    Player mPlayer;
     public static final String KEY_STREAMING_URI = "streaming_uri";
     private Uri mUri;
     private Uri mStreamingUri;
@@ -327,6 +327,8 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
     private boolean thumbnailForeground = true, thumbnailPip, thumbnailBuffering, thumbnailSeeking;
     private long bufferingStarted;
     private Runnable nativeFrameSampling;
+    private NativeFrameMonitor frameMonitor;
+    final FromAPhone fromAPhone = new FromAPhone(this);
 
     /** UI obtains this source for scrub/part pictures; it owns no decoder or disk work. */
     public SeekThumbnails seekThumbnails()
@@ -429,6 +431,12 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                                  mPlayerState == PlayerState.PLAYING);
     }
 
+    /** {frames dropped, in how many ms of film}; the frames are -1 when this device doesn't say. */
+    long[] droppedFrames()
+    {
+        return frameMonitor == null ? new long[] {-1, 0} : frameMonitor.droppedSoFar();
+    }
+
     private void startNativeFrameSampling()
     {
         if (nativeFrameSampling != null || mPlayer == null || mHandler == null)
@@ -439,14 +447,16 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
             if (thumbnails != null)
                 thumbnails.droppedFrames(delta);
         });
+        frameMonitor = monitor;
         nativeFrameSampling = new Runnable()
         {
             @Override public void run()
             {
                 if (nativeFrameSampling != this || mPlayer != owner)
                     return;
-                monitor.sample(owner.nativeFrameMetrics(), owner.initializedNativeDecoder(),
-                               android.os.SystemClock.elapsedRealtime());
+                long now = android.os.SystemClock.elapsedRealtime();
+                monitor.playing(mPlayerState == PlayerState.PLAYING, now);
+                monitor.sample(owner.nativeFrameMetrics(), owner.initializedNativeDecoder(), now);
                 if (nativeFrameSampling == this)
                     mHandler.postDelayed(this, 5000);
             }
@@ -525,7 +535,6 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
     public boolean mNightModeOn;
     static final String KEY_AUDIO_FILT =
         "pref_audio_filt_int_key"; // used to be "pref_audio_filt_key", containing a string
-    private static final String KEY_AUDIO_FILT_NIGHT = "pref_audio_filt_night_int_key";
     private boolean mCallOnDataUriOKWhenVideoInfoIsSet;
     private boolean mIsPreparingSubs;
     private String mSubsFavoriteLanguage;
@@ -817,12 +826,12 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
         mPreferOriginalAudioTrack =
             mPreferences.getBoolean(VideoPreferencesCommon.KEY_PREFER_ORIGINAL_AUDIO_TRACK, false);
         mAudioFilt = mPreferences.getInt(KEY_AUDIO_FILT, 0);
-        mNightModeOn = mPreferences.getBoolean(KEY_AUDIO_FILT_NIGHT, false);
+        mNightModeOn = NightSound.on(mPreferences, System.currentTimeMillis());
         mForceSingleRepeatMode = isDemoMode;
         mHideSubtitles = mPreferences.getBoolean(KEY_HIDE_SUBTITLES, false);
         // On by default (owner, 14 Nov 2026).
         mShowFullSubsForLocalAudio = mPreferences.getBoolean(KEY_SHOW_FULL_SUBTITLES_FOR_LOCAL_AUDIO, true);
-        mPlayMode = mPreferences.getInt(KEY_PLAY_MODE, PLAYMODE_SINGLE);
+        mPlayMode = mPreferences.getInt(KEY_PLAY_MODE, PLAYMODE_BINGE);
         // Any start clears the binge-transition flag; onCompletion re-sets it when auto-advancing.
         mArrivedViaBingeTransition = false;
         mPreparedThisSource = false;
@@ -1994,18 +2003,21 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
         return CreditsWatched.why(positionMs, getIntroSegments(), chapters, getEffectiveDurationMs()) != null;
     }
 
+    private boolean countsAsWatched()
+    {
+        return mPlaybackSession.completed || stoppedInCredits(captureCurrentPosition(false));
+    }
+
     private boolean stoppedInCredits(int positionMs)
     {
         if (mPlaybackSession.countedWatched)
             return true;
         if (positionMs <= 0 || mPlaybackSession.completed)
             return false;
-        java.util.List<PlaybackChapters.Chapter> chapters = mPlayer == null ? null : mPlayer.fileChapters();
-        String why = CreditsWatched.why(positionMs, getIntroSegments(), chapters, getEffectiveDurationMs());
+        String why = CreditsWatched.counted(positionMs, creditsStartMs(), getEffectiveDurationMs(),
+                                            PlayerChoices.watchedShare(mPreferences));
         Diagnostics.event("counted_as_watched", "watched", why != null, "why", why == null ? "before_credits" : why,
                           "position_ms", positionMs, "duration_ms", getEffectiveDurationMs());
-        if (why == null && cachedCreditsReached(positionMs))
-            why = "cached_credits";
         if (why == null)
             return false;
         mPlaybackSession.countedWatched = true;
@@ -2035,13 +2047,17 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                                                     new String[] {Long.toString(id)}), "SupernovaCredits").start();
     }
 
-    /** With no credits in this lookup, the credits start kept from an earlier one still counts (same cut). */
-    private boolean cachedCreditsReached(int positionMs)
+    /**
+     * Where the end credits start: as looked up, or marked in the file, whichever is first; with neither, as an
+     * earlier look-up found for the same cut. -1 when nobody knows.
+     */
+    long creditsStartMs()
     {
-        if (mVideoInfo == null || CreditsWatched.creditsStart(getIntroSegments(), getEffectiveDurationMs()) > 0)
-            return false;
-        long cached = mVideoInfo.cachedCredits(getEffectiveDurationMs());
-        return cached > 0 && positionMs >= cached;
+        long duration = getEffectiveDurationMs();
+        long known = CreditsWatched.start(getIntroSegments(), mPlayer == null ? null : mPlayer.fileChapters(),
+                                          duration);
+        long kept = known > 0 || mVideoInfo == null ? known : mVideoInfo.cachedCredits(duration);
+        return kept > 0 ? kept : -1;
     }
 
     /**
@@ -2102,9 +2118,11 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                             log.debug("stopTrakt: progress {}% below threshold {}%, clearing pending traktResume",
                                       progress, minPercent);
                     }
-                    // Step 5 (NOVA cb2b5c1): stopped in the credits counts as watched on Trakt too.
-                    if (progress < Trakt.SCROBBLE_THRESHOLD && stoppedInCredits(captureCurrentPosition(false)))
-                        progress = Trakt.SCROBBLE_THRESHOLD;
+                    // Step 5 (NOVA cb2b5c1): what counts as watched here does on Trakt too, and (#367, F2) what
+                    // doesn't yet, doesn't there.
+                    boolean watched = countsAsWatched();
+                    progress = watched ? Math.max(progress, Trakt.SCROBBLE_THRESHOLD)
+                                       : Math.min(progress, Trakt.SCROBBLE_THRESHOLD - 1);
                     if (log.isDebugEnabled())
                         log.debug("stopTrakt: watchingStop progress={}", progress);
                     mTraktClient.watchingStop(mVideoInfo, progress);
@@ -2113,7 +2131,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                     log.debug("stopTrakt: progress negative not doing anything, progress={}", progress);
                 mTraktWatching = false;
             }
-            else if (!mTraktError && realViewingEligible() && Trakt.shouldMarkAsSeen(getPlayerProgress()))
+            else if (!mTraktError && realViewingEligible() && countsAsWatched())
             {
                 if (log.isDebugEnabled())
                     log.debug("stopTrakt: Trakt.ACTION_SEEN");
@@ -2132,7 +2150,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
             if (mVideoInfo != null)
             {
                 if (mVideoInfo.id >= 0 && ViewingHistory.tracking(this) && realViewingEligible() &&
-                    Trakt.shouldMarkAsSeen(getPlayerProgress()) && !PrivateMode.isActive())
+                    countsAsWatched() && !PrivateMode.isActive())
                 {
                     if (log.isDebugEnabled())
                         log.debug("stopTrakt: marking video {} as seen in VideoStore", mVideoInfo.id);
@@ -2280,25 +2298,6 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
     private long mLastAutoSkippedEndMs = -1;
     private Boolean mSegmentOverride;
     private SegmentPrompt mSegmentPrompt;
-
-    public static final class SegmentPrompt
-    {
-        public final IntroSegments.Type type;
-        public final long start, target, expires;
-
-        SegmentPrompt(IntroSegments.Type type, long target)
-        {
-            this(type, 0, target);
-        }
-
-        SegmentPrompt(IntroSegments.Type type, long start, long target)
-        {
-            this.type = type;
-            this.start = start;
-            this.target = target;
-            expires = SystemClock.elapsedRealtime() + 5000;
-        }
-    }
 
     public boolean segmentSkippingEnabled()
     {
@@ -2752,8 +2751,9 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                     segment.endMs == mLastAutoSkippedEndMs)
                     continue;
                 // A series' own skipping choice, when it has one (Playback tab save row).
+                boolean film = mVideoInfo != null && !mVideoInfo.isShow;
                 SegmentSkippingPolicy.Mode mode =
-                    SeriesPlaybackChoices.skipFor(type, SegmentSkippingPolicy.mode(mPreferences, type));
+                    SeriesPlaybackChoices.skipFor(type, SegmentSkippingPolicy.mode(mPreferences, type, film));
                 boolean binge = mPlayMode == PLAYMODE_BINGE && mArrivedViaBingeTransition;
                 if (SegmentSkippingPolicy.prompt(mode, binge))
                 {
@@ -2762,7 +2762,8 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                         continue;
                     mLastPromptedEndMs = segment.endMs;
                     long start = segment.startMs == null ? 0 : segment.startMs;
-                    mSegmentPrompt = new SegmentPrompt(type, start, segment.endMs);
+                    mSegmentPrompt = new SegmentPrompt(type, start, segment.endMs,
+                                                       mode == SegmentSkippingPolicy.Mode.COUNT);
                     Diagnostics.event("introdb_skip_offered", "segment", type.name(), "start_ms", start, "target_ms",
                                       segment.endMs);
                     return;
@@ -3235,6 +3236,10 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
         {
             mPlayerFrontend.onSeekComplete();
         }
+        if (!PrivateMode.isActive())
+        {
+            updateNowPlayingState();
+        }
         autoSkipIfNeeded();
     }
 
@@ -3459,6 +3464,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
         boolean preferOriginalLanguage = mPreferOriginalAudioTrack && originalLanguage != null &&
                                          !originalLanguage.isEmpty() && !"und".equalsIgnoreCase(originalLanguage);
         supported = false;
+        boolean[] leftOut = MainAudio.leftOut(this, vMetadata);
 
         // VideoDbInfo sets audioTrack to -1 when file has not been played or restores playerParams
         for (int i = 0; i < nbTrack; ++i)
@@ -3468,12 +3474,16 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                 trackName = generateTrackName(getApplicationContext(), vMetadata.getAudioTrack(i).name,
                                               vMetadata.getAudioTrack(i).language, vMetadata.getAudioTrack(i).format,
                                               vMetadata.getAudioTrack(i).disposition, true);
+                supported = true;
+                if (leftOut[i])
+                {
+                    continue;
+                }
                 if (firstSupportedTrack == null)
                 {
                     if (log.isDebugEnabled())
                         log.debug("onAudioMetadataUpdated: identify firstSupportedTrack={}({})", i, trackName);
                     firstSupportedTrack = i;
-                    supported = true;
                 }
                 if (chooseInitialAudioTrack)
                 {
@@ -3719,7 +3729,8 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                     mHideSubtitles ? null : selectDefaultExternalTextSubtitleTrack(vMetadata);
                 if (mHideSubtitles)
                 {
-                    Integer forcedTrack = selectForcedSubtitleTrack(vMetadata);
+                    Integer forcedTrack =
+                        ShowSubtitles.none(mPreferences) ? null : selectForcedSubtitleTrack(vMetadata);
                     mVideoInfo.subtitleTrack = Objects.requireNonNullElse(forcedTrack, noneTrack);
                     if (log.isDebugEnabled())
                         log.debug("onSubtitleMetadataUpdated: hide regular subtitles -> selected forced track {}",
@@ -4273,43 +4284,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
         if (mSession == null)
         {
             mSession = new MediaSession(this, "PlayerActivity");
-            MediaSession.Callback mediaSessionCallback = new MediaSession.Callback() {
-                @Override public void onPlay()
-                {
-                    super.onPlay();
-                    playbackInteraction();
-                    if (log.isDebugEnabled())
-                        log.debug("setNowPlayingCards.onPlay");
-                    if (Player.sPlayer != null)
-                    {
-                        // An explicit Play may resume after a permanent focus loss.
-                        Player.sPlayer.start(PlayerController.STATE_NORMAL);
-                        updateNowPlayingState();
-                    }
-                }
-
-                @Override public void onPause()
-                {
-                    super.onPause();
-                    playbackInteraction();
-                    if (log.isDebugEnabled())
-                        log.debug("setNowPlayingCards.onPause PlayerController.STATE_OTHER");
-                    if (Player.sPlayer != null)
-                    {
-                        Player.sPlayer.pause(PlayerController.STATE_OTHER);
-                        updateNowPlayingState();
-                    }
-                }
-
-                @Override public boolean onMediaButtonEvent(Intent mediaButtonIntent)
-                {
-                    playbackInteraction();
-                    if (handleMediaButton(mediaButtonIntent))
-                        return true;
-                    return super.onMediaButtonEvent(mediaButtonIntent);
-                }
-            };
-            mSession.setCallback(mediaSessionCallback);
+            mSession.setCallback(fromAPhone);
             // Set initial stopped state to avoid reporting undefined/playing state
             PlaybackState.Builder initialStateBuilder = new PlaybackState.Builder().setActions(getAvailableActions());
             initialStateBuilder.setState(PlaybackState.STATE_NONE, PlaybackState.PLAYBACK_POSITION_UNKNOWN, 0.0f);
@@ -4322,7 +4297,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
     /**
      * update state of now playing card to play / buffering / pause / idle
      */
-    private void updateNowPlayingState()
+    void updateNowPlayingState()
     {
         if (mSession == null)
             return;
@@ -4333,7 +4308,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                 mSession.setActive(true);
             }
             PlaybackState.Builder stateBuilder = new PlaybackState.Builder().setActions(getAvailableActions());
-            stateBuilder.setState(PlaybackState.STATE_PLAYING, PlaybackState.PLAYBACK_POSITION_UNKNOWN, 1.0f);
+            stateBuilder.setState(PlaybackState.STATE_PLAYING, fromAPhone.position(), mAudioSpeed);
             mSession.setPlaybackState(stateBuilder.build());
         }
         else if (mPlayerState == PlayerState.PREPARING)
@@ -4354,7 +4329,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                 mSession.setActive(true);
             }
             PlaybackState.Builder stateBuilder = new PlaybackState.Builder().setActions(getAvailableActions());
-            stateBuilder.setState(PlaybackState.STATE_PAUSED, PlaybackState.PLAYBACK_POSITION_UNKNOWN, 0.0f);
+            stateBuilder.setState(PlaybackState.STATE_PAUSED, fromAPhone.position(), 0.0f);
             mSession.setPlaybackState(stateBuilder.build());
         }
         else if (mPlayer != null && mPlayer.isPaused())
@@ -4365,7 +4340,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                 mSession.setActive(true);
             }
             PlaybackState.Builder stateBuilder = new PlaybackState.Builder().setActions(getAvailableActions());
-            stateBuilder.setState(PlaybackState.STATE_PAUSED, PlaybackState.PLAYBACK_POSITION_UNKNOWN, 0.0f);
+            stateBuilder.setState(PlaybackState.STATE_PAUSED, fromAPhone.position(), 0.0f);
             mSession.setPlaybackState(stateBuilder.build());
         }
         else
@@ -4403,6 +4378,9 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
         {
             if (mPlayer.isPlaying())
                 availableActions = PlaybackState.ACTION_PAUSE | PlaybackState.ACTION_STOP;
+            if (mPlayer.canSeekBackward() && mPlayer.canSeekForward())
+                availableActions |= PlaybackState.ACTION_REWIND | PlaybackState.ACTION_FAST_FORWARD
+                    | PlaybackState.ACTION_SEEK_TO;
         }
         return availableActions;
     }
@@ -4527,20 +4505,30 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
         }
     }
 
+    private final Runnable mNightLook = () -> {
+        if (mPlayer != null && PlayerService.sPlayerService == this)
+            setAudioFilt();
+    };
+
     public void setNightMode(boolean enable)
     {
-        boolean newNightMode = enable;
-        if (mNightModeOn != newNightMode)
+        if (mNightModeOn != enable)
         {
-            mPreferences.edit().putBoolean(KEY_AUDIO_FILT_NIGHT, newNightMode).apply(); // commit is blocking.. avoid!
-            mNightModeOn = newNightMode;
+            NightSound.set(mPreferences, enable, System.currentTimeMillis());
             setAudioFilt();
         }
     }
 
     public void setAudioFilt()
     {
-        mPlayer.setAudioFilter(mAudioFilt, mNightModeOn);
+        long now = System.currentTimeMillis();
+        mNightModeOn = NightSound.on(mPreferences, now);
+        mPlayer.setAudioFilter(mAudioFilt, mNightModeOn, NightSound.dialogue(mPreferences));
+        // #369: Night mode comes on by itself in the middle of a film too, and goes in the morning.
+        mHandler.removeCallbacks(mNightLook);
+        long wait = NightSound.untilNextLook(mPreferences, now);
+        if (wait >= 0)
+            mHandler.postDelayed(mNightLook, wait);
     }
 
     public void setPlayOnResume(boolean playOnResume)
@@ -4578,7 +4566,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
             Player.sPlayer.start(PlayerController.STATE_NORMAL);
     }
 
-    private boolean handleMediaButton(Intent mediaButtonIntent)
+    boolean handleMediaButton(Intent mediaButtonIntent)
     {
         if (mediaButtonIntent == null || !Intent.ACTION_MEDIA_BUTTON.equals(mediaButtonIntent.getAction()))
             return false;

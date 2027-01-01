@@ -31,7 +31,8 @@ public final class BackupCounts
         held = payloads.isEmpty() ? EnumSet.noneOf(BackupCategory.class) : EnumSet.copyOf(payloads.keySet());
         homeRows = rows(payloads.get(BackupCategory.HOME));
         JSONObject page = payloads.get(BackupCategory.CUSTOM_PAGES);
-        libraryPages = page != null && !page.isNull("page") ? 1 : 0;
+        libraryPages = page == null || page.isNull("page") ? 0
+            : 1 + (page.has("more") ? page.optJSONArray("more").length() : 0);
         titlesWatched = rows(payloads.get(BackupCategory.HISTORY));
         matches = rows(payloads.get(BackupCategory.MATCHES));
         hidden = rows(payloads.get(BackupCategory.HIDDEN));

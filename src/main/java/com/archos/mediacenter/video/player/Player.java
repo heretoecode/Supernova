@@ -589,6 +589,14 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
                 // P121: every switch attempt and how it ended.
                 Diagnostics.event("refresh_rate_switch_result", "outcome", "switched", "refresh_hz",
                                   d.getRefreshRate(), "retries_left", numberRetries);
+                long pause = PlayerChoices.ratePauseMs(mContext);
+                if (pause > 0)
+                {
+                    // #367, F4: the TV has the rate but may still be dark; asked again, there is nothing to wait for.
+                    mWaitForNewRate = false;
+                    mHandler.postDelayed(mRefreshRateCheckerAsync, pause);
+                    return;
+                }
             }
             else
             {
@@ -2214,9 +2222,9 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
         }
     }
 
-    @Override public boolean setAudioFilter(int n, boolean nightOn)
+    @Override public boolean setAudioFilter(int n, boolean nightOn, int dialogue)
     {
-        int enable = nightOn ? 1 : 0;
+        int enable = NightSound.forEngine(nightOn, dialogue);
         mResumeCtx.setAudioFilter(n, enable);
         if (isInPlaybackState())
         {
@@ -2339,6 +2347,63 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
         return CustomApplication.isPassthroughSupported() &&
             Integer.parseInt(PreferenceManager.getDefaultSharedPreferences(mContext)
                                  .getString("force_audio_passthrough_multiple", "0")) > 0;
+    }
+
+    PlayingAtItsBest.Out soundOut()
+    {
+        return audioOutput().out();
+    }
+
+    /** The film's own frames a second; 0 when it doesn't say. */
+    double framesASecond()
+    {
+        VideoMetadata.VideoTrack video = mVideoMetadata == null ? null : mVideoMetadata.getVideoTrack();
+        return video == null || video.fpsRate <= 0 || video.fpsScale <= 0 ? 0
+            : (double) video.fpsRate / video.fpsScale;
+    }
+
+    private Display tv()
+    {
+        return mWindow == null || mWindow.getDecorView() == null ? null : mWindow.getDecorView().getDisplay();
+    }
+
+    /** What the TV draws at now; 0 when it can't be read. */
+    double tvRate()
+    {
+        Display tv = tv();
+        return tv == null ? 0 : tv.getRefreshRate();
+    }
+
+    /** The TV's mode for this film's frame rate; 0 when it has none that fits evenly. */
+    private int fittingMode()
+    {
+        Display tv = tv();
+        double fps = framesASecond();
+        if (tv == null || fps <= 0)
+            return 0;
+        int id = selectRefreshModeId((float) fps, tv.getMode(), tv.getSupportedModes());
+        for (Display.Mode mode : tv.getSupportedModes())
+            if (mode.getModeId() == id)
+                return PlayingAtItsBest.fits(fps, mode.getRefreshRate()) ? id : 0;
+        return 0;
+    }
+
+    boolean tvCanMatch()
+    {
+        return fittingMode() != 0;
+    }
+
+    /** Asks the TV for this film's rate in the middle of it (#371, "Turn it on"). */
+    void matchFrameRateNow()
+    {
+        int mode = fittingMode();
+        if (mode == 0 || mode == tv().getMode().getModeId())
+            return;
+        beginHdmiSwitch();
+        ScreenRate.changeAskedForFilm();
+        LayoutParams lp = mWindow.getAttributes();
+        lp.preferredDisplayModeId = mode;
+        mWindow.setAttributes(lp);
     }
 
     /** The longest the sound can be held back now, in ms. */

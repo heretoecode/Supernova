@@ -24,4 +24,6 @@
     <!-- #284: how a picture is loaded again after its page let go of it, and that it has. -->
     <item type="id" name="picture_again" />
     <item type="id" name="picture_away" />
+    <!-- #385: the poster a hero shows when its backdrop isn't there. -->
+    <item type="id" name="hero_poster" />
 </resources>

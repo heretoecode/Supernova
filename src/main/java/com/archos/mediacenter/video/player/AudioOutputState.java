@@ -38,6 +38,15 @@ final class AudioOutputState
         return passthroughWanted ? 0 : NO_LIMIT;
     }
 
+    /** How the sound goes out, for "Playing at its best?" (#371). */
+    PlayingAtItsBest.Out out()
+    {
+        return reported == null ? PlayingAtItsBest.Out.UNKNOWN
+            : reported == NO_LIMIT ? PlayingAtItsBest.Out.DECODED
+            : reported == 0 ? PlayingAtItsBest.Out.UNTOUCHED
+            : PlayingAtItsBest.Out.DOLBY_DIGITAL;
+    }
+
     /** The engine counts the other way round: a negative number holds the sound back. */
     int forEngine(int delay, boolean passthroughWanted)
     {

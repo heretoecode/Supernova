@@ -42,7 +42,6 @@ final class PlayerPartsStrip implements PlayerController.Strip
     static final int CARD_WIDTH_DP = 150;
     static final int CARD_HEIGHT_DP = 84;
     static final float FOCUSED_SCALE = 1.12f;
-    static final int PLAYING_TEXT = 0xFF9CC9FF;
 
     /** Everything the strip needs from playback; the player supplies it, tests supply a fixture. */
     interface Source
@@ -470,7 +469,7 @@ final class PlayerPartsStrip implements PlayerController.Strip
         card.playing = playing;
         String from = "from " + time(part.startMs);
         card.subtitle.setText(playing ? "Playing · " + from : "From " + time(part.startMs));
-        card.subtitle.setTextColor(playing ? PLAYING_TEXT : SupernovaStyle.TEXT);
+        card.subtitle.setTextColor(SupernovaStyle.TEXT);
         float fraction = position >= part.endMs ? 1f
                          : playing ? (float)(position - part.startMs) / (part.endMs - part.startMs)
                                    : 0f;
@@ -483,7 +482,7 @@ final class PlayerPartsStrip implements PlayerController.Strip
         boolean playing = item.id == currentId;
         card.playing = playing;
         card.subtitle.setText(episodeLine(item, playing, position));
-        card.subtitle.setTextColor(playing ? PLAYING_TEXT : SupernovaStyle.TEXT);
+        card.subtitle.setTextColor(SupernovaStyle.TEXT);
         float fraction = 0f;
         if (playing && item.durationMs > 0)
             fraction = Math.min(1f, (float)position / item.durationMs);

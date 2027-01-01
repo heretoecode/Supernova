@@ -128,7 +128,7 @@ public final class FloatingPanel
         return row(tag, icon, label, null);
     }
 
-    /** A row with an optional soft second line under its name (e.g. "Unfinished movies and next episodes"). */
+    /** A row with an optional soft second line under its name (e.g. "Part-watched and next episodes"). */
     private LinearLayout row(String tag, String icon, String label, String second)
     {
         LinearLayout row = new LinearLayout(context);

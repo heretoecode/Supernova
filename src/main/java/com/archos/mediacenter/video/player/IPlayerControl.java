@@ -41,5 +41,5 @@ public interface IPlayerControl {
     void    setSubtitleRatio(int ratio);
 
     boolean setAudioTrack(int stream);
-    boolean setAudioFilter(int n, boolean nightOn);
+    boolean setAudioFilter(int n, boolean nightOn, int dialogue);
 }

@@ -19,11 +19,15 @@ that found it run again on a test copy, is under "Health checks" below.
 | #377 Android called the screensaver and the search "Nova Video Player" | `tools/test_agreed_fixes_resources.py` (every language) | — | fixed (no picture) |
 | #378 Settings descriptions too dim, focused or not | `FocusedRowInkTest.theSecondLineIsInkToo` | `focused-row-settings` | done |
 | #379 one class, 21 methods and 62 texts and sizes that nothing used | the whole build and its tests; health check 75 | — | fixed (no picture) |
-| #380 two OpenSSL fixes | — | — | waits for the next engine build, as the issue says |
+| #380 two OpenSSL fixes | engine build 53107465262; health check 40 | — | fixed (no picture) |
 | #381 two log lines that lost their details, two dead pieces | health check 76 | — | fixed (no picture) |
 | #382 the tab row stands 12 px higher than the rule | — | — | for the owner to decide |
 | #383 Search said nothing matches "the" | `Review0158cSearchTest.theAloneIsNotYetASearch` | `search-the-alone` | done |
 | #384 one new video could wait for its details | in the library itself: `NewVideoIsNoticedTest.oneNoticeIsEnough` | — | fixed (no picture) |
+| #385 a hero without its picture was an empty box | `R456HeroWithoutItsPictureTest.thePosterComesInTheBackdropsPlace`, `R456HeroWithoutItsPictureTest.aBackdropThatIsThereStays` | `r456-hero-with-its-poster` | done |
+| #386 rewind and fast forward from a phone did nothing | `R457FromAPhoneTest.rewindAndFastForwardAreTheRemotesSteps`, `R457FromAPhoneTest.neverPastEitherEnd`, `R457FromAPhoneTest.thePhoneIsOfferedThemAndToldWhereTheFilmIs` | — | fixed (no picture) |
+| #387 a line cut short in Customise Home, blue words in the player | `R74R84CustomiseHomeTest.noRowsSecondLineIsCut`, `PlayerPartsStripTest.downOpensChaptersThenCardsAndOkJumpsToThePart` | — | fixed (no picture) |
+| #387 "Season 1" has no icon | — | — | for the owner to decide |
 
 ## Features
 
@@ -48,6 +52,20 @@ that found it run again on a test copy, is under "Health checks" below.
 | #366 Files › Library Care › Worth a Better Copy: weak copies, worst first | `BetterCopy0163Test.weakCopiesAreListedWorstFirstEachWithOneLabel`, `BetterCopy0163Test.keepTakesItOffForGoodAndUndoBringsItBack`, `BetterCopy0163Test.withoutAServerThereIsNoSuchRow` | `better-copy-05` | done |
 | #366 Find a better copy, its progress in the row | `BetterCopy0163Test.findAsksRadarrOnceTheNoticeHasGoneAndShowsItComing`, `BetterCopy0163Test.undoAsksNobody`, `BetterCopySearchTest` | `better-copy-06` | done |
 | #366 Your place carries over to the new copy | `BetterCopy0163Test.theNewCopyGoesOnWhereTheOldOneWasEvenAfterThatHasGone`, `BetterCopy0163Test.eachEpisodeGetsItsOwnPlaceAndTheOthersAreWaitedFor` | — | fixed (no picture) |
+| #367 Settings › Playback: jumps, rate pause, Up Next, skipping, format, version, end time | `FinerSettings0163Test.thePlaybackTab`, `PlayerChoicesTest.untilAskedItPlaysAsItAlwaysHas`, `PlayerChoicesTest.leftAndRightEachGoTheirOwnWay`, `PlayerChoicesTest.filmsSkipByTheirOwnRulesOnlyWhenTheyHaveThem`, `WhichVersionPlaysTest.theBestPlaysWhateverWasOncePicked` | `finer-playback` | done |
+| #367 The Up Next card's countdown | `UpNextCountdownTest` | — | fixed (no picture) |
+| #367 Settings › Audio: never commentary, theme music | `FinerSettings0163Test.theAudioTab`, `MainAudioTest.theyAreLeftOutWhileThereIsAnother`, `ThemeTuneTest.softlyOrNotAtAll` | `finer-audio` | done |
+| #367 Settings › Subtitles: presets, preview, rising, HDR | `FinerSettings0163Test.theSubtitlesTab`, `FinerSettings0163Test.thePreviewOfSubtitles` | `finer-subtitles`, `finer-subtitle-preview` | done |
+| #367 Foreign-language parts | `ForeignPartsInsideTest.theLinesInAnotherLanguageComeFromTheForcedTrack`, `OnlineForeignPartsTest.thePartsComeWithASubtitleOfTheSameLanguage` | — | not proven: on made-up files only; to be seen on a playing video (#191) |
+| #367 Settings › Library: Continue Watching, marks, ratings, evening | `FinerSettings0163Test.theLibraryTab`, `FinerSettings0163Test.theMarksOnPostersPanel`, `LibraryChoices0163Test.ratingsWaitForTheTitle`, `LibraryChoices0163Test.aPageIsWarmAndThePlayerNever` | `finer-library`, `finer-marks-panel`, `finer-posters` | done |
+| #369 Night mode, clearer dialogue, and by themselves | `NightSoundTest.byItselfFromItsTimeUntilTheMorning`, `NightSoundTest.switchedOffForTheNight`, `NightSoundTest.oneNumberForTheEngine` | `player-quiet-evenings`, `player-quiet-evenings-passthrough` | done |
+| #369 how it sounds | — | — | not proven: it needs ears; for the walkthrough |
+| #370 Up to four library pages of your own | `LibraryPages0163Test.fourPagesAndNoMoreEachKeptByItself`, `LibraryPages0163Test.foldersTagsAndGenresNarrowEachOther`, `LibraryPages0163Test.addAPageFromSettings`, `LibraryPages0163Test.changeAPageAndDeleteItWithUndo`, `PortableCustomPageTest.everyPageComesBackInItsPlace` | `library-pages-new-panel`, `library-pages-edit-panel`, `library-pages-folders`, `library-pages-tags` | done |
+| #371 Surprise me | `SurpriseMe0163Test.theWishesNarrowWhatFits`, `SurpriseMe0163Test.nothingIsOfferedTwiceInOneEvening`, `SurpriseMe0163Test.fromTheToolbarToAPickAndOnToAnother` | `ai-picks-01-surprise-me`, `ai-picks-02-the-pick`, `ai-picks-toolbar` | done |
+| #371 Something for Tonight, Under 90 Minutes, Hidden Gems | `SurpriseMe0163Test.tonightIsUnwatchedWellRatedAndOverInTwoHours`, `SurpriseMe0163Test.shortFilmsNewestFirstAndGemsBestFirst`, `SurpriseMe0163Test.theRowsStandOnHomeAndCanBeHidden` | `ai-picks-03-home-rows` | done |
+| #371 What did they say? | `WhatDidTheySayTest.tenSecondsBackWithSubtitlesUntilThatMoment`, `WhatDidTheySayTest.aShortPressIsLeftAloneAndAHeldOneAsksOnce` | `ai-picks-04-what-did-they-say` | done |
+| #371 Playing at its best? | `PlayingAtItsBestTest.aFilmThatJuddersIsOneThingToFixWithItsEffect`, `PlayingAtItsBestTest.turnItOnFixesItThereAndThen`, `PlaybackSubtitlePanelTest.playingAtItsBestTakesThisPanelsPlaceUntilItCloses` | `ai-picks-07-all-good`, `ai-picks-08-one-thing-to-fix` | done |
+| #371 Turn it on, with a real TV changing its rate mid-film | — | — | not proven: no TV here; for the walkthrough |
 
 ## Health checks
 

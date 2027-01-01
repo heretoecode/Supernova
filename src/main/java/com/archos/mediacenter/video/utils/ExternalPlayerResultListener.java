@@ -26,6 +26,7 @@ import android.os.Bundle;
 
 import com.archos.environment.ArchosUtils;
 import com.archos.mediacenter.utils.trakt.Trakt;
+import com.archos.mediacenter.video.player.PlayerChoices;
 import com.archos.mediacenter.utils.trakt.TraktService;
 import com.archos.mediacenter.utils.videodb.IndexHelper;
 import com.archos.mediacenter.utils.videodb.VideoDbInfo;
@@ -185,7 +186,7 @@ public class ExternalPlayerResultListener
                     mVideoDbInfo.resume = position;
                     if (mDuration > 0)
                         mVideoDbInfo.duration = mDuration;
-                    if (isFinished || Trakt.shouldMarkAsSeen(getPercentProgress(position)))
+                    if (isFinished || PlayerChoices.watchedElsewhere(mContext, getPercentProgress(position)))
                         mVideoDbInfo.traktSeen = Trakt.TRAKT_DB_MARKED;
                     mIndexHelper.writeVideoInfo(mVideoDbInfo, true);
                 }
@@ -212,7 +213,7 @@ public class ExternalPlayerResultListener
     }
 
     private void stopTrakt(int percentProgress) {
-        if (Trakt.shouldMarkAsSeen(percentProgress)) {
+        if (PlayerChoices.watchedElsewhere(mContext, percentProgress)) {
             // It counts here at once, Trakt or no Trakt
             if (mVideoDbInfo.id >= 0) {
                 String[] one = {Long.toString(mVideoDbInfo.id)};
@@ -225,7 +226,8 @@ public class ExternalPlayerResultListener
             }
         } else if (mTraktClient != null && percentProgress >= 0) {
             mVideoDbInfo.traktResume = -percentProgress;
-            mTraktClient.watchingStop(mVideoDbInfo, percentProgress);
+            // Trakt counts from 90 per cent by itself; what isn't watched here isn't there (#367, F2).
+            mTraktClient.watchingStop(mVideoDbInfo, Math.min(percentProgress, Trakt.SCROBBLE_THRESHOLD - 1));
         }
     }
 

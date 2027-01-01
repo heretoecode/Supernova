@@ -22,6 +22,9 @@ the mock-ups are new.
 | `06-posters-with-marks` | A library page | The three marks on posters |
 | `11/12-evening-mode-home` | Home after the set time | Pages warmer and dimmer; films, artwork in the player and the player itself never tinted |
 
+**Built in 0.163.1 (#367):** all of the above but F7's "Crop black bars" (engine work: on the not-built list). Where a
+default isn't stated, each setting starts as the app was before it. The rest is in `docs/0.163/JUDGEMENT_CALLS.md`.
+
 ## Judgement calls (Claude, 1 Jan)
 - F7's automatic black-bar detection is engine work: if it can't be done well in this build, ship Normal · Zoom ·
   Stretch and mark "Crop black bars" not built, in the not-built list.

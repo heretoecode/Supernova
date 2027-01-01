@@ -7,10 +7,12 @@ import android.os.Build;
 import android.os.Bundle;
 
 import androidx.leanback.widget.Action;
+import androidx.lifecycle.Lifecycle;
 
 import com.archos.mediacenter.video.browser.adapters.mappers.SeasonCursorMapper;
 import com.archos.mediacenter.video.browser.adapters.object.Season;
 import com.archos.mediacenter.video.browser.adapters.object.Tvshow;
+import com.archos.mediacenter.video.browser.adapters.object.Video;
 import com.archos.mediacenter.video.data.LibraryRows;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.LibraryActions;
@@ -44,6 +46,7 @@ public final class PreviewShowActivity extends ShowPageActivity
 
     private TvshowActionAdapter actions;
     private boolean busy;
+    private final ThemeTune tune = new ThemeTune();
 
     /** The intent that opens a show's Details. */
     public static Intent intent(Context context, Tvshow show)
@@ -99,6 +102,15 @@ public final class PreviewShowActivity extends ShowPageActivity
         {
             page.setTags(found.show.getShowTags(), null, found.backdrop);
         }
+        if (getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.RESUMED))
+        {
+            themeMusic(found);
+        }
+    }
+
+    private void themeMusic(ShowFiles found)
+    {
+        tune.begin(this, found.files.isEmpty() ? null : ((Video) found.files.get(0).media).getFileUri());
     }
 
     @Override
@@ -121,6 +133,17 @@ public final class PreviewShowActivity extends ShowPageActivity
         {
             StreamingActions.refresh(actions);
         }
+        if (shown != null)
+        {
+            themeMusic(shown);
+        }
+    }
+
+    @Override
+    public void onPause()
+    {
+        super.onPause();
+        tune.stop();
     }
 
     @Override

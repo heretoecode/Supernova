@@ -262,7 +262,7 @@ public class NextHudTest {
     private View skipButton(PreviewUpNext prompt) {
         PlayerService service = mock(PlayerService.class);
         when(service.segmentSkippingEnabled()).thenReturn(true);
-        when(service.segmentPrompt()).thenReturn(new PlayerService.SegmentPrompt(
+        when(service.segmentPrompt()).thenReturn(new SegmentPrompt(
             com.archos.mediacenter.utils.introdb.IntroSegments.Type.INTRO, 1700000, 1900000));
         ReflectionHelpers.callInstanceMethod(prompt, "segmentPill",
                                              ReflectionHelpers.ClassParameter.from(PlayerService.class, service));
@@ -290,7 +290,7 @@ public class NextHudTest {
     @Test
     public void theSkipButtonStandsOnTheControlsLineWhetherTheyShowOrNot() throws Exception {
         ReflectionHelpers.setField(controller, "mHandler", new android.os.Handler(android.os.Looper.getMainLooper()));
-        PreviewUpNext prompt = new PreviewUpNext(host.get(), controller::controlsLine);
+        PreviewUpNext prompt = new PreviewUpNext(host.get(), controller::controlsLine, () -> false);
         try {
             arrange();
             int[] cogAlone = box(root.findViewById(R.id.preview_more_group));

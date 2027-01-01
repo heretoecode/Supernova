@@ -171,6 +171,22 @@ final class PlaybackSubtitlePanel extends LinearLayout implements SupernovaStyle
         default void setBoostLevel(int level) {
         }
 
+        /** Clearer dialogue 0..3 (Off · Low · Medium · High; #369), or null when not offered. */
+        default Integer dialogueLevel() {
+            return null;
+        }
+
+        default void setDialogueLevel(int level) {
+        }
+
+        /** The time Night mode comes on by itself ("22:00"), "" for never, or null when not offered. */
+        default String nightFrom() {
+            return null;
+        }
+
+        default void stepNightFrom(int direction) {
+        }
+
         default List<Choice> choices(String key) {
             return Collections.emptyList();
         }
@@ -184,6 +200,15 @@ final class PlaybackSubtitlePanel extends LinearLayout implements SupernovaStyle
 
         default Runnable pictureInPicture() {
             return null;
+        }
+
+        /** #371: whether "Playing at its best?" has a film to look at. */
+        default boolean canCheckPlayback() {
+            return false;
+        }
+
+        /** Opens "Playing at its best?"; {@code closed} runs when it goes. */
+        default void checkPlayback(Runnable closed) {
         }
 
         /** Sleep timer and "Still watching?" (0.156 #39) are offered only while a playback service is running. */
@@ -768,6 +793,23 @@ final class PlaybackSubtitlePanel extends LinearLayout implements SupernovaStyle
         return row;
     }
 
+    /** A second line under the row's name. */
+    private TextView under(LinearLayout row, String tag) {
+        TextView label = rowLabel(row);
+        int at = row.indexOfChild(label);
+        row.removeView(label);
+        LinearLayout words = new LinearLayout(owner);
+        words.setOrientation(VERTICAL);
+        words.addView(label, new LayoutParams(-1, -2));
+        TextView note = text("", M(21), SupernovaStyle.TEXT_SECONDARY, false);
+        note.setTag(tag);
+        note.setSingleLine(true);
+        note.setEllipsize(TextUtils.TruncateAt.END);
+        words.addView(note, new LayoutParams(-1, -2));
+        row.addView(words, at, new LayoutParams(0, -2, 1));
+        return note;
+    }
+
     /** A row you can select (not a heading, a rule or a note). */
     private static boolean isRow(View view) {
         return view instanceof LinearLayout && view.getTag() instanceof String
@@ -1188,8 +1230,60 @@ final class PlaybackSubtitlePanel extends LinearLayout implements SupernovaStyle
             });
         }
         boostChips();
-        option("night", "moon", "Night mode");
         option("spatial", "surround", "Spatial audio");
+        quietEvenings();
+    }
+
+    static final String AMPLIFIERS = "Use your amplifier’s own night setting";
+
+    /** #369 (`ideas-v1/tv/03`): what makes a film easier to hear without waking anyone. */
+    private void quietEvenings() {
+        if (backend.option("night") == null)
+            return;
+        section("For Quiet Evenings", false);
+        option("night", "moon", "Night mode");
+        nightNote("audio.row.night", "Loud bangs quieter, whispers louder");
+        if (backend.dialogueLevel() != null) {
+            LinearLayout row = row("audio.row.dialogue", "voice", "Clearer dialogue");
+            TextView value = cycler(row, direction -> {
+                if (row.isEnabled())
+                    backend.setDialogueLevel(
+                        Math.max(0, Math.min(NightSound.LEVELS.length - 1, backend.dialogueLevel() + direction)));
+            }, backend::dialogueLevel, () -> NightSound.LEVELS.length);
+            nightNote("audio.row.dialogue", "Voices lifted above music and effects");
+            bindings.add(() -> {
+                String level = NightSound.LEVELS[backend.dialogueLevel()];
+                value.setText(level);
+                row.setContentDescription("Clearer dialogue, " + level);
+                dim(row, backend.optionEnabled("night"));
+            });
+        }
+        if (backend.nightFrom() != null) {
+            LinearLayout row = row("audio.row.nightfrom", "stopwatch", "Night mode on its own");
+            TextView value = cycler(row, direction -> {
+                if (row.isEnabled())
+                    backend.stepNightFrom(direction > 0 ? 1 : -1);
+            }, () -> 0, () -> 2);
+            nightNote("audio.row.nightfrom", "Comes on after this time, until 07:00");
+            bindings.add(() -> {
+                String from = backend.nightFrom().isEmpty() ? "Off" : backend.nightFrom();
+                value.setText(from);
+                row.setContentDescription("Night mode on its own, " + from);
+                dim(row, backend.optionEnabled("night"));
+            });
+        }
+        TextView about = text("Not for sound sent untouched to an amplifier", M(21), SupernovaStyle.TEXT_SECONDARY,
+                              false);
+        about.setTag("audio.night.about");
+        about.setPadding(m(18), m(6), m(18), 0);
+        body.addView(about, new LayoutParams(-1, -2));
+    }
+
+    /** What the row does, under its name; with passthrough, where to do it instead. */
+    private void nightNote(String tag, String does) {
+        LinearLayout row = body.findViewWithTag(tag);
+        TextView note = under(row, tag + ".note");
+        bindings.add(() -> note.setText(backend.optionEnabled("night") ? does : AMPLIFIERS));
     }
 
     static final String[] BOOST_LABELS = {"Off", "Low", "Medium", "High"};
@@ -1223,7 +1317,7 @@ final class PlaybackSubtitlePanel extends LinearLayout implements SupernovaStyle
                           backend.pictureInPicture() != null;
         boolean speed = backend.speed() != null;
         // Round two (owner, 19 Nov 2026; player/33-v15): quiet headings Picture and Speed · Playing On · This Show.
-        if (picture || speed)
+        if (picture || speed || backend.canCheckPlayback())
             section("Picture and Speed", true);
         if (picture) {
             choiceStepper("format", "aspect", "Format");
@@ -1247,6 +1341,7 @@ final class PlaybackSubtitlePanel extends LinearLayout implements SupernovaStyle
             || backend.option("skip") != null || !backend.choices("skipmode").isEmpty();
         if (speed)
             speedChips();
+        bestRow();
         if (!playback && !speed)
             return;
         if (backend.limitsAvailable() || !backend.choices("playmode").isEmpty() || backend.option("skip") != null
@@ -1262,6 +1357,25 @@ final class PlaybackSubtitlePanel extends LinearLayout implements SupernovaStyle
         else
             option("skip", "skip", "Skipping");
         seriesPlaybackRow();
+    }
+
+    /** #371: a door to what reaches the TV, and to what is in the way if anything is. */
+    private void bestRow() {
+        if (!backend.canCheckPlayback())
+            return;
+        LinearLayout row = row("playback.row.best", "ringed-tick", "Playing at its best?");
+        TextView arrow = chevron("›");
+        arrow.setPadding(s(12), 0, 0, 0);
+        row.addView(arrow);
+        row.setContentDescription("Playing at its best? Opens what reaches your TV");
+        row.setOnClickListener(v -> {
+            // It stands where these settings stand, so they step aside until it is closed.
+            setAlpha(0f);
+            backend.checkPlayback(() -> {
+                setAlpha(1f);
+                row.requestFocus();
+            });
+        });
     }
 
     /**
@@ -1428,18 +1542,7 @@ final class PlaybackSubtitlePanel extends LinearLayout implements SupernovaStyle
      */
     private void subtitlesSwitch() {
         LinearLayout row = row("subtitles.row.enabled", "cc", "Subtitles");
-        TextView label = rowLabel(row);
-        int at = row.indexOfChild(label);
-        row.removeView(label);
-        LinearLayout words = new LinearLayout(owner);
-        words.setOrientation(VERTICAL);
-        words.addView(label, new LayoutParams(-1, -2));
-        TextView note = text("", M(21), SupernovaStyle.TEXT_SECONDARY, false);
-        note.setTag("subtitles.enabled.note");
-        note.setSingleLine(true);
-        note.setEllipsize(TextUtils.TruncateAt.END);
-        words.addView(note, new LayoutParams(-1, -2));
-        row.addView(words, at, new LayoutParams(0, -2, 1));
+        TextView note = under(row, "subtitles.enabled.note");
         ImageView value = switchView(row);
         bindings.add(() -> {
             boolean shown = backend.get("enabled") != 0;
@@ -1528,7 +1631,7 @@ final class PlaybackSubtitlePanel extends LinearLayout implements SupernovaStyle
             row.setContentDescription(label + ", " + state);
             row.setEnabled(enabled);
             row.setAlpha(enabled ? 1f : .72f);
-            note.setVisibility(enabled ? GONE : VISIBLE);
+            note.setVisibility(enabled || key.equals("night") ? GONE : VISIBLE);
         });
         row.setOnKeyListener((v, keyCode, event) -> rowKeys(row, keyCode, event, direction -> {
             Boolean on = backend.option(key);

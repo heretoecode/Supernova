@@ -4,7 +4,8 @@ import android.content.Context;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
-import android.widget.TextView;
+
+import androidx.appcompat.widget.AppCompatTextView;
 
 import com.archos.mediacenter.video.leanback.PreviewIcon;
 import com.archos.mediacenter.video.leanback.ProgressBadge;
@@ -12,7 +13,7 @@ import com.archos.mediacenter.video.leanback.SupernovaStyle;
 import com.archos.mediacenter.video.requests.TitleState;
 
 /** #364: the one state pill (DISCOVER_REQUEST.md): an icon and a word or two in a thin round outline. */
-public final class StatePill extends TextView
+public final class StatePill extends AppCompatTextView
 {
     public static final int HEIGHT_PX = 46;
     private static final int SIDE_PX = 18;

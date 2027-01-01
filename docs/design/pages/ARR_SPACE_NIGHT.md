@@ -26,6 +26,10 @@ without those parts.
 brings the same card on Home once the week is over, without the rating. What goes by itself is listed under Space Saver
 ("Removed by Themselves"), and while that is switched on each title there says when it goes ("goes 14 Jan").
 
+**Also built in 0.163.1:** i03 (#369): **For Quiet Evenings** on the player's Audio tab; i07, i08 and i09 (#370):
+`leanback/LibraryPagePanel`, `LibraryPageRows`, `settings/LibraryPagesRows` (`pages/LIBRARY.md`, "Your own pages"); i10
+(#367): the presets, under Default Appearance on Settings › Subtitles.
+
 ## Judgement calls (Claude, 1 Jan)
 - Radarr and Sonarr are told about a removal only when the Undo notice has run out, so Undo never has to un-tell them.
 - "Remove watched titles by themselves" never removes anything not watched by every user, and never media outside

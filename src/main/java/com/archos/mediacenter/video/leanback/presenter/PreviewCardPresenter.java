@@ -594,8 +594,17 @@ public final class PreviewCardPresenter extends Presenter {
         return request;
     }
 
+    private static Uri artworkOfShow(PreviewLibraryLoader.Entry entry) {
+        boolean episode = entry.media instanceof Episode;
+        return entry.backdrop != null || !episode ? entry.backdrop : ((Video) entry.media).getPreviewBackdrop();
+    }
+
     /** R72: the picture a Home row card shows for an entry, as the card picks it; null when it has none. */
     static Uri rowArtwork(PreviewLibraryLoader.Entry entry, boolean[] landscape) {
+        return rowArtwork(entry, landscape, false);
+    }
+
+    private static Uri rowArtwork(PreviewLibraryLoader.Entry entry, boolean[] landscape, boolean ofShow) {
         landscape[0] = false;
         if (!(entry.media instanceof Base))
             return null;
@@ -608,8 +617,9 @@ public final class PreviewCardPresenter extends Presenter {
             uri = ((Episode) entry.media).getPictureUri();
             landscape[0] = true;
         }
-        if (entry.backdrop != null) {
-            uri = entry.backdrop;
+        Uri chosen = ofShow ? artworkOfShow(entry) : entry.backdrop;
+        if (chosen != null) {
+            uri = chosen;
             landscape[0] = true;
         }
         return ArtworkRecovery.resolve(uri);
@@ -620,16 +630,20 @@ public final class PreviewCardPresenter extends Presenter {
      * down), at the card's size, into memory, and makes its card-sized copy if it has none.
      */
     public static void loadRowAhead(Context context, PreviewLibraryLoader.Entry entry) {
+        loadRowAhead(context, entry, false);
+    }
+
+    public static void loadRowAhead(Context context, PreviewLibraryLoader.Entry entry, boolean ofShow) {
         if (context == null || entry == null)
             return;
         boolean[] landscape = new boolean[1];
-        Uri uri = rowArtwork(entry, landscape);
+        Uri uri = rowArtwork(entry, landscape, ofShow);
         if (uri == null)
             return;
         int width = PreviewDialog.dp(context, Card.ROW_WIDTH_DP);
         int height = PreviewDialog.dp(context, Card.ROW_PICTURE_DP);
         Uri card = CardPosters.request(uri, width, height);
-        boolean spoiler = entry.backdrop == null && entry.media instanceof Episode
+        boolean spoiler = (ofShow ? artworkOfShow(entry) : entry.backdrop) == null && entry.media instanceof Episode
             && ((Episode) entry.media).getPictureUri() != null && HideSpoilers.hides(context, entry.media);
         HideSpoilers
             .guard(rowRequest(card, width, height, !landscape[0]).priority(Picasso.Priority.LOW), spoiler)
@@ -652,12 +666,16 @@ public final class PreviewCardPresenter extends Presenter {
         posterRequest(card, width, height).priority(Picasso.Priority.LOW).fetch();
     }
 
+    /** The artwork's frame, for a poster's marks. */
+    public static FrameLayout artwork(ViewHolder holder) {
+        return (FrameLayout) ((Card) holder.view).getChildAt(0);
+    }
+
     /**
      * A library poster's caption (RULES §14; `library-pages/27`): line two the size or progress, line three follows
-     * the sort, the inset bar for a started title and the tick on a watched one.
+     * the sort. Its corner is {@code PosterMarks}'.
      */
-    public static void bindLibraryCaption(ViewHolder holder, String second, String third, int progress,
-                                          boolean watched) {
+    public static void bindLibraryCaption(ViewHolder holder, String second, String third, boolean watched) {
         Card c = (Card) holder.view;
         if (c.style != Style.POSTER)
             return;
@@ -669,7 +687,6 @@ public final class PreviewCardPresenter extends Presenter {
         // The corner badge (RULES §14c): no bar, no separate tick.
         c.progress.setVisibility(View.GONE);
         c.tick.setVisibility(View.GONE);
-        badge(c, watched ? 1f : progress / 100f, watched);
         StringBuilder words = new StringBuilder(c.title.getText());
         if (second != null && !second.isEmpty())
             words.append(", ").append(second);
@@ -739,8 +756,13 @@ public final class PreviewCardPresenter extends Presenter {
     }
 
     public void bindEntry(ViewHolder holder, PreviewLibraryLoader.Entry entry) {
+        bindEntry(holder, entry, false);
+    }
+
+    /** #367, F20: {@code ofShow} puts the show's picture on an episode's card, where it has one. */
+    public void bindEntry(ViewHolder holder, PreviewLibraryLoader.Entry entry, boolean ofShow) {
         Card card = (Card) holder.view;
-        card.preferredArtwork = entry.backdrop;
+        card.preferredArtwork = ofShow ? artworkOfShow(entry) : entry.backdrop;
         try {
             onBindViewHolder(holder, entry.media);
             bindSecondary(holder, entry);

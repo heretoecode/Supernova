@@ -17,6 +17,7 @@ import com.archos.mediacenter.video.leanback.*;
 import com.archos.mediacenter.video.leanback.homescreen.HomeScreen;
 import com.archos.mediacenter.video.leanback.homescreen.HomeScreenRowsPanel;
 import com.archos.mediacenter.video.player.SegmentSkippingPolicy;
+import com.archos.mediacenter.video.player.ShowSubtitles;
 import com.archos.mediacenter.video.requests.MediaServer;
 import com.archos.mediacenter.video.requests.Requests;
 import java.util.*;
@@ -483,6 +484,9 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             case "Streaming": return "cloud";
             case "Language": return "language";
             case "Sound": return "speaker";
+            case "TV Show Pages": return "tv";
+            case "Home Rows": return "play";
+            case "Evening Mode": return "moon";
             case "When To Show": return "eye";
             case "Languages": return "language";
             case "Downloading": return "download";
@@ -500,11 +504,13 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             case "Sonarr And Radarr": return "server";
             case "Resume & Progress": return "resume";
             case "Skipping": return "chevrons";
+            case "Up Next": return "next";
             case "Video & Display": return "tv";
             case "Audio output & tracks": return "audio";
             case "Subtitles": return "sub";
             case "Subtitle style": return "edit";
             case "Library": return "library";
+            case "Library Pages": return "library";
             case "Library & metadata": return "details";
             case "Home": return "home";
             case "Watch history": return "history";
@@ -551,10 +557,10 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
                      !Objects.equals(((EditTextPreference)p).getText(), value))
                 ((EditTextPreference)p).setText((String)value);
         }
-        TwoStatePreference inverse = screen.findPreference("subtitles_hide_default"),
-                           positive = screen.findPreference("preview_subtitles_by_default");
-        if (inverse != null && positive != null) {
-            positive.setChecked(!inverse.isChecked());
+        TwoStatePreference inverse = screen.findPreference(ShowSubtitles.HIDE);
+        ListPreference shown = screen.findPreference(ShowSubtitles.ROW);
+        if (inverse != null && shown != null) {
+            shown.setValue(ShowSubtitles.of(prefs));
             for (String key : new String[] {"favSubLang", "subtitles_show_full_for_local_audio"}) {
                 Preference dependent = screen.findPreference(key);
                 if (dependent != null) {
@@ -569,6 +575,7 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
         if (body == null || special())
             return;
         refreshStoredValues();
+        FinerRows.refresh(fragment.getPreferenceScreen());
         // 0.158 page sheet: a tab shows every one of its sections, each under its heading.
         List<String> shownSections = ALL.equals(section) ? registry.sections(category)
                                                           : java.util.Collections.singletonList(section);
@@ -668,6 +675,18 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
                 ((Row)child).separated(next instanceof Row);
             }
         }
+    }
+
+    /** A page of yours was made, changed or deleted: its row, or Add a page, has the remote. */
+    private void pagesAgain(View row) {
+        String tag = String.valueOf(row.getTag());
+        renderRows();
+        View again = body.findViewWithTag(tag);
+        View add = body.findViewWithTag("settings.preference." + LibraryPagesRows.ADD);
+        if (again != null)
+            again.requestFocus();
+        else if (add != null)
+            add.requestFocus();
     }
 
     /** R292: the backups folder can be on a drive that has to wake up, so it is counted on a worker. */
@@ -872,7 +891,7 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
      */
     static boolean inline(ListPreference list) {
         CharSequence[] entries = list.getEntries();
-        if (entries == null || entries.length < 2 || entries.length > 5)
+        if (entries == null || entries.length < 2 || entries.length > 5 && !timeOfDay(list.getKey()))
             return false;
         for (CharSequence entry : entries) {
             // "Skip when binge-watching" (24 letters) is the longest choice in the sheet.
@@ -880,6 +899,11 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
                 return false;
         }
         return true;
+    }
+
+    /** #367: a time is stepped by half-hours, however many there are (`finer-settings-v1/tv/04`). */
+    private static boolean timeOfDay(String key) {
+        return EveningMode.FROM.equals(key) || EveningMode.UNTIL.equals(key);
     }
 
     /** RULES §8: three or more choices are a stepper, two are chips. */
@@ -987,6 +1011,12 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
                     });
                     return;
                 }
+                if (PosterMarks.ROW.equals(preference.getKey())) {
+                    FinerRows.marks(getContext(), this::refresh);
+                    return;
+                }
+                if (LibraryPagesRows.press(getContext(), preference.getKey(), () -> pagesAgain(this)))
+                    return;
                 if ("trakt_signin".equals(preference.getKey())) {
                     // R133 (owner, 12 Dec): signed out, Trakt opens its sign-in pop-up over the blurred page; signed
                     // in, its page (`11b`).
@@ -1078,6 +1108,15 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             PreviewSettings.styleSwitch(toggle);
         }
 
+        /** Your own page's row shows the page's own icon (#370). */
+        private void ownIcon(String key) {
+            String mark = LibraryPagesRows.icon(getContext(), key);
+            if (mark != null && !mark.equals(icon.getContentDescription())) {
+                icon.setContentDescription(mark);
+                icon.setImageDrawable(PreviewIcon.of(mark));
+            }
+        }
+
         /** Left/Right on an inline choice: picks the neighbouring value straight away (and saves it). */
         void step(int direction) {
             if (!(preference instanceof ListPreference) || !preference.isEnabled())
@@ -1121,6 +1160,7 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             say(title, copy != null ? copy[0] : preference.getTitle());
             CharSequence summary = copy != null ? copy[1] : preference.getSummary();
             String help = summary == null ? "" : summary.toString();
+            ownIcon(entry.key);
             MediaServer server = Requests.server(entry.key);
             if (server != null)
                 help = Requests.line(getContext(), server);
@@ -1166,6 +1206,13 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             } else if (server != null) {
                 spoken = Requests.state(getContext(), server);
                 say(value, spoken.isEmpty() ? "›" : spoken + "   ›");
+            } else if (PosterMarks.ROW.equals(entry.key)) {
+                int on = 0;
+                for (String mark : PosterMarks.KEYS)
+                    on += PosterMarks.on(prefs, mark) ? 1 : 0;
+                help = PosterMarks.chosen(prefs);
+                spoken = on + " of " + PosterMarks.KEYS.length;
+                say(value, spoken + "   ›");
             } else if (HomeScreen.ROWS.equals(entry.key)) {
                 // `home-screen-rows-v1/tv/01`: how many of Home's rows are there, before ›.
                 spoken = HomeScreenRowsPanel.count(getContext());
@@ -1222,7 +1269,8 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             boolean focused = hasFocus();
             title.setTextColor(focused ? SupernovaStyle.FOCUS_TEXT : 0xFFFFFFFF);
             SupernovaStyle.fullInk(title, focused);
-            ((PreviewIcon) icon.getDrawable()).fullInk(focused);
+            if (icon.getDrawable() instanceof PreviewIcon)
+                ((PreviewIcon) icon.getDrawable()).fullInk(focused);
             SupernovaStyle.secondLine(description, focused);
             value.setTextColor(focused ? SupernovaStyle.FOCUS_TEXT : 0xFFDFE5F1);
             SupernovaStyle.fullInk(value, focused);

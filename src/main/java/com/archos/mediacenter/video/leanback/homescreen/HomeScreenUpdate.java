@@ -17,6 +17,7 @@ import com.archos.mediacenter.video.browser.adapters.object.Tvshow;
 import com.archos.mediacenter.video.browser.adapters.object.Video;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.HomeRowTitles;
+import com.archos.mediacenter.video.leanback.LibraryChoices;
 import com.archos.mediacenter.video.leanback.MainActivityLeanback;
 import com.archos.mediacenter.video.leanback.PreviewDiscovery;
 import com.archos.mediacenter.video.leanback.PreviewHomeRows;
@@ -429,8 +430,7 @@ final class HomeScreenUpdate
 
     private static long watchedAt(Entry entry)
     {
-        // The library keeps seconds; Android wants milliseconds.
-        return entry.playedAt > 100_000_000_000L ? entry.playedAt : entry.playedAt * 1000;
+        return LibraryChoices.millis(entry.playedAt);
     }
 
     private ContentValues next(Entry entry)

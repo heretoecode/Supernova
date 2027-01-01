@@ -28,7 +28,7 @@ import java.util.regex.Pattern;
 
 /**
  * Subtitles › Also translate other languages (Experimental, on by default; owner decided 3 Dec 2026): a subtitle file
- * beside the video that holds only the foreign parts ("forced", "foreign") is shown on screen together with the
+ * beside the video, or a forced track inside it (#191), that holds only the foreign parts is shown on screen together with the
  * chosen subtitle, so lines spoken in another language are translated even when the chosen subtitle leaves them out.
  * The native engine draws one subtitle track at a time, so this file is read and timed here, above the chosen one.
  */
@@ -89,25 +89,20 @@ public final class ForeignPartsOverlay
     }
 
     /**
-     * Shows the overlay when the setting is on and a foreign-parts file sits beside a video on this device, unless
-     * that file is already the chosen subtitle. The folder and the file are read on a worker (a big folder on a USB
-     * drive held the first picture up); {@code ready} is told on the screen's thread, and only when there is
-     * something to show and the video is still {@code wanted}.
+     * Shows the overlay when the setting is on and the video has foreign parts ({@link ForeignParts}). The folder and
+     * the files are read on a worker (a big folder on a USB drive held the first picture up); {@code ready} is told
+     * on the screen's thread, and only when there is something to show and the video is still {@code wanted}.
      */
-    static void start(ViewGroup root, Uri video, String chosenPath, LongSupplier position, BooleanSupplier wanted,
-                      Consumer<ForeignPartsOverlay> ready)
+    static void start(ViewGroup root, Uri video, ForeignParts.Chosen chosen, LongSupplier position,
+                      BooleanSupplier wanted, Consumer<ForeignPartsOverlay> ready)
     {
         if (root == null || video == null || !enabled(root.getContext()))
         {
             return;
         }
-        String path = "file".equals(video.getScheme()) || video.getScheme() == null ? video.getPath() : null;
-        if (path == null)
-        {
-            return;
-        }
+        Context app = root.getContext().getApplicationContext();
         WORKER.execute(() -> {
-            List<Cue> cues = beside(new File(path), chosenPath);
+            List<Cue> cues = ForeignParts.of(app, video, chosen);
             if (cues.isEmpty())
             {
                 return;
@@ -124,19 +119,14 @@ public final class ForeignPartsOverlay
         });
     }
 
-    /** What the foreign-parts file beside the video says; empty when there is none, or it is the chosen subtitle. */
-    static List<Cue> beside(File video, String chosenPath)
+    /** What a subtitle file says; nothing for one that can't be read. */
+    static List<Cue> lines(File file)
     {
-        File found = find(video);
-        if (found == null || chosenPath != null && Uri.decode(chosenPath).endsWith(found.getName()))
-        {
-            return List.of();
-        }
         try
         {
-            return parseSrt(read(found));
+            return parseSrt(read(file));
         }
-        catch (Exception unreadable)
+        catch (java.io.IOException unreadable)
         {
             return List.of();
         }
@@ -160,13 +150,17 @@ public final class ForeignPartsOverlay
     /** A .srt beside the video whose name starts with the video's and says forced or foreign. */
     static File find(File video)
     {
-        File folder = video.getParentFile();
+        return find(video.getParentFile(), video.getName());
+    }
+
+    /** The same in another folder, where Supernova keeps what it downloaded. */
+    static File find(File folder, String name)
+    {
         File[] files = folder == null ? null : folder.listFiles();
         if (files == null)
         {
             return null;
         }
-        String name = video.getName();
         int dot = name.lastIndexOf('.');
         String base = (dot > 0 ? name.substring(0, dot) : name).toLowerCase(Locale.ROOT);
         for (File file : files)

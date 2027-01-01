@@ -7,6 +7,7 @@ import android.view.View;
 import com.archos.mediacenter.video.browser.adapters.object.Episode;
 import com.archos.mediacenter.video.browser.adapters.object.Video;
 import com.archos.mediacenter.video.leanback.CopyRows;
+import com.archos.mediacenter.video.leanback.PlayWhichCopy;
 import com.archos.mediacenter.video.leanback.Deletion;
 import com.archos.mediacenter.video.leanback.LibraryHealth;
 import com.archos.mediacenter.video.leanback.LibraryItemMenu;
@@ -70,6 +71,11 @@ final class PreviewEpisodeMenu {
             play(activity, episode);
             return;
         }
+        Episode settled = PlayWhichCopy.settled(activity, versions);
+        if (settled != null && unavailable(activity, settled) == null) {
+            play(activity, episode, settled);
+            return;
+        }
         List<String> labels = new ArrayList<>(List.of(CopyRows.HEADING));
         List<String> icons = new ArrayList<>(List.of(""));
         List<String> rows = CopyRows.labels(activity, versions);
@@ -86,12 +92,18 @@ final class PreviewEpisodeMenu {
                            icons.toArray(new String[0]), ticked, n -> {
             Episode chosen = versions.get(n - 1);
             PreviewVariants.remember(activity, chosen);
-            if (chosen.getId() != episode.getId()) {
-                chosen.setAutomaticResumeMs(episode.getResumeMs());
-                chosen.setRemoteResumeMs(episode.getRemoteResumeMs());
-            }
-            play(activity, chosen);
+            PlayWhichCopy.picked(activity, chosen);
+            play(activity, episode, chosen);
         });
+    }
+
+    /** One copy of the episode, from where the episode was left. */
+    private static void play(Activity activity, Episode episode, Episode copy) {
+        if (copy.getId() != episode.getId()) {
+            copy.setAutomaticResumeMs(episode.getResumeMs());
+            copy.setRemoteResumeMs(episode.getRemoteResumeMs());
+        }
+        play(activity, copy);
     }
 
     /** P3: why this copy can't be played just now; null when it can. */

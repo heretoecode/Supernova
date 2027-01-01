@@ -40,7 +40,7 @@ public class R72HomeLoadAheadTest
     {
         String pages = new String(Files.readAllBytes(Path.of(
             "src/main/java/com/archos/mediacenter/video/leanback/PreviewPages.java")));
-        assertTrue(pages.contains("PreviewCardPresenter.loadRowAhead(getContext(), next);"));
+        assertTrue(pages.contains("PreviewCardPresenter.loadRowAhead(getContext(), next, ofShow());"));
         assertTrue(pages.contains("extraLayoutSpace[1] = Math.max(extraLayoutSpace[1], dp(HomeLoadAhead.ROW_DP));"));
         assertTrue(pages.contains("extraLayoutSpace[0] = Math.max(extraLayoutSpace[0], dp(HomeLoadAhead.ROW_DP));"));
     }

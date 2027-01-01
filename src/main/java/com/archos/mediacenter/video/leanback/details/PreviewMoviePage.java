@@ -30,6 +30,7 @@ import com.archos.mediacenter.video.browser.adapters.object.*;
 import com.archos.mediacenter.video.diagnostics.ArtworkRequest;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.*;
+import com.archos.mediacenter.video.leanback.LibraryChoices;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.*;
 import com.archos.mediacenter.video.leanback.files.TitleCopy;
 import com.archos.mediacenter.video.leanback.people.GuestNotice;
@@ -1771,6 +1772,9 @@ public final class PreviewMoviePage extends ScrollView {
         Map<String, String> technicalFacts = DetailsBlueprintPanel.facts(technical);
         Map<String, String> keyFacts = DetailsBlueprintPanel.facts(key), receptionFacts =
                                                                              DetailsBlueprintPanel.facts(reception);
+        if (LibraryChoices.hidesRatings(getContext(), selectedEpisode != null ? selectedEpisode
+                                                                              : movie != null ? movie : show))
+            receptionFacts.put(DetailsBlueprintPanel.HIDDEN, "");
         // DETAILS.md › Details tab: each kind's own rows.
         String kind = DetailsKindFacts.kind(selectedEpisode != null, movie != null, seasonNumber, show != null,
                                             remoteKind);

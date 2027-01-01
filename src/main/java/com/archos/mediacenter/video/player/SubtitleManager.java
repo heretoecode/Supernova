@@ -15,6 +15,7 @@
 package com.archos.mediacenter.video.player;
 
 import android.content.res.Resources;
+import android.graphics.Color;
 import android.graphics.Canvas;
 import android.util.DisplayMetrics;
 import android.util.TypedValue;
@@ -300,7 +301,9 @@ public class SubtitleManager
     {
         final Defaults d = mDefaults;
         setColor(prefs.getInt(KEY_COLOR, d.color));
-        setOverrideMode(prefs.getInt(KEY_OVERRIDE_MODE, d.overrideMode));
+        setOverrideMode(prefs.getInt(KEY_OVERRIDE_MODE, prefs.getBoolean(KEY_MY_STYLE, false) ? OVERRIDE_CUSTOM
+                                                                                            : OVERRIDE_EMBEDDED));
+        mRises = prefs.getBoolean(KEY_RISE, true);
         setBgMode(prefs.getInt(KEY_BG_MODE, prefs.getBoolean(PlayerActivity.KEY_SUBTITLE_BACKGROUND, false)
                                                 ? BG_MODE_BOXED_LINE
                                                 : d.bgMode));
@@ -375,8 +378,55 @@ public class SubtitleManager
 
         if (Player.sPlayer != null && Player.sPlayer.getSubtitleEngine() != null)
         {
-            Player.sPlayer.getSubtitleEngine().setTextColor(color);
+            Player.sPlayer.getSubtitleEngine().setTextColor(shownColour());
         }
+    }
+
+    // ---- The finer subtitle settings (#367) ---------------------------------------------
+    /** Move up out of the controls' way (F16, on). */
+    public static final String KEY_RISE = "supernova_subtitles_rise";
+    /** Gentler in HDR (F15, on): dimmer, with a soft shadow, while the picture is HDR or Dolby Vision. */
+    public static final String KEY_GENTLE = "supernova_subtitles_gentle_hdr";
+    /** Use my style for styled subtitles (F17, off): off, an ASS/SSA file keeps its own look. */
+    public static final String KEY_MY_STYLE = "supernova_subtitles_my_style";
+    private static final float GENTLE_LIGHT = .7f;
+    private boolean mGentle;
+    private boolean mRises = true;
+
+    /** The colour no brighter than about 70 %; one that is dimmer already stays as it is. */
+    public static int gentle(int color)
+    {
+        int brightest = Math.max(Color.red(color), Math.max(Color.green(color), Color.blue(color)));
+        float most = GENTLE_LIGHT * 255;
+        if (brightest <= Math.round(most))
+            return color;
+        float dimmer = most / brightest;
+        return Color.argb(Color.alpha(color), Math.round(Color.red(color) * dimmer),
+                          Math.round(Color.green(color) * dimmer), Math.round(Color.blue(color) * dimmer));
+    }
+
+    /** The video's picture: the gentler look is used only while it is HDR, and only when the setting is on. */
+    public void setOverHdr(SharedPreferences prefs, boolean hdr)
+    {
+        mGentle = hdr && prefs.getBoolean(KEY_GENTLE, true);
+        setColor(mColor);
+        setShadowWidth(mShadowWidth);
+    }
+
+    /** How far up a screen that high the subtitles stand. */
+    public int pixelsUp(int height)
+    {
+        return SubtitleVerticalPosition.pixels(height, getVerticalPosition());
+    }
+
+    int shownColour()
+    {
+        return mGentle ? gentle(mColor) : mColor;
+    }
+
+    float shownShadow()
+    {
+        return mGentle ? Math.max(mShadowWidth, mDefaults.shadowWidth) : mShadowWidth;
     }
 
     public int getBackgroundOpacity()
@@ -629,7 +679,7 @@ public class SubtitleManager
         mShadowWidth = px;
         if (Player.sPlayer != null && Player.sPlayer.getSubtitleEngine() != null)
         {
-            Player.sPlayer.getSubtitleEngine().setShadowWidth(px);
+            Player.sPlayer.getSubtitleEngine().setShadowWidth(shownShadow());
         }
         if (mPadding == null)
             applyPadding();
@@ -1077,7 +1127,8 @@ public class SubtitleManager
         View canvas = getSubtitleCanvas();
         if (canvas == null || !canvas.isLaidOut() || canvas.getHeight() <= 0)
             return 0;
-        return Math.max(PlayerController.getControlBarClearanceAbove(canvas), computeSystemBottomOverlap(canvas));
+        int controls = mRises ? PlayerController.getControlBarClearanceAbove(canvas) : 0;
+        return Math.max(controls, computeSystemBottomOverlap(canvas));
     }
 
     /**

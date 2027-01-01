@@ -5,10 +5,37 @@ import java.util.Locale;
 /** Independent policies operate only on supported provider intervals; uncertain material plays normally. */
 public final class SegmentSkippingPolicy {
     public static final String MASTER = "supernova_segment_enabled";
-    public enum Mode { NORMAL, PROMPT, AUTO, SMART }
+    /** #367, F6: films skip by their own choices. */
+    public static final String FILMS = "supernova_segment_films";
+    private static final String FILM = "supernova_segment_film_";
+
+    /** COUNT (#367, F6): the button counts down five seconds, then skips by itself. */
+    public enum Mode { NORMAL, PROMPT, COUNT, AUTO, SMART }
     public static String key(IntroSegments.Type type) {
         return "supernova_segment_" + type.name().toLowerCase(Locale.ROOT);
     }
+
+    public static String filmKey(IntroSegments.Type type) {
+        return FILM + type.name().toLowerCase(Locale.ROOT);
+    }
+
+    /** A film isn't binge-watched: what an episode skips only then, a film offers. */
+    public static Mode filmDefault(IntroSegments.Type type) {
+        Mode mode = defaultMode(type);
+        return mode == Mode.SMART ? Mode.PROMPT : mode;
+    }
+
+    /** The choice for what is playing: a film's own, where films have their own. */
+    public static Mode mode(SharedPreferences prefs, IntroSegments.Type type, boolean film) {
+        if (!film || !prefs.getBoolean(FILMS, false))
+            return mode(prefs, type);
+        try {
+            return Mode.valueOf(prefs.getString(filmKey(type), filmDefault(type).name()));
+        } catch (IllegalArgumentException invalid) {
+            return filmDefault(type);
+        }
+    }
+
     public static Mode defaultMode(IntroSegments.Type type) {
         switch (type) {
             case INTRO:
@@ -37,9 +64,9 @@ public final class SegmentSkippingPolicy {
         return mode == Mode.SMART && bingeArrival;
     }
 
-    /** Show button (PROMPT) always offers Skip; "Skip when binge-watching" offers it when not binge-watching. */
+    /** Show button (PROMPT) always offers Skip, and so does the one that counts down (COUNT); "Skip when binge-watching" offers it when not binge-watching. */
     public static boolean prompt(Mode mode, boolean bingeArrival) {
-        return mode == Mode.PROMPT || mode == Mode.SMART && !bingeArrival;
+        return mode == Mode.PROMPT || mode == Mode.COUNT || mode == Mode.SMART && !bingeArrival;
     }
     public static boolean safe(IntroSegments.Type type, IntroSegments.Segment segment, long position, int duration) {
         // No open-ended marker or fabricated EOF. A concrete boundary before the end retains post-credit material.

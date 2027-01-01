@@ -83,6 +83,265 @@
    "destination": "Streaming & Providers",
    "subsection": "Sonarr And Radarr",
    "disposition": "Owner, approved 1 Jan 2027 (#363, `discover-request-v1/tv/10`, `ideas-v1/tv/06`): Remove watched titles by themselves (Never, the default · 7 · 30 · 90 days) in Services"
+  },
+  {
+   "id": "N16313",
+   "key": "supernova_show_end_time",
+   "destination": "Playback & Video",
+   "subsection": "General",
+   "disposition": "Owner, approved 1 Jan 2027 (#367, `finer-settings-v1/tv/01`): F9, Show end time"
+  },
+  {
+   "id": "N16314",
+   "key": "supernova_jump_back",
+   "destination": "Playback & Video",
+   "subsection": "General",
+   "disposition": "Owner, approved 1 Jan 2027 (#367, `finer-settings-v1/tv/01`): F3, Jump back"
+  },
+  {
+   "id": "N16315",
+   "key": "supernova_jump_forward",
+   "destination": "Playback & Video",
+   "subsection": "General",
+   "disposition": "Owner, approved 1 Jan 2027 (#367, `finer-settings-v1/tv/01`): F3, Jump forward"
+  },
+  {
+   "id": "N16316",
+   "key": "supernova_which_version",
+   "destination": "Playback & Video",
+   "subsection": "General",
+   "disposition": "Owner, approved 1 Jan 2027 (#367, `finer-settings-v1/tv/01`): F8, Which version plays"
+  },
+  {
+   "id": "N16317",
+   "key": "supernova_watched_at",
+   "destination": "Playback & Video",
+   "subsection": "Resume",
+   "disposition": "Owner, approved 1 Jan 2027 (#367, `finer-settings-v1/tv/01`): F2, Counts as watched at"
+  },
+  {
+   "id": "N16318",
+   "key": "supernova_play_next_episode",
+   "destination": "Playback & Video",
+   "subsection": "Up Next",
+   "disposition": "Owner, approved 1 Jan 2027 (#367, `finer-settings-v1/tv/01`): F5, Play the next episode"
+  },
+  {
+   "id": "N16319",
+   "key": "supernova_up_next_card",
+   "destination": "Playback & Video",
+   "subsection": "Up Next",
+   "disposition": "Owner, approved 1 Jan 2027 (#367, `finer-settings-v1/tv/01`): F5, Up Next card"
+  },
+  {
+   "id": "N16320",
+   "key": "supernova_up_next_before",
+   "destination": "Playback & Video",
+   "subsection": "Up Next",
+   "disposition": "Owner, approved 1 Jan 2027 (#367, `finer-settings-v1/tv/01`): F5, Show it before the end"
+  },
+  {
+   "id": "N16321",
+   "key": "supernova_segment_films",
+   "destination": "Playback & Video",
+   "subsection": "Skipping",
+   "disposition": "Owner, approved 1 Jan 2027 (#367, `finer-settings-v1/tv/01`): F6, Separate rules for films"
+  },
+  {
+   "id": "N16322",
+   "key": "supernova_segment_film_intro",
+   "destination": "Playback & Video",
+   "subsection": "Skipping",
+   "disposition": "Owner, approved 1 Jan 2027 (#367, `finer-settings-v1/tv/01`): F6, a film's own intro"
+  },
+  {
+   "id": "N16323",
+   "key": "supernova_segment_film_recap",
+   "destination": "Playback & Video",
+   "subsection": "Skipping",
+   "disposition": "Owner, approved 1 Jan 2027 (#367, `finer-settings-v1/tv/01`): F6, a film's own recap"
+  },
+  {
+   "id": "N16324",
+   "key": "supernova_segment_film_preview",
+   "destination": "Playback & Video",
+   "subsection": "Skipping",
+   "disposition": "Owner, approved 1 Jan 2027 (#367, `finer-settings-v1/tv/01`): F6, a film's own preview"
+  },
+  {
+   "id": "N16325",
+   "key": "supernova_segment_film_outro",
+   "destination": "Playback & Video",
+   "subsection": "Skipping",
+   "disposition": "Owner, approved 1 Jan 2027 (#367, `finer-settings-v1/tv/01`): F6, a film's own outro"
+  },
+  {
+   "id": "N16326",
+   "key": "supernova_segment_film_credits",
+   "destination": "Playback & Video",
+   "subsection": "Skipping",
+   "disposition": "Owner, approved 1 Jan 2027 (#367, `finer-settings-v1/tv/01`): F6, a film's own credits"
+  },
+  {
+   "id": "N16327",
+   "key": "supernova_rate_pause",
+   "destination": "Playback & Video",
+   "subsection": "Picture",
+   "disposition": "Owner, approved 1 Jan 2027 (#367, `finer-settings-v1/tv/01`): F4, Pause while the TV switches"
+  },
+  {
+   "id": "N16328",
+   "key": "supernova_picture_format",
+   "destination": "Playback & Video",
+   "subsection": "Picture",
+   "disposition": "Owner, approved 1 Jan 2027 (#367, `finer-settings-v1/tv/01`): F7, Picture format"
+  },
+  {
+   "id": "N16329",
+   "key": "supernova_main_audio_only",
+   "destination": "Audio & Subtitles",
+   "subsection": "Language",
+   "disposition": "Owner, approved 1 Jan 2027 (#367, `finer-settings-v1/tv`): F11, Never pick commentary or audio description (`02`)"
+  },
+  {
+   "id": "N16330",
+   "key": "supernova_theme_music",
+   "destination": "Audio & Subtitles",
+   "subsection": "TV Show Pages",
+   "disposition": "Owner, approved 1 Jan 2027 (#367, `finer-settings-v1/tv`): F12, Theme music (`02`)"
+  },
+  {
+   "id": "N16331",
+   "key": "supernova_subtitles_rise",
+   "destination": "Audio & Subtitles",
+   "subsection": "Default Appearance",
+   "disposition": "Owner, approved 1 Jan 2027 (#367, `finer-settings-v1/tv`): F16, Move up out of the controls' way (`03`)"
+  },
+  {
+   "id": "N16332",
+   "key": "supernova_subtitles_gentle_hdr",
+   "destination": "Audio & Subtitles",
+   "subsection": "Default Appearance",
+   "disposition": "Owner, approved 1 Jan 2027 (#367, `finer-settings-v1/tv`): F15, Gentler in HDR (`03`)"
+  },
+  {
+   "id": "N16333",
+   "key": "supernova_subtitles_my_style",
+   "destination": "Audio & Subtitles",
+   "subsection": "Default Appearance",
+   "disposition": "Owner, approved 1 Jan 2027 (#367, `finer-settings-v1/tv`): F17, Use my style for styled subtitles (`03`)"
+  },
+  {
+   "id": "N16334",
+   "key": "supernova_hide_ratings",
+   "destination": "Library & Home",
+   "subsection": "Your Library",
+   "disposition": "Owner, approved 1 Jan 2027 (#367, `finer-settings-v1/tv`): F23, Hide ratings until watched (`04`)"
+  },
+  {
+   "id": "N16335",
+   "key": "supernova_age_ratings",
+   "destination": "Library & Home",
+   "subsection": "Your Library",
+   "disposition": "Owner, approved 1 Jan 2027 (#367, `finer-settings-v1/tv`): F24, Age ratings (`04`)"
+  },
+  {
+   "id": "N16345",
+   "key": "supernova_library_page_1",
+   "destination": "Library & Home",
+   "subsection": "Library Pages",
+   "disposition": "Owner, approved 1 Jan 2027 (#370, `ideas-v1/tv/07`): your own library pages"
+  },
+  {
+   "id": "N16346",
+   "key": "supernova_library_page_2",
+   "destination": "Library & Home",
+   "subsection": "Library Pages",
+   "disposition": "Owner, approved 1 Jan 2027 (#370, `ideas-v1/tv/07`): your own library pages"
+  },
+  {
+   "id": "N16347",
+   "key": "supernova_library_page_3",
+   "destination": "Library & Home",
+   "subsection": "Library Pages",
+   "disposition": "Owner, approved 1 Jan 2027 (#370, `ideas-v1/tv/07`): your own library pages"
+  },
+  {
+   "id": "N16348",
+   "key": "supernova_library_page_4",
+   "destination": "Library & Home",
+   "subsection": "Library Pages",
+   "disposition": "Owner, approved 1 Jan 2027 (#370, `ideas-v1/tv/07`): your own library pages"
+  },
+  {
+   "id": "N16349",
+   "key": "supernova_library_page_add",
+   "destination": "Library & Home",
+   "subsection": "Library Pages",
+   "disposition": "Owner, approved 1 Jan 2027 (#370, `ideas-v1/tv/07`): your own library pages"
+  },
+  {
+   "id": "N16336",
+   "key": "supernova_marks_on_posters",
+   "destination": "Library & Home",
+   "subsection": "Your Library",
+   "disposition": "Owner, approved 1 Jan 2027 (#367, `finer-settings-v1/tv`): F22, Marks on posters (`04`–`06`)"
+  },
+  {
+   "id": "N16337",
+   "key": "supernova_continue_ok",
+   "destination": "Library & Home",
+   "subsection": "Home Rows",
+   "disposition": "Owner, approved 1 Jan 2027 (#367, `finer-settings-v1/tv`): F20, OK on Continue Watching (`04`)"
+  },
+  {
+   "id": "N16338",
+   "key": "supernova_continue_picture",
+   "destination": "Library & Home",
+   "subsection": "Home Rows",
+   "disposition": "Owner, approved 1 Jan 2027 (#367, `finer-settings-v1/tv`): F20, Continue Watching picture (`04`)"
+  },
+  {
+   "id": "N16339",
+   "key": "supernova_continue_drop",
+   "destination": "Library & Home",
+   "subsection": "Home Rows",
+   "disposition": "Owner, approved 1 Jan 2027 (#367, `finer-settings-v1/tv`): F20, Drop titles untouched for (`04`)"
+  },
+  {
+   "id": "N16340",
+   "key": "supernova_recent_unwatched",
+   "destination": "Library & Home",
+   "subsection": "Home Rows",
+   "disposition": "Owner, approved 1 Jan 2027 (#367, `finer-settings-v1/tv`): F21, Hide watched titles in Recently Added (`04`)"
+  },
+  {
+   "id": "N16341",
+   "key": "supernova_evening_mode",
+   "destination": "Library & Home",
+   "subsection": "Evening Mode",
+   "disposition": "Owner, approved 1 Jan 2027 (#367, `finer-settings-v1/tv`): F25, Evening mode (`04`, `12`)"
+  },
+  {
+   "id": "N16342",
+   "key": "supernova_evening_from",
+   "destination": "Library & Home",
+   "subsection": "Evening Mode",
+   "disposition": "Owner, approved 1 Jan 2027 (#367, `finer-settings-v1/tv`): F25, From (`04`)"
+  },
+  {
+   "id": "N16343",
+   "key": "supernova_evening_until",
+   "destination": "Library & Home",
+   "subsection": "Evening Mode",
+   "disposition": "Owner, approved 1 Jan 2027 (#367, `finer-settings-v1/tv`): F25, Until (`04`)"
+  },
+  {
+   "id": "N16344",
+   "key": "supernova_evening_strength",
+   "destination": "Library & Home",
+   "subsection": "Evening Mode",
+   "disposition": "Owner, approved 1 Jan 2027 (#367, `finer-settings-v1/tv`): F25, Strength (`04`)"
   }
  ]
 }

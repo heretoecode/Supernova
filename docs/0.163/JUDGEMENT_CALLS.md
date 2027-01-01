@@ -89,3 +89,53 @@ Things decided without asking, each with its reason, so they can be changed late
 - **If Radarr's or Sonarr's own quality setting is met already,** it wouldn't replace the copy, so it isn't asked and a
   notice says so. Supernova never changes that setting.
 - **Your place carries over** for 60 days after asking, for every user, even when the new file has another name.
+
+## #367 Finer settings
+
+- **Defaults:** what the sheet states wins. Otherwise a setting starts as Supernova was: jump 10 s, no pause, Ask, Normal,
+  Never, subtitles Always, evening mode off.
+- **Crop black bars** isn't built (engine work). A film has no "binge" choice. "Best for this TV" ignores earlier picks.
+- **Up Next:** Keep watching doesn't cancel the next episode at the end; the countdown runs to the episode's real end.
+- **Counts as watched:** without credits data 90 % counts (it was the last 5 % or 3 minutes).
+- **Presets** leave the font alone and sit under Default Appearance; Standard is what a new installation has; My own is
+  passed over while nothing is saved.
+- **Theme music** comes only from a file in the show's own folder. Nothing is fetched.
+- **Foreign-language parts:** tracks made of pictures (PGS) and MP4's own text tracks aren't covered. With no subtitle on,
+  the file's own foreign parts still show unless Show subtitles is Off. "Experimental" stays until seen on a playing video.
+- **Marks on posters** are on, on library posters only. Recently Added starts as it was.
+- **Hide ratings until watched** covers Details' Reception too; awards stay, and so do scores of titles you don't have.
+- **Age ratings off** takes the badge off heroes and the loading page; the fact on Details and the player's stay.
+- **Evening mode:** Gentle, Medium or Strong, in half-hours; the screensaver isn't tinted. Clock times are in backups now.
+
+## #369 Night mode and clearer dialogue, #380 OpenSSL
+
+- **The engine was built again within this version,** so the two OpenSSL fixes came along.
+- **Night mode also turns bangs down.** Sound in three or four channels is treated as stereo.
+- **On its own** it goes off at 07:00. Switched off by hand during the night, it stays off until morning.
+- **With passthrough** the three rows are grey and name the amplifier's own setting.
+
+## #370 Your own library pages
+
+- **Folders, tags and genres** narrow each other; several of one kind widen it.
+- **The + in the top bar** is there only while there is no page. A page that isn't in the bar still shows its name there
+  while it is open.
+- **Every page is offered as a Home row,** hidden until switched on, fifteen titles at most.
+- **Place among your pages** is an extra stepper, to put them in order. Each page keeps its own filters and columns.
+
+## #371 Surprise me, three Home rows, What did they say?, Playing at its best?
+
+- **Highly rated** is 7.0 or more. Only films of 40 minutes or longer count, so no clips.
+- **The rows are on at first,** after Continue Watching and Coming to Your Library. The evening changes at 05:00. Hidden
+  Gems has its own gem (the star is Popular's) and includes shows. Scores stay off while ratings are hidden.
+- **Surprise me:** unwatched means never begun. It picks from the whole page, not the toolbar's filters. With a length
+  chosen, shows are left out. Another user's library is judged by your own progress; a guest isn't offered other users.
+- **What did they say? is holding OK:** holding Left rewinds already. It reads your subtitle language, else the spoken one,
+  else any.
+- **Playing at its best?** calls the setting what Settings calls it ("Match the video's frame rate"). Dropped frames are a
+  fault above one in 200. The buffer is at least what it says: the engine counts it in hundredths of the film. Atmos isn't
+  named: the file's details don't tell it apart from TrueHD.
+
+## Fixes
+
+- **#385** a missing backdrop is replaced by the poster, whole. **#386** a phone's rewind and forward are the remote's own
+  steps. **#387** the row's line now reads "Part-watched and next episodes".

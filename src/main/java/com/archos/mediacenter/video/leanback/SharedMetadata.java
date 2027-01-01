@@ -178,6 +178,8 @@ public final class SharedMetadata {
 
     public static void bindCard(TextView primary, LinearLayout badges, Facts original, boolean home) {
         Facts facts = cardFacts(original, home);
+        if (!LibraryChoices.ageRatings(primary.getContext()))
+            facts.certificate = "";
         primary.setTextSize(16 * TvLayout.scale(primary.getContext()));
         primary.setSingleLine(true);
         primary.setEllipsize(TextUtils.TruncateAt.END);

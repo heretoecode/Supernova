@@ -170,6 +170,35 @@ public class PlaybackSubtitlePanelTest {
             return out;
         }
 
+        int dialogue;
+        String nightFrom = "";
+        boolean passthrough;
+
+        @Override
+        public Integer dialogueLevel() {
+            return dialogue;
+        }
+
+        @Override
+        public void setDialogueLevel(int level) {
+            dialogue = level;
+        }
+
+        @Override
+        public String nightFrom() {
+            return nightFrom;
+        }
+
+        @Override
+        public void stepNightFrom(int direction) {
+            nightFrom = direction > 0 ? "22:00" : "";
+        }
+
+        @Override
+        public boolean optionEnabled(String key) {
+            return !passthrough || !key.equals("night");
+        }
+
         @Override
         public Float speed() {
             return speed;
@@ -184,6 +213,18 @@ public class PlaybackSubtitlePanelTest {
         public Runnable pictureInPicture() {
             return () -> pip++;
         }
+
+        @Override
+        public boolean canCheckPlayback() {
+            return true;
+        }
+
+        @Override
+        public void checkPlayback(Runnable closed) {
+            checked = closed;
+        }
+
+        Runnable checked;
     }
 
     @Before
@@ -208,6 +249,46 @@ public class PlaybackSubtitlePanelTest {
         layout(main);
         panel.focusTab();
         layout(main);
+    }
+
+    /** #369 (`ideas-v1/tv/03`): Night mode, Clearer dialogue and the time it comes on, each with what it does. */
+    @Test
+    public void forQuietEvenings() throws Exception {
+        model.options.put("night", true);
+        model.dialogue = 2;
+        open(PlaybackSubtitlePanel.TAB_AUDIO);
+        View night = panel.findViewWithTag("audio.row.night");
+        night.requestFocus();
+        layout(main);
+        capture(main, "player-quiet-evenings");
+        assertEquals("Loud bangs quieter, whispers louder", note("night"));
+        View dialogue = panel.findViewWithTag("audio.row.dialogue");
+        dialogue.requestFocus();
+        dialogue.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT));
+        assertEquals(3, model.dialogue);
+        dialogue.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT));
+        assertEquals("High is the last", 3, model.dialogue);
+        View from = panel.findViewWithTag("audio.row.nightfrom");
+        from.requestFocus();
+        from.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT));
+        assertEquals("22:00", model.nightFrom);
+        assertTrue(from.getContentDescription().toString().contains("22:00"));
+    }
+
+    /** #369: sound sent untouched to an amplifier can't be changed here, and each row says where it can. */
+    @Test
+    public void withPassthroughTheRowsPointToTheAmplifier() throws Exception {
+        model.passthrough = true;
+        open(PlaybackSubtitlePanel.TAB_AUDIO);
+        for (String row : List.of("night", "dialogue", "nightfrom")) {
+            assertEquals(PlaybackSubtitlePanel.AMPLIFIERS, note(row));
+            assertFalse(row, panel.findViewWithTag("audio.row." + row).isEnabled());
+        }
+        capture(main, "player-quiet-evenings-passthrough");
+    }
+
+    private String note(String row) {
+        return ((TextView) panel.findViewWithTag("audio.row." + row + ".note")).getText().toString();
     }
 
     /** P44 (owner, 30 Nov): the player's Playback Settings never lose focus, on any tab, in any direction. */
@@ -866,8 +947,8 @@ public class PlaybackSubtitlePanelTest {
     @Test
     public void audioTabRowsAndControls() throws Exception {
         open(PlaybackSubtitlePanel.TAB_AUDIO);
-        String[] tags = {"audio.row.track", "audio.row.delay", "audio.row.boost", "audio.row.night",
-                         "audio.row.spatial"};
+        String[] tags = {"audio.row.track", "audio.row.delay", "audio.row.boost", "audio.row.spatial",
+                         "audio.row.night"};
         int previous = -1;
         for (String tag : tags) {
             View v = tagged(tag);
@@ -895,8 +976,9 @@ public class PlaybackSubtitlePanelTest {
     @Test
     public void playbackTabRowsAndControls() throws Exception {
         open(PlaybackSubtitlePanel.TAB_PLAYBACK);
-        String[] tags = {"playback.row.format", "playback.row.s3d",      "playback.row.pip",
-                         "playback.row.speed",  "playback.row.playmode", "playback.row.skip"};
+        String[] tags = {"playback.row.format", "playback.row.s3d",  "playback.row.pip",
+                         "playback.row.speed",  "playback.row.best", "playback.row.playmode",
+                         "playback.row.skip"};
         int previous = -1;
         for (String tag : tags) {
             View v = tagged(tag);
@@ -920,6 +1002,17 @@ public class PlaybackSubtitlePanelTest {
         assertFalse(model.options.get("skip"));
         tagged("playback.row.pip").performClick();
         assertEquals(1, model.pip);
+    }
+
+    /** #371: the settings step aside for "Playing at its best?" and are back, on its row, when it closes. */
+    @Test
+    public void playingAtItsBestTakesThisPanelsPlaceUntilItCloses() {
+        open(PlaybackSubtitlePanel.TAB_PLAYBACK);
+        tagged("playback.row.best").performClick();
+        assertEquals(0f, panel.getAlpha(), 0);
+        model.checked.run();
+        assertEquals(1f, panel.getAlpha(), 0);
+        assertTrue(tagged("playback.row.best").hasFocus());
     }
 
     @Test

@@ -1283,7 +1283,7 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
 
                     if (mLastRelativePosition == -1) {
                         do {
-                            mNextSeek += (experimentalUi() && step == 0 ? 10000 : SEEK_ACCEL_MSECS[step]) * mSeekDir;
+                            mNextSeek += (experimentalUi() && step == 0 ? jump(mSeekDir) : SEEK_ACCEL_MSECS[step]) * mSeekDir;
                         } while ((mSeekDir > 0) ? (mNextSeek <= Player.sPlayer.getCurrentPosition())
                                                 : (mNextSeek >= Player.sPlayer.getCurrentPosition()));
 
@@ -2258,6 +2258,11 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
         return TVUtils.isTV(mContext);
     }
 
+    /** One press of Left or Right (Settings › Playback › Jump back, Jump forward). */
+    private int jump(int way) {
+        return PlayerChoices.jumpMs(mContext, way);
+    }
+
     private void setNextSeekPos(int way) {
         if (log.isDebugEnabled())
             log.debug("setNextSeekPos {}", way);
@@ -2267,7 +2272,7 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
                 mNextSeek = Player.sPlayer.getCurrentPosition();
             }
             do {
-                mNextSeek += way * (experimentalUi() ? 10000 : SEEK_SHORT_MSEC);
+                mNextSeek += way * (experimentalUi() ? jump(way) : SEEK_SHORT_MSEC);
             } while ((mSeekDir > 0) ? (mNextSeek <= Player.sPlayer.getCurrentPosition())
                                     : (mNextSeek >= Player.sPlayer.getCurrentPosition()));
 
@@ -2324,7 +2329,8 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
     }
 
     private void advancePreviewKeySeek() {
-        int delta = mPreviewSeekPolicy.next(mSeekKeyDirection, SystemClock.elapsedRealtime());
+        int delta = mPreviewSeekPolicy.next(mSeekKeyDirection, SystemClock.elapsedRealtime(),
+                                             jump(mSeekKeyDirection));
         mNextSeek = PreviewSeekPolicy.position(mNextSeek, delta, Player.sPlayer.getDuration());
         setProgress();
     }
@@ -3773,7 +3779,7 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
                 mControllerViewLeft == null ? null : mControllerViewLeft.findViewById(R.id.preview_end_time);
             if (finish != null) {
                 long end = PreviewHudTiming.end(now, duration, position, speed);
-                boolean predicting = duration > 0;
+                boolean predicting = duration > 0 && PlayerChoices.showsEndTime(mContext);
                 finish.setVisibility(predicting ? View.VISIBLE : View.GONE);
                 finish.setText(predicting ? "Ends " + getDateFormat().format(new Date(end)) : "");
             }

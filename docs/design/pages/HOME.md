@@ -52,6 +52,10 @@ underline, this sheet wins.
 - Rows a left arrow appears beside: the whole row moves right to make room (never just the first card) (RULES §16).
 - **Coming to Your Library** (0.163.1, #364; `DISCOVER_REQUEST.md` `09`), after Continue Watching, once Seerr, Sonarr or
   Radarr is connected: what is downloading first, then what is soonest. OK opens the title's page.
+- **Something for Tonight · Under 90 Minutes · Hidden Gems** (0.163.1, #371; `AI_PICKS.md` `03`), after Coming to Your
+  Library, each with soft words beside its heading and its own line on the cards (length and rating; for Gems the month it
+  was added). On at first; each can be hidden in Customise Home. Tonight changes at 05:00. A row with nothing in it isn't
+  there. **Your own library pages** can be rows too (#370), up to 15 titles.
 - **Move mode** (app-wide gesture): the heading lifts with ⌃⌄ and "Row 1 of 6 · OK when done", other rows dimmed; Up /
   Down moves it live; OK or Back puts it down; focus locked to the row meanwhile (never escapes to the hero or top bar).
 - Continue Watching updates as soon as playback ends.

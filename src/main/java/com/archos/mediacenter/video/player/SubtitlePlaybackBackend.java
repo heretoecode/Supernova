@@ -484,6 +484,43 @@ final class SubtitlePlaybackBackend implements PlaybackSubtitlePanel.Backend {
         item.setChecked(PlayerService.sPlayerService.mAudioFilt > 0);
     }
 
+    // #369, For Quiet Evenings. Offered where Night mode is: a video with sound.
+    private android.content.SharedPreferences prefs() {
+        return androidx.preference.PreferenceManager.getDefaultSharedPreferences(owner);
+    }
+
+    @Override
+    public Integer dialogueLevel() {
+        return optionItem("night") == null ? null : NightSound.dialogue(prefs());
+    }
+
+    @Override
+    public void setDialogueLevel(int level) {
+        prefs().edit().putInt(NightSound.DIALOGUE, Math.max(0, Math.min(3, level))).apply();
+        soundChanged();
+    }
+
+    @Override
+    public String nightFrom() {
+        return optionItem("night") == null ? null : NightSound.from(prefs());
+    }
+
+    @Override
+    public void stepNightFrom(int direction) {
+        NightSound.stepFrom(prefs(), direction);
+        soundChanged();
+    }
+
+    private void soundChanged() {
+        PlayerService service = PlayerService.sPlayerService;
+        if (service == null)
+            return;
+        service.setAudioFilt();
+        TVMenuItem night = optionItem("night");
+        if (night != null)
+            night.setChecked(service.mNightModeOn);
+    }
+
     /** Intros and credits share one choice; recaps and previews keep their own settings. */
     static final com.archos.mediacenter.utils.introdb.IntroSegments.Type[] SKIP_TYPES = {
         com.archos.mediacenter.utils.introdb.IntroSegments.Type.INTRO,
@@ -562,6 +599,16 @@ final class SubtitlePlaybackBackend implements PlaybackSubtitlePanel.Backend {
     public void setSpeed(float speed) {
         if (player() != null)
             player().setPresentationAudioSpeed(speed);
+    }
+
+    @Override
+    public boolean canCheckPlayback() {
+        return player() != null && player().nowPlaying.canCheck();
+    }
+
+    @Override
+    public void checkPlayback(Runnable closed) {
+        player().nowPlaying.check(closed);
     }
 
     @Override

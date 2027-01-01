@@ -56,8 +56,9 @@ public final class PortableSettingsRegistry {
         rules(Category.AUDIO, Type.FLOAT, "save_audio_speed_setting_pref_key");
         rules(Category.APPEARANCE, Type.CHOICE, "supernova_screensaver_shows supernova_screensaver_every");
         rules(Category.APPEARANCE, Type.BOOLEAN, "supernova_screensaver_words");
-        rules(Category.AUDIO, Type.INT, "pref_audio_filt_int_key");
+        rules(Category.AUDIO, Type.INT, "pref_audio_filt_int_key supernova_clearer_dialogue");
         rules(Category.AUDIO, Type.BOOLEAN, "pref_audio_filt_night_int_key");
+        rules(Category.AUDIO, Type.CHOICE, "supernova_night_mode_from");
         rules(Category.DIAGNOSTICS, Type.BOOLEAN, "supernova_diagnostic_logging");
         rules(Category.DIAGNOSTICS, Type.CHOICE, "supernova_diagnostic_keep_weeks supernova_backup_auto");
         rules(Category.INTEGRATIONS, Type.BOOLEAN,
@@ -69,10 +70,19 @@ public final class PortableSettingsRegistry {
         rules(Category.INTEGRATIONS, Type.CHOICE,
             "supernova_coming_days supernova_removed_tell supernova_space_saver");
         rules(Category.INTEGRATIONS, Type.CHOICE,
-            "supernova_segment_intro supernova_segment_recap supernova_segment_preview supernova_segment_outro supernova_segment_credits");
+            "supernova_segment_intro supernova_segment_recap supernova_segment_preview supernova_segment_outro supernova_segment_credits "
+                + "supernova_segment_film_intro supernova_segment_film_recap supernova_segment_film_preview "
+                + "supernova_segment_film_outro supernova_segment_film_credits");
         rules(Category.LIBRARY, Type.BOOLEAN,
             "sort_ignore_articles remember_library_views enable_auto_scrap_key network_nfo_parse scrape_from_database_key nfo_export_auto enable_adult_scrap_key hide_trailer_row show_by_rating separate_anime_movie_show show_last_added_row show_last_played_row show_watching_up_next_row show_all_movies_row show_documentaries show_all_tv_shows_row show_all_animes_row");
         rules(Category.LIBRARY, Type.BOOLEAN, "supernova_hide_spoilers supernova_watch_device");
+        rules(Category.LIBRARY, Type.BOOLEAN, "supernova_hide_ratings supernova_age_ratings supernova_recent_unwatched");
+        rules(Category.LIBRARY, Type.BOOLEAN,
+              "supernova_mark_unwatched supernova_mark_watched supernova_mark_episodes_left supernova_evening_mode");
+        rules(Category.LIBRARY, Type.CHOICE,
+              "supernova_continue_ok supernova_continue_picture supernova_continue_drop");
+        rules(Category.LIBRARY, Type.CHOICE,
+              "supernova_evening_from supernova_evening_until supernova_evening_strength");
         rules(Category.LIBRARY, Type.BOOLEAN, "supernova_home_screen supernova_home_screen_play_next");
         rules(Category.LIBRARY, Type.CHOICE, "supernova_look_for_new supernova_skip_small_mb");
         rules(Category.LIBRARY, Type.NAMES, "supernova_skip_folders supernova_skip_folder_names");
@@ -93,7 +103,11 @@ public final class PortableSettingsRegistry {
             "display_resume_box hide_controls_on_pause make_time_negative playback_speed allow_3rd_party_player reset_brightness_on_start supernova_track_viewing_history supernova_keep_search_history supernova_save_resume PREF_PRIVATE_MODE preview_featured_recent preview_featured_trending preview_featured_popular preview_featured_because");
         // R296: these were missing, or held as switches, so a backup left them out and a restore put them back to new.
         rules(Category.PLAYBACK, Type.CHOICE,
-            "preview_featured_interval supernova_resume_choice seek_preview_mode supernova_start_earlier");
+            "preview_featured_interval supernova_resume_choice seek_preview_mode supernova_start_earlier "
+                + "supernova_jump_back supernova_jump_forward supernova_which_version supernova_watched_at "
+                + "supernova_up_next_before");
+        // #367: the finer settings of the Playback tab.
+        rules(Category.PLAYBACK, Type.BOOLEAN, "supernova_show_end_time supernova_up_next_card supernova_segment_films");
         rules(Category.PLAYBACK, Type.BOOLEAN,
             "still_watching_enabled still_watching_count_episodes supernova_play_chosen_copy");
         rules(Category.PLAYBACK, Type.INT, "still_watching_episodes still_watching_idle_minutes");
@@ -101,6 +115,13 @@ public final class PortableSettingsRegistry {
         rules(Category.PLAYBACK, Type.BOOLEAN, "pref_lock_rotation");
         rules(Category.STREAMING, Type.BOOLEAN, "streaming_enabled");
         rules(Category.STREAMING, Type.COUNTRY, "streaming_country");
+        rules(Category.SUBTITLES, Type.BOOLEAN,
+            "supernova_hide_forced_subtitles supernova_subtitles_rise supernova_subtitles_gentle_hdr "
+                + "supernova_subtitles_my_style");
+        rules(Category.SUBTITLES, Type.CHOICE, "supernova_subtitle_style");
+        rules(Category.SUBTITLES, Type.CHOICE, "supernova_subtitle_style_own supernova_subtitle_style_by_hand");
+        rules(Category.AUDIO, Type.BOOLEAN, "supernova_main_audio_only");
+        rules(Category.AUDIO, Type.CHOICE, "supernova_theme_music");
         rules(Category.SUBTITLES, Type.BOOLEAN,
             "subtitles_hide_default subtitles_show_full_for_local_audio subtitle_use_margins pref_play_subtitle_outline_key subtitle_background supernova_subtitle_discovery supernova_subtitle_season_prefetch");
         rules(Category.SUBTITLES, Type.INT,
@@ -117,14 +138,15 @@ public final class PortableSettingsRegistry {
             "force_software_decoding enable_cutout_mode_short_edges enable_cutout_both_sidesx activate_tv_switch "
                 + "supernova_match_frame_rate player_projector_mode_key preferences_advanced_video_enabled");
         rules(Category.VIDEO, Type.CHOICE,
-            "dec_choice parser_sync_mode dolby_vision_mode stream_buffer_size stream_max_iframe_size player_pref_format_key player_pref_auto_format_key");
+            "dec_choice parser_sync_mode dolby_vision_mode stream_buffer_size stream_max_iframe_size supernova_picture_format supernova_rate_pause");
     }
     /**
      * R386: settings Supernova no longer has. A backup from before they went may hold them; they are left out, and
      * the rest of it is restored.
      */
     private static final Set<String> GONE = Set.of("app_theme", "hide_watched", "smart_recently_rows",
-                                                         "enable_tv_refreshrate_switch_mode");
+                                                         "enable_tv_refreshrate_switch_mode",
+                                                         "player_pref_format_key", "player_pref_auto_format_key");
     private static final Map<String, Set<String>> CHOICES = new HashMap<>();
 
     private static void choices(String key, String values) {
@@ -152,7 +174,20 @@ public final class PortableSettingsRegistry {
         choices("preview_featured_interval", "8000|12000|20000");
         choices("supernova_resume_choice", "ask|resume|start");
         choices("seek_preview_mode", "off|chapters|frames");
-        choices("supernova_start_earlier", "0|5|10|30");
+        choices("supernova_start_earlier", "0|5|10|30|60");
+        for (String jump : new String[] {"supernova_jump_back", "supernova_jump_forward"})
+            choices(jump, "10|15|30|60");
+        choices("supernova_which_version", "ask|best|show");
+        choices("supernova_watched_at", "85|90|95|credits");
+        choices("supernova_up_next_before", "10|20|30|60");
+        choices("supernova_subtitle_style", "standard|large|gentle|cinema|own");
+        choices("supernova_continue_ok", "plays|details");
+        choices("supernova_continue_picture", "still|show");
+        choices("supernova_continue_drop", "0|3|6|12");
+        choices("supernova_evening_strength", "gentle|medium|strong");
+        choices("supernova_theme_music", "off|quiet|normal");
+        choices("supernova_rate_pause", "0|1|2|3");
+        choices("supernova_picture_format", "0|1|2");
         choices("supernova_diagnostic_keep_weeks", "1|2|4");
         choices("supernova_backup_auto", "off|day|week|month");
         choices("supernova_look_for_new", "3|6|12|24|0");
@@ -169,14 +204,14 @@ public final class PortableSettingsRegistry {
             && countries().contains(key.substring(key.length() - 2)))
             return new Rule(
                 Category.STREAMING, key.startsWith("streaming_providers_") ? Type.PROVIDERS : Type.PROVIDER);
-        if (key.matches("preview_columns_(?:movies|tv|custom)_(?:order|shown|sort|ascending)"))
+        if (key.matches("preview_columns_(?:movies|tv|custom[2-4]?)_(?:order|shown|sort|ascending)"))
             return new Rule(Category.LIBRARY, key.endsWith("ascending") ? Type.BOOLEAN : Type.COLUMNS);
         if (key.matches("preview_library_[12]_(?:sort|year)"))
             return new Rule(Category.LIBRARY, Type.INT);
         if (key.matches("preview_library_[12]_(?:ascending|list)"))
             return new Rule(Category.LIBRARY, Type.BOOLEAN);
         if (key.matches("preview_library_[12]_(?:genre|years|providers)")
-            || key.matches("preview_custom_(?:genres|years|providers)"))
+            || key.matches("preview_custom[2-4]?_(?:genres|years|providers)"))
             return new Rule(Category.LIBRARY, Type.CHOICE);
         if (key.matches("supernova_browser_(?:sort|grid)"))
             return new Rule(Category.LIBRARY, key.endsWith("grid") ? Type.BOOLEAN : Type.CHOICE);
@@ -244,8 +279,13 @@ public final class PortableSettingsRegistry {
                 Set<String> choices = CHOICES.get(key);
                 if (choices != null)
                     return value instanceof String && choices.contains(value);
+                // Clock times; Night mode's may also be empty, for never.
+                if (key.equals("supernova_night_mode_from"))
+                    return string(value, "|([01][0-9]|2[0-3]):[0-5][0-9]", 5);
+                if (key.equals("supernova_evening_from") || key.equals("supernova_evening_until"))
+                    return string(value, "([01][0-9]|2[0-3]):[0-5][0-9]", 5);
                 if (key.startsWith("supernova_segment_"))
-                    return string(value, "NORMAL|PROMPT|AUTO|SMART", 6);
+                    return string(value, "NORMAL|PROMPT|COUNT|AUTO|SMART", 6);
                 if (key.equals("stream_buffer_size") || key.equals("stream_max_iframe_size"))
                     return string(value, "[0-9]{1,4}", 4);
                 return string(value, "[A-Za-z0-9_. ,|+-]{0,500}", 500);

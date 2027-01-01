@@ -64,8 +64,10 @@ bar. Rows for what the device can't do are not shown (#296).
   position** (− +, steps of 5%: Original, Raised 5%, Lowered 5%, Top, Bottom) and **Size** (‹ ›, 50% to 300%); the real
   subtitles stay on screen while they are open.
 - **Audio:** Audio Selection: Audio track (language + pills ›). Audio Adjustments: Audio delay (− +) · Audio boost
-  (Off · Low · Medium · High) · Night mode · Spatial audio (switches). This Show: Remember for this show.
-- **Playback:** Picture and Speed: Format · Speed. Playing On: Stop playing at · Still watching? · Play mode ·
+  (Off · Low · Medium · High) · Spatial audio (switch). **For Quiet Evenings** (0.163.1, #369): Night mode (switch) ·
+  Clearer dialogue (Off · Low · Medium · High) · Night mode on its own (Off or a time); with the sound passed through
+  untouched they are grey and say to use the amplifier's own setting. This Show: Remember for this show.
+- **Playback:** Picture and Speed: Format · Speed · **Playing at its best?** › (0.163.1, #371). Playing On: Stop playing at · Still watching? · Play mode ·
   **Skipping (Off · Show button · Skip, three inline choices)**. This Show: Remember for this show.
   **Still watching?** asks after 2 or 3 episodes in a row, or after 2 or 3 hours without a press (a film: the hours
   only; the episodes choice counts as 3 hours there). Any press starts the time again, on the remote or from a phone
@@ -104,6 +106,8 @@ up with it. Pause and Settings are 66 px small boxes, their icon and word centre
 | Left / Right on the seek bar | Seeks with the preview; the loading ring in the centre while it waits |
 | (nothing pressed: the film waits for its connection, or for more of the film to come in) | The same ring, after half a second of standing still; it goes as soon as the film moves on (R352) |
 | (nothing pressed: the server goes away) | The ring for up to a minute while the film is tried again at the same place (R421), then the message with Try again and Back |
+| OK held, with the remote on the film or its bar (0.163.1, #371; `AI_PICKS.md` `04`) | Back 10 s with subtitles on until that moment, and a small notice; they go off by themselves |
+| Playing at its best? | Its panel in the settings' place: the verdict, then Picture, Sound, Connection; **Turn it on** where the TV's rate is wrong. Back returns to its row |
 | Settings | Playback Settings panel, focus on the open tab's first row |
 | Subtitle track / Audio track / Download subtitles | Its list on top of the panel |
 | A film's credits start (0.163.1, #365 and #368; `ARR_SPACE_NIGHT.md` i02) | The card "You've finished <title>", once for each playing: **How was it?** 1–10 (starts on 8; OK sends it to Trakt; only when signed in) and **Done with it?** Remove it · Keep it · Ask in a week (only while Space Saver asks at the end). Up and Down go between the two; Back closes it; going back into the film takes it away. It waits while the controls or a panel are open |

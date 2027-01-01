@@ -30,7 +30,7 @@ import org.robolectric.RobolectricTestRunner;
 public class SkipPromptMasterSwitchTest {
     @Test
     public void promptIsDeadOnceSkippingIsSwitchedOff() {
-        PlayerService.SegmentPrompt prompt = new PlayerService.SegmentPrompt(IntroSegments.Type.INTRO, 90000L);
+        SegmentPrompt prompt = new SegmentPrompt(IntroSegments.Type.INTRO, 90000L);
         long now = SystemClock.elapsedRealtime();
         assertTrue(PlayerService.promptLive(prompt, true, now));
         assertFalse(PlayerService.promptLive(prompt, false, now));
@@ -38,7 +38,7 @@ public class SkipPromptMasterSwitchTest {
 
     @Test
     public void expiredOrMissingPromptsAreDead() {
-        PlayerService.SegmentPrompt prompt = new PlayerService.SegmentPrompt(IntroSegments.Type.INTRO, 90000L);
+        SegmentPrompt prompt = new SegmentPrompt(IntroSegments.Type.INTRO, 90000L);
         assertFalse(PlayerService.promptLive(prompt, true, prompt.expires));
         assertFalse(PlayerService.promptLive(null, true, 0));
     }

@@ -102,6 +102,35 @@ public class R74R84CustomiseHomeTest
         panel.dismiss();
     }
 
+    /** #387: with the remote on a row, Move and Hide beside it, its second line is still whole. */
+    @Test
+    public void noRowsSecondLineIsCut()
+    {
+        Dialog panel = customise();
+        int rows = 0;
+        for (String[] row : HomeCustomisePanel.BUILT_IN)
+        {
+            View shown = find(panel, "home.customise.builtin:" + row[0]);
+            if (shown == null)
+            {
+                continue;
+            }
+            rows++;
+            java.util.ArrayList<View> lines = new java.util.ArrayList<>();
+            shown.findViewsWithText(lines, row[2], View.FIND_VIEWS_WITH_TEXT);
+            for (View line : lines)
+            {
+                if (line instanceof android.widget.TextView)
+                {
+                    android.text.Layout words = ((android.widget.TextView) line).getLayout();
+                    assertEquals(row[2], 0, words.getEllipsisCount(0));
+                }
+            }
+        }
+        assertTrue("rows looked at: " + rows, rows > 3);
+        panel.dismiss();
+    }
+
     private static android.graphics.Bitmap drawn(String kind)
     {
         android.graphics.Bitmap picture =

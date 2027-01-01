@@ -342,8 +342,9 @@ final class PreviewPlaybackLoading extends FrameLayout {
      * ("[15] Season 1 · Episode 1 · Pilot"); a film's facts line ("[12A] 2026 · 2 h 8 min · Music · Drama").
      */
     void showBadge(String rating) {
-        this.rating = rating == null ? "" : rating;
-        CharSequence[] lines = TitleBlockLine.lines(getContext(), rating, episodeText, details);
+        boolean shown = com.archos.mediacenter.video.leanback.LibraryChoices.ageRatings(getContext());
+        this.rating = rating == null || !shown ? "" : rating;
+        CharSequence[] lines = TitleBlockLine.lines(getContext(), this.rating, episodeText, details);
         episode.setText(lines[0]);
         facts.setText(lines[1]);
     }

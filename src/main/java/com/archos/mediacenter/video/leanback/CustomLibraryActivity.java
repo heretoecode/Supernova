@@ -14,6 +14,19 @@ import java.util.concurrent.*;
  */
 public final class CustomLibraryActivity extends LeanbackActivity {
     static final String NEW_PAGE_NAME = "New Page";
+    private static final String PAGE = "page";
+
+    /** Opens one of your pages; null makes a new one. */
+    static android.content.Intent of(android.content.Context context, CustomLibraryPage page) {
+        return new android.content.Intent(context, CustomLibraryActivity.class)
+            .putExtra(PAGE, page == null ? "" : page.id);
+    }
+
+    /** Where this page's name is in the bar; the page after the last while it isn't kept yet. */
+    private int inTheBar() {
+        return TopNavigation.OWN + CustomLibraryPage.place(CustomLibraryPage.all(this), workspace.draft.id);
+    }
+
     private Workspace workspace;
     private TopNavigation navigation;
     /** Where the library is read (tests hold the read back to see the page before it loads). */
@@ -28,7 +41,7 @@ public final class CustomLibraryActivity extends LeanbackActivity {
         workspace = new Workspace();
         navigation = new TopNavigation(this, workspace, index -> TopNavigation.leave(this, index),
                                        () -> workspace.atTop());
-        navigation.selectTab(6);
+        navigation.selectTab(inTheBar());
         setContentView(navigation);
         PageBack.ask(this, () -> workspace.sharedLibrary != null && workspace.sharedLibrary.browserBack());
         Snapshot cache = PreviewLibraryLoader.memoryCache();
@@ -95,18 +108,22 @@ public final class CustomLibraryActivity extends LeanbackActivity {
 
         Workspace() {
             super(CustomLibraryActivity.this);
-            CustomLibraryPage saved = CustomLibraryPage.load(getContext());
+            String asked = getIntent().getStringExtra(PAGE);
+            CustomLibraryPage saved = asked == null ? CustomLibraryPage.load(getContext())
+                                                    : CustomLibraryPage.load(getContext(), asked);
             draft = saved != null ? saved : fresh();
         }
 
         private CustomLibraryPage fresh() {
-            CustomLibraryPage page = new CustomLibraryPage();
+            CustomLibraryPage page = CustomLibraryPage.another(getContext());
+            if (page == null)
+                page = CustomLibraryPage.load(getContext());
             page.name = NEW_PAGE_NAME;
             return page;
         }
 
         boolean unset() {
-            return CustomLibraryPage.load(getContext()) == null;
+            return CustomLibraryPage.load(getContext(), draft.id) == null;
         }
 
         @Override
@@ -135,9 +152,15 @@ public final class CustomLibraryActivity extends LeanbackActivity {
 
         /** Customise page: the floating panel; each change saves the page and shows it at once. */
         void customise() {
+            customise(null);
+        }
+
+        private void customise(java.util.function.Consumer<LibraryPageRows> then) {
             closePanel();
-            panel = LibraryCustomisePanel.show(getContext(), sharedLibrary.libraryHost(this::saveDraft, this::delete),
-                                               sharedLibrary.findFocus());
+            panel = LibraryCustomisePanel.show(getContext(),
+                                               sharedLibrary.libraryHost(this::saveDraft, this::delete,
+                                                                         this::closePanel, this::customise),
+                                               sharedLibrary.findFocus(), then);
             panel.setOnDismissListener(d -> {
                 panel = null;
                 if (sharedLibrary != null)
@@ -162,7 +185,7 @@ public final class CustomLibraryActivity extends LeanbackActivity {
             if (wasUnset)
                 sharedLibrary.setCustomUnset(false);
             sharedLibrary.configureCustomLibrary(draft, this::customise);
-            navigation.updateCustomPage();
+            navigation.selectTab(inTheBar());
         }
 
         /**
@@ -171,8 +194,9 @@ public final class CustomLibraryActivity extends LeanbackActivity {
          * your own".
          */
         void delete() {
-            CustomLibraryPage kept = CustomLibraryPage.load(getContext());
-            if (!CustomLibraryPage.delete(getContext())) {
+            CustomLibraryPage kept = CustomLibraryPage.load(getContext(), draft.id);
+            int place = CustomLibraryPage.place(CustomLibraryPage.all(getContext()), draft.id);
+            if (!CustomLibraryPage.delete(getContext(), draft.id)) {
                 PreviewDialog.read(getContext(), "Page not deleted", "Try again from the page.");
                 return;
             }
@@ -180,16 +204,16 @@ public final class CustomLibraryActivity extends LeanbackActivity {
             draft = fresh();
             sharedLibrary.configureCustomLibrary(draft, this::customise);
             sharedLibrary.setCustomUnset(true);
-            navigation.updateCustomPage();
+            navigation.selectTab(inTheBar());
             if (kept == null)
                 return;
-            UndoNotice.show(getContext(), kept.icon, kept.name + " page deleted", () -> {
-                if (!kept.save(getContext()))
+            UndoNotice.show(getContext(), kept.mark(), kept.name + " page deleted", () -> {
+                if (!kept.save(getContext(), place))
                     return;
                 draft = kept;
                 sharedLibrary.setCustomUnset(false);
                 sharedLibrary.configureCustomLibrary(draft, this::customise);
-                navigation.updateCustomPage();
+                navigation.selectTab(inTheBar());
             });
         }
 

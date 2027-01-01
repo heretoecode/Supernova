@@ -81,9 +81,9 @@ final class SettingsRegistry {
         read(context, "foundation/settings-map-0161.json", ids);
         if (entries.size() != 203)
             throw new IllegalStateException("Incomplete 0.161 Settings page extension");
-        // 0.163: Requests, Coming to your library, Sonarr and Radarr (#363).
+        // 0.163: Requests, Coming to your library, Sonarr and Radarr (#363); the finer settings (#367).
         read(context, "foundation/settings-map-0163.json", ids);
-        if (entries.size() != 215)
+        if (entries.size() != 252)
             throw new IllegalStateException("Incomplete 0.163 Settings page extension");
     }
 
