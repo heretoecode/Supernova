@@ -4,7 +4,7 @@ The brief is `TEST_EXPANSION_BRIEF.md`; every check's place, time and needs are 
 no check changes the app.** "Written, not run yet" means the check stands in `tools/health/checks/` and its own tests
 pass, but no emulator has seen it: expect its first run to find faults in the check as well as in the app.
 
-**Progress:** 80 of 80 written, 73 of 80 run on the signed 0.162.2 (2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 29, 30, 31, 32, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 68, 69, 70, 72, 73, 74, 75, 76, 77, 78, 79).
+**Progress:** 80 of 80 written, 75 of 80 run on the signed 0.162.2 (2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79).
 
 | Check | Tier | State | What it does, and what it found |
 | --- | --- | --- | --- |
@@ -35,7 +35,7 @@ pass, but no emulator has seen it: expect its first run to find faults in the ch
 | 25 Scanning | 2 | run on 0.162.2 | Nineteen files named every way (deep, copies, two parts, specials, double and dated episodes, a TMDB number, odd names), six that must be left out, scanned three times, then added, renamed, moved and taken away. **Ran:** a folder named every way people name things, scanned seven times, files added, renamed, moved and taken away: nothing found. |
 | 26 Providers offline, slow or failing | 3 | run on 0.162.2 | Nine ways of failing and the network gone, against pretend services; new films meanwhile **Ran:** ten kinds of trouble with the services: no page waits for them; a film looked up meanwhile is given up for good → #395. |
 | 27 Every sort with a big library | 3 | run on 0.162.2 | Fourteen hard names, 5,000 films and 200 shows; every choice of Sort on Movies, TV Shows and a page of one's own, both ways round, first rows read from the screen and compared; seconds measured. **Ran:** every sort stands within 2 s with 5,000 films; names with an accented first letter stand after Z (#411). Shows with the same name as a film on one's own page are looked at again in run 15. |
-| 28 Watched state | 3 | written, not run yet | Stopped at 10, 50, 90 and 97.5 per cent, by the menu, an episode and its show, two people. Trakt's side is in check 67. |
+| 28 Watched state | 3 | run on 0.162.2 | Stopped at 10, 50, 90 and 97.5 per cent, by the menu, an episode and its show, two people. Trakt's side is in check 67. **Ran:** ten ways of stopping, here and on a second user: all counted as they should be |
 | 29 Users and tags | 2 | run on 0.162.2 | Two people, their group, the first user and Guest against a film for each of sixteen sets of owners; the child's Home, Movies and Search read; progress alone and together; tags; a user deleted. **Ran:** people against films for sixteen lists: #409 |
 | 30 Search | 3 | run on 0.162.2 | Fifteen ways of asking, seven that match nothing, typed quickly, emptied; with 75 files and with 5,000 films, seconds measured. **Ran:** nothing found |
 | 31 Pretend servers | 2 | run on 0.162.2 | Windows share and SFTP: fourteen odd names, an empty, a locked and a 5,000-file folder, a wrong password, no answer, switched off and back, a new key, a restart in the middle of a copy, a full television. **Ran:** #406; a full television reads as an unreachable server (R478); the changed key is run again |
@@ -78,7 +78,7 @@ pass, but no emulator has seen it: expect its first run to find faults in the ch
 | 68 The diagnostics report | 3 | run on 0.162.2 | Saved from its row, read for private things; the app's own ones with the clock moved **Ran:** #401 |
 | 69 Supernova's own screensaver | 3 | run on 0.162.2 | An hour and three quarters, then thirty quick starts **Ran:** nothing found; memory flat |
 | 70 Grammar | 3 | run on 0.162.2 | A library with none, one and two of each **Ran:** 9,566 pieces of text on every page: no American spelling, double word, stray space or program's mark. Nothing found. |
-| 71 Undo after a kill | 3 | written, not run yet | Killed with the notice up, and as Undo is pressed; at most 14 actions |
+| 71 Undo after a kill | 3 | run on 0.162.2 | Killed with the notice up, and as Undo is pressed; at most 14 actions **Ran:** killed with the notice up and as Undo is pressed, for the four actions that show a notice: always wholly done or wholly not, databases sound, no film file gone |
 | 72 Users switched rapidly | 3 | run on 0.162.2 | Switched on pages, while scrolling, searching and mid-film **Ran:** nothing found; each user's places are kept apart |
 | 73 Fuzzing the readers | 3 | run on 0.162.2 | Tried here. 41 readers (services' answers, subtitles, names, addresses, backups), 45 s each, from good examples damaged at random; fails only on a fault the reader doesn't declare, a stack that overflows, or two seconds over one input. **Ran:** 41 readers, millions of damaged inputs, locally and in run 10: no fault. |
 | 74 The file-name reader | 3 | run on 0.162.2 | 534 made-up names in 30 ways of writing, given to the reader just as the scanner gives them. **Ran:** 534 names, 6 faults (#372–#376; two of them share one issue). |

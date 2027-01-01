@@ -114,8 +114,8 @@ def wander(bench, place):
             press("down", pause=0.6)
             continue
         found = slips(page, key)
-        if any(kind in ("off screen", "cut") for kind, _ in found):
-            # Still on its way: the page is read again once it stands
+        if any(kind != "bar" for kind, _ in found):
+            # Still on its way, or still fading in: the page is read again once it stands
             remote.settled()
             page = pages.look()
             found = slips(page, key)
