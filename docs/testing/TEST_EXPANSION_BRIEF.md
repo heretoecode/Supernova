@@ -71,6 +71,12 @@ current as it goes; the owner gets **one summary at the end** (sooner only for s
 **Tier 3:** the rest. Within a tier, in number order. Already built checks (walk, monkey, big, startup, soak, idle,
 cuts, offline, poor, upgrade, search, explore, profile) are reused and extended, not rewritten.
 
+## Retest on hold (owner, 1 Jan 2027, evening)
+
+The first round on 0.162.2 is finished (48 issues). **Do not start the retest when 0.163.1 is signed.** The owner walks
+through 0.163.1 first and keeps their usage for the walkthrough discussions. The retest starts only when the owner says
+"retest" (before the next build). Until then, start no health runs; the hourly alarm may stay, only to notice the signing.
+
 ## The 80 checks
 
 ### A. Generated from the app's own lists
