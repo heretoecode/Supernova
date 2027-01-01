@@ -1,0 +1,61 @@
+# Supernova 0.163 release notes
+
+## 0.163.1 (code 1631): ask for it, tidy up after it, and settle in for the evening
+
+The biggest helping of new things since onboarding: nine approved features, and every fault the inspector's health run
+found in the signed 0.162.2. Proof in `DONE_CHECKLIST.md`; judgement calls in `JUDGEMENT_CALLS.md`; what to look at, page by
+page, in `WALKTHROUGH_0163_1.md`.
+
+**Connections to your own servers** (Settings › Services)
+- Seerr, Sonarr and Radarr: address and key, typed or pasted from your phone, tested as they are saved. Keys are never shown
+  in full, and never leave in a backup or a report (#363)
+
+**Ask for what you haven't got** (#364, with Seerr connected)
+- Search finds films and shows that aren't in your library, and opens with Trending, Popular and Coming Soon
+- A title outside your library has its own page: Request, its progress, and Undo
+- A show's missing seasons and a collection's missing films can be asked for where you notice them
+- Cast and crew open a page of their own; Home shows what is Coming to Your Library; Files keeps Your Requests
+
+**Tidy up**
+- Removing a title tells Radarr or Sonarr to stop looking for it, once Undo has gone (#365)
+- Library Care › Space Saver: watched and still taking space, the biggest first. "Remove watched titles by themselves" is there
+  too, and set to Never (#365)
+- As a film ends: how was it (sent to Trakt), and are you done with it (#365, #368)
+- Library Care › Worth a Better Copy: weak copies, worst first; Radarr or Sonarr looks for a better one and your place
+  carries over (#366)
+
+**Finer settings** (#367)
+- Playback: jump steps, going back a little on resume, when something counts as watched, skipping by itself, the Up Next card, the
+  picture's format, which version plays, a pause while the TV changes its rate
+- Subtitles: presets, a full-screen preview, gentler in HDR, rising above the controls, foreign-language parts
+- Audio: never pick the commentary; a show's theme tune on its page
+- Library: marks on posters, ratings hidden until you've watched, age ratings on or off, when Continue Watching lets go, and
+  an evening mode that warms the pages and never the film
+
+**For quiet evenings** (player › Settings › Audio, #369)
+- Night mode, Clearer dialogue, and Night mode on its own from the time you choose
+
+**Your library, your way**
+- Up to four library pages of your own, by folder, tag or genre, in the top bar, on Home or both (#370)
+- Surprise me, on every library page: say what you're in the mood for and it picks one (#371)
+- Three new rows on Home: Something for Tonight, Under 90 Minutes, Hidden Gems (#371)
+
+**In the player** (#371)
+- Hold OK for "What did they say?": ten seconds back with subtitles on, until that moment
+- Playing at its best? says what reaches your TV and amplifier, and mends a wrong frame rate there and then
+
+**Fixed**
+- Names: a year in square brackets, a title with a full stop, comma, dash or apostrophe, "01 - Name" in a season's folder,
+  one-letter titles and titles in capitals (#372 to #376)
+- One new video no longer waits for its details (#384)
+- The screensaver and Android's search call the app by its own name (#377)
+- Settings' descriptions can be read (#378); Search waits for more than "the" (#383)
+- A hero without its picture shows the poster (#385)
+- Rewind, fast forward and a place picked on your phone work in the player (#386)
+- A line cut short in Customise Home, and blue words in the player (#387)
+- Two security fixes in OpenSSL (#380), and leftovers nothing used (#379, #381)
+
+**Not built**
+- Crop black bars by itself, tune downloads for shows without one, and foreign-language parts drawn as pictures or kept
+  inside an MP4
+- As decided on 1 January: picture in picture, background themes, in-app updates, content warnings, Jellyfin and anime

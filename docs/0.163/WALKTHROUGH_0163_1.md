@@ -1,0 +1,44 @@
+# Walkthrough: 0.163.1
+
+Page by page, in the app's order. Anything found goes into this version's review notes and is fixed first in the next
+build. The list is long because the build is: take it a page an evening.
+
+## First: what the tests could not prove
+1. **Seerr, Sonarr and Radarr themselves.** Every test used a pretend one. Settings › Services: connect each; Test should
+   say Connected. Then ask for one film and watch its state change. (#363, #364)
+2. **Night mode and Clearer dialogue** (player › Settings › Audio): they need ears. Try a loud film with Night mode on and
+   off, and a mumbled one with Clearer dialogue at Medium. (#369)
+3. **Playing at its best? › Turn it on,** with "Match the video's frame rate" off and a 24 fps film: the TV goes black for a
+   moment, then the panel says All good and the sound is still there. (#371)
+4. **Foreign-language parts** on a film with a few lines in another language. Settings still says Experimental. (#367, #191)
+5. **A phone as the remote:** rewind, fast forward, and picking a place. (#386)
+
+## Settings
+- **Services:** the keys are never shown in full.
+- **Playback, Audio, Subtitles, Library:** the new rows; every description readable. Subtitles › Preview.
+- **Library › Library Pages:** Add a page; give it a folder; switch "A row on Home" on.
+
+## Home
+- Three new rows after Continue Watching and Coming to Your Library. Customise Home hides any of them.
+- Evening mode (Settings › Library): warm pages, untouched film.
+
+## Library pages
+- **Surprise me** at the end of the toolbar: change a wish and the count changes; Pick one; Another; Details.
+- Marks on posters, as set in Settings.
+
+## Details and Search
+- A title you don't have: Request, then Undo. A show with gaps. In This Collection. A person's page.
+
+## The player
+- **Hold OK:** back ten seconds with subtitles, which go by themselves. A short press still pauses.
+- Settings › Playback › **Playing at its best?**
+- At a film's credits: how was it, and are you done with it.
+
+## Files
+- **Library Care › Space Saver:** start with a film you can spare. The notice comes first; the file goes when it has gone.
+- **Library Care › Worth a Better Copy.**
+- **Your Library › Your Requests.**
+
+## For you to decide
+- The tab row stands 12 px higher than the rule says (104 px, not 116). Move it, or change the rule? (#382)
+- "Season 1" on a show's page has no icon, though every heading should. An icon, or an exception? (#387)
