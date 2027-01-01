@@ -6,7 +6,7 @@
  *
  * The aims are those of the AudioCompress library this replaces: bring the loudest sound so far up to the level's
  * target, let quieter moments go "extra" above that, never play below the film's own level and never past full
- * scale. That library forgot how loud the film is at every change of level, so its gain ran up and was then pulled
+ * scale. Night mode is the one that does play below it (Supernova #369): a bang comes down to the target too. That library forgot how loud the film is at every change of level, so its gain ran up and was then pulled
  * back between one sample and the next, which is the crackle. Here the gain only ever moves along a ramp: over
  * BOOST_EASE_MS after a change of level, and never in less than BOOST_FASTEST_MS otherwise. The last seconds' loudest
  * sound is known before a change, so the new level starts from it.
@@ -73,6 +73,12 @@ static inline void audio_boost_remember(AUDIO_BOOST *b, int peak, int frames, in
 	b->pieces[b->piece] = 0;
 }
 
+// Night mode is the one with something extra for quiet moments.
+static inline int audio_boost_night(AUDIO_BOOST *b)
+{
+	return b->target && b->extra;
+}
+
 // The gain a level asks for at a moment whose loudest sample is peak.
 static inline double audio_boost_wanted(AUDIO_BOOST *b, int peak)
 {
@@ -86,7 +92,7 @@ static inline double audio_boost_wanted(AUDIO_BOOST *b, int peak)
 	double most = b->loudest > BOOST_QUIET ? (double)b->target / b->loudest + b->extra : b->extra;
 	if (wanted > most)
 		wanted = most;
-	return wanted < 1 ? 1 : wanted;
+	return wanted < 1 && !audio_boost_night(b) ? 1 : wanted;
 }
 
 static inline void audio_boost_process(AUDIO_BOOST *b, int16_t *pcm, int samples, int channels, int rate)
@@ -135,9 +141,10 @@ static inline void audio_boost_process(AUDIO_BOOST *b, int16_t *pcm, int samples
 		if (b->ease_left)
 			next = b->from + (b->steady - b->from) * (b->ease_length - b->ease_left) / b->ease_length;
 		int ramp = count;
-		if (next * peak > BOOST_FULL) {
+		int ceiling = audio_boost_night(b) && !b->ease_left ? b->target : BOOST_FULL;
+		if (next * peak > ceiling) {
 			// Down in time for the loud sound, but always along a ramp.
-			next = (double)BOOST_FULL / peak;
+			next = (double)ceiling / peak;
 			if (b->steady > next)
 				b->steady = next;
 			ramp = peak_at;

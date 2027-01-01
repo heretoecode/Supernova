@@ -15,13 +15,15 @@
  */
 
 /*
- * Audio boost (levels 0 to 3) and Night mode, on 16-bit PCM. How loud each moment is played, and how a change of
- * level eases in, is in audio_boost.h.
+ * Audio boost (levels 0 to 3), Night mode and Clearer dialogue (levels 0 to 3), on 16-bit PCM. How loud each moment is
+ * played, and how a change of level eases in, is in audio_boost.h; what lifts the voices is in audio_dialogue.h.
+ * The app says both of the last two in one number: Night mode is its lowest bit, the dialogue's level the next two.
  */
 
 #include "global.h"
 #include "stream_filter_audio.h"
 #include "audio_boost.h"
+#include "audio_dialogue.h"
 #include "debug.h"
 #include "astdlib.h"
 #include "util.h"
@@ -31,6 +33,7 @@
 
 struct ctx {
 	AUDIO_BOOST boost;
+	AUDIO_DIALOGUE dialogue;
 	int channels;                    // as the filter was opened, for a frame that doesn't say
 	int rate;
 	pthread_mutex_t mutex;           // Protects configuration updates against concurrent rendering
@@ -74,6 +77,7 @@ static int _open( STREAM_FILTER_AUDIO *f, AUDIO_PROPERTIES *audio )
 	}
 	pthread_mutex_init( &ctx->mutex, NULL );
 	audio_boost_init( &ctx->boost );
+	audio_dialogue_init( &ctx->dialogue );
 	ctx->channels = audio->channels;
 	ctx->rate = audio->samplesPerSec;
 	f->priv = ctx;
@@ -95,9 +99,10 @@ static int _filter( STREAM_FILTER_AUDIO *f, AUDIO_FRAME *frame )
 	}
 
 	pthread_mutex_lock( &ctx->mutex );
-	audio_boost_process( &ctx->boost, (int16_t *)frame->data, frame->size / 2,
-		frame->channels ? frame->channels : ctx->channels,
-		frame->samplesPerSec ? frame->samplesPerSec : ctx->rate );
+	int channels = frame->channels ? frame->channels : ctx->channels;
+	int rate = frame->samplesPerSec ? frame->samplesPerSec : ctx->rate;
+	audio_dialogue_process( &ctx->dialogue, (int16_t *)frame->data, frame->size / 2, channels, rate );
+	audio_boost_process( &ctx->boost, (int16_t *)frame->data, frame->size / 2, channels, rate );
 	pthread_mutex_unlock( &ctx->mutex );
 
 	return 0;
@@ -117,12 +122,14 @@ static int _set_param( STREAM_FILTER_AUDIO *f, void *params, void *night_on )
 	}
 
 	int level = MAX( 0, MIN( 3, *(int *)params ) );
-	int night = *(int *)night_on ? 4 : 0;
+	int night = *(int *)night_on & 1 ? 4 : 0;
+	int dialogue = *(int *)night_on >> 1 & 3;
 	struct ctx *ctx = f->priv;
 
-	DBG serprintf("facomp: level=%d night=%d\n", level, night);
+	DBG serprintf("facomp: level=%d night=%d dialogue=%d\n", level, night, dialogue);
 	pthread_mutex_lock( &ctx->mutex );
 	audio_boost_set( &ctx->boost, levels[level + night][0], levels[level + night][1] );
+	audio_dialogue_set( &ctx->dialogue, dialogue );
 	pthread_mutex_unlock( &ctx->mutex );
 
 	return 0;

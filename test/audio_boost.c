@@ -85,6 +85,10 @@ int main(void)
         /* Night mode lifts quiet moments, and off means untouched. */
         step(16384, 8);
         assert(play(1000, channels, 1500, 0) > 4);
+        /* A bang comes down to Night mode's level, and a whisper after it goes up again. */
+        play(1000, channels, 30000, 0);
+        assert(last * 30000 < 16384 * 1.02);
+        assert(play(1500, channels, 1500, 0) > 4);
         step(0, 0);
         assert(play(1000, channels, 1500, 0) == 1);
     }
