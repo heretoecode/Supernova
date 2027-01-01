@@ -62,6 +62,9 @@ class World:
         return self.modes.get(service, self.modes.get("all", "fine"))
 
     def ask(self, **what):
+        # Reports are public, and nobody's key belongs in one
+        if "address" in what:
+            what["address"] = re.sub(r"(?i)((?:api_?key|token|client_id)=)[^&]*", r"\1…", what["address"])
         with self.lock:
             self.asked.append({"at": time.time(), **what})
             del self.asked[:-4000]

@@ -4,16 +4,16 @@ The brief is `TEST_EXPANSION_BRIEF.md`; every check's place, time and needs are 
 no check changes the app.** "Written, not run yet" means the check stands in `tools/health/checks/` and its own tests
 pass, but no emulator has seen it: expect its first run to find faults in the check as well as in the app.
 
-**Progress:** 80 of 80 written, 19 of 80 run on the signed 0.162.2 (4, 5, 11, 39, 40, 41, 47, 53, 54, 57, 58, 59, 60, 74, 75, 76, 77, 78, 79).
+**Progress:** 80 of 80 written, 28 of 80 run on the signed 0.162.2 (3, 4, 5, 6, 11, 18, 26, 38, 39, 40, 41, 45, 47, 48, 53, 54, 57, 58, 59, 60, 63, 73, 74, 75, 76, 77, 78, 79).
 
 | Check | Tier | State | What it does, and what it found |
 | --- | --- | --- | --- |
 | 1 Every setting | 1 | written, not run yet | Every row of all six tabs, read from the app's own list: switches, steppers and panels through their values, each kept by the app and put back; four settings' effects looked at; the player's twelve in pairs with a film playing. Three machines. |
 | 2 Every action on every page sheet | 1 | written, not run yet | Everything on every place pressed, long-pressed, and every menu row too; then laid beside the page sheets' own tables. No old NOVA or Android screen, no foreign keyboard, Back returns. Three machines. |
-| 3 Every screen beside its approved picture | 2 | written, not run yet | Beside its approved mock-up each page is scored and kept side by side for eyes; beside its own last run every element is compared exactly (place, size, icon, letters), for the library never changes. |
+| 3 Every screen beside its approved picture | 2 | run on 0.162.2 | Beside its approved mock-up each page is scored and kept side by side for eyes; beside its own last run every element is compared exactly (place, size, icon, letters), for the library never changes. **Ran:** every place measured and scored beside its approved picture: none is unlike it. Compared with the last run from the next one on. |
 | 4 Every piece of text | 2 | run on 0.162.2 | Every text on every place, scrolled down three times, and on everything that opens: cut words, null, %s, resource names, program words, 1 films, words on top of words. A title of a hundred letters is always in the library. **Ran:** every text on every page: one cut line (#387). |
 | 5 Icons and menus | 2 | run on 0.162.2 | Every menu: an icon each, no two alike, the tick on the right, nothing cut, no wider than its longest row; and an icon on every tab and Settings row. **Ran:** every menu's icons, ticks and widths: no faults of the app. |
-| 6 Every remote button | 2 | written, not run yet | Eleven buttons (Menu, play/pause, fast-forward, rewind, stop, next, previous, held OK, held arrows, Back) on each kind of thing on every place. Three machines. |
+| 6 Every remote button | 2 | run on 0.162.2 | Eleven buttons (Menu, play/pause, fast-forward, rewind, stop, next, previous, held OK, held arrows, Back) on each kind of thing on every place. Three machines. **Ran:** eleven buttons everywhere: no faults of the app (Back from a Details page opened from outside goes back outside, as it should). |
 | 7 Every pop-up | 2 | written, not run yet | Everything that opens over any place: one Back closes it and nothing else, and the remote is where it came from. |
 | 8 Every text box | 2 | written, not run yet | Seven boxes (Search, Fix match, a page's name, the OMDb key, a connection's address, a new user, a new tag), each with thirteen kinds of words, emoji, Arabic, blanks and a thousand letters among them; and typed on the app's own keyboard. |
 | 9 Every Undo | 2 | written, not run yet | Every row that acts at once is looked up in every menu; the notice comes, stands about six seconds, and Undo brings the page, the library and the settings back. |
@@ -25,7 +25,7 @@ pass, but no emulator has seen it: expect its first run to find faults in the ch
 | 15 Video formats | 2 | written, not run yet | Forty made-up films (every coding, packing, frame rate, interlaced, uneven, odd and stretched shapes), each looked at: colours, shape, movement, time, length and end. VC-1 can't be made by ffmpeg. Two machines. |
 | 16 Audio formats | 2 | written, not run yet | Eight tracks in one film chosen there and back while it plays, eleven ways alone, five delays, no sound at all; Android's own meter says whether anything is heard. |
 | 17 Subtitles | 2 | written, not run yet | Inside: SRT, ASS, Blu-ray and DVD pictures, forced. Beside the film: thirteen kinds of words and encodings and six broken files. Lines, place and end are read off the screen. |
-| 18 Bad files | 3 | written, not run yet | Sixteen spoiled films (cut, holed, empty, noise, wrong ending, a hundred gigabytes claimed), from the television and over a share, and lying in the library during a scan. |
+| 18 Bad files | 3 | run on 0.162.2 | Sixteen spoiled films (cut, holed, empty, noise, wrong ending, a hundred gigabytes claimed), from the television and over a share, and lying in the library during a scan. **Ran:** sixteen spoiled films: each refused in words or played as far as it goes; no crash. |
 | 19 Seeking | 2 | written, not run yet | One press and runs of 3, 6 and 10 on four buttons, against both ends, chapters by their cards, 24 jumps, five at once, forty wild presses, and over slow SFTP and SMB lines. |
 | 20 Resume | 2 | written, not run yet | Seven endings: Back, Home, stopped, killed, an upgrade, another user in between, the power gone; and nothing kept after the end. |
 | 21 Up Next | 2 | written, not run yet | Inside a season, over its end, the last episode, specials, a film; left alone, Play Now, Back; and with Play next off. |
@@ -33,7 +33,7 @@ pass, but no emulator has seen it: expect its first run to find faults in the ch
 | 23 Player panels | 3 | written, not run yet | Every row and list of Playback Settings opened and closed over a playing film; no screensaver in play, one after a long pause, and back. |
 | 24 A long film and a whole season | 3 | written, not run yet | Three hours of film in real time, and a season played back to back three times |
 | 25 Scanning | 2 | written, not run yet | Nineteen files named every way (deep, copies, two parts, specials, double and dated episodes, a TMDB number, odd names), six that must be left out, scanned three times, then added, renamed, moved and taken away. |
-| 26 Providers offline, slow or failing | 3 | written, not run yet | Nine ways of failing and the network gone, against pretend services; new films meanwhile |
+| 26 Providers offline, slow or failing | 3 | run on 0.162.2 | Nine ways of failing and the network gone, against pretend services; new films meanwhile **Ran:** ten kinds of trouble with the services: no page waits for them; a film looked up meanwhile is given up for good → #395. |
 | 27 Every sort with a big library | 3 | written, not run yet | Fourteen hard names, 5,000 films and 200 shows; every choice of Sort on Movies, TV Shows and a page of one's own, both ways round, first rows read from the screen and compared; seconds measured. |
 | 28 Watched state | 3 | written, not run yet | Stopped at 10, 50, 90 and 97.5 per cent, by the menu, an episode and its show, two people. Trakt's side is in check 67. |
 | 29 Users and tags | 2 | written, not run yet | Two people, their group, the first user and Guest against a film for each of sixteen sets of owners; the child's Home, Movies and Search read; progress alone and together; tags; a user deleted. |
@@ -45,17 +45,17 @@ pass, but no emulator has seen it: expect its first run to find faults in the ch
 | 35 Secrets | 1 | written, not run yet | Made-up logins used in every way the app takes one, then looked for in every spelling (plain, in an address, base64, UTF-16) in Android's log, the diagnostics report, a backup, the app's own files, files others can read and notifications. |
 | 36 Backup and restore | 2 | written, not run yet | Lived in, saved, wiped and put back, compared piece by piece; the 0.159.3 backup; five damaged ones that must be refused. |
 | 37 Database | 2 | written, not run yet | Every layout from 36 to today's, made by the app's own steps with a half-watched film in it; five kinds of damage; killed twelve times while scanning. |
-| 38 Storage permission | 3 | written, not run yet | Every page without the permission, a refused folder, a refused scan; given while it runs; taken from a full library. |
+| 38 Storage permission | 3 | run on 0.162.2 | Every page without the permission, a refused folder, a refused scan; given while it runs; taken from a full library. **Ran:** the old NOVA box, and Files doesn't say why it is empty-handed → #393; the library survives. |
 | 39 Every internet address | 3 | run on 0.162.2 | The app's own lines from Android's table, named from a record of the emulator's network **Ran:** every address in the code is a known service or a page shown, and nothing unexpected was asked over the network. No faults. |
 | 40 Libraries, holes and licences | 3 | run on 0.162.2 | All 130 libraries and the engine's 16 C libraries (by commit) asked of the public list of known holes, NOVA's copies under the name they come from; every licence one the app may ship with, its text in the app, the list's versions the engine's own. **Ran:** 146 asked about; 2 OpenSSL holes with fixes to take (#380), 14 others judged harmless here (tools/health/judged_holes.json). |
 | 41 The APK itself | 3 | run on 0.162.2 | The newest signed APK: debug switches, debug classes, old NOVA and Archos names in texts and in what other apps see, files only for building, and its size over every version still kept. **Ran:** 1 fault (#377). |
 | 42 Android ending the app on every screen | 1 | written, not run yet | Every place left and come back to twice: with Don't keep activities, and with the app's process ended. Same page, same thing under the remote, the film where it stood. Two machines. |
 | 43 Low memory, full storage, slow processor | 3 | written, not run yet | Slow processor, little memory, 40 MB and then nothing left on the disk; root |
 | 44 Clocks | 2 | written, not run yet | Midnight, the new year, a leap day, both clock changes, years back and ahead, five time zones, and Stop playing at. |
-| 45 Languages | 3 | written, not run yet | All 29 languages in two parts; the arrows too where the writing runs from the right |
+| 45 Languages | 3 | run on 0.162.2 | All 29 languages in two parts; the arrows too where the writing runs from the right **Ran:** all 29: nothing cut, turned round where it should be; but 98 % of the words on the screen stay English → #396. |
 | 46 Screen sizes | 3 | written, not run yet | 720p, 4K and two sizes of larger letters, each place compared with 1080p |
-| 47 Other Android versions | 3 | run on 0.162.2 | API 30, 34 and 37; ordinary images, for only API 36 has a television's **Ran:** Android 14 and 17 scan, play, back up and keep their settings; one real fault, seen in their log (#384). |
-| 48 After a restart | 3 | written, not run yet | A real restart, what is left with Android, idle processor time, the network dropping |
+| 47 Other Android versions | 3 | run on 0.162.2 | API 30, 34 and 37; ordinary images, for only API 36 has a television's **Ran:** Android 11, 14 and 17: the swallowed refusal → #384, nothing else. |
+| 48 After a restart | 3 | run on 0.162.2 | A real restart, what is left with Android, idle processor time, the network dropping **Ran:** after a restart nothing is left running and idle costs nothing; only #384. |
 | 49 Everything at once | 3 | written, not run yet | Eleven things to do, four or five at once, nine rounds in each of two parts |
 | 50 Long random sessions | 3 | written, not run yet | About 15,000 presses an hour in each of four parts; the seed replays them |
 | 51 A month in a day | 3 | written, not run yet | Thirty days by moving the clock; root |
@@ -70,7 +70,7 @@ pass, but no emulator has seen it: expect its first run to find faults in the ch
 | 60 Coverage | 1 | run on 0.162.2 | Reads the coverage report that every conformance run already keeps, and lists what no test touches by area: whole classes first. Only an area that fell since the last health run is a finding. **Ran:** 1,089 classes read, nothing fell. |
 | 61 Artwork while scrolling | 2 | written, not run yet | Home, Movies, TV Shows, your own page and a row: at the owner's pace, held down, and over the same ground again. The app times every card from coming into sight to its picture, and counts how many are grey at once. |
 | 62 On an ARM machine | 1 | written, not run yet | Android 11 in a container on GitHub's free ARM machine (Google has no emulator for it), with the Shield's own engine: the engine's libraries, then the playback, focus and coming-back checks again, over three machines. |
-| 63 Standby mid-film | 3 | written, not run yet | Moments to ten minutes, panel open, paused, while opening, and on six pages |
+| 63 Standby mid-film | 3 | run on 0.162.2 | Moments to ten minutes, panel open, paused, while opening, and on six pages **Ran:** standby from moments to ten minutes, in six ways: nothing lost. |
 | 64 Other inputs | 3 | written, not run yet | Controller, keyboard and wheel as pretend devices (uinput); mouse clicks; microphone |
 | 65 Interruptions | 3 | written, not run yet | The sound taken for a moment, quieter and for good; Settings in front; notifications |
 | 66 Awkward networks | 3 | written, not run yet | The name server failing in three ways, newer addresses only, odd ports, an unsigned certificate |
@@ -80,7 +80,7 @@ pass, but no emulator has seen it: expect its first run to find faults in the ch
 | 70 Grammar | 3 | written, not run yet | A library with none, one and two of each |
 | 71 Undo after a kill | 3 | written, not run yet | Killed with the notice up, and as Undo is pressed; at most 14 actions |
 | 72 Users switched rapidly | 3 | written, not run yet | Switched on pages, while scrolling, searching and mid-film |
-| 73 Fuzzing the readers | 3 | written, not run yet | Tried here. 41 readers (services' answers, subtitles, names, addresses, backups), 45 s each, from good examples damaged at random; fails only on a fault the reader doesn't declare, a stack that overflows, or two seconds over one input. |
+| 73 Fuzzing the readers | 3 | run on 0.162.2 | Tried here. 41 readers (services' answers, subtitles, names, addresses, backups), 45 s each, from good examples damaged at random; fails only on a fault the reader doesn't declare, a stack that overflows, or two seconds over one input. **Ran:** 41 readers, millions of damaged inputs: no fault. |
 | 74 The file-name reader | 3 | run on 0.162.2 | 534 made-up names in 30 ways of writing, given to the reader just as the scanner gives them. **Ran:** 534 names, 6 faults (#372–#376; two of them share one issue). |
 | 75 Leftovers | 3 | run on 0.162.2 | Tried here: 1 class, 26 methods and 63 texts, colours and sizes nothing uses. The libraries' source is read too. **Ran:** 1 class, 21 methods and 63 texts and sizes unused (#379). |
 | 76 Deeper code scanners | 3 | run on 0.162.2 | Tried here: SpotBugs with its security rules, and PMD; the kinds that are usually real faults are findings (about 30 kinds), the rest a list. Every file read for keys as well. **Ran:** 106 places named, all looked through; 4 worth tidying (#381). From now on only what is new is told. |
