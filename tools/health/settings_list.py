@@ -51,7 +51,7 @@ def read(layout=None):
         titles[key] = (call.group(4), joined(call.group(5)))
     choices = {}
     for call in re.finditer(r"(?m)^\s*choices\((.*?)\);", code, re.S):
-        words = re.findall(WORD, call.group(1))
+        words = [word or constant(name, layout) or name for word, name in re.findall(KEY, call.group(1))]
         choices[words[0]] = list(zip(words[1::2], words[2::2]))
     return tabs, titles, choices
 
