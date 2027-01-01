@@ -51,6 +51,7 @@
 #include "video_dovi.h"
 #include "video_dovi_rpu.h"
 #include "video_hdr.h"
+#include "video_rotation.h"
 #include <libavutil/time.h>
 
 #include <stddef.h>
@@ -660,6 +661,8 @@ serprintf("FF: parse H264 SPS\n");
                     if (sd->data && sd->type == AV_PKT_DATA_CONTENT_LIGHT_LEVEL &&
                         sd->size >= sizeof(*light))
                         light = (const void *)sd->data;
+                    if (sd->data && sd->type == AV_PKT_DATA_DISPLAYMATRIX && sd->size >= 9 * sizeof(int32_t))
+                        video->rotation = video_rotation_from_matrix((const int32_t *)sd->data);
                 }
                 video->hdr_static_info_size = video_hdr_static_info(video->hdr_static_info, mastering, light);
 

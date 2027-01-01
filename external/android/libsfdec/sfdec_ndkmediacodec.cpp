@@ -267,6 +267,9 @@ static sfdec_priv_t *sfdec_init(sfdec_codec_t codec,
     AMediaFormat_setInt32(sfdec->mFormat, "height", sfdec->height);
     if (input_size > 0)
         AMediaFormat_setInt32(sfdec->mFormat, "max-input-size", input_size);
+    // The decoder turns each picture itself: every one it hands over overwrites what was set on the window.
+    if (rotation)
+        AMediaFormat_setInt32(sfdec->mFormat, "rotation-degrees", rotation);
 
     // "low-latency" is intended for camera/conference pipelines; leaving it off for local video playback to avoid vendor-specific modes.
     // AMediaFormat_setInt32(sfdec->mFormat, "low-latency", 1);
