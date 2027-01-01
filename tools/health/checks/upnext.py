@@ -56,7 +56,9 @@ def near_the_end(bench, where, file, known):
         # The library is read afresh after a film has been watched; until then the app finds nothing in it (#340)
         time.sleep(1)
     if time.time() >= until:
-        bench.find(where, f"{file} isn't in the library", area="finding the way")
+        bench.find(where, f"{file} isn't in the library", area="finding the way",
+                   evidence={"of this show it has": [one for one in names().values() if one.startswith(file[:8])],
+                             "the app answers": remote.ask("open", words=file)})
         return False
     time.sleep(5)
     press("ok", pause=3)
