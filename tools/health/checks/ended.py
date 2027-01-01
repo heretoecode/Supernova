@@ -52,7 +52,8 @@ def away(bench, place, how, ending):
         press("down", "down", pause=0.6)
     before = there(place)
     where = f"{place.name}, {how}"
-    press("home", pause=3)
+    # Up to Android 11 nothing may come to the front within five seconds of the Home button
+    press("home", pause=6)
     if ending:
         shell("am kill " + remote.APP)
         time.sleep(2)
@@ -72,6 +73,11 @@ def away(bench, place, how, ending):
         remote.open_again()
         return
     after = there(place)
+    until = time.time() + 15
+    while time.time() < until and before["page"] and not after["page"]:
+        # A slow machine shows the page before the app has a word for it
+        time.sleep(2)
+        after = there(place)
     if not started_anew(place, ending):
         for what in differs(place.name, before, after):
             bench.find(where, "after it came back " + what, area="finding the way", key=f"{how}|{place.name}")

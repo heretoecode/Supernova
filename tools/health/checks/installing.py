@@ -35,7 +35,7 @@ def installed():
 def start():
     """A start from the launcher, without the debug build's own tools; True when the app stays up."""
     shell("logcat -c")
-    shell(f"monkey -p {remote.APP} -c android.intent.category.LEANBACK_LAUNCHER 1 > /dev/null 2>&1")
+    remote.open_again()
     time.sleep(14)
     return bool(remote.alive()) and remote.front()[0] == remote.APP
 
@@ -101,7 +101,11 @@ class Installing:
         stop()
         owner = shell(f"stat -c %U {DATA}").strip()
         file = f"{DATA}/shared_prefs/{remote.APP}_preferences.xml"
+        # A file with nothing in it yet has no end to write before
+        shell(f"[ -s {file} ] || echo '<map></map>' > {file}; sed -i 's|<map />|<map></map>|' {file}")
         shell(f"sed -i 's|</map>|<set name=\"supernova_library_roots\"><string>file://{ROOTS}</string></set>"
+              f"<int name=\"user_defined_density\" value=\"320\" />"
+              f"<boolean name=\"user_defined_density_confirmed\" value=\"true\" />"
               f"<boolean name=\"supernova_onboarding_complete\" value=\"true\" />"
               f"<boolean name=\"preview_subtitles_by_default\" value=\"true\" /></map>|' {file}")
         shell(f"chown {owner}:{owner} {file}")
@@ -123,6 +127,9 @@ class Installing:
         shell(f"appops set {remote.APP} MANAGE_EXTERNAL_STORAGE allow")
         self.lived_in()
         before = {"rows": rows(), "settings": settings()}
+        if not before["rows"].get("files"):
+            self.bench.skip(where, f"the older one never read its library in; in front: {remote.front()}")
+            return
         self.bench.measured[where] = before["rows"]
         said = adb("install", "-r", "-g", str(self.newest[1]), timeout=300)
         if "Success" not in said:

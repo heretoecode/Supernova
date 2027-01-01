@@ -48,10 +48,12 @@ if [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" != 1 ]; then
   exit 1
 fi
 adb root > /dev/null || true
-for _ in $(seq 20); do
+for _ in $(seq 60); do
   sleep 2
+  # Its line drops as it becomes root, and one that is "offline" stays so until it is let go
+  [ "$(adb get-state 2> /dev/null)" = device ] || adb disconnect localhost:6555 > /dev/null 2>&1 || true
   adb connect localhost:6555 > /dev/null 2>&1 || true
-  [ "$(adb shell id -u 2> /dev/null | tr -d '\r')" = 0 ] && break
+  [ "$(timeout 20 adb shell id -u 2> /dev/null | tr -d '\r')" = 0 ] && break
 done
 adb shell getprop ro.product.cpu.abilist
 # It stays a phone: told it is a television, its system bar crashes without end. remote.like_a_tv() sees to the rest
