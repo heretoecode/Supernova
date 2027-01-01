@@ -22,7 +22,7 @@ WORDS = ("the", "orch", "ferry", "kettle", "quill", "night")
 ADDED = "/sdcard/Movies/Supernova/Added"
 #: How much slower the last ten days may be than the first ten, and how many MB a folder may gain in a month.
 SLOWER = 1.35
-BIGGER = {"databases": 25, "files": 260, "shared_prefs": 1, "cache": 400, "outside": 400}
+BIGGER = {"databases": 25, "shared_prefs": 1, "cache": 400, "outside": 400}
 
 
 def middle(numbers):
@@ -39,10 +39,10 @@ def slower(days, name):
 
 def growth(days, folder):
     """MB a folder gained, and whether it still gained in the last ten days. Pure."""
-    sizes = [day["folders"].get(folder, 0) / 1024 for day in days if day.get("folders")]
+    sizes = [day["folders"].get(folder, 0) / (1 << 20) for day in days if day.get("folders")]
     if len(sizes) < 15:
         return 0, False
-    return round(sizes[-1] - sizes[0], 1), sizes[-1] - sizes[-11] > 0.2 * max(1, sizes[-11] - sizes[0])
+    return round(sizes[-1] - sizes[0], 1), sizes[-1] - sizes[-11] > 0.2 * max(0.1, sizes[-11] - sizes[0])
 
 
 class Month:
@@ -108,7 +108,7 @@ class Month:
             if still and gained > BIGGER.get(folder, 20):
                 self.bench.find("A month of use", f"the folder {folder} gained {gained} MB and was still growing",
                                 area="diagnostics",
-                                evidence={"KB by day": [day["folders"].get(folder) for day in self.days]})
+                                evidence={"bytes by day": [day["folders"].get(folder) for day in self.days]})
 
 
 def run(bench):

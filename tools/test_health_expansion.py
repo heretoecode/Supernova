@@ -641,7 +641,7 @@ class PiecesTest(unittest.TestCase):
         steady = [{"opens_ms": 900, "folders": {"files": 1024 * 20}} for _ in range(30)]
         self.assertEqual(month.slower(steady, "opens_ms"), 1)
         self.assertEqual(month.growth(steady, "files"), (0, False))
-        worse = [{"opens_ms": 900 + 40 * at, "folders": {"files": 1024 * 20 * at}} for at in range(30)]
+        worse = [{"opens_ms": 900 + 40 * at, "folders": {"files": (20 * at) << 20}} for at in range(30)]
         self.assertGreater(month.slower(worse, "opens_ms"), 1.35)
         self.assertEqual(month.growth(worse, "files"), (580, True))
 

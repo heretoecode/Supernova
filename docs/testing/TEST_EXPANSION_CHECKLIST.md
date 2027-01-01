@@ -4,7 +4,7 @@ The brief is `TEST_EXPANSION_BRIEF.md`; every check's place, time and needs are 
 no check changes the app.** "Written, not run yet" means the check stands in `tools/health/checks/` and its own tests
 pass, but no emulator has seen it: expect its first run to find faults in the check as well as in the app.
 
-**Progress:** 80 of 80 written, 39 of 80 run on the signed 0.162.2 (3, 4, 5, 6, 11, 16, 18, 19, 20, 22, 26, 35, 37, 38, 39, 40, 41, 42, 45, 46, 47, 48, 52, 53, 54, 57, 58, 59, 60, 63, 65, 66, 73, 74, 75, 76, 77, 78, 79).
+**Progress:** 80 of 80 written, 40 of 80 run on the signed 0.162.2 (3, 4, 5, 6, 11, 16, 18, 19, 20, 22, 26, 35, 37, 38, 39, 40, 41, 42, 45, 46, 47, 48, 51, 52, 53, 54, 57, 58, 59, 60, 63, 65, 66, 73, 74, 75, 76, 77, 78, 79).
 
 | Check | Tier | State | What it does, and what it found |
 | --- | --- | --- | --- |
@@ -58,7 +58,7 @@ pass, but no emulator has seen it: expect its first run to find faults in the ch
 | 48 After a restart | 3 | run on 0.162.2 | A real restart, what is left with Android, idle processor time, the network dropping **Ran:** after a restart nothing is left running and idle costs nothing; only #384. |
 | 49 Everything at once | 3 | written, not run yet | Eleven things to do, four or five at once, nine rounds in each of two parts |
 | 50 Long random sessions | 3 | written, not run yet | About 15,000 presses an hour in each of four parts; the seed replays them |
-| 51 A month in a day | 3 | written, not run yet | Thirty days by moving the clock; root |
+| 51 A month in a day | 3 | run on 0.162.2 | Thirty days by moving the clock; root **Ran:** thirty days one after another: the app opens as quickly at the end as at the start (1.8 s), and no folder grows without end; diagnostics stays under 20 MB. Nothing found. |
 | 52 Health of the code while it runs | 1 | run on 0.162.2 | Closed screens still in memory by name, files and network on the drawing thread with the line that did it, anything there over 200 ms with its stack, frames, five cold starts, opening and memory of every place, and what opening and leaving each kind of screen six times leaves behind. **Ran:** 45 places walked: nothing left behind in memory, two frozen moments at most; only #384. |
 | 53 Accessibility | 3 | run on 0.162.2 | What a screen reader has to say, and contrast measured in the picture **Ran:** 1,144 things read and measured; its first figures for contrast were partly its own mistake (words in the middle of their box), put right; repeated before anything is filed. |
 | 54 The design rules, measured | 1 | run on 0.162.2 | Every place, at rest and one step down: tab boxes, gaps, corners, headings, cards, hero, panels, focus colours and no blue words from the app's own word; the 1 px edge, the 4 px ring and the black page from a screenshot. Every figure kept. The focused card is measured as 432×243, the later decision in RULES §14d (the brief says 440×248). **Ran:** 587 measurements; the tab row (#382) and two small looks (#387). |
