@@ -3,6 +3,10 @@
 The one roadmap (owner, 16 Nov 2026; replaces the old picture). Keep it current whenever something moves:
 To discuss → Ready → a version → built. Current decisions live in `docs/design/RULES.md`.
 
+**After 0.163.1 (owner, 1 Jan 2027): refinement builds.** The next two or three builds refine what is there: fixes, the
+owner's walkthrough findings, the inspector's findings and small additions ("add this here"). No new mock-ups and no
+new redesigns in them; a small addition follows the rules and the page sheet, and needs no drawing.
+
 ## Undecided
 
 Not given a version yet. **Ready** = fully discussed, mocked up and approved; it only needs a version. **To discuss** = still being ironed out.
