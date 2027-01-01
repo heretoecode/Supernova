@@ -47,7 +47,8 @@ def by(place, *steps):
             ended.update({"step": "the page itself"})
             return False
         for step in steps:
-            if box_of(bench.look()) is not None:
+            page = bench.look()
+            if box_of(page) is not None or (step == "Name.*" and shape(page)):
                 return True
             if pages.reach(step) is None:
                 ended.update({"step": step, "the page says": " | ".join(bench.look().texts())[:300]})
@@ -71,7 +72,7 @@ def shape(page):
             if view.tag.startswith("semantic:keyboard:")}
 
 
-def one(bench, name, kind, words, before):
+def one(bench, name, kind, words, before, in_sight):
     said = typed(words)
     if said.get("typed", -1) < 0:
         bench.skip(f"{name}, {kind}", "the box had gone")
@@ -82,11 +83,13 @@ def one(bench, name, kind, words, before):
     if not bench.alive(where):
         return
     box = box_of(page)
-    if box is None:
+    if box is None and in_sight:
         bench.find(where, "the box went away while it was typed in", area="design")
         return
-    if box.text != words and not box.password and kind != "several lines" and len(words) < 200:
-        bench.find(where, f"“{words[:40]}” became “{box.text[:40]}”", area="design", key=f"changed|{name}|{kind}")
+    # A box that is never shown itself is told by the app instead
+    kept, secret = (box.text, box.password) if box else (said.get("text", ""), False)
+    if kept != words and not secret and kind != "several lines" and len(words) < 200:
+        bench.find(where, f"“{words[:40]}” became “{kept[:40]}”", area="design", key=f"changed|{name}|{kind}")
     now = shape(page)
     moved = [tag for tag in before if tag in now and max(abs(a - b) for a, b in zip(before[tag], now[tag])) > 4]
     if moved:
@@ -120,13 +123,14 @@ def run(bench):
         opened = False
         for kind, words in WORDS.items():
             if not opened:
-                if not way(bench) or box_of(bench.look()) is None:
-                    bench.skip(name, f"its box could not be opened: {ended}")
+                if not way(bench) or not (box_of(bench.look()) or shape(bench.look())):
+                    bench.skip(name, f"its box could not be opened: {ended or bench.look().texts()[:30]}")
                     break
+                in_sight = box_of(bench.look()) is not None
                 press("down", pause=0.5)
                 before = shape(bench.look())
                 opened = True
-            one(bench, name, kind, words, before)
+            one(bench, name, kind, words, before, in_sight)
             if name in NAMES or kind in ("a thousand letters", "both ways"):
                 left(bench, name, kind, words)
                 opened = False

@@ -134,6 +134,9 @@ class Presser:
             self.again()
             return
         at = pages.look().focus
+        # A menu that closed when its row opened a page gives the remote back to the button it was opened with
+        if was is not None and "dialog.choice" in was.tag and at is not None and "dialog." not in at.tag:
+            return
         if was is not None and at is not None and was.tag and at.tag != was.tag and was.tag.startswith("semantic:"):
             self.bench.find(where, f"after Back the remote is on {at.name()}, not on {was.name()}",
                             area="finding the way", key="returned|" + where)

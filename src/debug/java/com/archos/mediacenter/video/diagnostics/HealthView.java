@@ -91,23 +91,41 @@ final class HealthView
     {
         String words = new String(android.util.Base64.decode(coded, 0), StandardCharsets.UTF_8);
         List<View> all = WindowInspector.getGlobalWindowViews();
-        for (int i = all.size() - 1; i >= 0; i--)
+        // A form and the people panels keep what is typed in a box that is never shown, and show it in their own words
+        for (boolean unseen : new boolean[] {false, true})
         {
-            EditText box = all.get(i).isShown() ? box(all.get(i)) : null;
-            if (box != null)
+            for (int i = all.size() - 1; i >= 0; i--)
             {
-                box.setText(words);
-                box.setSelection(box.length());
-                return new JSONObject().put("typed", box.length()).put("of", words.length());
+                View window = all.get(i);
+                EditText box = window.isShown() && (!unseen || keyboard(window)) ? box(window, unseen) : null;
+                if (box != null)
+                {
+                    box.setText(words);
+                    box.setSelection(box.length());
+                    return new JSONObject().put("typed", box.length()).put("of", words.length())
+                        .put("unseen", unseen).put("text", hidden(box) ? "" : box.getText().toString());
+                }
             }
         }
         return new JSONObject().put("typed", -1);
     }
 
-    /** The box typed in: the one with the cursor, or the only one there is. */
-    private static EditText box(View view)
+    /** Whether the app's own keyboard is on the screen in this window. */
+    private static boolean keyboard(View view)
     {
-        if (view.getVisibility() != View.VISIBLE)
+        if (view instanceof com.archos.mediacenter.video.leanback.PreviewKeyboard)
+            return view.isShown();
+        if (view instanceof ViewGroup)
+            for (int i = 0; i < ((ViewGroup) view).getChildCount(); i++)
+                if (keyboard(((ViewGroup) view).getChildAt(i)))
+                    return true;
+        return false;
+    }
+
+    /** The box typed in: the one with the cursor, or the only one there is. */
+    private static EditText box(View view, boolean unseen)
+    {
+        if (view.getVisibility() != View.VISIBLE && !unseen)
             return null;
         if (view instanceof EditText)
             return (EditText) view;
@@ -115,7 +133,7 @@ final class HealthView
         if (view instanceof ViewGroup)
             for (int i = 0; i < ((ViewGroup) view).getChildCount(); i++)
             {
-                EditText one = box(((ViewGroup) view).getChildAt(i));
+                EditText one = box(((ViewGroup) view).getChildAt(i), unseen);
                 if (one != null && (found == null || one.isSelected() || one.isFocused()))
                     found = one;
             }
