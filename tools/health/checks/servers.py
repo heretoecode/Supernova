@@ -152,10 +152,10 @@ class Servers:
                 line.go()
             if connections.row(self.bench, f"The {kind.upper()} machine"):
                 taken, passed = line.taken, line.passed
+                stood = connections.answer(f"The {kind.upper()} machine")
                 if not connections.button("Test"):
                     continue
-                self.says(f"Files › Connections, the {kind.upper()} server {how}",
-                          ("can't reach", "couldn't", "no answer", "answered", "switched on"))
+                self.tested(f"Files › Connections, the {kind.upper()} server {how}", kind, stood)
                 self.bench.measured[f"{kind.upper()} {how}, [calls, bytes] on its line during the test"] = [
                     line.taken - taken, line.passed - passed]
             self.opened_again(kind, how)
@@ -165,6 +165,25 @@ class Servers:
                             f"{ask('library').get('videos')}", area="library", serious=True)
         if connections.row(self.bench, f"The {kind.upper()} machine") and connections.button("Test"):
             self.says(f"Files › Connections, the {kind.upper()} server is back", ("connected",))
+
+    def tested(self, where, kind, stood):
+        """What Test answers in the connection's own row: an answer from before counts for nothing (run 20)."""
+        self.bench.did(where)
+        told, began = [["before Test", stood]], time.time()
+        while time.time() - began < PATIENCE:
+            now = connections.answer(f"The {kind.upper()} machine")
+            if told[-1][1] != now:
+                told.append([round(time.time() - began, 1), now])
+            # Fifteen seconds is what the app gives a folder; the same words as before may be the new answer
+            if time.time() - began > 25 and "Testing…" not in now:
+                break
+            time.sleep(0.4)
+        self.bench.measured[where + ", its row second by second"] = told[:12]
+        now = told[-1][1]
+        if not any(word in now.lower() for word in ("can't reach", "couldn't", "no answer", "switched on")):
+            self.bench.find(where, f"Test says “{now}”", area="files", key="unsaid|" + where,
+                            evidence={"its row second by second": told[:12]})
+        self.bench.alive(where)
 
     def opened_again(self, kind, how):
         """A connection looked into before, and out of reach now: Open says so there, and never turns to another tab."""

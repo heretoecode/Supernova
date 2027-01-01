@@ -45,6 +45,12 @@ def words():
     return " | ".join(remote.words()[0])
 
 
+def answer(name):
+    """The second line of a connection's own row: what it holds, or what Test said of it last."""
+    said = remote.words()[0]
+    return next((after for one, after in zip(said, said[1:]) if one.startswith(name)), "not on the page")
+
+
 def waits(least=0, limit=60):
     """How long until no loading ring turns any more, in s; None when it still does at the limit."""
     began = time.time()

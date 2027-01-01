@@ -25,6 +25,7 @@ MANY = "5000,200,20"
 #: The page must stand in its new order by then, in s, on a machine without a graphics chip.
 SLOW = 6.0
 ROWS = 4
+OWN = "Your own page"
 
 
 def human(name):
@@ -145,6 +146,14 @@ class Sorting:
                                 key="slow sort")
             press("back", pause=0.5)
             self.stood("after Back")
+            if called == OWN and remote.front()[1] != "CustomLibraryActivity":
+                # Back closes your own page altogether (run 20): in again, or the page beneath it is read for it
+                self.bench.measured["Back closes your own page"] = self.trail[-1]
+                if not go():
+                    self.bench.skip(where, "the page did not open again after Back")
+                    continue
+                time.sleep(3)
+                self.stood("opened again")
             self.judge(where, choice)
             self.stood("after its rows were read")
             if pages.reach(r".*(→|first).*", limit=8, searching="right") is not None:
@@ -247,7 +256,7 @@ def run(bench):
         check = Sorting(bench)
         check.articles()
         check.hard_ones()
-        for called, place in (("Movies", "movies"), ("TV Shows", "tv"), ("Your own page", "custom")):
+        for called, place in (("Movies", "movies"), ("TV Shows", "tv"), (OWN, "custom")):
             check.page(called, lambda place=place: places.bar(place, "down")(bench))
     finally:
         media.clear(ROOT)
