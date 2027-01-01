@@ -14,6 +14,13 @@ class VideoFormats(unittest.TestCase):
         switch = re.search(r"#ifdef (\w+)\nSTREAM_REGISTER_DEC_VIDEO\( VIDEO_FORMAT_THEORA", source).group(1)
         self.assertRegex(makefile, r"DEFINES \+= -D" + switch + r"\b")
 
+    def test_and_so_is_the_file_it_comes_in(self):
+        makefile = (ROOT / "codecs.mk").read_text()
+        for name, line in (("file_type.c", r'\{ "OGV"'), ("stream_parser_ffmpeg.c", r"STREAM_REGISTER_PARSER\( ETYPE_OGV")):
+            source = (ROOT / "Source" / name).read_text(errors="replace")
+            switch = re.search(r"#ifdef (\w+)\n\s*" + line, source).group(1)
+            self.assertRegex(makefile, r"DEFINES \+= -D" + switch + r"\b")
+
 
 if __name__ == "__main__":
     unittest.main()

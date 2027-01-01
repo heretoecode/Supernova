@@ -110,6 +110,7 @@ ifeq ($(VIDEO),ON)
 	DEFINES += -DCONFIG_FLV			# parser:  FLV
 	DEFINES += -DCONFIG_MKV			# parser:  Matroska
 	DEFINES += -DCONFIG_WTV			# parser:  WTV via lavf
+	DEFINES += -DCONFIG_OGV			# parser:  Ogg with a picture (.ogv, .ogm) via lavf
 	
 	DEFINES += -DCONFIG_MPG4		# decoder: MPG4	
 	DEFINES += -DCONFIG_MPEG2		# decoder: MPEG2  
