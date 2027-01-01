@@ -236,8 +236,11 @@ public final class DeletionTest
         movies(film(FILM, "The Far Shore", 101));
         server.refuse("The Far Shore 2160p.mkv", 403);
         hold(Review0158Fixture.byDescription(page.pages, "The Far Shore"), "Delete file");
+        // The server takes its time, or the film is back before anyone has looked
+        server.hold();
         page.press("delete.confirm");
-        assertNull(Review0158Fixture.byDescription(page.pages, "The Far Shore"));
+        assertNull("its poster goes at once", Review0158Fixture.byDescription(page.pages, "The Far Shore"));
+        server.answer();
         waitForNotice("The Far Shore 2160p.mkv: Attic box didn't allow this file to be deleted.");
         assertNotNull("its poster is back", Review0158Fixture.byDescription(page.pages, "The Far Shore"));
         assertTrue(listed(FILM));
