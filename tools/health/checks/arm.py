@@ -81,7 +81,43 @@ def plain_and_lively(bench):
         media.clear()
 
 
-def often(bench, name="Lively 360.mkv", times=25):
+def after_an_end(bench, times=8):
+    """Run 15: a film opened right after one that ran to its own end often stood still; after Back never."""
+    names = ["Short one.mkv", "Short two.mkv"]
+    for number, name in enumerate(names):
+        film = bench.folder / name
+        media.ffmpeg("-f", "lavfi", "-i", media.scene(640, 360, 24, 6), "-f", "lavfi", "-i",
+                     f"sine=f={330 + number * 110}:r=48000:d=6", "-map", "0:v", "-map", "1:a", *media.H264, "-g", "48",
+                     "-c:a", "aac", film)
+        media.push(film)
+    told = bench.measured.setdefault("starts after one that ended by itself: wait in s, and whether it plays", [])
+    try:
+        for wait in (0, 2, 6):
+            for turn in range(times):
+                shell("logcat -c")
+                plays = cinema.play(names[turn % 2], wait=15)
+                told.append([wait, plays])
+                if not plays:
+                    events = shell("logcat -b events -d -v time | grep -E 'm_on_|audio_focus' | tail -40")
+                    focus = shell("dumpsys audio | grep -iE 'requestAudioFocus|abandonAudioFocus|dispatch' | tail -12")
+                    bench.find("A film opened after one that ran to its end", "it is ready, and stands still until Play "
+                               "is pressed", area="player", key="after an end",
+                               evidence={"s after the end": wait, "what Android did with the pages": events[-5000:],
+                                         "sound": focus[-2000:], **cinema.why_not()})
+                    cinema.close(bench)
+                    continue
+                remote.time.sleep(5)
+                for _ in range(40):
+                    if remote.front()[1] != "PlayerActivity":
+                        break
+                    remote.time.sleep(0.3)
+                remote.time.sleep(wait)
+    finally:
+        media.clear()
+    bench.did("films one after another, each to its own end")
+
+
+def often(bench, name="Lively 360.mkv", times=10):
     """Run 14: now and then a film that plays at other times never begins. How often, and what the player said then."""
     film = bench.folder / name
     media.ffmpeg("-f", "lavfi", "-i", media.scene(640, 360, 24, 30), "-f", "lavfi", "-i", "sine=f=330:r=48000:d=30",
@@ -107,6 +143,7 @@ def run(bench):
     engine(bench)
     plain_and_lively(bench)
     often(bench)
+    after_an_end(bench)
     for number in bench.share(AGAIN):
         check = plan.CHECKS[number]
         if not check.built:

@@ -130,10 +130,17 @@ class Elsewhere:
         time.sleep(25)
         sent = pretend.wish()["trakt"]["sent"]
         self.bench.measured["sent to Trakt"] = sent[:12]
+        self.bench.restart()
+        time.sleep(45)
+        later = pretend.wish()["trakt"]["sent"][len(sent):]
+        self.bench.measured["sent to Trakt after the app was opened anew"] = later[:12]
+        early, sent = len(sent), sent + later
         stops = [one for one in sent if ("stop" in one["path"] or one["path"] == "/sync/history")
                  and any(kind == "movie" and told == number for kind, told in map(tuple, one["what"]))]
         if not stops:
-            self.bench.find(where, "Trakt isn't told", area="player", evidence={"sent": sent[:10]})
+            self.bench.find(where, "Trakt hears that it is paused, and never that it was watched", area="player",
+                            serious=True, evidence={"sent": sent[:early], "after the app was opened anew": later[:10],
+                                                    "the film here": self.film("Copper Almanac")})
         elif len([one for one in stops if "history" in one["path"]]) > 1:
             self.bench.find(where, "Trakt is told more than once: " + str(stops[:4]), area="player")
         self.bench.alive(where)

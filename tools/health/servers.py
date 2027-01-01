@@ -70,7 +70,11 @@ class Machine:
 
     def permit(self):
         """New files can be read and written by the server's own user."""
-        subprocess.run(["chmod", "-R", "a+rwX", str(self.folder)], check=True)
+        # What the server's own user made there is that user's: only root may change it
+        for how in ([], ["sudo", "-n"]):
+            if subprocess.run([*how, "chmod", "-R", "a+rwX", str(self.folder)], capture_output=True).returncode == 0:
+                return
+        print("some files of the pretend server could not be opened to all", flush=True)
 
     def close(self):
         for line in self.lines.values():

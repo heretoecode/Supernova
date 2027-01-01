@@ -15,7 +15,7 @@ from checks import actions
 from remote import ask, press
 
 #: Words of a row that acts at once. Files are never deleted here: that has a warning, not an Undo.
-AT_ONCE = re.compile(r"^(Mark (as|earlier)|Reset watch|Remove(?! the network)|Exclude|Include(?!s)|Clear(?! viewing| filters)|"
+AT_ONCE = re.compile(r"^(Mark (as|earlier)|Reset watch|Remove(?! the network)|Exclude|Include(?!s)|Clear(?! viewing| filters| finished)|"
                      r"Hide|Delete (row|page|tag)|Copy to this|Turn (on|off)|Add to library|Not this)", re.I)
 #: RULES section 7b: a notice is shown six seconds; the emulator may take three more to draw it away.
 SHOWN = (3, 11)
@@ -32,7 +32,9 @@ def state(bench):
     page = bench.look()
     library = ask("library")
     kept = {name: value for name, value in benches.prefs().items() if not NOISE.search(name)}
-    return {"words": sorted(set(page.texts())), "library": library.get("videos"), "matched": library.get("matched"),
+    # A row that comes back may stand beside the screen's edge: that is there too
+    there = {view.text for view in page.everything if view.text.strip()}
+    return {"words": sorted(set(page.texts())), "there": there, "library": library.get("videos"), "matched": library.get("matched"),
             "settings": kept,
             "icons": sorted(icon for view in page.shown() if view.focusable for icon in view.icons_in())}
 
@@ -40,8 +42,8 @@ def state(bench):
 def lost(before, after):
     """What isn't back. Pure, for its test."""
     wrong = []
-    gone = [words for words in before["words"] if words not in after["words"] and not re.search(r"\d:\d\d|ago|now",
-                                                                                                words)]
+    there = after.get("there") or after["words"]
+    gone = [words for words in before["words"] if words not in there and not re.search(r"\d:\d\d|ago|now", words)]
     if gone:
         wrong.append("these words are not back: " + ", ".join(f"“{one[:40]}”" for one in gone[:4]))
     for what in ("library", "matched"):

@@ -307,6 +307,8 @@ class Rows:
         """A row on which OK does nothing may be one that Left and Right go through."""
         shown = self.value(tag)
         press("right", pause=0.5)
+        if self.lost_by("right", tag, where):
+            return
         moved = self.value(tag) != shown
         press("left", pause=0.5)
         if not moved:
@@ -318,6 +320,23 @@ class Rows:
         else:
             self.bench.find(where, "OK opened nothing, and Left and Right change nothing", area="settings",
                             key="nothing|" + where)
+
+    def lost_by(self, key, tag, where):
+        """A value's own arrows may never take the remote off its row; how the page stands then is the evidence."""
+        at = self.here()
+        if at is not None and key_of(at) == tag:
+            return False
+        seen = [focus()]
+        for _ in range(4):
+            time.sleep(0.5)
+            seen.append(focus())
+        log = remote.adb("logcat", "-d", "-v", "time", "-t", "200", timeout=60).splitlines()
+        self.bench.find(where, f"{key.capitalize()} takes the remote off the row; it stands on {seen[-1]}",
+                        area="finding the way", key="lost by an arrow|" + where,
+                        evidence={"on, half a second apart": seen, "the page": pages.look().texts()[:30],
+                                  "log": [line[:200] for line in log if "upernova" in line][-40:]})
+        self.back_on(tag)
+        return True
 
     def opens(self, tag, where):
         self.opened(tag, where)
