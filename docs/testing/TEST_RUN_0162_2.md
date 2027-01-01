@@ -15,7 +15,7 @@ on a newer Windows share are never noticed while the app stays connected (#406).
 | Player | #386, #391, #394, #397, #400, #403, #412, #416, #417, #418, #421 |
 | Home, Details, Search and the library's pages | #383, #385, #389, #404, #408, #409, #411, #420 |
 | Reading file names | #372, #373, #374, #375, #376 |
-| Files, connections and copies | #392, #393, #398, #406, #407, #415 |
+| Files, connections and copies | #392, #393, #398, #406, #407, #415, #424 |
 | Scanning and looking up | #384, #395 |
 | Settings, backup and languages | #377, #396, #399, #405, #419 |
 | Looks against the rules | #382, #387, #402 |
@@ -41,6 +41,12 @@ on a newer Windows share are never noticed while the app stays connected (#406).
 - The app ended when a drive is pulled at rest: Android starts all its storage anew when a pretend drive is switched.
   Pulled while a film plays from it, Android ends the app on a real television too.
 - 4K films: it can't play them.
+
+## Not known yet
+
+- **Trends:** the charts are drawn, but 0.162.2 is the first build measured. Creep can be told from the fourth on.
+- **A silent Windows share called “Connected”:** most likely the kept listing of #406, whose fix is in 0.163.1. The first
+  full set after its signing looks again.
 
 ## Not possible, and what stands in
 
