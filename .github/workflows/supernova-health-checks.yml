@@ -358,6 +358,7 @@ jobs:
       - name: Put together, and beside the run before
         run: |
           set -euo pipefail
+          mkdir -p last
           python3 tools/health/kept.py || true
           before=$(find last -name summary.json 2> /dev/null | head -1)
           gather() {
