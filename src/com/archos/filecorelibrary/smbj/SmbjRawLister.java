@@ -23,9 +23,9 @@ import android.net.Uri;
 import com.archos.filecorelibrary.FileUtils;
 import com.archos.filecorelibrary.MetaFile2;
 import com.archos.filecorelibrary.RawLister;
+import com.archos.filecorelibrary.ServerAnswer;
 import com.archos.filecorelibrary.AuthenticationException;
 import com.hierynomus.msfscc.fileinformation.FileIdBothDirectoryInformation;
-import com.hierynomus.mssmb2.SMBApiException;
 import com.hierynomus.smbj.session.SMB2GuestSigningRequiredException;
 import com.hierynomus.smbj.share.DiskShare;
 
@@ -74,16 +74,21 @@ public class SmbjRawLister extends RawLister {
         } catch (SMB2GuestSigningRequiredException e) {
             log.warn("SMB2GuestSigningRequiredException listing smbj files", e);
             throw new AuthenticationException();
-        } catch (SMBApiException se) { // most likely an Authentication error
-            if (se.getMessage().contains("STATUS_ACCESS_DENIED")) throw new AuthenticationException();
-            else log.warn("Caught SMBApiException");
-        } catch (Exception e) {
-            if (e instanceof IOException) throw (IOException) e;
-            log.warn("Failed listing smbj files", e);
-        } catch (Throwable t) {
-            log.warn("Failed listing smbj files", t);
+        } catch (Throwable failure) {
+            throw unlisted(failure);
         }
-        return null;
+    }
+
+    /**
+     * What a folder that couldn't be listed is told as: a refused login, or the failure itself. It was null for most of
+     * the server's answers, a wrong password among them, and was taken for an empty folder (heretoecode/Supernova#424).
+     */
+    static IOException unlisted(Throwable failure) throws AuthenticationException {
+        log.warn("Failed listing smbj files", failure);
+        if (ServerAnswer.of(failure) == ServerAnswer.REFUSED) {
+            throw new AuthenticationException();
+        }
+        return failure instanceof IOException ? (IOException) failure : new IOException("Not listed", failure);
     }
 
 }
