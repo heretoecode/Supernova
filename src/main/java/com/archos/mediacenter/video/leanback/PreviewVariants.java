@@ -110,7 +110,7 @@ public final class PreviewVariants {
 
     private static boolean manuallySelected(Video video) {
         Context context = policyContext;
-        if (context == null)
+        if (context == null || PlayWhichCopy.best(context))
             return false;
         String selection = PreferenceManager.getDefaultSharedPreferences(context).getString(
             "preview_version_choice:" + choiceKey(video), "");
@@ -181,6 +181,8 @@ public final class PreviewVariants {
                 chosen = candidate;
                 break;
             }
+        if (chosen == null)
+            chosen = PlayWhichCopy.settled(context, variants);
         if (chosen == null)
             chosen = Collections.min(variants, BEST_FIRST);
         restoreTitleResume(variants, chosen);
@@ -392,13 +394,17 @@ public final class PreviewVariants {
     }
 
     /**
-     * Which of two copies of one episode plays: the copy chosen by hand first (J2), then the copy in the folder that
-     * just played (NOVA 6.6.10, 49039740: the next episode prefers the same folder's copy), then the best. Negative
-     * when {@code a} goes first.
+     * Which of two copies of one episode plays: the copy chosen by hand first (J2), then the kind chosen for the show
+     * (#367), then the copy in the folder that just played (NOVA 6.6.10, 49039740: the next episode prefers the same
+     * folder's copy), then the best. Negative when {@code a} goes first.
      */
     static int copyFirst(Episode a, Episode b, Video playing) {
         if (manuallySelected(a) != manuallySelected(b))
             return manuallySelected(a) ? -1 : 1;
+        Context context = policyContext;
+        boolean aShows = context != null && PlayWhichCopy.asTheShows(context, a);
+        if (context != null && aShows != PlayWhichCopy.asTheShows(context, b))
+            return aShows ? -1 : 1;
         boolean aHere = sameFolder(a, playing);
         if (aHere != sameFolder(b, playing))
             return aHere ? -1 : 1;
