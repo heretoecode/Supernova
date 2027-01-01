@@ -87,6 +87,10 @@ def one(bench, language, english):
 
 
 def run(bench):
+    if not offered():
+        # From 0.163.1 on (#396) the app speaks English alone
+        bench.skip("The app in other languages", "it has one language")
+        return
     english = {}
     for place in places.all_places():
         if place.name in WANTED and place.go(bench):
