@@ -271,7 +271,7 @@ public class SubtitleManager
             outlineWidth = res.getInteger(R.integer.subtitle_default_outline_width);
             shadowWidth = res.getInteger(R.integer.subtitle_default_shadow_width);
             padding = DEFAULT_PADDING;
-            overrideMode = OVERRIDE_CUSTOM;
+            overrideMode = OVERRIDE_EMBEDDED;
             bgMode = BG_MODE_FLOATING;
         }
     }
@@ -301,8 +301,8 @@ public class SubtitleManager
     {
         final Defaults d = mDefaults;
         setColor(prefs.getInt(KEY_COLOR, d.color));
-        setOverrideMode(prefs.getInt(KEY_OVERRIDE_MODE, prefs.getBoolean(KEY_MY_STYLE, false) ? OVERRIDE_CUSTOM
-                                                                                            : OVERRIDE_EMBEDDED));
+        setOverrideMode(prefs.getInt(KEY_OVERRIDE_MODE,
+                                     prefs.getBoolean(KEY_MY_STYLE, false) ? OVERRIDE_CUSTOM : d.overrideMode));
         mRises = prefs.getBoolean(KEY_RISE, true);
         setBgMode(prefs.getInt(KEY_BG_MODE, prefs.getBoolean(PlayerActivity.KEY_SUBTITLE_BACKGROUND, false)
                                                 ? BG_MODE_BOXED_LINE

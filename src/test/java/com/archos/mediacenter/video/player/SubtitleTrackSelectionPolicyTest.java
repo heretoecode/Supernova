@@ -68,6 +68,8 @@ public class SubtitleTrackSelectionPolicyTest {
         Mockito.when(mMockPlayer.setSubtitleTrack(Mockito.anyInt())).thenReturn(true);
         setPrivateField(mService, "mPlayer", mMockPlayer);
         setPrivateField(mService, "mUri", Uri.parse("file:///dummy.mkv"));
+        setPrivateField(mService, "mPreferences",
+                        androidx.preference.PreferenceManager.getDefaultSharedPreferences(mService));
     }
 
     @After

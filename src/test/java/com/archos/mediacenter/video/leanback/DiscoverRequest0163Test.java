@@ -340,7 +340,7 @@ public class DiscoverRequest0163Test
         {
             order.add(row.id);
         }
-        assertEquals(Arrays.asList("continue", "coming", "watchnext"), order.subList(0, 3));
+        assertEquals(Arrays.asList("continue", "coming", "tonight"), order.subList(0, 3));
         // Hidden in Customise Home is off in Settings, and the other way round.
         PreviewHomeRows model = new PreviewHomeRows(app);
         model.rows.get(1).visible = false;
@@ -365,7 +365,7 @@ public class DiscoverRequest0163Test
         {
             order.add(row.id);
         }
-        assertEquals(Arrays.asList("recent", "continue", "coming", "watchnext"), order.subList(0, 4));
+        assertEquals(Arrays.asList("recent", "continue", "coming", "tonight"), order.subList(0, 4));
     }
 
     // Files.

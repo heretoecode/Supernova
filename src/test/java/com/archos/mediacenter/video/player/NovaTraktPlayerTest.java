@@ -48,10 +48,13 @@ public class NovaTraktPlayerTest
     {
         String service = source("player/PlayerService.java");
         int stop = service.indexOf("private void stopTrakt()");
-        int credits = service.indexOf("stoppedInCredits(captureCurrentPosition(false))", stop);
+        int credits = service.indexOf("boolean watched = countsAsWatched();", stop);
         int send = service.indexOf("mTraktClient.watchingStop(mVideoInfo, progress);", stop);
         assertTrue("credits checked before the stop is sent", stop > 0 && credits > stop && send > credits);
-        assertTrue(service.contains("progress = Trakt.SCROBBLE_THRESHOLD;"));
+        assertTrue(service.contains("progress = watched ? Math.max(progress, Trakt.SCROBBLE_THRESHOLD)"));
+        // #367: what counts as watched is the owner's choice; "the credits" is the one it starts with.
+        int counts = service.indexOf("boolean countsAsWatched()");
+        assertTrue(counts > 0 && service.indexOf("stoppedInCredits(", counts) > counts);
     }
 
     /** R425: signed in with scrobbling off, a film that was watched is marked here and nowhere else. */

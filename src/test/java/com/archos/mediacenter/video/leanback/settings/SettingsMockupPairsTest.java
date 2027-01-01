@@ -547,9 +547,10 @@ public class SettingsMockupPairsTest {
         assertNotNull(started.findViewWithTag("settings.stepper.left"));
         assertNotNull(started.findViewWithTag("settings.stepper.right"));
         assertNull("no chips", started.findViewWithTag("settings.segment"));
-        View credits = root.findViewWithTag("settings.preference.supernova_segment_credits");
-        assertNotNull(credits);
-        assertNull("the last row of Skipping has no line under it", credits.getForeground());
+        View films = root.findViewWithTag(
+            "settings.preference." + com.archos.mediacenter.video.player.SegmentSkippingPolicy.FILMS);
+        assertNotNull(films);
+        assertNull("the last row of Skipping has no line under it", films.getForeground());
         View intro = root.findViewWithTag("settings.preference.supernova_segment_intro");
         assertNotNull("rows between have the line", intro.getForeground());
         assertNotNull("every row has its icon", intro.findViewWithTag("settings.row.icon"));

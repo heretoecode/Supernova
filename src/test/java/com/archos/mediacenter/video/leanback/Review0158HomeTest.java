@@ -105,8 +105,7 @@ public class Review0158HomeTest
                 order.add(row.id);
             }
             assertTrue("Continue Watching moved down: " + order,
-                       order.indexOf("continue") > order.indexOf("watchnext")
-                           || order.indexOf("continue") > order.indexOf("recent"));
+                       order.indexOf("continue") > order.indexOf("tonight"));
             View add = panel.getWindow().getDecorView().findViewWithTag("home.customise.add");
             assertNotNull("Add a row", add);
             add.performClick();

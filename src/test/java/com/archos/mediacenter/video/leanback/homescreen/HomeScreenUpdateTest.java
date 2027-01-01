@@ -262,7 +262,8 @@ public final class HomeScreenUpdateTest
         choose("popular", "watched", "recent", "watchnext");
         List<String> names = HomeScreenRows.of(app, com.archos.mediacenter.video.leanback.PreviewHomeRows.toRead(app))
             .stream().map(row -> row.name).toList();
-        assertEquals("Watch Next", names.get(0));
+        assertEquals("Something for Tonight", names.get(0));
+        assertTrue(names.indexOf("Hidden Gems") < names.indexOf("Watch Next"));
         assertFalse("it is Play Next", names.contains("Continue Watching"));
         assertTrue(names.indexOf("Recently Added") < names.indexOf("Recently Watched"));
         assertEquals("4 rows", HomeScreenRows.count(app));

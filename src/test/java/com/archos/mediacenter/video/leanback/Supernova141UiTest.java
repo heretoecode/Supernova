@@ -271,6 +271,9 @@ public class Supernova141UiTest {
             assertEquals(960 - TvLayout.sideMargin(host.get()), e.right, 3);
             view.requestFocus();
             view.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT));
+            View surprise = pages.findViewWithTag("custom.control.surprise");
+            assertTrue(surprise.hasFocus());
+            surprise.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT));
             assertTrue(edit.hasFocus());
             edit.performClick();
             assertEquals(1, edited[0]);
@@ -306,7 +309,7 @@ public class Supernova141UiTest {
             assertTrue(bounds.right <= 640);
             assertTrue(edit.requestFocus());
             edit.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_LEFT));
-            assertEquals("custom.control.view", pages.findFocus().getTag());
+            assertEquals("custom.control.surprise", pages.findFocus().getTag());
             PreviewPagesTest.capture(pages, "0141-custom-toolbar-small-large-text");
         } finally {
             host.pause().stop().destroy();
