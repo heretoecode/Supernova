@@ -32,6 +32,10 @@ def until(finished, limit=60):
     return servers.until(finished, limit)
 
 
+#: Where Android keeps the pretend drive, and a copy of it as it was filled.
+IMAGE, KEPT = "/data/misc/vold/virtual_disk", "/data/local/tmp/health-drive.img"
+
+
 class Drive:
     def __init__(self):
         self.name = ""
@@ -43,7 +47,25 @@ class Drive:
         folder = f"/mnt/media_rw/{self.name}/Films"
         self.filled = shell(f"mkdir -p {folder}; cp {PASSING}/* {folder}/ 2>&1; rm -rf {PASSING}; sync; "
                             f"ls {folder} | wc -l; df -h {folder} | tail -1", timeout=180)
+        # Android throws the pretend drive's contents away as it is switched off: this is what is put back
+        shell(f"cp {IMAGE} {KEPT}", timeout=180)
         return self.filled
+
+    def back(self):
+        """Plugged in again: the same drive, with the same name and all that was on it."""
+        shell("sm set-virtual-disk true")
+        until(disk)
+        shell(f"sm partition {disk()} public", timeout=120)
+        at = until(volume)
+        if not at:
+            return ""
+        shell(f"sm unmount {at[0]}", timeout=60)
+        shell(f"dd if={KEPT} of={IMAGE} bs=1048576 conv=notrunc; sync", timeout=180)
+        shell(f"sm mount {at[0]}", timeout=60)
+        until(lambda: (volume() or ("", "", ""))[1] == "mounted", 30)
+        at = volume()
+        self.name = at[2] if at and at[1] == "mounted" else ""
+        return self.name
 
     def plug(self, new=False):
         shell("sm set-virtual-disk true")
@@ -142,7 +164,7 @@ class Usb:
         cinema.close(self.bench)
         self.bench.home()
         for _ in range(3):
-            if self.drive.plug():
+            if self.drive.back():
                 break
             self.drive.pull()
         if not self.drive.name:
@@ -189,6 +211,11 @@ class Usb:
         self.one_copy(machine, small, "A copy to a read-only drive")
         shell(f"mount -o remount,rw {root}")
 
+    def own_folders(self):
+        """Copies go where they always went again."""
+        for key in ("movies", "shows"):
+            ask("pref", name=f"supernova_copy_folder_{key}", kind="gone")
+
     def one_copy(self, machine, file, where):
         self.bench.did(where)
         ask("copy", address=machine.address("smb") + file.name.replace(" ", "%20"))
@@ -219,14 +246,16 @@ def run(bench):
     check = Usb(bench, drive)
     try:
         check.added()
+        # The copies go first: they need the drive in its place, whatever the pulling does
+        check.copies(machine)
+        check.own_folders()
+        press("home", pause=2)
+        bench.restart()
         check.pulled("The drive pulled out at rest", lambda: None)
         check.pulled("The drive pulled out mid-film", check.films)
         check.pulled("The drive pulled out mid-scan", lambda: (check.scan(wait=False), time.sleep(1.5)))
-        press("home", pause=2)
-        bench.restart()
-        check.copies(machine)
     finally:
         machine.close()
-        for key in ("movies", "shows"):
-            ask("pref", name=f"supernova_copy_folder_{key}", kind="gone")
+        check.own_folders()
         drive.pull()
+        shell(f"rm -f {KEPT}")

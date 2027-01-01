@@ -241,6 +241,9 @@ def trakt(world, method, path, body, headers):
         known["sent"].append({"path": path, "progress": body.get("progress"),
                               "what": [(kind, ((body.get(kind) or {}).get("ids") or {}).get("tmdb"))
                                        for kind in ("movie", "episode") if body.get(kind)]})
+        if path.endswith("pause") and (body.get("progress") or 0) >= 100:
+            # As the real one does, by the app's own words in TraktService
+            return 422, {}
         return 201, {"id": 1, "action": path.rpartition("/")[2], "progress": body.get("progress", 0),
                      "movie": body.get("movie"), "episode": body.get("episode"), "show": body.get("show")}
     return 200, []

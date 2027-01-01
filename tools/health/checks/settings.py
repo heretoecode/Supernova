@@ -207,6 +207,8 @@ class Rows:
     def steps(self, tag, where, shown):
         """To the first value, through to the last, and back to where it was."""
         self.step("left", 8, tag)
+        if self.lost_by("left", tag, where):
+            return
         values = [self.value(tag)]
         for _ in range(8):
             before = benches.prefs()
