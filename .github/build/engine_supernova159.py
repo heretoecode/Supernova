@@ -145,12 +145,13 @@ class Engine:
     # ---- libraries
 
     def openssl(self):
+        source = self.copy_source("openssl", self.patches("openssl"))
         folder = self.build / "openssl"
         folder.mkdir(exist_ok=True)
         prefix = self.prebuilt / "openssl" / ("dist-" + self.abi)
         # Certificates come from the device; nothing here switches their checking off.
         environment = self.environment(CFLAGS="-Os -fPIC", LDFLAGS="-Wl,-Bsymbolic," + PAGE_SIZE.removeprefix("-Wl,"))
-        self.run("openssl", ["perl", self.sources / "openssl/Configure", TARGETS[self.abi]["openssl"],
+        self.run("openssl", ["perl", source / "Configure", TARGETS[self.abi]["openssl"],
                              "-D__ANDROID_API__=21", "no-shared", "no-tests", "no-ui-console", "--prefix=" + str(prefix),
                              "--openssldir=/system/etc/security"], folder, environment)
         self.run("openssl", ["make", "-j" + self.jobs], folder, environment)

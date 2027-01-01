@@ -122,7 +122,7 @@
     },
     {
       "name": "native/avos",
-      "commit": "f5fe70405e467d550e609f5ebf98db588417a516",
+      "commit": "bf93229f6ad89bcb5fe0856425468d89fdc69812",
       "repository": "https://github.com/heretoecode/Supernova"
     }
   ],
@@ -142,6 +142,10 @@
     {
       "source": "opus",
       "path": "opus-supernova146-cmake.patch"
+    },
+    {
+      "source": "openssl",
+      "path": "openssl-supernova163-fixes.patch"
     }
   ],
   "ffmpeg_options": [

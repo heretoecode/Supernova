@@ -1757,7 +1757,7 @@
     {
       "id": "module:MediaLib",
       "name": "MediaLib",
-      "version": "0e4df9372c70a5e936c18af3908029c63ef4cd66",
+      "version": "db808b96a268dd002985918eda7f7fe0051ead13",
       "licence": "Apache-2.0",
       "url": "https://github.com/heretoecode/aos-MediaLib/tree/library/medialib",
       "role": "Library, scraper and media database.",
@@ -1781,7 +1781,7 @@
     {
       "id": "module:avos",
       "name": "AVOS / NOVA native engine",
-      "version": "f5fe70405e467d550e609f5ebf98db588417a516",
+      "version": "bf93229f6ad89bcb5fe0856425468d89fdc69812",
       "licence": "Apache-2.0",
       "url": "https://github.com/heretoecode/Supernova/tree/library/avos",
       "role": "Native decoding, playback and subtitle integration.",
@@ -1816,7 +1816,7 @@
     {
       "id": "native:VideoLAN deinterlace / NEON routines",
       "name": "VideoLAN deinterlace / NEON routines",
-      "version": "f5fe70405e467d550e609f5ebf98db588417a516",
+      "version": "bf93229f6ad89bcb5fe0856425468d89fdc69812",
       "licence": "LGPL-2.1-or-later AND MIT",
       "url": "https://github.com/heretoecode/Supernova/tree/library/avos",
       "role": "Native deinterlacing and NEON pixel routines",

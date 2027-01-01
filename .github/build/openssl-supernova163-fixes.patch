@@ -1,0 +1,192 @@
+OpenSSL 4.1.1 with two published holes closed, from the openssl-4.1 branch (Supernova #380):
+CVE-2026-121481 (8fd92fd0e4a3) and CVE-2026-72896 (21f73c3321fd, which needs 77bd4ca5e).
+
+diff --git a/crypto/evp/encode.c b/crypto/evp/encode.c
+index dd66c7d2d..3db3017bc 100644
+--- a/crypto/evp/encode.c
++++ b/crypto/evp/encode.c
+@@ -243,6 +243,17 @@ int EVP_EncodeBlock(unsigned char *t, const unsigned char *f, int dlen)
+ {
+     int wrap_cnt = 0;
+ 
++    /*
++     * Base64 expands 3 input bytes to 4 output bytes, therefore
++     * 4 * ceil(dlen / 3) fits in an int if and only if
++     * dlen <= 3 * floor(INT_MAX / 4). See #33812 for moving the check
++     * into the internal functions and returning success/failure there.
++     */
++    if (dlen <= 0 || dlen > (INT_MAX / 4) * 3) {
++        *t = '\0';
++        return 0;
++    }
++
+ #if defined(__AVX2__) && defined(HAVE_AVX2_INTRINSICS)
+     return (int)encode_base64_avx2(NULL, t, f, dlen, 0, &wrap_cnt);
+ #elif defined(HAS_IA32CAP_IS_64) && defined(HAVE_AVX2_INTRINSICS)
+@@ -475,6 +486,9 @@ static int evp_decodeblock_int(EVP_ENCODE_CTX *ctx, unsigned char *t,
+ 
+ int EVP_DecodeBlock(unsigned char *t, const unsigned char *f, int n)
+ {
++    if (n <= 0)
++        return n == 0 ? 0 : -1;
++
+     return evp_decodeblock_int(NULL, t, f, n, 0);
+ }
+ 
+diff --git a/crypto/http/http_client.c b/crypto/http/http_client.c
+index d49468130..a363366f8 100644
+--- a/crypto/http/http_client.c
++++ b/crypto/http/http_client.c
+@@ -429,8 +429,11 @@ static OSSL_HTTP_REQ_CTX *http_req_ctx_new(int free_wbio, BIO *wbio, BIO *rbio,
+ {
+     OSSL_HTTP_REQ_CTX *rctx = OSSL_HTTP_REQ_CTX_new(wbio, rbio, buf_size);
+ 
+-    if (rctx == NULL)
++    if (rctx == NULL) {
++        if (free_wbio)
++            BIO_free_all(wbio);
+         return NULL;
++    }
+     rctx->free_wbio = free_wbio;
+     rctx->upd_fn = bio_update_fn;
+     rctx->upd_arg = arg;
+@@ -1449,7 +1452,8 @@ static char *base64encode(const void *buf, size_t len)
+     size_t outl;
+     char *out;
+ 
+-    if (len > INT_MAX)
++    /* Ensure the base64 output length does not overflow. */
++    if (len > (INT_MAX / 4) * 3)
+         return 0;
+     /* Calculate size of encoded data */
+     outl = (len / 3);
+diff --git a/providers/implementations/ciphers/ciphercommon_ccm.c b/providers/implementations/ciphers/ciphercommon_ccm.c
+index 083a66ec9..106cbf15e 100644
+--- a/providers/implementations/ciphers/ciphercommon_ccm.c
++++ b/providers/implementations/ciphers/ciphercommon_ccm.c
+@@ -116,6 +116,7 @@ int ossl_ccm_set_ctx_params(void *vctx, const OSSL_PARAM params[])
+         if (ctx->l != ivlen) {
+             ctx->l = ivlen;
+             ctx->iv_set = 0;
++            ctx->len_set = 0;
+         }
+     }
+ 
+@@ -231,6 +232,12 @@ static int ccm_init(void *vctx, const unsigned char *key, size_t keylen,
+ 
+     ctx->enc = enc;
+ 
++    /* a new key or iv starts a new message */
++    if (key != NULL || iv != NULL) {
++        ctx->len_set = 0;
++        ctx->aad_set = 0;
++    }
++
+     if (iv != NULL) {
+         if (ivlen != ccm_get_ivlen(ctx)) {
+             ERR_raise(ERR_LIB_PROV, PROV_R_INVALID_IV_LENGTH);
+@@ -336,6 +343,12 @@ static int ccm_set_iv(PROV_CCM_CTX *ctx, size_t mlen)
+     if (!hw->setiv(ctx, ctx->iv, ccm_get_ivlen(ctx), mlen))
+         return 0;
+     ctx->len_set = 1;
++    ctx->aad_set = 0;
++
++    /* a new message starts here: no tag yet when encrypting */
++    if (ctx->enc)
++        ctx->tag_set = 0;
++    ctx->msg_m = ctx->m;
+     return 1;
+ }
+ 
+@@ -410,21 +423,47 @@ static int ccm_cipher_internal(PROV_CCM_CTX *ctx, unsigned char *out,
+ 
+     if (out == NULL) {
+         if (in == NULL) {
++            /* the message length is set once per message */
++            if (ctx->len_set) {
++                ERR_raise(ERR_LIB_PROV, PROV_R_UPDATE_CALL_OUT_OF_ORDER);
++                goto err;
++            }
+             if (!ccm_set_iv(ctx, len))
+                 goto err;
+-        } else {
+-            /* If we have AAD, we need a message length */
+-            if (!ctx->len_set && len)
++        } else if (len > 0) {
++            /* If we have AAD, we need the message length */
++            if (!ctx->len_set)
++                goto err;
++            /* the AAD is taken in one call, before the payload */
++            if (ctx->aad_set || (ctx->enc && ctx->tag_set)) {
++                ERR_raise(ERR_LIB_PROV, PROV_R_UPDATE_CALL_OUT_OF_ORDER);
+                 goto err;
++            }
+             if (!hw->setaad(ctx, in, len))
+                 goto err;
++            ctx->aad_set = 1;
+         }
+     } else {
+         /* If not set length yet do it */
+         if (!ctx->len_set && !ccm_set_iv(ctx, len))
+             goto err;
+ 
++        /*
++         * The tag length is authenticated together with the message. It was
++         * encoded when the message length was passed and it cannot be changed
++         * for this message any more.
++         */
++        if (ctx->m != ctx->msg_m) {
++            ERR_raise(ERR_LIB_PROV, PROV_R_INVALID_TAG_LENGTH);
++            goto err;
++        }
++
+         if (ctx->enc) {
++            /* the payload is taken in one call */
++            if (ctx->tag_set) {
++                ERR_raise(ERR_LIB_PROV, PROV_R_UPDATE_CALL_OUT_OF_ORDER);
++                goto err;
++            }
+             if (!hw->auth_encrypt(ctx, in, out, len, NULL, 0))
+                 goto err;
+             ctx->tag_set = 1;
+@@ -458,6 +497,7 @@ void ossl_ccm_initctx(PROV_CCM_CTX *ctx, size_t keybits, const PROV_CCM_HW *hw)
+     ctx->iv_set = 0;
+     ctx->tag_set = 0;
+     ctx->len_set = 0;
++    ctx->aad_set = 0;
+     ctx->l = 8;
+     ctx->m = 12;
+     ctx->tls_aad_len = UNINITIALISED_SIZET;
+diff --git a/providers/implementations/ciphers/ciphercommon_ccm_hw.c b/providers/implementations/ciphers/ciphercommon_ccm_hw.c
+index 21160fbe6..256a87163 100644
+--- a/providers/implementations/ciphers/ciphercommon_ccm_hw.c
++++ b/providers/implementations/ciphers/ciphercommon_ccm_hw.c
+@@ -13,6 +13,14 @@
+ int ossl_ccm_generic_setiv(PROV_CCM_CTX *ctx, const unsigned char *nonce,
+     size_t nlen, size_t mlen)
+ {
++    /*
++     * CRYPTO_ccm128_init() encodes L and M into the flags octet, but it is
++     * only called when the key is set. Both can be changed after that, so
++     * encode them for every message. Otherwise the nonce would be truncated
++     * to the length that was valid when the key was set.
++     */
++    ctx->ccm_ctx.nonce.c[0] = (unsigned char)(((ctx->l - 1) & 0x7)
++        | (((ctx->m - 2) >> 1) & 0x7) << 3);
+     return CRYPTO_ccm128_setiv(&ctx->ccm_ctx, nonce, nlen, mlen) == 0;
+ }
+ 
+diff --git a/providers/implementations/include/prov/ciphercommon_ccm.h b/providers/implementations/include/prov/ciphercommon_ccm.h
+index 43baf74b8..b9265e5ef 100644
+--- a/providers/implementations/include/prov/ciphercommon_ccm.h
++++ b/providers/implementations/include/prov/ciphercommon_ccm.h
+@@ -41,7 +41,9 @@ typedef struct prov_ccm_st {
+     unsigned int iv_set : 1; /* Set if an iv is set */
+     unsigned int tag_set : 1; /* Set if tag is valid */
+     unsigned int len_set : 1; /* Set if message length set */
++    unsigned int aad_set : 1; /* Set if AAD has been passed */
+     size_t l, m; /* L and M parameters from RFC3610 */
++    size_t msg_m; /* M encoded for the current or the last message */
+     size_t keylen;
+     size_t tls_aad_len; /* TLS AAD length */
+     size_t tls_aad_pad_sz;
