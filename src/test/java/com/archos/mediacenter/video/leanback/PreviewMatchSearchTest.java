@@ -91,6 +91,28 @@ public class PreviewMatchSearchTest {
         assertTrue(page.findViewWithTag("semantic:keyboard:T").hasFocus());
         PreviewPagesTest.capture(page, "find-a-match");
     }
+    /** #388: a match says what it is, and "Unknown" only where that is so. */
+    @Test
+    public void aMatchSaysWhatItIs() {
+        assertEquals("2026 · Movie", PreviewMatchSearch.about(movie("Blue Harbour", 2026)));
+        assertEquals("Unknown · Movie", PreviewMatchSearch.about(movie("Blue Harbour", 0)));
+        assertEquals("Blue Harbour (2026)", PreviewMatchSearch.label(movie("Blue Harbour", 2026)));
+        assertEquals("Blue Harbour", PreviewMatchSearch.label(movie("Blue Harbour", 0)));
+        assertEquals("Blue Harbour", PreviewMatchSearch.displayTitle(movie("Blue Harbour", 2026)));
+        com.archos.mediascraper.EpisodeTags episode = new com.archos.mediascraper.EpisodeTags();
+        episode.setSeason(2);
+        episode.setEpisode(7);
+        assertEquals("S2 E7", PreviewMatchSearch.displayTitle(episode));
+        assertEquals("Episode", PreviewMatchSearch.about(episode));
+        episode.setTitle(" The Long Lunch ");
+        episode.setShowTitle("Quiet Shore");
+        episode.setAired(new java.util.GregorianCalendar(2024, 5, 1).getTime());
+        assertEquals("S2 E7 · The Long Lunch", PreviewMatchSearch.displayTitle(episode));
+        assertEquals("2024 · Episode", PreviewMatchSearch.about(episode));
+        assertEquals("Quiet Shore · S2 E7", PreviewMatchSearch.label(episode));
+        assertTrue(PreviewMatchSearch.helpShow(12).startsWith("A new match applies to all 12 episodes."));
+        assertTrue(PreviewMatchSearch.helpShow(0).startsWith("A new match applies to every episode."));
+    }
     private static MovieTags movie(String title, int year) {
         MovieTags tags = new MovieTags();
         tags.setTitle(title);

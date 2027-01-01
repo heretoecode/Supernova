@@ -19,7 +19,8 @@ build. The list is long because the build is: take it a page an evening.
 - **Library › Library Pages:** Add a page; give it a folder; switch "A row on Home" on.
 
 ## Home
-- Three new rows after Continue Watching and Coming to Your Library. Customise Home hides any of them.
+- Three new rows after Continue Watching and Coming to Your Library. Customise Home hides any of them. With ten rows in that list,
+  "Add a row" and "Add a Trakt list" are now further down: keep pressing Down.
 - Evening mode (Settings › Library): warm pages, untouched film.
 
 ## Library pages

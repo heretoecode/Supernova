@@ -220,8 +220,8 @@ public class VideoCursorMapper implements CompatibleCursorMapper {
                     calculatedHeight,
                     bestAudioFormat,
                     videoFormat,
-                    guessedVideoFormat,
                     guessedAudioFormat,
+                    guessedVideoFormat,
                     calculatedBestAudiotrack,
                     count, c.getLong(mSizeColumn));
         } else if (scraperType==BaseTags.MOVIE) {
@@ -248,9 +248,9 @@ public class VideoCursorMapper implements CompatibleCursorMapper {
                     calculatedWidth,
                     calculatedHeight,
                     bestAudioFormat,
-                    guessedVideoFormat,
-                    guessedAudioFormat,
                     videoFormat,
+                    guessedAudioFormat,
+                    guessedVideoFormat,
                     calculatedBestAudiotrack,
                     count, c.getLong(mSizeColumn),
                     c.getLong(mPinnedColumn));
@@ -268,7 +268,15 @@ public class VideoCursorMapper implements CompatibleCursorMapper {
                     isTraktSeenOrLibrary(c, mTraktLibraryColumn),
                     c.getInt(mSubsColumn)>0,
                     isUserHidden(c),
-                    c.getLong(mLastTimePlayedColumn), c.getInt(mSizeColumn));
+                    c.getLong(mLastTimePlayedColumn),
+                    calculatedWidth,
+                    calculatedHeight,
+                    bestAudioFormat,
+                    videoFormat,
+                    guessedAudioFormat,
+                    guessedVideoFormat,
+                    calculatedBestAudiotrack,
+                    count, c.getLong(mSizeColumn));
         }
     }
 

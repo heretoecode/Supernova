@@ -27,6 +27,10 @@ that found it run again on a test copy, is under "Health checks" below.
 | #385 a hero without its picture was an empty box | `R456HeroWithoutItsPictureTest.thePosterComesInTheBackdropsPlace`, `R456HeroWithoutItsPictureTest.aBackdropThatIsThereStays` | `r456-hero-with-its-poster` | done |
 | #386 rewind and fast forward from a phone did nothing | `R457FromAPhoneTest.rewindAndFastForwardAreTheRemotesSteps`, `R457FromAPhoneTest.neverPastEitherEnd`, `R457FromAPhoneTest.thePhoneIsOfferedThemAndToldWhereTheFilmIs` | — | fixed (no picture) |
 | #387 a line cut short in Customise Home, blue words in the player | `R74R84CustomiseHomeTest.noRowsSecondLineIsCut`, `PlayerPartsStripTest.downOpensChaptersThenCardsAndOkJumpsToThePart` | — | fixed (no picture) |
+| #389 a film's codec was the one its name suggests; a big unmatched file had the wrong size | `VideoCursorMapperTest.aFilm`, `VideoCursorMapperTest.anEpisode`, `VideoCursorMapperTest.aFileNotMatchedYet`, `VideoCursorMapperTest.whatIsNotKnownStaysUnknown` | — | not proven: written, its test has not run yet |
+| #390 the app ended when a copy stopped the moment it began | `TransferServiceTest.aCopyThatStopsAsItBeginsDoesNotEndTheApp`, `TransferServiceTest.onlyTheStartsItHasSeenAreStopped` | — | not proven: written, its test has not run yet |
+| #391 a phone's upright video lay on its side | in the engine itself: `test/test_video_rotation.py`; health check 15 | — | not proven: its own test passes; the engine is building, then health check 15 |
+| #388 tests that let faults through: 6 of the first 10 classes | `LibraryPageModelTest`, `LibraryHealthDecisionsTest`, `PreviewVariantsDecisionsTest`, `VideoMetadataTest`, `VideoCursorMapperTest`, `PreviewMatchSearchTest.aMatchSaysWhatItIs` | — | not proven: the other classes come in the next build, and health check 58 counts again |
 | #387 "Season 1" has no icon | — | — | for the owner to decide |
 
 ## Features

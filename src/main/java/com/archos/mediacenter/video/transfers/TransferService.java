@@ -46,6 +46,8 @@ public final class TransferService extends Service
     private PowerManager.WakeLock processor;
     private WifiManager.WifiLock wifi;
     private long renewed;
+    /** The last start Android has told this service of; 0 until the first. */
+    private int lastStart;
 
     /** Called by the queue whenever it looks round. */
     static synchronized void keep(Context context, boolean running, long nextTry)
@@ -181,6 +183,7 @@ public final class TransferService extends Service
             alarm = 0;
             needed = wanted;
             wanted = true;
+            lastStart = startId;
         }
         Diagnostics.event("transfer_service", "started_by", needed ? "queue" : "alarm", "screen_on", screenOn());
         Transfers.of(this).lookRoundSoon();
@@ -228,10 +231,19 @@ public final class TransferService extends Service
         }
     }
 
+    /**
+     * Android ends the whole app when a service it was asked for stops before it has shown its notification (#390): a
+     * copy that stops as it begins did just that. A start that is still on its way is left to {@link #onStartCommand},
+     * which looks round again and ends here if there is nothing to do.
+     */
     private void finish()
     {
+        if (lastStart == 0)
+        {
+            return;
+        }
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE);
-        stopSelf();
+        stopSelf(lastStart);
     }
 
     /** Android 15 and later allow a job like this six hours a day; the copy goes on while the app is open. */

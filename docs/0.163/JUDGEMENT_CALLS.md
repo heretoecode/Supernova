@@ -139,3 +139,8 @@ Things decided without asking, each with its reason, so they can be changed late
 
 - **#385** a missing backdrop is replaced by the poster, whole. **#386** a phone's rewind and forward are the remote's own
   steps. **#387** the row's line now reads "Part-watched and next episodes".
+- **#389** Details and the lists take the codec from the file itself; the name is used only when the file hasn't been
+  measured yet.
+- **#390** a copy's job that is told to stop before Android has started it waits for that start, then ends by itself.
+- **#391** the TV's own decoder turns the picture. A turned video that only the built-in software decoder can play (none
+  known from a phone) still lies down. A mirrored selfie stands upright, still mirrored.

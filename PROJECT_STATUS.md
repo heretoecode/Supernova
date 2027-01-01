@@ -1,5 +1,10 @@
 # Supernova — project status
 
+**1 January 2027: 0.163.1 (code 1631) in progress, the builder** (`docs/0.163/BRIEF_0163_1.md`). All nine approved features
+(#363 to #371) are built; the inspector's faults #372 to #391 are fixed, bar #382 and one point of #387 (the owner
+decides) and the rest of #388 (tests only, next build). Left: a green conformance run on the final source, the health
+checks again, signing. Proof `docs/0.163/DONE_CHECKLIST.md`, judgement calls `docs/0.163/JUDGEMENT_CALLS.md`.
+
 **1 January 2027: 0.162.2 (code 1623) SIGNED** by run 53070670556 from conformance run 53062995408 (every test passed,
 lint and ratchets within their counts, all 189 page pictures as approved; artifact `supernova-0157-signed-qa`).
 `docs/0.162/BRIEF_0162_2.md`: the audit's check 14, a second read of everything changed since 0.159.4. 19 faults found

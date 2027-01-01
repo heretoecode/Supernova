@@ -48,10 +48,14 @@ page, in `WALKTHROUGH_0163_1.md`.
 - Names: a year in square brackets, a title with a full stop, comma, dash or apostrophe, "01 - Name" in a season's folder,
   one-letter titles and titles in capitals (#372 to #376)
 - One new video no longer waits for its details (#384)
+- A film's codec is the one in the file, in Details and in the library list; an unmatched file over 2 GB shows its true
+  size (#389)
 - The screensaver and Android's search call the app by its own name (#377)
 - Settings' descriptions can be read (#378); Search waits for more than "the" (#383)
 - A hero without its picture shows the poster (#385)
 - Rewind, fast forward and a place picked on your phone work in the player (#386)
+- A copy that stops the moment it begins no longer takes the app with it (#390)
+- A video filmed upright on a phone stands upright, and so do its preview pictures (#391)
 - A line cut short in Customise Home, and blue words in the player (#387)
 - Two security fixes in OpenSSL (#380), and leftovers nothing used (#379, #381)
 
