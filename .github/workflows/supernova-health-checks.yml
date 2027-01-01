@@ -74,7 +74,8 @@ jobs:
           print('only=' + only)
           print('today=' + json.dumps(asked.get('today', [])))
           print('startup=' + json.dumps('startup' in asked.get('today', [])))
-          print('seed=' + (re.sub(r'[^0-9]', '', os.environ['SEED']) or os.environ['GITHUB_RUN_NUMBER']))
+          print('seed=' + (re.sub(r'[^0-9]', '', os.environ['SEED'] or str(asked.get('seed', '')))
+                            or os.environ['GITHUB_RUN_NUMBER']))
           print('version=' + json.load(open('assets/foundation/release-history.json'))['current']['version'])
           print('source=' + os.environ['SOURCE'])
           # While a check is being tried out: the app as an earlier run built it
