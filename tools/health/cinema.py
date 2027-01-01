@@ -41,7 +41,8 @@ def player_log(most=60):
     """What the app's player and Android's decoders said last, for a film that doesn't start."""
     lines = shell("logcat -d -v time -t 4000", timeout=60).splitlines()
     return [line[:200] for line in lines
-            if re.search(r"avos|MediaCodec|CCodec|ACodec|sfdec|AudioTrack|Player", line, re.I)][-most:]
+            if re.search(r"avos|MediaCodec|CCodec|ACodec|sfdec|AudioTrack|Player", line, re.I)
+            and "CompositionEngine" not in line][-most:]
 
 
 def stacks(told, most=12):

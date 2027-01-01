@@ -81,10 +81,32 @@ def plain_and_lively(bench):
         media.clear()
 
 
+def often(bench, name="Lively 360.mkv", times=25):
+    """Run 14: now and then a film that plays at other times never begins. How often, and what the player said then."""
+    film = bench.folder / name
+    media.ffmpeg("-f", "lavfi", "-i", media.scene(640, 360, 24, 30), "-f", "lavfi", "-i", "sine=f=330:r=48000:d=30",
+                 "-map", "0:v", "-map", "1:a", *media.H264, "-g", "48", "-c:a", "aac", film)
+    media.push(film)
+    missed = []
+    try:
+        for number in range(times):
+            shell("logcat -c")
+            if not cinema.play(name):
+                missed.append(number + 1)
+                bench.find("The player: the same film, time after time", "now and then it never starts", area="player",
+                           key="sometimes never", evidence=cinema.why_not())
+            cinema.close(bench)
+    finally:
+        media.clear()
+    bench.did(f"one film started {times} times")
+    bench.measured["starts that never came, of " + str(times)] = missed
+
+
 def run(bench):
     machine(bench)
     engine(bench)
     plain_and_lively(bench)
+    often(bench)
     for number in bench.share(AGAIN):
         check = plan.CHECKS[number]
         if not check.built:

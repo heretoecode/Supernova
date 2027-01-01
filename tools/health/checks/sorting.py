@@ -141,6 +141,26 @@ class Sorting:
                     press("ok", pause=2)
             self.bench.alive(where)
 
+    def articles(self):
+        """Settings › Library › Ignore “The” and “A”: on, A Able Seaman stands after Aardvark Lane; off, before it."""
+        firsts = {}
+        for on in (False, True):
+            remote.ask("pref", name="sort_ignore_articles", kind="switch", value=str(on).lower())
+            self.bench.restart()
+            time.sleep(15)
+            places.bar("movies", "down")(self.bench)
+            time.sleep(3)
+            self.learn()
+            if self.choose("Title") is None:
+                self.bench.skip("Ignore “The” and “A” when sorting", "Title was not reached in Sort")
+                continue
+            firsts[on] = self.names()
+            self.bench.did(f"Movies by title, “The” and “A” {'left out' if on else 'counted'}")
+        self.bench.measured["Movies by title, the first ones"] = {str(on): names[:12] for on, names in firsts.items()}
+        if len(firsts) == 2 and firsts[True] == firsts[False]:
+            self.bench.find("Settings › Ignore “The” and “A” when sorting", "on and off give the same order on Movies",
+                            area="settings", key="articles")
+
     def judge(self, where, choice):
         press("down", pause=0.6)
         names = self.names()
@@ -201,6 +221,7 @@ def run(bench):
         bench.restart()
         time.sleep(15)
         check = Sorting(bench)
+        check.articles()
         check.hard_ones()
         for called, place in (("Movies", "movies"), ("TV Shows", "tv"), ("Your own page", "custom")):
             check.page(called, lambda place=place: places.bar(place, "down")(bench))

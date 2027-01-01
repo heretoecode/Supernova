@@ -29,7 +29,7 @@ CHOSEN = 5
 NOISE = re.compile(r"_last$|_tried$|_at$|time|count|status|progress|position|cache|stamp|version|session", re.I)
 #: Rightly not there on this machine: NOVA's hidden unlock (SETTINGS.md, J53), no surround receiver, not signed in (#296).
 HIDDEN = {"dec_choice", "stream_max_iframe_size", "parser_sync_mode", "audio_interface_choice",
-          "player_spatialization_enabled", "trakt_sync_collection"}
+          "player_spatialization_enabled", "trakt_sync_collection", "trakt_getfull", "supernova_home_screen_for"}
 #: The player's own settings that can get in each other's way.
 PAIRED = ["stream_buffer_size", "audio_decoder_choice", "supernova_pcm_speed_engine", "force_audio_passthrough_multiple"]
 SWITCHES = ["force_software_decoding", "enable_downmix_androidtv", "player_spatialization_enabled",
@@ -166,7 +166,26 @@ class Rows:
                             key="not kept|" + where)
         return now
 
+    def stays(self, tag, where, seconds=5):
+        """Nobody presses anything: the remote must stay on its row."""
+        began = time.time()
+        while time.time() - began < seconds:
+            at = self.here()
+            if at is None or key_of(at) != tag:
+                log = remote.adb("logcat", "-d", "-v", "time", "-t", "300", timeout=60).splitlines()
+                self.bench.find(where, f"the remote leaves its row by itself and stands on {focus()}",
+                                area="finding the way", key="leaves by itself",
+                                evidence={"s after the press": round(time.time() - began, 1),
+                                          "log": [line[:200] for line in log if remote.APP in line
+                                                  or "upernova" in line][-40:]})
+                self.back_on(tag)
+                return
+            time.sleep(0.4)
+
     def switch(self, tag, where, shown):
+        if WAITS.search(self.about(tag)):
+            self.bench.skip(where, "it waits for something else: " + self.about(tag)[-60:])
+            return
         for wanted in ("Off" if shown == "On" else "On", shown):
             before = benches.prefs()
             press("ok", pause=0.8)
@@ -183,6 +202,7 @@ class Rows:
                                 key="switch|" + where)
                 return
             self.kept(where, wanted, before)
+        self.stays(tag, where)
 
     def steps(self, tag, where, shown):
         """To the first value, through to the last, and back to where it was."""
@@ -275,7 +295,8 @@ class Rows:
             return []
         row = self.here()
         if row and key_of(row) == tag and not len(page.windows) > 1:
-            if not row.disabled and not WAITS.search(self.about(tag)):
+            if not row.disabled and not WAITS.search(self.about(tag)) and not ACTIONS.search(tag):
+                self.stays(tag, where)
                 self.by_arrows(tag, where)
             return []
         choices = [first_words(view) for view in places.menu_items(page)
@@ -376,7 +397,7 @@ def effects(bench):
         places.write("orchard")
         time.sleep(2)
         press("right", pause=0.6)
-        if pages.reach(places.poster, limit=12) is not None:
+        if pages.reach(r".*Orchard.*", limit=14, searching="right") is not None:
             press("ok", pause=3)
         opened = remote.front()[1]
         bench.home()
@@ -386,26 +407,9 @@ def effects(bench):
             [opened, benches.prefs().get("preview_search_recent"), on_screen("Recent")])
         return on_screen("Recent")
 
-    def by_title(bench):
-        """
-        The names that titles are sorted by, which the app makes afresh when the switch itself is pressed: there and
-        back again. Every made-up film begins with The, so their order on the page would tell nothing.
-        """
-        if bench.tab("settings", "settings.tab.3") and pages.reach(ROW + "sort_ignore_articles", limit=90):
-            press("ok", pause=8)
-            press("ok", pause=8)
-        bench.home()
-        bench.walk.place("movies")
-        time.sleep(4)
-        films = remote.from_app("titles", "health-titles.json", whose="all").get("films", [])
-        return sorted(film.get("sort") or "" for film in films)[:6]
-
     looks = [("Hide controls when paused", "hide_controls_on_pause", (True, False), controls_paused),
              ("Remember where you stopped", "supernova_save_resume", (True, False), asked_again),
-             ("Ignore “The” and “A” when sorting", "sort_ignore_articles", (True, False), by_title),
              ("Keep search history", "supernova_keep_search_history", (True, False), recent)]
-    # Movies by title, or "The" in front would show nowhere
-    remote.ask("pref", name="preview_library_1_sort", kind="number", value="1")
     for title, name, values, see in looks:
         before = benches.prefs().get(name)
         came = []

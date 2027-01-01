@@ -9,6 +9,7 @@ import time
 
 import cinema
 import media
+import page as pages
 import poor
 import remote
 import servers
@@ -209,6 +210,8 @@ class Seeking:
                     self.bench.skip(f"seeking over {kind.upper()}", "its film never came into the library")
                     continue
                 time.sleep(4)
+                # A film that nobody knows has Fix match for its first button
+                pages.reach(r"(Play|Resume)\b.*", limit=8, searching="right")
                 press("ok", pause=2)
                 if not cinema.started(40):
                     self.bench.find(f"Seeking over {kind.upper()}", "the film never starts", area="player",
