@@ -120,6 +120,7 @@ ifeq ($(VIDEO),ON)
 	DEFINES += -DCONFIG_VC1			# decoder: VC1   
 	DEFINES += -DCONFIG_MJPG		# decoder: MJPG   
 	DEFINES += -DCONFIG_VP6			# decoder: ON2 VP6
+	DEFINES += -DCONFIG_THEORA		# decoder: Theora, FFmpeg's (.ogv)
 	DEFINES += -DCONFIG_H263		# decoder: H263 for 3GPP files
 	DEFINES += -DCONFIG_3GP
 	
