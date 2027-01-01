@@ -42,7 +42,7 @@ def player_log(most=60):
     lines = shell("logcat -d -v time -t 4000", timeout=60).splitlines()
     return [line[:200] for line in lines
             if re.search(r"avos|MediaCodec|CCodec|ACodec|sfdec|AudioTrack|Player", line, re.I)
-            and "CompositionEngine" not in line][-most:]
+            and not re.search(r"CompositionEngine|HealthProbe|Broadcast completed", line)][-most:]
 
 
 def stacks(told, most=12):
