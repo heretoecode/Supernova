@@ -13,7 +13,7 @@ Things decided without asking, each with its reason, so they can be changed late
 - **#376.** FRENCH, WEB and the like at the very end of a title in capitals still go; inside the title they stay.
 - **#383.** With only "the", "a" or "an" typed, Search stays as it was before typing; results start with the next word.
 - **#379.** One of the 63 stays: the see-through style is used by two screens in the manifest.
-- **#380** waits for the next engine build; neither hole can be reached from the app.
+- **#380** came along with the engine build for #369; neither hole could be reached from the app.
 
 ## #363 Connections
 
@@ -220,3 +220,8 @@ Things decided without asking, each with its reason, so they can be changed late
   the page keeps the library as it was and says so.
 - **#422** long genre names shrink (the owner's yes, 1 January). The smallest is 9 against the usual 13; a name that is still
   too long then ends in "…".
+- **Two checks were put right on the last evening, not the app:** the test of a film that can't be deleted now makes its
+  pretend server wait (it could answer before anyone had looked), and the days under Search's Coming Soon, counted from
+  today, are left out of that picture's comparison.
+- **Issues only a real television, server or pair of ears can settle** stay open after the signing, marked `not-proven`, until the
+  owner has seen them: the walkthrough's first list names them.

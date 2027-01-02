@@ -1,6 +1,9 @@
 # Supernova 0.163 release notes
 
-## 0.163.1 (code 1631): ask for it, tidy up after it, and settle in for the evening
+## 0.163.1 (code 1631) — signed 2 Jan 2027: ask for it, tidy up after it, and settle in for the evening
+
+Signed by run 53231505524 from conformance run 53220918400 (every test passed, lint and ratchets within their counts, all 222
+page pictures as approved). The APK is that run's `supernova-0157-signed-qa` artifact.
 
 The biggest helping of new things since onboarding: nine approved features, and every fault the inspector's health run
 found in the signed 0.162.2. Proof in `DONE_CHECKLIST.md`; judgement calls in `JUDGEMENT_CALLS.md`; what to look at, page by

@@ -12,7 +12,9 @@ redesigned player.
 
 ## Current version
 
-**0.162.2** (code 1623), signed 1 January 2027: the audit's second opinion, 19 faults put right. What each APK brought: [`docs/0.162/RELEASE_NOTES.md`](docs/0.162/RELEASE_NOTES.md),
+**0.163.1** (code 1631), signed 2 January 2027: nine new features (Seerr, Sonarr and Radarr among them) and some fifty faults
+put right. What each APK brought: [`docs/0.163/RELEASE_NOTES.md`](docs/0.163/RELEASE_NOTES.md),
+[`docs/0.162/RELEASE_NOTES.md`](docs/0.162/RELEASE_NOTES.md),
 [`docs/0.161/RELEASE_NOTES.md`](docs/0.161/RELEASE_NOTES.md),
 [`docs/0.160/RELEASE_NOTES.md`](docs/0.160/RELEASE_NOTES.md),
 [`docs/0.159/RELEASE_NOTES.md`](docs/0.159/RELEASE_NOTES.md) and

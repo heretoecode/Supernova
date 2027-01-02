@@ -391,7 +391,7 @@ isn't is in `docs/0.162/DONE_CHECKLIST.md`. Next: the owner's walkthrough (`docs
 **Then 0.162.2, signed 1 Jan 2027** (code 1623): the audit's second opinion (check 14), 19 faults put right, and #343, sorting off the
 screen's thread (`docs/0.162/BRIEF_0162_2.md`). The audit is closed with it.
 **For the build after it:** what the walkthrough finds; NOVA 6.6.17 once it is out (the display mode fix first).
-**0.163.1, the builder (owner, 1 Jan 2027; `docs/0.163/BRIEF_0163_1.md`):** fixes from the inspector and the walkthrough
+**0.163.1, signed 2 Jan 2027 (code 1631; `docs/0.163/BRIEF_0163_1.md`):** fixes from the inspector and the walkthrough
 first, then every drawn feature, approved ahead of the owner's close look: Seerr, Sonarr and Radarr; Discover and request;
 Space saver and telling Radarr / Sonarr; Worth a Better Copy; Finer settings with subtitle presets; Rate it; Night mode;
 your own library pages; Surprise me, the Home rows, What did they say?, Playing at its best?. Not built: picture in
@@ -455,13 +455,13 @@ Ideas kept for later (details in `docs/REVISIT_LATER.md`). "Park that" adds here
 ### To discuss
 
 - [Settled 19 Nov: every APK gets its own notes and What's New entry, CLAUDE.md] Release notes
-- **[Approved 1 Jan 2027, in 0.163.1]** Discover and request: Seerr from Search, TV gaps, collections, Discover on Search, person pages, Coming to Your Library (Sonarr), Settings › Services › Requests
+- **[Built, 0.163.1, signed 2 Jan 2027]** Discover and request: Seerr from Search, TV gaps, collections, Discover on Search, person pages, Coming to Your Library (Sonarr), Settings › Services › Requests
 - Coming to your library (Sonarr's calendar on Home), Arriving now (download progress), Space saver (remove watched,
   quota shown) (30 Nov; with Seerr)
 - Night mode / clearer dialogue; Rate it when it ends (Trakt) (30 Nov)
 - Jellyfin and the *arr apps: delete through Sonarr / Radarr, watched state with Jellyfin (30 Nov; low priority)
-- **[Approved 1 Jan 2027, in 0.163.1]** From the AI lists: Surprise me and Something for Tonight rows; "What did they say?"; Worth upgrading (Library Care, via Radarr/Sonarr); Playing at its best panel. (Gentler HDR subtitles is F15 below.)
-- **[Approved 1 Jan 2027, in 0.163.1]** Finer settings, compared with Plozz, Infuse, Kodi and Just Player
+- **[Built, 0.163.1, signed 2 Jan 2027]** From the AI lists: Surprise me and Something for Tonight rows; "What did they say?"; Worth upgrading (Library Care, via Radarr/Sonarr); Playing at its best panel. (Gentler HDR subtitles is F15 below.)
+- **[Built, 0.163.1, signed 2 Jan 2027]** Finer settings, compared with Plozz, Infuse, Kodi and Just Player
 - **The signed download named after its version** (owner, 24 Dec): the zip is still `supernova-0157-signed-qa` (the
   signing workflow's name since 0.157); the APK inside is right. Rename the artifact to the version, outside a signing run
 - **Telling NOVA about faults in its code** (owner, 24 Dec; after the deep audit): list the audit's faults that sit in

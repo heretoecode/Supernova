@@ -1,9 +1,16 @@
 # Supernova — project status
 
-**1 January 2027: 0.163.1 (code 1631) in progress, the builder** (`docs/0.163/BRIEF_0163_1.md`). All nine approved features
-(#363 to #371) are built; the inspector's faults and the owner's report, #372 to #425, are fixed, bar 38 classes of
-#388 (tests only, next build). Left: a green conformance run on the final source, the health
-checks again, signing. Proof `docs/0.163/DONE_CHECKLIST.md`, judgement calls `docs/0.163/JUDGEMENT_CALLS.md`.
+**2 January 2027: 0.163.1 (code 1631) SIGNED** by run 53231505524 from conformance run 53220918400 (every test
+passed, lint and ratchets within their counts, all 222 page pictures as approved; artifact `supernova-0157-signed-qa`).
+`docs/0.163/BRIEF_0163_1.md`: all nine approved features (#363 to #371), and the inspector's faults and the owner's report,
+#372 to #425. Proof `docs/0.163/DONE_CHECKLIST.md`, judgement calls `docs/0.163/JUDGEMENT_CALLS.md`, what to look at
+`docs/0.163/WALKTHROUGH_0163_1.md` (first: what the tests could not prove).
+**Not built:** crop black bars by itself, tune downloads for shows without one, foreign-language parts drawn as pictures or
+kept inside an MP4; and, as decided, picture in picture, background themes, in-app updates, content warnings, Jellyfin, anime.
+**Open:** #388 (tests for 38 more classes), #426 (a forced subtitle chosen and jumped in the same instant; engine), and the
+issues marked `not-proven`, which the Shield decides.
+**Next:** nothing runs. The owner's walkthrough of 0.163.1 and a diagnostics report after an evening's use. **No further signing
+until the owner says so;** the inspector's retest waits for the owner's "retest".
 
 **1 January 2027: 0.162.2 (code 1623) SIGNED** by run 53070670556 from conformance run 53062995408 (every test passed,
 lint and ratchets within their counts, all 189 page pictures as approved; artifact `supernova-0157-signed-qa`).

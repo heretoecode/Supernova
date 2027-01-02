@@ -41,8 +41,8 @@
   slide's full time (R241), every logo request answered (R243), the hero's place in the report (R277). All four
   "not proven" until the owner checks: short list `docs/0.159/WALKTHROUGH_0159_3.md`, then a diagnostics report after a
   day or so (its "Home hero" line should say all at 112 px; every logo request answered).
-- **0.162.2 (code 1623) is signed** (1 Jan 2027): what to look at is `docs/0.162/WALKTHROUGH_0162_1.md`, then
-  `WALKTHROUGH_0162_2.md`, both on 0.162.2; nothing runs.
+- **0.163.1 (code 1631) is signed** (2 Jan 2027): what to look at is `docs/0.163/WALKTHROUGH_0163_1.md`, then the 0.162
+  lists beside it; nothing runs, and nothing more is signed until the owner says so.
 - **The festive run is over** (20 to 25 Dec): its last build was **0.161.2** (code 1621). What to look at:
   `docs/0.161/WALKTHROUGH_0161_2.md`. Next is the owner's page-by-page walkthrough, then a refinement build; no coding
   until they say so. Parked: the audit's checks 4 (speed) and 14 (second opinion), `docs/0.160/DEEP_AUDIT.md` › Left. The
